@@ -5,8 +5,15 @@ Primer
 
 This document covers the main areas of pyGPlates functionality, and some plate tectonic foundations.
 
+The examples load a few small *example files* (``rotations.rot``, ``topologies.gpml``, ``volcanoes.gpml`` and
+``flowline.gpml``), which are in the ``pygplates/test/fixtures`` directory of the GPlates source code. The results
+shown in the comments of the examples were calculated with those files, so your own files will give other numbers.
+
 Each page of the Primer covers one area, and can be read on its own:
 
+* :ref:`pygplates_primer_features` explains what a feature is: its type, ID and properties, the two ways to
+  read and write a property, geological time, and why a feature stores its geometry at present day.
+  It also covers the feature collections, and file formats, that features are loaded from and saved to.
 * :ref:`pygplates_primer_rotations` explains how plates move relative to each other through a
   hierarchy of plate IDs, and derives the equivalent and relative, total and stage rotations
   that a :class:`pygplates.RotationModel` answers queries with.
@@ -20,6 +27,7 @@ Each page of the Primer covers one area, and can be read on its own:
 .. toctree::
    :maxdepth: 2
 
+   primer/pygplates_primer_features
    primer/pygplates_primer_rotations
    primer/pygplates_primer_topologies
    primer/pygplates_primer_deformation

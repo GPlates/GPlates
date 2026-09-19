@@ -276,7 +276,8 @@ String-like types that identify features, feature types, property names, scalar 
    pygplates.ScalarType
    pygplates.EnumerationType
 
-.. seealso:: The sample code :ref:`pygplates_load_and_save_feature_collections`, :ref:`pygplates_create_common_feature_types`,
+.. seealso:: :ref:`pygplates_primer_features` in the *Primer*, and the sample code
+   :ref:`pygplates_load_and_save_feature_collections`, :ref:`pygplates_create_common_feature_types`,
    :ref:`pygplates_query_common_feature_types` and :ref:`pygplates_create_topological_features`.
 
 Property values
@@ -345,7 +346,8 @@ The following subset of property value classes represent the *topological* secti
 The following subset of property value classes are time-dependent wrappers.
 These are what enable the above :class:`property values<pygplates.PropertyValue>` to vary over geological time.
 
-.. note:: There is currently limited support for *time-dependent* properties.
+.. note:: There is currently limited support for *time-dependent* properties
+   (see :ref:`pygplates_primer_time_dependent_properties` in the *Primer*).
 
 .. autosummary::
    :nosignatures:

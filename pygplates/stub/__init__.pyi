@@ -681,6 +681,8 @@ class Feature:
 
     A *Feature* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_features` in the *Primer* documentation.
+
     .. versionchanged:: 0.40
        Can index a property in feature *f* with ``f[i]``.
 
@@ -850,9 +852,7 @@ class Feature:
               left_plate=201,
               right_plate=701)
 
-        If *seed_geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry.
-
-        Create a flowline feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry):
+        If *seed_geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`):
         ::
 
           seed_geometry_at_50Ma = pygplates.MultiPointOnSphere([...])
@@ -864,32 +864,9 @@ class Feature:
               right_plate=701,
               reverse_reconstruct=(rotation_model, 50))
 
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
+        .. note:: This function also calls :meth:`set_reconstruction_method` to set up a half-stage rotation.
 
-          flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
-          flowline_feature.set_geometry(seed_geometry_at_50Ma)
-          flowline_feature.set_times([0, 10, 20, 30, 40])
-          flowline_feature.set_valid_time(50, 0)
-          flowline_feature.set_left_plate(201)
-          flowline_feature.set_right_plate(701)
-          flowline_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          pygplates.reverse_reconstruct(flowline_feature, rotation_model, 50)
-
-          # ...or...
-
-          flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
-          flowline_feature.set_times([0, 10, 20, 30, 40])
-          flowline_feature.set_valid_time(50, 0)
-          flowline_feature.set_left_plate(201)
-          flowline_feature.set_right_plate(701)
-          flowline_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          flowline_feature.set_geometry(
-              seed_geometry_at_50Ma,
-              reverse_reconstruct=(rotation_model, 50))
-
-        .. note:: In the above example we needed to call :meth:`set_reconstruction_method` to set up a half-stage rotation since that is what :meth:`create_flowline` calls internally.
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
         """
 
     @staticmethod
@@ -935,9 +912,7 @@ class Feature:
               relative_plate=201,
               reconstruction_plate_id=701)
 
-        If *seed_geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry.
-
-        Create a motion path feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry):
+        If *seed_geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`):
         ::
 
           seed_geometry_at_50Ma = pygplates.MultiPointOnSphere([...])
@@ -949,28 +924,7 @@ class Feature:
               reconstruction_plate_id=701,
               reverse_reconstruct=(rotation_model, 50))
 
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
-
-          motion_path_feature = pygplates.Feature(pygplates.FeatureType.gpml_motion_path)
-          motion_path_feature.set_geometry(seed_geometry_at_50Ma)
-          motion_path_feature.set_times([0, 10, 20, 30, 40])
-          motion_path_feature.set_valid_time(50, 0)
-          motion_path_feature.set_relative_plate(201)
-          motion_path_feature.set_reconstruction_plate_id(701)
-          pygplates.reverse_reconstruct(motion_path_feature, rotation_model, 50)
-
-          # ...or...
-
-          motion_path_feature = pygplates.Feature(pygplates.FeatureType.gpml_motion_path)
-          motion_path_feature.set_times([0, 10, 20, 30, 40])
-          motion_path_feature.set_valid_time(50, 0)
-          motion_path_feature.set_relative_plate(201)
-          motion_path_feature.set_reconstruction_plate_id(701)
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          motion_path_feature.set_geometry(
-              seed_geometry_at_50Ma,
-              reverse_reconstruct=(rotation_model, 50))
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
         """
 
     @staticmethod
@@ -1027,9 +981,7 @@ class Feature:
               valid_time=(600, pygplates.GeoTimeInstant.create_distant_future()),
               reconstruction_plate_id=802)
 
-        If *geometry* is not present-day geometry (see isochron example below) then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry.
-
-        Create an isochron feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry but instead the geometry of the mid-ocean ridge that the isochron came from at the isochron's time of appearance):
+        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`). For example, an isochron created from the geometry of its mid-ocean ridge at the isochron's time of appearance:
         ::
 
           time_of_appearance = 600
@@ -1043,39 +995,7 @@ class Feature:
               conjugate_plate_id=701,
               reverse_reconstruct=(rotation_model, time_of_appearance))
 
-          # ...or...
-
-          isochron_feature = pygplates.Feature.create_reconstructable_feature(
-              pygplates.FeatureType.gpml_isochron,
-              geometry_at_time_of_appearance,
-              name='SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON',
-              valid_time=(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future()),
-              reconstruction_plate_id=201,
-              conjugate_plate_id=701)
-          pygplates.reverse_reconstruct(isochron_feature, rotation_model, time_of_appearance)
-
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
-
-          isochron_feature = pygplates.Feature(pygplates.FeatureType.gpml_isochron)
-          isochron_feature.set_geometry(geometry_at_time_of_appearance)
-          isochron_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON')
-          isochron_feature.set_valid_time(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future())
-          isochron_feature.set_reconstruction_plate_id(201)
-          isochron_feature.set_conjugate_plate_id(701)
-          pygplates.reverse_reconstruct(isochron_feature, rotation_model, time_of_appearance)
-
-          # ...or...
-
-          isochron_feature = pygplates.Feature(pygplates.FeatureType.gpml_isochron)
-          isochron_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON')
-          isochron_feature.set_valid_time(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future())
-          isochron_feature.set_reconstruction_plate_id(201)
-          isochron_feature.set_conjugate_plate_id(701)
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          isochron_feature.set_geometry(
-              geometry_at_time_of_appearance,
-              reverse_reconstruct=(rotation_model, time_of_appearance))
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.29
            The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
@@ -1121,9 +1041,7 @@ class Feature:
 
         This function calls :meth:`set_geometry`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_reconstruction_plate_id`, :meth:`set_conjugate_plate_id`, :meth:`set_left_plate`, :meth:`set_right_plate` and :meth:`add`.
 
-        If *geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry. This is usually the case for features that are reconstructed using half-stage rotations (see *reconstruction_method*) since it is typically much easier to specify the geometry at the time of appearance (as opposed to present-day). The mid-ocean ridge example below demonstrates this.
-
-        Create a mid-ocean ridge feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry but instead the geometry of the mid-ocean ridge at its time of appearance):
+        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`). This is usually the case for features reconstructed using half-stage rotations (see *reconstruction_method*), such as a mid-ocean ridge, since it is much easier to specify the geometry at its time of appearance:
         ::
 
           time_of_appearance = 55.9
@@ -1139,32 +1057,9 @@ class Feature:
               reconstruction_method='HalfStageRotationVersion3',
               reverse_reconstruct=(rotation_model, time_of_appearance))
 
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
+        The :meth:`geometry import time<set_geometry_import_time>` is also set to the time that the geometry is reverse reconstructed from, which is the time that a mid-ocean ridge with a version 3 half-stage rotation starts spreading from.
 
-          mid_ocean_ridge_feature = pygplates.Feature(pygplates.FeatureType.gpml_mid_ocean_ridge)
-          mid_ocean_ridge_feature.set_geometry(geometry_at_time_of_appearance)
-          mid_ocean_ridge_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA')
-          mid_ocean_ridge_feature.set_valid_time(time_of_appearance, time_of_disappearance)
-          mid_ocean_ridge_feature.set_left_plate(201)
-          mid_ocean_ridge_feature.set_right_plate(701)
-          mid_ocean_ridge_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          pygplates.reverse_reconstruct(mid_ocean_ridge_feature, rotation_model, time_of_appearance)
-
-          # ...or...
-
-          mid_ocean_ridge_feature = pygplates.Feature(pygplates.FeatureType.gpml_mid_ocean_ridge)
-          mid_ocean_ridge_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA')
-          mid_ocean_ridge_feature.set_valid_time(time_of_appearance, time_of_disappearance)
-          mid_ocean_ridge_feature.set_left_plate(201)
-          mid_ocean_ridge_feature.set_right_plate(701)
-          mid_ocean_ridge_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          mid_ocean_ridge_feature.set_geometry(
-              geometry_at_time_of_appearance,
-              reverse_reconstruct=(rotation_model, time_of_appearance))
-
-        In the examples above the :meth:`geometry import time<set_geometry_import_time>` is internally set to `time_of_appearance` (either due to the `reverse_reconstruct` arguments or the :meth:`reverse_reconstruct` function). This is so the ridge geometry at the time of appearance is correctly reverse-reconstructed (which is especially important for mid-ocean ridges with version 3 half-stage rotations where the spreading start time is the geometry import time).
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.29
            The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
@@ -2607,7 +2502,7 @@ class Feature:
               unclassified_geometries,
               pygplates.PropertyName.gpml_unclassified_geometry)
 
-        If *geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry. This is usually the case for features that are reconstructed using half-stage rotations since it is typically much easier to specify the geometry at the geological time at which the feature is digitised (as opposed to present-day) as the following example demonstrates:
+        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`), and only *after* the properties that determine how this feature is reconstructed (such as its reconstruction plate ID) have been set. For example, a mid-ocean ridge digitised at a past geological time:
         ::
 
           time_of_digitisation = 50
@@ -2624,7 +2519,9 @@ class Feature:
           mid_ocean_ridge_feature.set_geometry(ridge_geometry_at_digitisation_time)
           pygplates.reverse_reconstruct(mid_ocean_ridge_feature, rotation_model, time_of_digitisation)
 
-        In the examples above the :meth:`geometry import time<set_geometry_import_time>` is internally set to `time_of_digitisation` (either due to the `reverse_reconstruct` argument or the :meth:`reverse_reconstruct` function). This is so the ridge geometry at digitisation time is correctly reverse-reconstructed (which is especially important for mid-ocean ridges with version 3 half-stage rotations where the spreading start time is the geometry import time).
+        In both examples the :meth:`geometry import time<set_geometry_import_time>` is also set to *time_of_digitisation*.
+
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. note:: *geometry* can also be a coverage or sequence of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or a sequence of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry.
 
@@ -3089,25 +2986,9 @@ class FeatureCollection:
       coastline_feature_collection = pygplates.FeatureCollection(coastline_features)
       coastline_feature_collection.write('coastlines.gpml')
 
-    The following *feature collection* file formats are currently supported:
+    The format of a file is determined by its filename extension. GPML (``.gpml``, or compressed as ``.gpmlz`` or ``.gpml.gz``) is the only format that stores every feature type and property. The other formats are PLATES4 line (``.dat``, ``.pla``) and rotation (``.rot``), GPlates rotation (``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage (``.gpkg``), OGR GMT (``.gmt``), GMT xy (``.xy``, write only) and GMAP Virtual Geomagnetic Poles (``.vgp``, read only).
 
-    =============================== ======================= ============== =================
-    File Format                     Filename Extension      Supports Read  Supports Write
-    =============================== ======================= ============== =================
-    GPlates Markup Language         '.gpml'                 Yes            Yes
-    Compressed GPML                 '.gpmlz' or '.gpml.gz'  Yes            Yes
-    PLATES4 line                    '.dat' or '.pla'        Yes            Yes
-    PLATES4 rotation                '.rot'                  Yes            Yes
-    GPlates rotation                '.grot'                 Yes            Yes
-    ESRI Shapefile                  '.shp'                  Yes            Yes
-    GeoJSON                         '.geojson' or '.json'   Yes            Yes
-    GeoPackage                      '.gpkg'                 Yes            Yes
-    OGR GMT                         '.gmt'                  Yes            Yes
-    GMT xy                          '.xy'                   No             Yes
-    GMAP Virtual Geomagnetic Poles  '.vgp'                  Yes            No
-    =============================== ======================= ============== =================
-
-    In the future, support will be added to enable users to implement and register readers/writers for other file formats (or their own non-standard file formats).
+    .. seealso:: :ref:`pygplates_primer_file_formats` in the *Primer* documentation, for what each format stores.
 
     The following operations for accessing the features are supported:
 
@@ -4364,12 +4245,12 @@ class GeoTimeInstant:
     Comparisons can also be made between a GeoTimeInstant and a ``float`` (or ``int``, etc).
     ::
 
-      print 'Time instant is distant past: %s' % pygplates.GeoTimeInstant(float_time).is_distant_past()
+      print('Time instant is distant past:', pygplates.GeoTimeInstant(float_time).is_distant_past())
       time10Ma = pygplates.GeoTimeInstant(10)
       time20Ma = pygplates.GeoTimeInstant(20)
       # assert(time20Ma > time10Ma)
       # assert(20 > time10Ma)
-      # assert(20 > time10Ma.get_value()
+      # assert(20 > time10Ma.get_value())
       # assert(time20Ma > 10)
       # assert(time20Ma.get_value() > 10)
       # assert(time20Ma.get_value() > time10Ma.get_value())
@@ -4380,6 +4261,8 @@ class GeoTimeInstant:
       # assert(20 < pygplates.GeoTimeInstant.create_distant_past())
 
     A *GeoTimeInstant* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_geological_time` in the *Primer* documentation.
 
     .. versionchanged:: 0.42
        Added pickle support.
@@ -5376,6 +5259,8 @@ class GpmlConstantValue(PropertyValue):
     If a property is created without a time-dependent wrapper where one is expected, or vice versa, then you can still save it to a GPML file and a subsequent read of that file will attempt to correct the property when it is created during the reading phase (by the GPML file format reader). This usually works for the simpler :class:`GpmlConstantValue` time-dependent wrapper but does not always work for the more advanced :class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation` time-dependent wrapper types.
 
     A *GpmlConstantValue* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation.
 
     .. versionchanged:: 0.42
        Added pickle support.
@@ -12385,7 +12270,7 @@ class PropertyValue:
     * :class:`GpmlIrregularSampling`
     * :class:`GpmlPiecewiseAggregation`
 
-    You can use :meth:`get_value` to extract a value at a specific time from a time-dependent wrapper.
+    You can use :meth:`get_value` to extract a value at a specific time from a time-dependent wrapper (see :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation).
 
     A property value can be deep copied using :meth:`clone`.
     """
@@ -12497,7 +12382,9 @@ class PropertyValue:
 
           gpml_finite_rotation_20Ma = total_reconstruction_pole.get_value(20)
           if gpml_finite_rotation_20Ma:
-            print 'Interpolated finite rotation at 20Ma: %s' % gpml_finite_rotation_20Ma.get_finite_rotation()
+            print('Interpolated finite rotation at 20Ma:', gpml_finite_rotation_20Ma.get_finite_rotation())
+
+        .. seealso:: :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation.
         """
 
 class PropertyValueVisitor:
@@ -18999,10 +18886,12 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
 
       pygplates.reverse_reconstruct([feature1, feature2], rotation_model, 10)
 
-    Reconstructing a single feature from 10Ma:
+    Reverse reconstructing a single feature from 10Ma:
     ::
 
-      pygplates.reconstruct(feature, rotation_model, 10)
+      pygplates.reverse_reconstruct(feature, rotation_model, 10)
+
+    .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
     .. versionchanged:: 0.29
        The :meth:`geometry import time<Feature.set_geometry_import_time>` is set to *reconstruction_time*.
