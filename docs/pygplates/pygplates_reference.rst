@@ -418,7 +418,8 @@ The following class wraps geometries to the dateline (so they can be drawn in a 
 
    pygplates.DateLineWrapper
 
-.. seealso:: The sample code :ref:`pygplates_find_nearest_feature_to_a_point`, :ref:`pygplates_find_features_overlapping_a_polygon`,
+.. seealso:: :ref:`pygplates_primer_geometries` in the *Primer*, and the sample code
+   :ref:`pygplates_find_nearest_feature_to_a_point`, :ref:`pygplates_find_features_overlapping_a_polygon`,
    :ref:`pygplates_find_overriding_plate_of_closest_subducting_line`, :ref:`pygplates_create_conjugate_isochrons_from_ridge` and
    :ref:`pygplates_split_isochron_into_ridges_and_transforms`.
 
@@ -433,6 +434,8 @@ A vector class, and conversions between global cartesian and local magnitude/azi
 
    pygplates.Vector3D
    pygplates.LocalCartesian
+
+.. seealso:: :ref:`pygplates_primer_vectors` in the *Primer*.
 
 Utility
 -------

@@ -464,7 +464,9 @@ export_local_cartesian()
 					"with Down axis, :math:`-\\frac{\\pi}{2}` if aligned with up direction and :math:`0` if vector in tangent plane).\n"
 					"\n"
 					"Local cartesians are equality (``==``, ``!=``) comparable (but not hashable - "
-					"cannot be used as a key in a ``dict``).\n",
+					"cannot be used as a key in a ``dict``).\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_local_cartesian` in the *Primer* documentation.\n",
 					bp::init<
 						// There are from-python converters from LatLonPoint and sequence(latitude,longitude) and
 						// sequence(x,y,z) to PointOnSphere so they will also get matched by this...

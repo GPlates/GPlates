@@ -123,6 +123,8 @@ class DateLineWrapper:
     The motivation for this class is to remove horizontal lines when polylines and polygons are displayed in 2D map projections. The horizontal lines occur when the longitude of two adjacent points change from approximately ``-180`` degrees to ``180`` degrees (or vice versa) causing the line segment between the adjacent points to take the long path right across the map display instead of the short path.
 
     Date line wrapping avoids this by splitting a polyline/polygon into multiple polylines/polygons at the dateline.
+
+    .. seealso:: :ref:`pygplates_primer_date_line_wrapping` in the *Primer* documentation.
     """
 
     class LatLonMultiPoint:
@@ -4207,7 +4209,7 @@ class FlattenLongitudeOverlaps(int):
       FlattenLongitudeOverlaps.use_to   Copy the *to_polyline* points over the overlapping *from_polyline* points.
       ================================= ==============
 
-      .. seealso:: :meth:`PolylineOnSphere.rotation_interpolate` for a diagram of longitude flattening.
+      .. seealso:: :meth:`PolylineOnSphere.rotation_interpolate`, and :ref:`pygplates_primer_rotation_interpolation` in the *Primer* documentation for a diagram of longitude flattening.
     """
     no: ClassVar[FlattenLongitudeOverlaps]
     use_from: ClassVar[FlattenLongitudeOverlaps]
@@ -4375,6 +4377,8 @@ class GeometryOnSphere:
     * :class:`MultiPointOnSphere`
     * :class:`PolylineOnSphere`
     * :class:`PolygonOnSphere`
+
+    .. seealso:: :ref:`pygplates_primer_geometries` in the *Primer* documentation.
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -4481,6 +4485,8 @@ class GeometryOnSphere:
                   return_closest_positions=True,
                   return_closest_indices=True,
                   geometry2_is_solid=True)
+
+        .. seealso:: :ref:`pygplates_primer_distances` in the *Primer* documentation.
 
         .. versionchanged:: 0.41
          distance threshold is clamped to the range [0, PI] to avoid an exception.
@@ -8057,6 +8063,8 @@ class LocalCartesian:
     * *inclination* is the angle (in radians) in the downward direction (eg, :math:`\frac{\pi}{2}` if vector aligned with Down axis, :math:`-\frac{\pi}{2}` if aligned with up direction and :math:`0` if vector in tangent plane).
 
     Local cartesians are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
+
+    .. seealso:: :ref:`pygplates_primer_local_cartesian` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -10607,6 +10615,8 @@ class PolygonOnSphere(GeometryOnSphere):
 
     A *PolygonOnSphere* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_polygons` in the *Primer* documentation.
+
     .. versionchanged:: 0.36
        :meth:`get_points<GeometryOnSphere.get_points>` and :meth:`get_segments` now include points and segments from interior rings (as do the operations listed in the table above).
 
@@ -11015,9 +11025,9 @@ class PolygonOnSphere(GeometryOnSphere):
         ::
 
           if polygon.get_orientation() == pygplates.PolygonOnSphere.Orientation.clockwise:
-            print 'Orientation is clockwise'
+            print('Orientation is clockwise')
           else:
-            print 'Orientation is counter-clockwise'
+            print('Orientation is counter-clockwise')
 
         .. note:: The orientation is determined by the sign of the :meth:`signed area<get_signed_area>` (with an optimization to make it more efficient in most cases).
         """
@@ -11146,6 +11156,8 @@ class PolygonOnSphere(GeometryOnSphere):
                   continental_polygon.partition(current_oceanic_polyline, partitioned_geometries_outside=oceanic_polylines)
 
           # The final result is in 'oceanic_polylines'.
+
+        .. seealso:: :ref:`pygplates_primer_polygon_partitioning` in the *Primer* documentation.
         """
 
     def to_tessellated(self, tessellate_radians: float) -> PolygonOnSphere:
@@ -11551,7 +11563,7 @@ class PolylineOnSphere(GeometryOnSphere):
 
     @staticmethod
     def rotation_interpolate(from_polyline: GeometryOnSphere, to_polyline: GeometryOnSphere, rotation_pole: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], interpolate: float | list[float], minimum_latitude_overlap_radians: float = 0, maximum_latitude_non_overlap_radians: float = 0, maximum_distance_threshold_radians: float = ..., flatten_longitude_overlaps: FlattenLongitudeOverlaps = FlattenLongitudeOverlaps.no, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere | None]:
-        r"""Interpolates between two polylines about a rotation pole.
+        """Interpolates between two polylines about a rotation pole.
 
         :param from_polyline: the polyline to interpolate *from*
         :type from_polyline: GeometryOnSphere
@@ -11575,115 +11587,21 @@ class PolylineOnSphere(GeometryOnSphere):
         :rtype: list of PolylineOnSphere or None
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
 
-        If *interpolate* is a single number then it is the distance interval spacing, in radians, between *from_polyline* and *to_polyline* at which to generate interpolated polylines. Also modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines.
+        If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
 
-        If *interpolate* is a sequence of numbers (eg, list or tuple) then it is the sequence of interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning *from_polyline* and 1 meaning *to_polyline* and values between meaning interpolated polylines).
-
-        The points in the returned polylines are ordered from closest (latitude) to *rotation_pole* to furthest (which may be different than the order in the original polylines). The modified versions of polylines *from_polyline* and *to_polyline*, and hence all interpolated polylines, have monotonically decreasing latitudes (in North pole reference frame of *rotation_pole*) starting with the northmost polyline end-point and (monotonically) decreasing southward such that subsequent points have latitudes lower than, or equal to, all previous points as shown in the following diagram:
-        ::
-
-           /|
-          / |
-         /  |                       ___
-            |                          |
-            | /|                       |
-            |/ |                       |__
-               |                          |
-               |           ===>           |
-               | /|                       |
-               |/ |                       |__
-                  |                          |
-                   \                          \
-                    \                          \
-                     |                          |
-                     | /                        |
-                     |/                         |__
-
-        The modified versions of polylines *from_polyline* and *to_polyline* are also clipped to have a common overlapping latitude range (with a certain amount of non-overlapping allowed if *max_latitude_non_overlap_radians* is non-zero).
-
-        *minimum_latitude_overlap_radians* specifies the amount that *from_polyline* and *to_polyline* must overlap in latitude (North pole reference frame of *rotation_pole*), otherwise ``None`` is returned. Note that this also means if the range of latitudes of either polyline is smaller than the minimum overlap then ``None`` is returned. The following diagram shows the original latitude overlapping polylines on the left and the resultant interpolated polylines on the right clipped to the latitude overlapping range (in *rotation_pole* reference frame):
-        ::
-
-          |_
-            |
-            |         |                         |    |    |
-            |_        |_          ===>          |_   |_   |_
-              |         |                         |    |    |
-              |         |                         |    |    |
-                        |_
-                          |
-
-        However problems can arise if *rotation_pole* is placed such that one, or both, the original polylines (*from_polyline* and *to_polyline*) strongly overlaps itself (in *rotation_pole* reference frame) causing the monotonically-decreasing-latitude requirement to severely distort its geometry. The following diagram shows the original polylines in the top of the diagram and the resultant interpolated polylines in the bottom of the diagram:
-        ::
-
-                                       \
-                                        \
-                   ______                \
-              ____|      |____            \
-           __|                |__          \
-          /                      \          \
-                                  \          \
-                                   |          |
-                                   |          |
-                                   |          |
-
-                       ||
-                       ||
-                       \/
-
-          ______________________________
-                                  \     \    \
-                                   |     |    |
-                                   |     |    |
-                                   |     |    |
-
-        If *maximum_latitude_non_overlap_radians* is non-zero then an extra range of non-overlapping latitudes at the North and South (in *rotation_pole* reference frame) of *from_polyline* and *to_polyline* is allowed. The following diagram shows the original latitude overlapping polylines on the left and the resultant interpolated polylines on the right with a limited amount of non-overlapping interpolation from the North end of one polyline and from the South end of the other (in *rotation_pole* reference frame):
-        ::
-
-            |
-            |
-            |                                   |
-            |                                   |    |
-            |         |                         |    |    |
-            |_        |_          ===>          |_   |_   |_
-              |         |                         |    |    |
-              |         |                         |    |    |
-                        |                              |    |
-                        |                                   |
-                        |
-                        |
-
-        If *flatten_longitude_overlaps* is *FlattenLongitudeOverlaps.use_from* or *FlattenLongitudeOverlaps.use_to* then this function ensures the longitudes of each point pair of *from_polyline* and *to_polyline* (in North pole reference frame of *rotation_pole*) at the same latitude don't overlap. For those point pairs where overlap occurs, the points in *from_polyline* are copied to the corresponding (same latitude) points in *to_polyline* if *FlattenLongitudeOverlaps.use_from* is used (and vice versa if *FlattenLongitudeOverlaps.use_to* is used). This essentially removes or flattens overlaps in longitude. The following diagram shows the original longitude overlapping polylines on the left and the resultant interpolated polylines on the right (in *rotation_pole* reference frame) after longitude flattening with *FlattenLongitudeOverlaps.use_from*:
-        ::
-
-           from     to
-             \     /                             \  |  /
-              \   /                               \ | /
-               \ /                                 \|/
-                .                                   .
-               / \                                   \
-              /   \                                   \
-             /     \                                   \
-            |       |                                   |
-            |       |           ===>                    |
-            |       |                                   |
-             \     /                                   /
-              \   /                                   /
-               \ /                                   /
-                .                                   .
-               / \                                 /|\
-              /   \                               / | \
-             /     \                             /  |  \
-            /       \                           /   |   \
+        The points in the returned polylines are ordered from closest (latitude) to *rotation_pole* to furthest (which may be different than the order in the original polylines). And the returned polylines are clipped to the range of latitudes that *from_polyline* and *to_polyline* have in common (in North pole reference frame of *rotation_pole*), extended by up to *maximum_latitude_non_overlap_radians* at each end.
 
         Returns ``None`` if:
 
-        * the polylines do not overlap by at least *minimum_latitude_overlap_radians* radians (where North pole is *rotation_axis*), or
-        * any corresponding pair of points (same latitude) of the polylines are separated by a distance of more than *max_distance_threshold_radians* (if specified).
+        * the polylines do not overlap in latitude by at least *minimum_latitude_overlap_radians* (which is also the case if the range of latitudes of either polyline is smaller than that), or
+        * any corresponding pair of points (same latitude) of the polylines are separated by a distance of more than *maximum_distance_threshold_radians* (if specified), or
+        * either polyline is not a :class:`PolylineOnSphere` and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*.
 
         .. note:: All returned polylines have the same number of points.
 
         .. note:: Corresponding points in returned polylines (points at same indices) have the same latitude (in North pole reference frame of *rotation_pole*) except those points in the non-overlapping latitude ranges (if *maximum_latitude_non_overlap_radians* is specified).
+
+        .. seealso:: :ref:`pygplates_primer_rotation_interpolation` in the *Primer* documentation, for how the polylines are interpolated and what each optional argument is for.
 
         To interpolate polylines with a spacing of 2 minutes (with a minimum required latitude overlap of 1 degree and with an allowed latitude non-overlap of up to 3 degrees and with no distance threshold and with no longitude overlaps flattened):
         ::
@@ -11695,7 +11613,7 @@ class PolylineOnSphere(GeometryOnSphere):
         ::
 
           interpolated_polylines = pygplates.PolylineOnSphere.rotation_interpolate(
-              from_polyline, to_polyline, rotation_pole, range(0, 1.01, 0.1), math.radians(1), math.radians(3))
+              from_polyline, to_polyline, rotation_pole, [0.1 * i for i in range(11)], math.radians(1), math.radians(3))
 
         An easy way to test whether two polylines can possibly be interpolated without actually interpolating anything is to specify an empty list of interpolate ratios:
         ::

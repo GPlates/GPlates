@@ -351,7 +351,9 @@ export_date_line_wrapper()
 					"to take the long path right across the map display instead of the short path.\n"
 					"\n"
 					"Date line wrapping avoids this by splitting a polyline/polygon into multiple "
-					"polylines/polygons at the dateline.\n",
+					"polylines/polygons at the dateline.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_date_line_wrapping` in the *Primer* documentation.\n",
 					// We need this (even though "__init__" is defined) since
 					// there is no publicly-accessible default constructor...
 					bp::no_init)
