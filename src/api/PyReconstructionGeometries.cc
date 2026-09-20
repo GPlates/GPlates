@@ -1421,7 +1421,10 @@ export_resolved_topological_line()
 					"The geometry of a topological *line* feature resolved to a geological time.\n"
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used "
-					"to generate *ResolvedTopologicalLine* instances.\n",
+					"to generate *ResolvedTopologicalLine* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_resolved_topologies` and "
+					":ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -1964,7 +1967,9 @@ export_resolved_topological_boundary()
 					"The geometry of a topological *boundary* feature resolved to a geological time.\n"
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used "
-					"to generate *ResolvedTopologicalBoundary* instances.\n",
+					"to generate *ResolvedTopologicalBoundary* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -2684,7 +2689,10 @@ export_resolved_topological_network()
 					"The geometry of a topological *network* feature resolved to a geological time.\n"
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used "
-					"to generate *ResolvedTopologicalNetwork* instances.\n",
+					"to generate *ResolvedTopologicalNetwork* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_resolved_topologies` and "
+					":ref:`pygplates_primer_deformation` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -3393,7 +3401,9 @@ export_resolved_topological_geometry_sub_segment()
 					"\n"
 					".. note:: | Each *ResolvedTopologicalSubSegment* instance belongs to a *single* resolved topology.\n"
 					"          | In contrast, a :class:`ResolvedTopologicalSharedSubSegment` instance can be shared "
-					"by one or more resolved topologies.\n",
+					"by one or more resolved topologies.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_boundary_sub_segments` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("get_resolved_feature",
@@ -3603,6 +3613,8 @@ export_resolved_topological_geometry_sub_segment()
 				"contributing to the final boundary topology depends on both reverse flags (of the child sub-segment and this sub-segment). "
 				"For example, if the child sub-segment was reversed in this sub-segment, and this sub-segment was reversed in the final "
 				"boundary, then the child sub-segment was not reversed in the final boundary.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.22\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
@@ -3934,7 +3946,9 @@ export_resolved_topological_shared_sub_segment()
 					".. note:: | Each *ResolvedTopologicalSharedSubSegment* instance can be shared "
 					"by one or more resolved topologies.\n"
 					"          | In contrast, a :class:`ResolvedTopologicalSubSegment` instance "
-					"belongs to a *single* resolved topology.\n",
+					"belongs to a *single* resolved topology.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("get_resolved_feature",
@@ -4191,6 +4205,8 @@ export_resolved_topological_shared_sub_segment()
 				"(of the child sub-segment and this shared sub-segment). For example, if the child sub-segment was reversed in this shared sub-segment, "
 				"and this shared sub-segment was reversed in a final boundary, then the child sub-segment was not reversed in that final boundary.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.22\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
 		.def(GPlatesApi::ObjectIdentityHashDefVisitor())
@@ -4341,7 +4357,9 @@ export_resolved_topological_section()
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to "
 					"generate resolved topology *boundaries* (:class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`) "
-					"and *ResolvedTopologicalSection* instances.\n",
+					"and *ResolvedTopologicalSection* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("get_topological_section_feature",

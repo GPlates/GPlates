@@ -32,9 +32,11 @@ Each page of the Primer covers one area, and can be read on its own:
   is calculated from a stage rotation, which method to use for features, for arbitrary points (with static polygons
   or topologies) and along plate boundaries, the time interval and units, reading a velocity as North and East, and
   velocities relative to the anchor plate or to another plate.
-* :ref:`pygplates_primer_topologies` covers topological plate boundaries and networks: resolving
-  them through time, calculating plate boundary statistics along them, and reconstructing
-  geometries through them (including velocities, strains and scalar values along the way).
+* :ref:`pygplates_primer_topologies` covers topological plate boundaries and networks: what a topological feature
+  is, resolving topologies through time, the resolved plates, networks and lines and their sub-segments, the boundaries
+  that they share (and the gaps and overlaps between them), plate boundary statistics with the left and right plate
+  convention, and reconstructing geometries through topologies (including velocities, strains and scalar values along
+  the way).
 * :ref:`pygplates_primer_deformation` explains how a topological network models deformation, from
   its boundary, rigid blocks and triangulation to the exponential stretching profile of rifts.
 * :ref:`pygplates_primer_strain` covers how fast, and how much, the crust inside a deforming network is stretched,

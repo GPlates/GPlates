@@ -190,7 +190,9 @@ The following class contains the triangulation of the deforming region of a reso
 
    pygplates.NetworkTriangulation
 
-.. seealso:: :ref:`pygplates_primer_topologies` and :ref:`pygplates_primer_deformation` in the *Primer*, and the sample code
+.. seealso:: :ref:`pygplates_primer_topologies` (including :ref:`pygplates_primer_resolved_topologies`,
+   :ref:`pygplates_primer_shared_sub_segments` and :ref:`pygplates_primer_plate_boundary_statistics`) and
+   :ref:`pygplates_primer_deformation` in the *Primer*, and the sample code
    :ref:`pygplates_find_total_ridge_and_subduction_zone_lengths`, :ref:`pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies`,
    :ref:`pygplates_detect_topology_gaps_and_overlaps`, :ref:`pygplates_reconstruct_strain_and_strain_rate` and
    :ref:`pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence`.

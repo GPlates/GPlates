@@ -2022,7 +2022,9 @@ export_topological_snapshot()
 			"  ResolveTopologyType.line     Topological lines, which resolve to :class:`ResolvedTopologicalLine` objects.\n"
 			"  ResolveTopologyType.boundary Topological closed plate boundaries, which resolve to :class:`ResolvedTopologicalBoundary` objects.\n"
 			"  ResolveTopologyType.network  Topological deforming networks, which resolve to :class:`ResolvedTopologicalNetwork` objects.\n"
-			"  ============================ ==============\n")
+			"  ============================ ==============\n"
+			"\n"
+			"  .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.\n")
 			.value("line", GPlatesApi::ResolveTopologyType::LINE)
 			.value("boundary", GPlatesApi::ResolveTopologyType::BOUNDARY)
 			.value("network", GPlatesApi::ResolveTopologyType::NETWORK);
@@ -2035,7 +2037,8 @@ export_topological_snapshot()
 					"PlateBoundaryStatistic",
 					"Statistics at a point *on* a plate boundary.\n"
 					"\n"
-					"  .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.\n"
+					"  .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation "
+					"(including :ref:`pygplates_primer_plate_boundary_left_right` and :ref:`pygplates_primer_plate_boundary_obliquity`).\n"
 					"\n"
 					"  **Obliquity.** Every *obliquity* attribute is the angle (in radians) of a velocity vector relative to the "
 					":attr:`boundary normal <boundary_normal>`, which points towards the *left* plate (the plate on the left when "
@@ -2523,7 +2526,7 @@ export_topological_snapshot()
 				"\n"
 				"    convergence_velocity_signed_magnitude = plate_boundary_stat.convergence_velocity_magnitude\n"
 				"    if (not math.isnan(convergence_velocity_signed_magnitude) and\n"
-				"        abs(plate_boundary_stat.convergence_obliquity) > math.pi/2):\n"
+				"        abs(plate_boundary_stat.convergence_velocity_obliquity) > math.pi/2):\n"
 				"        convergence_velocity_signed_magnitude = -convergence_velocity_signed_magnitude\n"
 				"\n"
 				"  .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.\n"
@@ -2650,7 +2653,7 @@ export_topological_snapshot()
 				"  To see if the :attr:`boundary point <boundary_point>` is on a rubber band:\n"
 				"  ::\n"
 				"\n"
-				"    is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 ||\n"
+				"    is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or\n"
 				"                         plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)\n"
 				"\n"
 				"  .. seealso:: :attr:`distance_from_start_of_topological_section`\n")
@@ -2699,7 +2702,7 @@ export_topological_snapshot()
 				"  To see if the :attr:`boundary point <boundary_point>` is on a rubber band:\n"
 				"  ::\n"
 				"\n"
-				"    is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 ||\n"
+				"    is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or\n"
 				"                         plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)\n"
 				"\n"
 				"  .. seealso:: :attr:`distance_to_end_of_topological_section`\n")
@@ -2840,7 +2843,9 @@ export_topological_snapshot()
 				"``pygplates.ResolveTopologyType.network``\n"
 				"\n"
 				"  .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their "
-				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.\n")
+				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.\n")
 		.def("export_resolved_topologies",
 				&GPlatesApi::topological_snapshot_export_resolved_topologies,
 				(bp::arg("export_filename"),
@@ -2886,6 +2891,8 @@ export_topological_snapshot()
 				"respective topological features (see :meth:`constructor<__init__>`) and the order across "
 				"topological feature collections (if any) is also retained.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionchanged:: 0.44\n"
 				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
 				"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n")
@@ -2912,7 +2919,9 @@ export_topological_snapshot()
 				"is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``\n"
 				"\n"
 				"  .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topological sections are sorted in the order of their "
-				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.\n")
+				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n")
 		.def("export_resolved_topological_sections",
 				&GPlatesApi::topological_snapshot_export_resolved_topological_sections,
 				(bp::arg("export_filename"),
@@ -2962,6 +2971,8 @@ export_topological_snapshot()
 				"  .. note:: Resolved topological sections are exported in the same order as that of their "
 				"respective topological features (see :meth:`constructor<__init__>`) and the order across "
 				"topological feature collections (if any) is also retained.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionchanged:: 0.33\n"
 				"     Added *export_topological_line_sub_segments* argument.\n"

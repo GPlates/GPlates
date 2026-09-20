@@ -1243,7 +1243,7 @@ class Feature:
 
         .. note:: Unlike the subduction zone we set a plate ID on the topological boundary because it represents a rigid plate and the plate ID can be used when assigning plate IDs to other feature geometries.
 
-        .. seealso:: :meth:`create_reconstructable_feature`
+        .. seealso:: :meth:`create_reconstructable_feature`, and :ref:`pygplates_primer_topological_features` in the *Primer* documentation.
 
         .. versionadded:: 0.24
         """
@@ -9479,7 +9479,7 @@ class PickleBytes:
 class PlateBoundaryStatistic:
     r"""Statistics at a point *on* a plate boundary.
 
-      .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.
+      .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation (including :ref:`pygplates_primer_plate_boundary_left_right` and :ref:`pygplates_primer_plate_boundary_obliquity`).
 
       **Obliquity.** Every *obliquity* attribute is the angle (in radians) of a velocity vector relative to the :attr:`boundary normal <boundary_normal>`, which points towards the *left* plate (the plate on the left when following the vertices of the :attr:`shared sub-segment <shared_sub_segment>` that the boundary point is on). It is in the range :math:`[-\pi, \pi]`, with positive values representing clockwise angles (and negative values counter-clockwise). So :math:`\lvert obliquity \rvert < \frac{\pi}{2}` means the vector points towards the left plate and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` means it points towards the right plate.
 
@@ -9765,7 +9765,7 @@ class PlateBoundaryStatistic:
 
           convergence_velocity_signed_magnitude = plate_boundary_stat.convergence_velocity_magnitude
           if (not math.isnan(convergence_velocity_signed_magnitude) and
-              abs(plate_boundary_stat.convergence_obliquity) > math.pi/2):
+              abs(plate_boundary_stat.convergence_velocity_obliquity) > math.pi/2):
               convergence_velocity_signed_magnitude = -convergence_velocity_signed_magnitude
 
         .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
@@ -10145,7 +10145,7 @@ class PlateBoundaryStatistic:
         To see if the :attr:`boundary point <boundary_point>` is on a rubber band:
         ::
 
-          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 ||
+          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or
                                plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)
 
         .. seealso:: :attr:`distance_from_start_of_topological_section`
@@ -10162,7 +10162,7 @@ class PlateBoundaryStatistic:
         To see if the :attr:`boundary point <boundary_point>` is on a rubber band:
         ::
 
-          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 ||
+          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or
                                plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)
 
         .. seealso:: :attr:`distance_to_end_of_topological_section`
@@ -14118,6 +14118,8 @@ class ResolveTopologyType(int):
       ResolveTopologyType.boundary Topological closed plate boundaries, which resolve to :class:`ResolvedTopologicalBoundary` objects.
       ResolveTopologyType.network  Topological deforming networks, which resolve to :class:`ResolvedTopologicalNetwork` objects.
       ============================ ==============
+
+      .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
     """
     line: ClassVar[ResolveTopologyType]
     boundary: ClassVar[ResolveTopologyType]
@@ -14129,6 +14131,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
     """The geometry of a topological *boundary* feature resolved to a geological time.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate *ResolvedTopologicalBoundary* instances.
+
+    .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -14457,6 +14461,8 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
     """The geometry of a topological *line* feature resolved to a geological time.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate *ResolvedTopologicalLine* instances.
+
+    .. seealso:: :ref:`pygplates_primer_resolved_topologies` and :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -14638,6 +14644,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
     """The geometry of a topological *network* feature resolved to a geological time.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate *ResolvedTopologicalNetwork* instances.
+
+    .. seealso:: :ref:`pygplates_primer_resolved_topologies` and :ref:`pygplates_primer_deformation` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15061,6 +15069,8 @@ class ResolvedTopologicalSection:
               | :class:`ResolvedTopologicalLine` is excluded since it does not have a *boundary*.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate resolved topology *boundaries* (:class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`) and *ResolvedTopologicalSection* instances.
+
+    .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15153,6 +15163,8 @@ class ResolvedTopologicalSharedSubSegment:
 
     .. note:: | Each *ResolvedTopologicalSharedSubSegment* instance can be shared by one or more resolved topologies.
               | In contrast, a :class:`ResolvedTopologicalSubSegment` instance belongs to a *single* resolved topology.
+
+    .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15241,7 +15253,8 @@ class ResolvedTopologicalSharedSubSegment:
                         overriding_plate_id = overriding_plate.get_feature().get_reconstruction_plate_id()
                         subducting_plate_id = subducting_plate.get_feature().get_reconstruction_plate_id()
 
-        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_subducting_plate`
+        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_subducting_plate`, and
+           :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
 
         .. versionadded:: 0.23
 
@@ -15307,7 +15320,8 @@ class ResolvedTopologicalSharedSubSegment:
                         overriding_plate, subduction_polarity = overriding_plate_and_polarity
                         overriding_plate_id = overriding_plate.get_feature().get_reconstruction_plate_id()
 
-        .. seealso:: :meth:`get_subducting_plate` and :meth:`get_overriding_and_subducting_plates`
+        .. seealso:: :meth:`get_subducting_plate` and :meth:`get_overriding_and_subducting_plates`, and
+           :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -15481,6 +15495,8 @@ class ResolvedTopologicalSharedSubSegment:
 
         .. note:: Each child sub-segment has its own :meth:`reverse flag<ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology>` indicating whether it was reversed when contributing to this shared sub-segment. And this shared sub-segment also has a :meth:`reverse flag<get_sharing_resolved_topology_geometry_reversal_flags>`, for each final boundary topology that shares it, which determines whether this shared sub-segment was reversed when contributing to each final boundary topology. So whether a child sub-segment was effectively reversed when contributing to a final boundary topology depends on both reverse flags (of the child sub-segment and this shared sub-segment). For example, if the child sub-segment was reversed in this shared sub-segment, and this shared sub-segment was reversed in a final boundary, then the child sub-segment was not reversed in that final boundary.
 
+        .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
+
         .. versionadded:: 0.22
         """
 
@@ -15539,7 +15555,8 @@ class ResolvedTopologicalSharedSubSegment:
                         subducting_plate, subduction_polarity = subducting_plate_and_polarity
                         subducting_plate_id = subducting_plate.get_feature().get_reconstruction_plate_id()
 
-        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_overriding_and_subducting_plates`
+        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_overriding_and_subducting_plates`, and
+           :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
 
         .. versionadded:: 0.30
 
@@ -15590,6 +15607,8 @@ class ResolvedTopologicalSubSegment:
 
     .. note:: | Each *ResolvedTopologicalSubSegment* instance belongs to a *single* resolved topology.
               | In contrast, a :class:`ResolvedTopologicalSharedSubSegment` instance can be shared by one or more resolved topologies.
+
+    .. seealso:: :ref:`pygplates_primer_boundary_sub_segments` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15735,6 +15754,8 @@ class ResolvedTopologicalSubSegment:
               sub_segment_plate_id = sub_segment.get_feature().get_reconstruction_plate_id()
 
         .. note:: Each child sub-segment has its own :meth:`reverse flag<was_geometry_reversed_in_topology>` indicating whether it was reversed when contributing to this sub-segment. And this sub-segment also has a :meth:`reverse flag<was_geometry_reversed_in_topology>` which determines whether it was reversed when contributing to the final boundary topology. So whether a child sub-segment was effectively reversed when contributing to the final boundary topology depends on both reverse flags (of the child sub-segment and this sub-segment). For example, if the child sub-segment was reversed in this sub-segment, and this sub-segment was reversed in the final boundary, then the child sub-segment was not reversed in the final boundary.
+
+        .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
 
         .. versionadded:: 0.22
         """
@@ -16776,6 +16797,8 @@ class TopologicalSnapshot:
 
         .. note:: Resolved topological sections are exported in the same order as that of their respective topological features (see :meth:`constructor<__init__>`) and the order across topological feature collections (if any) is also retained.
 
+        .. seealso:: :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.
+
         .. versionchanged:: 0.33
            Added *export_topological_line_sub_segments* argument.
 
@@ -16808,6 +16831,8 @@ class TopologicalSnapshot:
         =============================== =======================
 
         .. note:: Resolved topologies are exported in the same order as that of their respective topological features (see :meth:`constructor<__init__>`) and the order across topological feature collections (if any) is also retained.
+
+        .. seealso:: :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -16961,6 +16986,8 @@ class TopologicalSnapshot:
         :raises ValueError: if *resolve_topological_section_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
         .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topological sections are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.
+
+        .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
         """
 
     def get_resolved_topologies(self, resolve_topology_types: ResolveTopologyType | int = ..., same_order_as_topological_features: bool = False) -> list[ResolvedTopologicalLine | ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]:
@@ -16975,6 +17002,8 @@ class TopologicalSnapshot:
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
         .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
         """
 
     def get_rotation_model(self) -> RotationModel:
@@ -18335,11 +18364,7 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
 
     .. note:: When exporting to a file, the filename extension of *resolved_topologies* determines the export file format.
 
-    .. note:: *topological_features* can be a :class:`FeatureCollection` or a filename or a :class:`Feature` or a sequence of :class:`features<Feature>`, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
-
-    .. note:: *rotation_model* can be either a :class:`RotationModel` or a rotation :class:`FeatureCollection` or a rotation filename or a sequence (eg, ``list`` or ``tuple``) containing rotation :class:`FeatureCollection` instances or filenames (or a mixture of both). When a :class:`RotationModel` is not specified then a temporary one is created internally (and hence is less efficient if this function is called multiple times with the same rotation data).
-
-    If any filenames are specified then :class:`FeatureCollection` is used internally to read feature collections from those files.
+    .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`TopologicalModel` when resolving at more than one time.
 
     Resolving a file containing dynamic plate polygons to a shapefile at 10Ma:
     ::
@@ -18381,7 +18406,7 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
           'plate_polygons_and_networks.gpml', 'rotations.rot', resolved_topologies, 10,
            resolved_topological_sections)
 
-    .. seealso:: :class:`TopologicalModel` and :class:`TopologicalSnapshot`
+    .. seealso:: :class:`TopologicalModel` and :class:`TopologicalSnapshot`, and :ref:`pygplates_primer_resolve_topologies_function` in the *Primer* documentation.
 
     .. versionchanged:: 0.29
        The output order of *resolved_topological_sections* is now same as that of their respective features in *topological_features* (the order across feature collections is also retained). Previously the order was only retained for *resolved_topologies*.

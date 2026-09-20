@@ -4399,7 +4399,8 @@ export_feature()
 				"because it represents a rigid plate and the plate ID can be used when assigning plate IDs "
 				"to other feature geometries.\n"
 				"\n"
-				"  .. seealso:: :meth:`create_reconstructable_feature`\n"
+				"  .. seealso:: :meth:`create_reconstructable_feature`, and "
+				":ref:`pygplates_primer_topological_features` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.24\n")
 		.staticmethod("create_topological_feature")

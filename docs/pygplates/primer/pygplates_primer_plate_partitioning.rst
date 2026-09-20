@@ -134,9 +134,10 @@ assign its plate ID to. This makes static polygons the usual choice for **assign
 the plate ID of the static polygon it is inside at present day, it stays inside that polygon at every time.
 
 *Topologies* are plate boundaries (and deforming networks) that are re-assembled at each time from the features along
-them (see :ref:`pygplates_primer_topologies`). They change shape through time, as crust is created at ridges and
-consumed at trenches. A global topological model aims to cover the globe at every time, with the networks filling
-whatever the plate boundaries leave open (a regional model covers only its region). This makes them the usual choice
+them (see :ref:`pygplates_primer_topological_features`). They change shape through time, as crust is created at
+ridges and consumed at trenches. A global topological model aims to cover the globe at every time, with the networks
+usually laid over the plates where the crust deforms (a regional model covers only its region). This makes them the
+usual choice
 for asking **which plate a location is on at a particular time**, for example to find the plate velocity there. But a
 location that is on a topological plate at one time can be on another plate at a later time, so a plate ID assigned
 from a topology is a statement about that time only.
