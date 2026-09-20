@@ -408,7 +408,9 @@ export_plate_partitioner()
 			"  ====================================== ==============\n"
 			"  PartitionMethod.split_into_plates      Split each feature into the partitioning plates, and into unpartitioned parts that are outside all partitioning plates (if the plates do not have global coverage). For example, a feature that overlaps two plates is cloned twice, each clone getting the part of the original geometry inside its plate, and any part outside all plates becomes a third clone containing the unpartitioned geometry. The partitioned clones have properties copied from their partitioning plate features (as determined by *properties_to_copy*); the unpartitioned clone has none copied.\n"
 			"  PartitionMethod.most_overlapping_plate Do not split the feature; instead assign it to the single partitioning plate that most overlaps its geometry. A feature that overlaps two plates is cloned once with its geometry unmodified. Overlap is measured by the length of polyline or polygon geometry inside each plate (or the number of points for a multi-point or point), and multiple geometries in one feature are treated as one composite geometry. The clone has properties copied from the most overlapping plate feature (as determined by *properties_to_copy*) if it overlaps any plate, otherwise none.\n"
-			"  ====================================== ==============\n")
+			"  ====================================== ==============\n"
+			"\n"
+			"  .. seealso:: :ref:`pygplates_primer_partition_methods` in the *Primer* documentation.\n")
 			.value("split_into_plates", GPlatesApi::PartitionMethod::SPLIT_INTO_PLATES)
 			.value("most_overlapping_plate", GPlatesApi::PartitionMethod::MOST_OVERLAPPING_PLATE);
 
@@ -430,7 +432,9 @@ export_plate_partitioner()
 			"  PartitionProperty.valid_time_period       The valid time period. This is an alternative to specifying the property name ``PropertyName.gml_valid_time``.\n"
 			"  PartitionProperty.valid_time_begin        Only the *begin* time of the partitioning feature's valid time period is copied (the *end* time is unchanged). If the *begin* time is later than (has a smaller value than) the *end* time then it is set to the *end* time. There is no equivalent way to specify this using a :class:`PropertyName`.\n"
 			"  PartitionProperty.valid_time_end          Only the *end* time of the partitioning feature's valid time period is copied (the *begin* time is unchanged). If the *end* time is earlier than (has a larger value than) the *begin* time then it is set to the *begin* time. There is no equivalent way to specify this using a :class:`PropertyName`.\n"
-			"  ========================================= ==============\n")
+			"  ========================================= ==============\n"
+			"\n"
+			"  .. seealso:: :ref:`pygplates_primer_partition_properties` in the *Primer* documentation.\n")
 			.value("reconstruction_plate_id", GPlatesApi::PartitionProperty::RECONSTRUCTION_PLATE_ID)
 			.value("valid_time_period", GPlatesApi::PartitionProperty::VALID_TIME_PERIOD)
 			.value("valid_time_begin", GPlatesApi::PartitionProperty::VALID_TIME_BEGIN)
@@ -451,7 +455,9 @@ export_plate_partitioner()
 			"  PartitionReturn.combined_partitioned_and_unpartitioned A single ``list`` of :class:`Feature` containing both the partitioned and the unpartitioned features.\n"
 			"  PartitionReturn.separate_partitioned_and_unpartitioned A 2-tuple whose first element is a ``list`` of the partitioned :class:`features <Feature>` and whose second element is a ``list`` of the unpartitioned features.\n"
 			"  PartitionReturn.partitioned_groups_and_unpartitioned   A 2-tuple whose first element is a ``list`` of partitioned groups and whose second element is a ``list`` of the unpartitioned features. Each partitioned group is a 2-tuple of a :class:`partitioning plate <ReconstructionGeometry>` and a ``list`` of the features partitioned by that plate.\n"
-			"  ====================================================== ==============\n")
+			"  ====================================================== ==============\n"
+			"\n"
+			"  .. seealso:: :ref:`pygplates_primer_partition_return` in the *Primer* documentation.\n")
 			.value("combined_partitioned_and_unpartitioned", GPlatesApi::PartitionReturn::COMBINED_PARTITIONED_AND_UNPARTITIONED)
 			.value("separate_partitioned_and_unpartitioned", GPlatesApi::PartitionReturn::SEPARATE_PARTITIONED_AND_UNPARTITIONED)
 			.value("partitioned_groups_and_unpartitioned", GPlatesApi::PartitionReturn::PARTITIONED_GROUPS_AND_UNPARTITIONED);
@@ -479,7 +485,9 @@ export_plate_partitioner()
 			"\n"
 			"  .. note:: To leave the partitioning plates in their original order, explicitly pass ``None`` (omitting the argument selects the default).\n"
 			"\n"
-			"  Partitioning *points* is faster when plates are sorted by area, because a point is more likely to be found in a large plate first, letting the remaining plates be skipped. Since resolved topologies do not tend to overlap, sorting them by area (rather than by plate ID) still gives deterministic results (though less robustly, since editing a plate's geometry changes its area but not its plate ID), so *by_partition_type_then_plate_area* is a good choice when partitioning many points into topological plates and networks.\n")
+			"  Partitioning *points* is faster when plates are sorted by area, because a point is more likely to be found in a large plate first, letting the remaining plates be skipped. Since resolved topologies do not tend to overlap, sorting them by area (rather than by plate ID) still gives deterministic results (though less robustly, since editing a plate's geometry changes its area but not its plate ID), so *by_partition_type_then_plate_area* is a good choice when partitioning many points into topological plates and networks.\n"
+			"\n"
+			"  .. seealso:: :ref:`pygplates_primer_partition_sort_order` in the *Primer* documentation.\n")
 			.value("by_partition_type", GPlatesApi::SortPartitioningPlates::BY_PARTITION_TYPE)
 			.value("by_partition_type_then_plate_id", GPlatesApi::SortPartitioningPlates::BY_PARTITION_TYPE_THEN_PLATE_ID)
 			.value("by_partition_type_then_plate_area", GPlatesApi::SortPartitioningPlates::BY_PARTITION_TYPE_THEN_PLATE_AREA)
@@ -498,7 +506,12 @@ export_plate_partitioner()
 			GPlatesApi::PlatePartitionerWrapper,
 			boost::noncopyable>(
 					"PlatePartitioner",
-					"Partition features or geometries into plates.\n",
+					"Partition features or geometries into plates.\n"
+					"\n"
+					"A plate partitioner holds a set of partitioning plates (reconstructed static polygons, resolved topological "
+					"boundaries and resolved topological networks) at a single reconstruction time.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer* documentation.\n",
 					// We need this (even though "__init__" is defined) since
 					// there is no publicly-accessible default constructor...
 					bp::no_init)
@@ -521,13 +534,6 @@ export_plate_partitioner()
 				"(eg, ``pygplates.PlatePartitioner(..., sort_partitioning_plates=None)``). "
 				"This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id* "
 				"(since this always gives deterministic partitioning results).\n"
-				"\n"
-				"  When partitioning many *points* into topological plates and networks, sorting by plate *area* is faster "
-				"(and still deterministic since resolved topologies do not tend to overlap):\n"
-				"  ::\n"
-				"\n"
-				"    plate_partitioner = pygplates.PlatePartitioner(..., "
-				"sort_partitioning_plates=pygplates.SortPartitioningPlates.by_partition_type_then_plate_area)\n"
 				"\n"
 				"  .. note:: Only those reconstructed/resolved geometries that contain a *polygon* boundary are actually used for partitioning. "
 				"For :func:`resolved topologies<resolve_topologies>` this includes :class:`ResolvedTopologicalBoundary` and "
@@ -667,14 +673,16 @@ export_plate_partitioner()
 				"\n"
 				"    plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')\n"
 				"    partitioned_inside_geometries = []\n"
-				"    if plate_partitioner.partition(polyline_to_partition, partitioned_inside_geometries):\n"
+				"    if plate_partitioner.partition_geometry(polyline_to_partition, partitioned_inside_geometries):\n"
 				"        for partitioning_recon_geom, inside_geometries in partitioned_inside_geometries:\n"
 				"            for inside_geometry in inside_geometries:\n"
 				"                polyline_inside_length += inside_geometry.get_arc_length()\n"
 				"\n"
 				"    polyline_inside_length_in_kms = polyline_inside_length * pygplates.Earth.mean_radius_in_kms\n"
 				"\n"
-				"  .. seealso:: :meth:`PolygonOnSphere.partition`\n")
+				"  .. seealso:: :meth:`PolygonOnSphere.partition`\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_partition_geometry` in the *Primer* documentation.\n")
 		.def("partition_point",
 				&GPlatesApi::plate_partitioner_partition_point,
 				(bp::arg("point")),
@@ -696,7 +704,9 @@ export_plate_partitioner()
 				"    if reconstructed_static_polygon:\n"
 				"        partitioning_plate_id = reconstructed_static_polygon.get_feature().get_reconstruction_plate_id()\n"
 				"\n"
-				"  .. seealso:: :meth:`PolygonOnSphere.is_point_in_polygon`\n")
+				"  .. seealso:: :meth:`PolygonOnSphere.is_point_in_polygon`\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_partition_many_points` in the *Primer* documentation.\n")
 		// This is a private method (has leading '_'), and we don't provide a docstring.
 		// This method is accessed by pure python API code.
 		.def("_get_reconstruction_time",

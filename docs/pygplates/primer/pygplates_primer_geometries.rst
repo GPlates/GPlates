@@ -339,7 +339,8 @@ an inside multi-point and an outside multi-point. A polyline is cut into polylin
    polygon.)
 
 This is the operation that assigning plate IDs is built on: partitioning features with the polygons of each plate,
-which :class:`pygplates.PlatePartitioner` does for a whole set of plates and features at once.
+which :class:`pygplates.PlatePartitioner` does for a whole set of plates and features at once (see
+:ref:`pygplates_primer_plate_partitioning`).
 
 .. _pygplates_primer_polygon_centroids:
 

@@ -230,14 +230,15 @@ Class to partition features and geometries into plates:
 
    pygplates.PlatePartitioner
 
-Function to partition into plates (the class above is preferred when partitioning at more than one time):
+Function to partition into plates (the class above is preferred when partitioning more than once with the same plates):
 
 .. autosummary::
    :toctree: generated
 
    pygplates.partition_into_plates
 
-.. seealso:: The sample code :ref:`pygplates_import_geometries_and_assign_plate_ids`.
+.. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer*, and the sample code
+   :ref:`pygplates_import_geometries_and_assign_plate_ids`.
 
 Features and properties
 -----------------------
