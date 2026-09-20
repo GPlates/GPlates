@@ -460,7 +460,9 @@ export_network_triangulation()
 					"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 					"  :type earth_radius_in_kms: float\n"
 					"  :rtype: Vector3D\n"
-					"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n")
+					"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+					"\n"
+					"  .. seealso:: :ref:`pygplates_primer_velocities` in the *Primer* documentation.\n")
 			.add_property("strain_rate",
 					&GPlatesApi::NetworkTriangulation::Vertex::get_strain_rate,
 					"Return the strain rate at this vertex.\n"

@@ -760,6 +760,8 @@ export_reconstructed_feature_geometry()
 				"\n"
 				"  .. seealso:: :func:`calculate_velocities`\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.50\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
 		.def(GPlatesApi::ObjectIdentityHashDefVisitor())
@@ -934,6 +936,10 @@ export_reconstructed_motion_path()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D\n"
+				"\n"
+				"  This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_motion_path",
@@ -1144,6 +1150,10 @@ export_reconstructed_flowline()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D\n"
+				"\n"
+				"  This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_left_flowline",
@@ -1485,6 +1495,8 @@ export_resolved_topological_line()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a resolved topological line):\n"
 				"  ::\n"
 				"\n"
@@ -1495,6 +1507,8 @@ export_resolved_topological_line()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -2024,6 +2038,8 @@ export_resolved_topological_boundary()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a resolved topological boundary):\n"
 				"  ::\n"
 				"\n"
@@ -2034,6 +2050,8 @@ export_resolved_topological_boundary()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -2209,6 +2227,8 @@ export_resolved_topological_boundary()
 				"\n"
 				"        # Point is *not* located in the resolved topological boundary.\n"
 				"        return None\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.49\n")
 		.def("get_point_strain_rate",
@@ -2764,6 +2784,8 @@ export_resolved_topological_network()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a resolved topological network):\n"
 				"  ::\n"
 				"\n"
@@ -2774,6 +2796,8 @@ export_resolved_topological_network()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -3004,6 +3028,8 @@ export_resolved_topological_network()
 				"\n"
 				"        # Point is *not* located in the resolved topological network.\n"
 				"        return None\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.49\n")
 		.def("get_point_strain_rate",
@@ -3446,6 +3472,8 @@ export_resolved_topological_geometry_sub_segment()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a sub-segment):\n"
 				"  ::\n"
 				"\n"
@@ -3456,6 +3484,8 @@ export_resolved_topological_geometry_sub_segment()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -3976,6 +4006,8 @@ export_resolved_topological_shared_sub_segment()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a sub-segment):\n"
 				"  ::\n"
 				"\n"
@@ -3986,6 +4018,8 @@ export_resolved_topological_shared_sub_segment()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",

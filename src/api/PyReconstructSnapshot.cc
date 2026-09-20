@@ -1364,6 +1364,8 @@ export_reconstruct_snapshot()
 				"  .. note:: It is more efficient to call ``reconstruct_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and "
 				"point locations than it is to call both ``reconstruct_snapshot.get_point_velocities(points)`` and ``reconstruct_snapshot.get_point_locations(points)``.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_point_velocities_static_polygons` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_rotation_model",
 				&GPlatesApi::ReconstructSnapshot::get_rotation_model,

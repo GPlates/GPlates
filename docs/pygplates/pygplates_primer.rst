@@ -27,6 +27,10 @@ Each page of the Primer covers one area, and can be read on its own:
 * :ref:`pygplates_primer_plate_partitioning` covers finding which plate a geometry is in, and assigning plate IDs with
   the result: static polygons versus topologies as the partitioning plates, splitting a feature or keeping it whole,
   the properties that are copied, partitioning at a past time, and why the search order matters when plates overlap.
+* :ref:`pygplates_primer_velocities` covers how fast and in which direction points on plates move: how a velocity
+  is calculated from a stage rotation, which method to use for features, for arbitrary points (with static polygons
+  or topologies) and along plate boundaries, the time interval and units, reading a velocity as North and East, and
+  velocities relative to the anchor plate or to another plate.
 * :ref:`pygplates_primer_topologies` covers topological plate boundaries and networks: resolving
   them through time, calculating plate boundary statistics along them, and reconstructing
   geometries through them (including velocities, strains and scalar values along the way).
@@ -42,6 +46,7 @@ Each page of the Primer covers one area, and can be read on its own:
    primer/pygplates_primer_rotations
    primer/pygplates_primer_reconstruction
    primer/pygplates_primer_plate_partitioning
+   primer/pygplates_primer_velocities
    primer/pygplates_primer_topologies
    primer/pygplates_primer_deformation
 

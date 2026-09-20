@@ -3153,6 +3153,8 @@ export_topological_snapshot()
 				"  .. note:: It is more efficient to call ``topological_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and "
 				"point locations than it is to call both ``topological_snapshot.get_point_velocities(points)`` and ``topological_snapshot.get_point_locations(points)``.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_point_strain_rates",
 				&GPlatesApi::topological_snapshot_get_point_strain_rates,

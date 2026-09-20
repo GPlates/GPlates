@@ -589,6 +589,8 @@ at the positions of the active geometry points at the reconstruction time (see :
    *outside* all resolved topologies (and hence their velocities cannot be determined by the topologies). This can happen if the topologies are regional
    (instead of global) or if there are cracks between adjacent topologies (due to the way they were built).
 
+.. seealso:: :ref:`pygplates_primer_velocities` for how a velocity is calculated, its units and time interval, and how to read it.
+
 .. _pygplates_primer_reconstructed_geometry_time_span_strain_rates:
 
 Strain rates

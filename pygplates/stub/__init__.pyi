@@ -9258,6 +9258,8 @@ class NetworkTriangulation:
             :type earth_radius_in_kms: float
             :rtype: Vector3D
             :raises ValueError: if *velocity_delta_time* is negative or zero.
+
+            .. seealso:: :ref:`pygplates_primer_velocities` in the *Primer* documentation.
             """
 
         @property
@@ -12732,6 +12734,8 @@ class ReconstructSnapshot:
 
         .. note:: It is more efficient to call ``reconstruct_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and point locations than it is to call both ``reconstruct_snapshot.get_point_velocities(points)`` and ``reconstruct_snapshot.get_point_locations(points)``.
 
+        .. seealso:: :ref:`pygplates_primer_point_velocities_static_polygons` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -12914,6 +12918,8 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
 
         .. seealso:: :func:`calculate_velocities`
 
+        .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -13023,6 +13029,10 @@ class ReconstructedFlowline(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D
+
+        This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.
+
+        .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -13425,6 +13435,10 @@ class ReconstructedMotionPath(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D
+
+        This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).
+
+        .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -14225,6 +14239,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
               # Point is *not* located in the resolved topological boundary.
               return None
 
+        .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.
+
         .. versionadded:: 0.49
         """
 
@@ -14297,6 +14313,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a resolved topological boundary):
         ::
 
@@ -14307,6 +14325,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -14513,6 +14533,8 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a resolved topological line):
         ::
 
@@ -14523,6 +14545,8 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -14769,6 +14793,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
               # Point is *not* located in the resolved topological network.
               return None
 
+        .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.
+
         .. versionadded:: 0.49
         """
 
@@ -14855,6 +14881,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a resolved topological network):
         ::
 
@@ -14865,6 +14893,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -15280,6 +15310,8 @@ class ResolvedTopologicalSharedSubSegment:
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a sub-segment):
         ::
 
@@ -15290,6 +15322,8 @@ class ResolvedTopologicalSharedSubSegment:
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -15586,6 +15620,8 @@ class ResolvedTopologicalSubSegment:
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a sub-segment):
         ::
 
@@ -15596,6 +15632,8 @@ class ResolvedTopologicalSubSegment:
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -17021,6 +17059,8 @@ class TopologicalSnapshot:
 
         .. note:: It is more efficient to call ``topological_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and point locations than it is to call both ``topological_snapshot.get_point_velocities(points)`` and ``topological_snapshot.get_point_locations(points)``.
 
+        .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -17581,7 +17621,11 @@ class VelocityDeltaTimeType(int):
       VelocityDeltaTimeType.t_plus_minus_half_delta_t From :math:`t + \delta t / 2` to :math:`t - \delta t / 2` - the interval is centred on the reconstruction time.
       =============================================== ==============
 
+      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). The interval is not moved for a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), or when calculating :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval.
+
       .. note:: Geological time increases into the past, so :math:`t + \delta t` is *older* than :math:`t`.
+
+      .. seealso:: :ref:`pygplates_primer_velocity_time_interval` in the *Primer* documentation.
     """
     t_plus_delta_t_to_t: ClassVar[VelocityDeltaTimeType]
     t_to_t_minus_delta_t: ClassVar[VelocityDeltaTimeType]
@@ -17602,6 +17646,8 @@ class VelocityUnits(int):
       ======================== ==============
 
       .. note:: 1 centimetre per year is 10 kilometres per million years.
+
+      .. seealso:: :ref:`pygplates_primer_velocity_units` in the *Primer* documentation.
     """
     kms_per_my: ClassVar[VelocityUnits]
     cms_per_yr: ClassVar[VelocityUnits]
@@ -17972,6 +18018,8 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | t
     :type earth_radius_in_kms: float
     :rtype: list of Vector3D
 
+    The *domain_points* should be the positions of the points at the time that *finite_rotation* rotates to (such as reconstructed positions, rather than present day positions).
+
     Calculating velocities (in cms/yr) of all points in a :class:`ReconstructedFeatureGeometry` (generated by :class:`ReconstructModel`, :class:`ReconstructSnapshot` or :func:`reconstruct`):
     ::
 
@@ -17993,6 +18041,8 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | t
 
     .. note:: | Velocities can be converted from global cartesian vectors to local ``(magnitude, azimuth, inclination)`` coordinates using :meth:`pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination`.
               | See the :ref:`pygplates_calculate_velocities_by_plate_id` sample code.
+
+    .. seealso:: :ref:`pygplates_primer_what_is_a_velocity` in the *Primer* documentation.
     """
 
 def convert_lat_lon_point_to_point_on_sphere(*args: Any, **kwargs: Any) -> Any: ...

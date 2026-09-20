@@ -170,9 +170,10 @@ feature instead:
    for feature, reconstructed_feature_geometries in snapshot.get_reconstructed_features():
        print(feature.get_reconstruction_plate_id(), len(reconstructed_feature_geometries))
 
-A reconstructed feature geometry can also return the velocity of each of its points, which is the velocity of its
-plate at that point and time
-(:meth:`~pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities`). And a snapshot can find
+A reconstructed feature geometry can also return the velocity of each of its points. For a feature that is
+reconstructed by its plate ID, that is the velocity of its plate at that point and time
+(:meth:`pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities`, see
+:ref:`pygplates_primer_reconstructed_feature_velocities`). And a snapshot can find
 which reconstructed polygon contains each of a set of points, which is how points are assigned to plates using static
 polygons (:meth:`pygplates.ReconstructSnapshot.get_point_locations`).
 
