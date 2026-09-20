@@ -3201,7 +3201,7 @@ export_topological_snapshot()
 				"        strain_rate = strain_rates[point_index]\n"
 				"        topology_point_location = topology_point_locations[point_index]\n"
 				"\n"
-				"        if strain_rate:  # if point is inside a resolved boundary or network\n"
+				"        if strain_rate is not None:  # if point is inside a resolved boundary or network\n"
 				"            ...\n"
 				"\n"
 				"  .. note:: It is more efficient to call ``topological_snapshot.get_point_strain_rates(points, return_point_locations=True)`` to get both strain rates and "
@@ -3209,6 +3209,8 @@ export_topological_snapshot()
 				"\n"
 				"  .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over "
 				"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("reconstruct_points",

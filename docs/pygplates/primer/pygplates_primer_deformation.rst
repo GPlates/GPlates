@@ -109,76 +109,8 @@ and contains a flag indicating whether it's deforming or not, and contains a str
       for incident_triangle in vertex.get_incident_triangles():
          ...
 
-.. _pygplates_primer_strain_rates_in_triangulation:
-
-Strain rates in triangulation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Each :class:`triangle <pygplates.NetworkTriangulation.Triangle>` in a :class:`network triangulation <pygplates.NetworkTriangulation>` is assigned a :class:`strain rate <pygplates.StrainRate>`
-that is *constant* across the triangle (and is zero if the triangle is *not* :attr:`deforming <pygplates.NetworkTriangulation.Triangle.is_in_deforming_region>`).
-Furthermore, the strain rate of each triangle can optionally be :ref:`clamped to a maximum strain rate <pygplates_primer_strain_rate_clamping>`.
-Then each :class:`vertex <pygplates.NetworkTriangulation.Vertex>` in the triangulation is assigned a strain rate that is an area-weighted average of the (potentially clamped) strain rates
-from :attr:`deforming <pygplates.NetworkTriangulation.Triangle.is_in_deforming_region>` triangles incident to the vertex.
-
-Finally, the strain rate that is queried at an *arbitrary* location (within the deforming triangulation) is either assigned the strain rate of the triangle containing that location,
-or calculated by interpolating the strain rates of nearby vertices if :ref:`strain rates are smoothed <pygplates_primer_strain_rate_smoothing>`.
-
-.. note:: Both strain rate :ref:`clamping <pygplates_primer_strain_rate_clamping>` and :ref:`smoothing <pygplates_primer_strain_rate_smoothing>` affect strain *rate* queries
-   (such as :meth:`pygplates.ReconstructedGeometryTimeSpan.get_strain_rates`). They also affects *strain* queries (such as :meth:`pygplates.ReconstructedGeometryTimeSpan.get_strains`),
-   since strain is :meth:`accumulated <pygplates.Strain.accumulate>` from strain rate.
-
-.. _pygplates_primer_strain_rate_clamping:
-
-Strain rate clamping
-""""""""""""""""""""
-
-Strain rates can optionally be clamped to a maximum strain rate to avoid excessive or spurious extension/compression in some triangles of a deforming triangulation.
-This can happen in some topological networks depending on how they were built.
-
-It is the :meth:`total strain rate <pygplates.StrainRate.get_total_strain_rate>` that is clamped, since it includes both the normal and shear components of deformation.
-When a strain rate is clamped, all components of its tensor (specifically its :class:`spatial gradients of velocity tensor <pygplates.StrainRate.get_velocity_spatial_gradient>`)
-are scaled equally to ensure its total strain rate equals the maximum total strain rate.
-
-.. note:: Clamping the total strain rate also limits quantities derived from strain rate such as crustal thinning and tectonic subsidence.
-
-Strain rate clamping is determined by :attr:`pygplates.ResolveTopologyParameters.enable_strain_rate_clamping` when topological networks are resolved at a reconstruction time
-(using :class:`pygplates.TopologicalModel`, :class:`pygplates.TopologicalSnapshot` or :func:`pygplates.resolve_topologies`).
-And the maximum strain rate is :attr:`pygplates.ResolveTopologyParameters.max_clamped_strain_rate`.
-For example, to enable strain rate clamping (which is disabled by default) for a topological model, but keep the default maximum strain rate:
-::
-
-   topological_model = pygplates.TopologicalModel(
-      'topologies.gpml',
-      'rotations.rot',
-      default_resolve_topology_parameters = pygplates.ResolveTopologyParameters(
-         enable_strain_rate_clamping = True))
-
-.. _pygplates_primer_strain_rate_smoothing:
-
-Strain rate smoothing
-"""""""""""""""""""""
-
-Strain rates can optionally be smoothed to help reduce the faceted (piecewise constant) strain rate across a deforming triangulation (due to each triangle having a *constant* strain rate across its face).
-
-.. note:: Smoothing the strain rate also affects quantities derived from strain rate such as crustal thinning and tectonic subsidence.
-
-The strain rate at an arbitrary location within a deforming triangulation is affected by the smoothing value:
-
-* ``pygplates.StrainRateSmoothing.none`` - No smoothing. The strain rate is equal to the (constant) strain rate of the :class:`triangle <pygplates.NetworkTriangulation.Triangle>` containing the query location.
-* ``pygplates.StrainRateSmoothing.barycentric`` - Use linear interpolation of the strain rates of the 3 :class:`vertices <pygplates.NetworkTriangulation.Vertex>` of the
-  :class:`triangle <pygplates.NetworkTriangulation.Triangle>` containing the query location.
-* ``pygplates.StrainRateSmoothing.natural_neighbour`` - Use natural neighbour interpolation of the strain rates of triangulation :class:`vertices <pygplates.NetworkTriangulation.Vertex>` near the query location.
-
-Strain rate smoothing is determined by :attr:`pygplates.ResolveTopologyParameters.strain_rate_smoothing` when topological networks are resolved at a reconstruction time
-(using :class:`pygplates.TopologicalModel`, :class:`pygplates.TopologicalSnapshot` or :func:`pygplates.resolve_topologies`).
-For example, to disable strain rate smoothing (which is natural neighbour smoothing by default) for a topological model:
-::
-
-   topological_model = pygplates.TopologicalModel(
-      'topologies.gpml',
-      'rotations.rot',
-      default_resolve_topology_parameters = pygplates.ResolveTopologyParameters(
-         strain_rate_smoothing = pygplates.StrainRateSmoothing.none))
+How the strain rates of the triangles and vertices are calculated, and optionally clamped and smoothed, is covered in
+:ref:`pygplates_primer_strain_rates_in_triangulation` (in :ref:`pygplates_primer_strain`).
 
 .. _pygplates_primer_exponential_rift_stretching_profile:
 

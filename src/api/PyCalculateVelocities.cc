@@ -140,7 +140,7 @@ export_calculate_velocities()
 			"  VelocityDeltaTimeType.t_plus_minus_half_delta_t From :math:`t + \\delta t / 2` to :math:`t - \\delta t / 2` - the interval is centred on the reconstruction time.\n"
 			"  =============================================== ==============\n"
 			"\n"
-			"  If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). The interval is not moved for a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), or when calculating :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval.\n"
+			"  If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). The interval is not moved for a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), or for the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. Where the interval is moved, a velocity is zero if the plate still has no rotation at one end of its interval. Where it is not moved, a value at either end of the rotations of a plate should not be relied on.\n"
 			"\n"
 			"  .. note:: Geological time increases into the past, so :math:`t + \\delta t` is *older* than :math:`t`.\n"
 			"\n"

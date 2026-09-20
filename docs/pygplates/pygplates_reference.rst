@@ -214,8 +214,8 @@ Classes to calculate the net rotation of topological plates and deforming networ
    pygplates.NetRotationSnapshot
    pygplates.NetRotation
 
-.. seealso:: :ref:`pygplates_primer_velocities` and :ref:`pygplates_primer_plate_boundary_statistics` in the
-   *Primer*, and the sample code
+.. seealso:: :ref:`pygplates_primer_velocities`, :ref:`pygplates_primer_strain`, :ref:`pygplates_primer_net_rotation`
+   and :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer*, and the sample code
    :ref:`pygplates_calculate_velocities_by_plate_id`, :ref:`pygplates_calculate_velocities_in_dynamic_plates`,
    :ref:`pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges`,
    :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones` and :ref:`pygplates_calculate_net_rotation`.

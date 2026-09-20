@@ -260,7 +260,8 @@ to happen, and the methods that find their own stage rotation handle both by mov
    network. It is *not* moved for a geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or
    a flowline. At present day, with rotations that stop at 0 Ma, ``t_to_t_minus_delta_t`` gives such a geometry a
    velocity of zero and ``t_plus_minus_half_delta_t`` gives it half of its velocity. Use the default interval type
-   there. Nor is the interval moved when calculating net rotation (:class:`pygplates.NetRotationSnapshot`).
+   there. Nor is the interval moved for the rigid plates of a net rotation (see
+   :ref:`pygplates_primer_net_rotation_time_interval`).
 
 If that does not help either, because the reconstruction time itself is outside the plate's rotations, then the
 velocity is **zero, and there is no error**:

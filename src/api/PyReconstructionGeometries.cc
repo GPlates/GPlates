@@ -3074,6 +3074,8 @@ export_resolved_topological_network()
 				"  .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over "
 				"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.49\n")
 		.def("reconstruct_point",
 				&GPlatesApi::resolved_topological_network_reconstruct_point,

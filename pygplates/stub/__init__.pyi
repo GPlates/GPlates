@@ -8716,7 +8716,9 @@ class MultiPointOnSphere(GeometryOnSphere):
 class NetRotation:
     """Net rotation of regional or global crust.
 
-    NetRotations support addition ``net_rotation = net_rotation1 + net_rotation2`` and ``net_rotation += other_net_rotation``.
+    A net rotation holds the sum of the contributions of its sample points, and the area that they cover. So NetRotations support addition ``net_rotation = net_rotation1 + net_rotation2`` and ``net_rotation += other_net_rotation``, and the result is normalised by the combined area.
+
+    .. seealso:: :ref:`pygplates_primer_net_rotation` in the *Primer* documentation.
 
     NetRotations are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` when compared) and are not hashable (cannot be used as a key in a ``dict``). This stems from the fact that two NetRotations can have equivalent finite rotations but can cover different :meth:`areas<get_area>`.
 
@@ -8895,28 +8897,13 @@ class NetRotationModel:
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
-        :param point_distribution: Can be an integer `N` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an `N x 2N` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a `180 x 360` uniformly spaced latitude-longitude points.
+        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or sequence of tuple (point, float) where point is a PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
-        The `total net rotation <https://doi.org/10.1016/j.epsl.2009.12.055>`_ of all resolved topologies in a snapshot (:meth:`NetRotationModel.net_rotation_snapshot`) is:
+        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
-        .. math::
-
-           \boldsymbol \omega_{net} = \frac{3}{8\pi} \sum_i \int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i
-
-        ...where :math:`\sum_i` is the summation over all resolved topologies, and :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is the rotation rate vector for resolved topology :math:`i` at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`). Note that if a deforming network overlaps a rigid plate then only the deforming network contributes to the total net rotation (in the overlap region).
-
-        The surface integrals are approximated by sampling at points distributed across the surface of the globe. So it's helpful to think of a *single* integral over the entire globe (rather than a separate integral for each topology) and then approximate that as a summation over points:
-
-        .. math::
-
-           \boldsymbol \omega_{net} &= \frac{3}{8\pi} \int \boldsymbol r \times (\boldsymbol \omega(\boldsymbol r) \times \boldsymbol r) \, dS\\
-                                      &\approx \frac{3}{8\pi} \sum_p (\boldsymbol r_p \times (\boldsymbol \omega(\boldsymbol r_p) \times \boldsymbol r_p)) \, dS_p
-
-        ...where the summation is over all locations :math:`\boldsymbol r_p` in the point distribution :math:`p`, and :math:`dS_p` is the surface area contributed at location :math:`\boldsymbol r_p` (where :math:`\sum_p dS_p \approx 4\pi`), and :math:`\boldsymbol \omega(\boldsymbol r_p)` is the rotation rate vector contributed by whichever resolved topology happens to intersect location :math:`\boldsymbol r_p` (with preference given to deforming networks when they overlap rigid plates).
-
-        The point distribution used to calculate net rotation can be controlled with the *point_distribution* parameter. If *point_distribution* is an integer `N` then a uniform latitude-longitude grid of `N x 2N` points is used. Otherwise *point_distribution* can be a sequence of (point, sample area) representing an arbitrary user-specified distribution of points (and their sample areas). For example, if you have a distribution that is uniformly spaced on the surface of the sphere then the sample area will be the same for each point (ie, :math:`4\pi` steradians divided by the total number of points). If nothing is specified for *point_distribution* then a uniform latitude-longitude grid of `180 x 360` points is used.
+        .. note:: The time interval of the velocities is not moved for a resolved topological boundary (a rigid plate) when one end of the interval has no rotation (see :class:`VelocityDeltaTimeType`). So at present day, with rotations that stop there, only the default *velocity_delta_time_type* gives the net rotation of the rigid plates. And at a time when an interval reaches past the oldest rotation of a plate, the net rotation of that plate is far too large (only ``t_to_t_minus_delta_t`` avoids that at the time of the oldest rotation itself).
 
         To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):  ::
 
@@ -8924,25 +8911,9 @@ class NetRotationModel:
               topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
           net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(0)
 
-        ...which is equivalent to the following code that explicitly specifies a point distribution:  ::
-
-          point_distribution = []
-          num_samples_along_meridian = 180
-          delta_in_degrees = 180.0 / num_samples_along_meridian
-          delta_in_radians = math.radians(delta_in_degrees)
-          for lat_index in range(num_samples_along_meridian):
-              lat = -90.0 + (lat_index + 0.5) * delta_in_degrees
-              # The cosine is because points near the North/South poles are closer together (latitude parallel small circle radius).
-              sample_area_radians = math.cos(math.radians(lat)) * delta_in_radians * delta_in_radians
-              for lon_index in range(2*num_samples_along_meridian):
-                  lon = -180.0 + (lon_index + 0.5) * delta_in_degrees
-                  point_distribution.append(((lat, lon), sample_area_radians))
-
-          net_rotation_model = pygplates.NetRotationModel(
-              topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution)
-          net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(0)
-
         .. note:: The anchor plate is that of the specified topological model (see :meth:`TopologicalModel.get_anchor_plate_id`).
+
+        .. seealso:: :ref:`pygplates_primer_net_rotation` in the *Primer* documentation.
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -8997,52 +8968,23 @@ class NetRotationSnapshot:
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
-        :param point_distribution: Can be an integer `N` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an `N x 2N` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a `180 x 360` uniformly spaced latitude-longitude points.
+        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or sequence of tuple (point, float) where point is a PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
-        The `total net rotation <https://doi.org/10.1016/j.epsl.2009.12.055>`_ of all resolved topologies in this snapshot is:
+        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
-        .. math::
+        .. note:: The time interval of the velocities is not moved for a resolved topological boundary (a rigid plate) when one end of the interval has no rotation (see :class:`VelocityDeltaTimeType`). So at present day, with rotations that stop there, only the default *velocity_delta_time_type* gives the net rotation of the rigid plates. And at a time when an interval reaches past the oldest rotation of a plate, the net rotation of that plate is far too large (only ``t_to_t_minus_delta_t`` avoids that at the time of the oldest rotation itself).
 
-           \boldsymbol \omega_{net} = \frac{3}{8\pi} \sum_i \int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i
-
-        ...where :math:`\sum_i` is the summation over all resolved topologies, and :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is the rotation rate vector for resolved topology :math:`i` at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`). Note that if a deforming network overlaps a rigid plate then only the deforming network contributes to the total net rotation (in the overlap region).
-
-        The surface integrals are approximated by sampling at points distributed across the surface of the globe. So it's helpful to think of a *single* integral over the entire globe (rather than a separate integral for each topology) and then approximate that as a summation over points:
-
-        .. math::
-
-           \boldsymbol \omega_{net} &= \frac{3}{8\pi} \int \boldsymbol r \times (\boldsymbol \omega(\boldsymbol r) \times \boldsymbol r) \, dS\\
-                                      &\approx \frac{3}{8\pi} \sum_p (\boldsymbol r_p \times (\boldsymbol \omega(\boldsymbol r_p) \times \boldsymbol r_p)) \, dS_p
-
-        ...where the summation is over all locations :math:`\boldsymbol r_p` in the point distribution :math:`p`, and :math:`dS_p` is the surface area contributed at location :math:`\boldsymbol r_p` (where :math:`\sum_p dS_p \approx 4\pi`), and :math:`\boldsymbol \omega(\boldsymbol r_p)` is the rotation rate vector contributed by whichever resolved topology happens to intersect location :math:`\boldsymbol r_p` (with preference given to deforming networks when they overlap rigid plates).
-
-        The point distribution used to calculate net rotation can be controlled with the *point_distribution* parameter. If *point_distribution* is an integer `N` then a uniform latitude-longitude grid of `N x 2N` points is used. Otherwise *point_distribution* can be a sequence of (point, sample area) representing an arbitrary user-specified distribution of points (and their sample areas). For example, if you have a distribution that is uniformly spaced on the surface of the sphere then the sample area will be the same for each point (ie, :math:`4\pi` steradians divided by the total number of points). If nothing is specified for *point_distribution* then a uniform latitude-longitude grid of `180 x 360` points is used.
-
-        To create a net rotation snapshot (of a topological snapshot) at 0Ma calculated with a velocity delta from 1Ma (to 0Ma):  ::
+        To create a net rotation snapshot (of a topological snapshot) calculated with a velocity delta of 1 Myr, and a grid of sample points with a spacing of two degrees:
+        ::
 
           net_rotation_snapshot = pygplates.NetRotationSnapshot(
-              topological_snapshot, 0, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
-
-        ...which is equivalent to the following code that explicitly specifies a point distribution:  ::
-
-          point_distribution = []
-          num_samples_along_meridian = 180
-          delta_in_degrees = 180.0 / num_samples_along_meridian
-          delta_in_radians = math.radians(delta_in_degrees)
-          for lat_index in range(num_samples_along_meridian):
-              lat = -90.0 + (lat_index + 0.5) * delta_in_degrees
-              # The cosine is because points near the North/South poles are closer together (latitude parallel small circle radius).
-              sample_area_radians = math.cos(math.radians(lat)) * delta_in_radians * delta_in_radians
-              for lon_index in range(2*num_samples_along_meridian):
-                  lon = -180.0 + (lon_index + 0.5) * delta_in_degrees
-                  point_distribution.append(((lat, lon), sample_area_radians))
-
-          net_rotation_snapshot = pygplates.NetRotationSnapshot(
-              topological_snapshot, 0, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution)
+              topological_snapshot, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t, 90)
 
         .. note:: The anchor plate is that of the specified topological snapshot (see :meth:`TopologicalSnapshot.get_anchor_plate_id`).
+
+        .. seealso:: :ref:`pygplates_primer_net_rotation` in the *Primer* documentation.
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -9054,7 +8996,7 @@ class NetRotationSnapshot:
     def __setstate__(self, state: Any) -> None: ...
 
     def get_net_rotation(self, resolved_topology: ResolvedTopologicalBoundary | ResolvedTopologicalNetwork = ...) -> NetRotation | dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation] | None:
-        r"""Return the net rotation of the specified resolved topology (or a net rotation for each topology as a ``dict``).
+        """Return the net rotation of the specified resolved topology (or a net rotation for each topology as a ``dict``).
 
         :param resolved_topology: Optional resolved topology to retrieve net rotation for. If not specified then net rotations for all resolved boundaries and networks that **contribute net rotation** are returned (returned as a ``dict``).
         :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork
@@ -9064,15 +9006,9 @@ class NetRotationSnapshot:
 
         .. note:: Any resolved boundary or network that did not intersect any sample points (see *point_distribution* in :meth:`__init__`) will **not contribute net rotation**. And if a contributing :class:`resolved boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` then ``0`` will be used.
 
-        The net rotation of resolved topology :math:`i` (rigid plate or deforming network) is:
+        The net rotation of a resolved topology is its contribution to the :meth:`total net rotation<get_total_net_rotation>`, normalised by the area of its own sample points. It is not the rotation of the plate. For example, the net rotation of a rigid plate that is small, and far from its rotation pole, is up to one and a half times as fast as the plate rotates.
 
-        .. math::
-
-           \boldsymbol \omega_{i \, net} = \frac{\int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i}{\frac{2}{3} \int \, dS_i}
-
-        ...where :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\int dS_i` is its surface area, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is its rotation rate vector at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`).
-
-        .. note:: The net rotation for individual topologies (rigid plates and deforming networks) can differ from those exported by GPlates 2.4 and older. This is because GPlates <= 2.4 calculated a topology's normalisation factor as :math:`\frac{1}{\int \cos(latitude)^2 \, dS_i}` whereas pyGPlates (and GPlates > 2.4) calculate it as :math:`\frac{1}{\frac{2}{3} \int \, dS_i}` to avoid any variation with latitude. Both give the same total normalization of :math:`\frac{3}{8\pi}` when integrated over the *entire* globe and hence result in the same :meth:`total net rotation<NetRotationSnapshot.get_total_net_rotation>` over all topologies. However they will give different results for an individual topology (ie, integrated over only the rigid plate or deforming network). Equatorial topologies will now have a higher net rotation (and topologies nearer the poles will have a lower net rotation).
+        .. note:: The net rotations of individual topologies can differ from those exported by GPlates 2.4 and older, which normalised them differently.
 
         To iterate over the resolved topologies that **contribute net rotation** in this snapshot and print out their individual net rotations:
         ::
@@ -9090,7 +9026,7 @@ class NetRotationSnapshot:
               if net_rotation:
                   print('Topology {} has net rotation {}'.format(resolved_topology.get_feature().get_name(), net_rotation.get_finite_rotation()))
 
-        .. seealso:: :meth:`get_total_net_rotation`
+        .. seealso:: :meth:`get_total_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.
         """
 
     def get_topological_snapshot(self) -> TopologicalSnapshot:
@@ -9102,17 +9038,11 @@ class NetRotationSnapshot:
         """
 
     def get_total_net_rotation(self) -> NetRotation:
-        r"""Return the total net rotation over all resolved topologies in this snapshot.
+        """Return the total net rotation over all resolved topologies in this snapshot.
 
         :rtype: NetRotation
 
-        The `total net rotation <https://doi.org/10.1016/j.epsl.2009.12.055>`_ of all resolved topologies in this snapshot is:
-
-        .. math::
-
-           \boldsymbol \omega_{net} = \frac{3}{8\pi} \sum_i \int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i
-
-        ...where :math:`\sum_i` is the summation over all resolved topologies, and :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is the rotation rate vector for resolved topology :math:`i` at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`). Note that if a deforming network overlaps a rigid plate then only the deforming network contributes to the total net rotation (in the overlap region).
+        The total is the net rotation of the area covered by the resolved topologies that contribute net rotation (see :meth:`get_net_rotation`), since it is normalised by the area of the sample points inside them. That is the area of the entire globe only if the resolved topologies cover the entire globe.
 
         ::
 
@@ -9128,7 +9058,7 @@ class NetRotationSnapshot:
 
         .. note:: If a :class:`resolved topological boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` then ``0`` will be used.
 
-        .. seealso:: :meth:`get_net_rotation`
+        .. seealso:: :meth:`get_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.
         """
 
 class NetworkTriangulation:
@@ -9211,6 +9141,8 @@ class NetworkTriangulation:
             .. note:: This will be ``pygplates.StrainRate.zero`` if this triangle is *not* :attr:`deforming <is_in_deforming_region>`.
 
             .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+
+            .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.
             """
 
     class Vertex:
@@ -9276,6 +9208,8 @@ class NetworkTriangulation:
             :type: StrainRate
 
             .. note:: This is the area-averaged strain rate of :attr:`deforming <NetworkTriangulation.Triangle.is_in_deforming_region>` triangles incident to this vertex.
+
+            .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.
             """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -11654,6 +11588,8 @@ class PrincipalAngleType(int):
       ================================ ==============
 
       .. note:: Regardless of the value, the direction of the *minimum* principal axis is always an **anti-clockwise** rotation of :math:`\frac{\pi}{2}` radians (90 degrees) of the *major* principal axis (observed from above the globe).
+
+      .. seealso:: :ref:`pygplates_primer_reading_a_strain` in the *Primer* documentation.
     """
     major_south: ClassVar[PrincipalAngleType]
     major_east: ClassVar[PrincipalAngleType]
@@ -14743,6 +14679,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
 
+        .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.
+
         .. versionadded:: 0.49
         """
 
@@ -16107,94 +16045,11 @@ class SortReconstructedStaticPolygons(int):
 class Strain:
     r"""The strain at a particular location (parcel of crust) is tracked over time and represents the accumulated deformation undergone by that parcel of crust.
 
-    The strain is represented internally by the deformation *gradient* :math:`\boldsymbol F`, which is a tensor that transforms a direction :math:`\hat{\boldsymbol N}` in the initial configuration (eg, at a time before deformation began) to a direction :math:`\hat{\boldsymbol n}` in the current configuration (eg, at a time during or after deformation), and stretches it by a factor of :math:`\Lambda`:
+    The strain is stored as the deformation gradient tensor :math:`\boldsymbol F`, in spherical polar coordinates with the radial dimension ignored. It transforms a direction in the *initial* configuration (at a time before deformation began) to a direction in the *current* configuration, and stretches it. The initial direction is in the local South-East coordinate system at the location that the parcel of crust occupied initially, and the current direction is in the local South-East coordinate system at the location that it occupies currently.
 
-    .. math::
+    The strain is the identity strain where there has been no deformation.
 
-       \hat{\boldsymbol n} \Lambda = \boldsymbol F \cdot \hat{\boldsymbol N}
-
-    .. note:: :math:`\hat{\boldsymbol N}` is a 2D unit vector direction in the local South-East coordinate system at a location (:math:`\Theta, \Phi`) that a point occupies at the *initial* time. :math:`\hat{\boldsymbol n}` is a 2D unit vector direction in the local South-East coordinate system at a *new* location (:math:`\theta, \phi`) that the same point now occupies at the *current* time (eg, it has moved as its tectonic plate rotates/deforms). For example, if an initial South direction transforms  to an Eastwards direction then :math:`\hat{\boldsymbol N} = (1, 0)` and :math:`\hat{\boldsymbol n} = (0, 1)`.
-
-    The *Lagrangian* deformation tensor :math:`\boldsymbol C` is defined in terms of the deformation gradient tensor :math:`\boldsymbol F`:
-
-    .. math::
-
-       \boldsymbol C = \boldsymbol{F}^T \cdot \boldsymbol F
-
-    ...and determines the stretch factor :math:`\Lambda_{(\hat{\boldsymbol N})}` given a direction :math:`\hat{\boldsymbol N}` in the *initial* configuration:
-
-    .. math::
-
-       \Lambda_{(\hat{\boldsymbol N})} = \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}
-
-    The *Eulerian* deformation tensor :math:`\boldsymbol c` is also defined in terms of the deformation gradient tensor :math:`\boldsymbol F`:
-
-    .. math::
-
-       \boldsymbol c = (\boldsymbol{F}^{-1})^T \cdot \boldsymbol{F}^{-1}
-
-    ...and determines the stretch factor :math:`\Lambda_{(\hat{\boldsymbol n})}` given a direction :math:`\hat{\boldsymbol n}` in the *current* configuration:
-
-    .. math::
-
-       \frac{1}{\Lambda_{(\hat{\boldsymbol n})}} = \sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}
-
-    .. note:: These stretch factors (:math:`\Lambda_{(\hat{\boldsymbol N})}` and :math:`\Lambda_{(\hat{\boldsymbol n})}`) are stretches along the surface direction, not the depth direction (as is the case with crustal thinning). Although surface stretch is used to determine crustal thinning (obtained by passing ``pygplates.ScalarType.gpml_crustal_stretching_factor`` to :meth:`ReconstructedGeometryTimeSpan.get_scalar_values` returned by :meth:`TopologicalModel.reconstruct_geometry`).
-
-    The *normal* strain is the change in length per unit *initial* length in a given direction, and is the stretch factor minus one. For a direction :math:`\hat{\boldsymbol N}` in the *initial* configuration, the normal strain is:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol N})} &= \Lambda_{(\hat{\boldsymbol N})} - 1\\
-                                   &= \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}} - 1
-
-    And for a direction :math:`\hat{\boldsymbol n}` in the *current* configuration, the normal strain is:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol n})} &= \Lambda_{(\hat{\boldsymbol n})} - 1\\
-                                   &= \frac{1}{\sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}} - 1
-
-    The *Lagrangian* finite strain tensor :math:`\boldsymbol E` is defined in terms of the *Lagrangian* deformation tensor :math:`\boldsymbol C`:
-
-    .. math::
-
-       \boldsymbol E = \frac{1}{2} (\boldsymbol C - \boldsymbol I)
-
-    ...and it's called a *strain tensor* because for very small strains the normal strain :math:`e_{(\hat{\boldsymbol N})}` can be approximated as:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol N})} \simeq \hat{\boldsymbol N} \cdot \boldsymbol E \cdot \hat{\boldsymbol N}
-
-    The *Eulerian* finite strain tensor :math:`\boldsymbol e` is defined in terms of the *Eulerian* deformation tensor :math:`\boldsymbol c`:
-
-    .. math::
-
-       \boldsymbol e = \frac{1}{2} (\boldsymbol I - \boldsymbol c)
-
-    ...and for very small strains the normal strain :math:`e_{(\hat{\boldsymbol n})}` can be approximated as:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol n})} \simeq \frac{\hat{\boldsymbol n} \cdot \boldsymbol e \cdot \hat{\boldsymbol n}}{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}
-
-    The *angle* :math:`\alpha` between two directions in the *current* configuration that were originally in the directions :math:`\hat{\boldsymbol N}_1` and :math:`\hat{\boldsymbol N}_2` in the *initial* configuration is given by:
-
-    .. math::
-
-       \cos{\alpha} = \frac{\hat{\boldsymbol N}_1 \cdot \boldsymbol C \cdot \hat{\boldsymbol N}_2}{\Lambda_{(\hat{\boldsymbol N}_1)} \Lambda_{(\hat{\boldsymbol N}_2)}}
-
-    ...and the *angle* :math:`A` between two directions in the *initial* configuration that are currently in the directions :math:`\hat{\boldsymbol n}_1` and :math:`\hat{\boldsymbol n}_2` in the *current* configuration is given by:
-
-    .. math::
-
-       \cos{A} = \Lambda_{(\hat{\boldsymbol n}_1)} \Lambda_{(\hat{\boldsymbol n}_2)} (\hat{\boldsymbol n}_1 \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_2)
-
-    References:
-
-    - Malvern, L. E. (1969). `Introduction to the mechanics of a continuous medium. <http://books.google.com/books?id=IIMpAQAAMAAJ>`_ Prentice-Hall.
-    - Mase, G.T., Smelser, R.E., & Mase, G.E. (2010). `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ (3rd ed.). CRC Press.
+    .. seealso:: :ref:`pygplates_primer_strain` in the *Primer* documentation, which includes :ref:`the mathematics of strain<pygplates_primer_strain_mathematics>`.
 
     Strains are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
@@ -16266,7 +16121,7 @@ class Strain:
 
     @staticmethod
     def accumulate(previous_strain: Strain, previous_strain_rate: StrainRate, current_strain_rate: StrainRate, time_increment: float) -> Strain:
-        r"""Accumulate previous strain using both previous and current strain rates (in units of :math:`second^{-1}`) over a time increment (in units of :math:`second`).
+        """Accumulate previous strain using both previous and current strain rates (in units of :math:`second^{-1}`) over a time increment (in units of :math:`second`).
 
         :param previous_strain: the *previous* strain
         :type previous_strain: Strain
@@ -16274,7 +16129,7 @@ class Strain:
         :type previous_strain_rate: StrainRate
         :param current_strain_rate: the *current* strain rate
         :type current_strain_rate: StrainRate
-        :param time_increment: the time increment to accumulate strain over (in units of :math:`second^{-1}`)
+        :param time_increment: the time increment to accumulate strain over (in units of :math:`second`)
         :type time_increment: float
         :returns: the *current* strain (accumulated from *previous* strain)
         :rtype: Strain
@@ -16282,7 +16137,7 @@ class Strain:
         To accumulate strain from an initial undeformed state at 100Ma to its final deformed strain at present day:
         ::
 
-          time_increment_1myr_in_seconds = 1e6 * 365 * 24 * 60 * 60
+          time_increment_1myr_in_seconds = 1e6 * 365.25 * 24 * 60 * 60
           previous_strain = pygplates.Strain.identity
           previous_strain_rate = pygplates.StrainRate.zero
 
@@ -16294,25 +16149,9 @@ class Strain:
               previous_strain = current_strain
               previous_strain_rate = current_strain_rate
 
-        Strain is accumulated by integrating the ordinary differential equation defining the rate of change of the deformation gradient :math:`\boldsymbol F` in terms of the :meth:`spatial gradients of velocity <StrainRate.get_velocity_spatial_gradient>` :math:`\boldsymbol L`:
+        Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. *time_increment* is positive going forward in time, from the previous strain to the current strain.
 
-        .. math::
-
-           \dot{\boldsymbol F} = \boldsymbol L \cdot \boldsymbol F
-
-        ...which is approximated using the central differencing scheme over a time increment :math:`\Delta t`:
-
-        .. math::
-
-           \frac{\boldsymbol{F}_{t + \Delta t} - \boldsymbol{F}}{\Delta t} = \frac{\boldsymbol{L}_{t + \Delta t} \boldsymbol{F}_{t + \Delta t} + \boldsymbol{L}_{t} \boldsymbol{F}_{t}}{2}
-
-        ...which rearranges to become (in matrix form, with identity matrix :math:`\boldsymbol I`):
-
-        .. math::
-
-           \boldsymbol{F}_{t + \Delta t} = (\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})^{-1} (\boldsymbol I + \boldsymbol{L}_{t} \frac{\Delta t}{2}) \boldsymbol{F}_{t}
-
-        ...where :math:`\Delta t` is *time_increment*, :math:`\boldsymbol{L}_{t}` is *previous_strain_rate*, :math:`\boldsymbol{L}_{t + \Delta t}` is *current_strain_rate*, :math:`\boldsymbol{F}_{t}` is *previous_strain* and :math:`\boldsymbol{F}_{t + \Delta t}` is returned by this function.
+        .. seealso:: :ref:`pygplates_primer_strain_accumulation` in the *Primer* documentation.
         """
 
     def get_deformation_gradient(self) -> tuple[float, float, float, float]:
@@ -16335,17 +16174,13 @@ class Strain:
 
         The dilatation is the increase (if positive) or decrease (if negative) of crustal area with respect to the original area in the initial configuration (eg, at a time before deformation began).
 
-        The dilatation is defined as the determinant of the :meth:`deformation gradient tensor <get_deformation_gradient>` :math:`\boldsymbol F` minus one. So if we define :math:`A` as the original area of a parcel of crust in the initial configuration, then the dilatation is given by:
+        The dilatation is the absolute value of the determinant of the :meth:`deformation gradient tensor <get_deformation_gradient>` :math:`\boldsymbol F` minus one. If :math:`A` is the original area of a parcel of crust in the initial configuration then:
 
         .. math::
 
-           \frac{\Delta A}{A} = \det \boldsymbol F - 1
+           \frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1
 
-        .. seealso::
-
-           Chapter 4.11 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ for a derivation of the change in volume. We ignore the radial dimension, hence volume becomes area.
-
-        .. note:: The dilatation is *invariant* with respect to the local coordinate axes (South and East) since :math:`\det \boldsymbol F` is the *third invariant* of :math:`\boldsymbol F` (see Chapter 3.6 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_).
+        .. seealso:: :ref:`pygplates_primer_strain_mathematics` in the *Primer* documentation.
         """
 
     def get_principal_strain(self, principal_angle_type: PrincipalAngleType = PrincipalAngleType.major_south) -> tuple[float, float, float]:
@@ -16358,27 +16193,7 @@ class Strain:
 
         See :class:`PrincipalAngleType` for how each value defines the angle (and the direction of the *minimum* principal axis).
 
-        The principal strains are the maximum and minimum strains that occur along the principal axes (where shear strain is zero). The principal axes are the coordinate axes rotated anti-clockwise (when observed from above the globe) by an angle :math:`\alpha` which is defined in terms of the *Eulerian* deformation tensor :math:`\boldsymbol c` (see :class:`Strain`):
-
-        .. math::
-
-           \tan{2 \alpha} = \frac{2 c_{\theta\phi}}{c_{\theta\theta} - c_{\phi\phi}}
-
-        Then the two perpendicular principal strain directions are (in the local South-East coordinate system):
-
-        .. math::
-
-           \hat{\boldsymbol n}_{(1)} &= (\cos \alpha, \sin \alpha)\\
-           \hat{\boldsymbol n}_{(2)} &= (-\sin \alpha, \cos \alpha)
-
-        ...and the two principal strains are determined by (see :class:`Strain`):
-
-        .. math::
-
-           e_{(1)} &= \Lambda_{(1)} - 1 &= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(1)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(1)}}} - 1\\
-           e_{(2)} &= \Lambda_{(2)} - 1 &= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(2)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(2)}}} - 1
-
-        .. note:: This function returns principal *strains*. To get the principal *stretches* simply add one since :math:`\Lambda_{(i)} = 1 + e_{(i)}` (see :class:`Strain`).
+        The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the *current* location. A principal *stretch* is a principal strain plus one.
 
         To get the principal *stretches* (ie, *strains* plus one) with the angle (in degrees) of the major principal axis clockwise relative to North (ie, azimuth):
         ::
@@ -16391,6 +16206,8 @@ class Strain:
           max_stretch = 1 + max_strain
           min_stretch = 1 + min_strain
           major_azimuth_degrees = math.degrees(major_azimuth_radians)
+
+        .. seealso:: :ref:`pygplates_primer_reading_a_strain` in the *Primer* documentation.
         """
 
     identity: ClassVar[Strain]
@@ -16398,65 +16215,11 @@ class Strain:
 class StrainRate:
     r"""The strain rate at a particular location (parcel of crust) represents the rate at which deformation occurs at that parcel of crust.
 
-    The strain rate is represented internally by the spatial gradients of velocity :math:`\boldsymbol L` (in units of :math:`second^{-1}`) calculated in `spherical polar coordinates <https://www.brown.edu/Departments/Engineering/Courses/En221/Notes/Polar_Coords/Polar_Coords.htm>`_ (ignoring radial dimension):
+    The strain rate is stored as the spatial gradients of velocity :math:`\boldsymbol L` (in units of :math:`second^{-1}`), in spherical polar coordinates with the radial dimension ignored. Its elements are in the local South-East coordinate system at the location (:math:`\theta` is co-latitude and :math:`\phi` is longitude). It can be returned as :math:`\boldsymbol L` (:meth:`get_velocity_spatial_gradient`), as the rate-of-deformation tensor :math:`\boldsymbol D` that is the symmetric part of :math:`\boldsymbol L` (:meth:`get_rate_of_deformation`), or as a single number that does not depend on the direction of the coordinate axes (:meth:`get_dilatation_rate`, :meth:`get_total_strain_rate` and :meth:`get_strain_rate_style`).
 
-    .. math::
+    The strain rate is zero at a location inside a rigid plate.
 
-       \boldsymbol L &= \boldsymbol v \boldsymbol \nabla\\
-       \begin{bmatrix} L_{\theta\theta} & L_{\theta\phi} \\ L_{\phi\theta} & L_{\phi\phi} \end{bmatrix} &= \begin{bmatrix} \frac{1}{R} \frac{\partial v_\theta}{\partial \theta} & \frac{1}{R \, \sin{\theta}} \frac{\partial v_\theta}{\partial \phi} - \cot{\theta} \frac{v_\phi}{R}\\ \frac{1}{R} \frac{\partial v_\phi}{\partial \theta} & \frac{1}{R \, \sin{\theta}} \frac{\partial v_\phi}{\partial \phi} + \cot{\theta} \frac{v_\theta}{R}\end{bmatrix}
-
-    ...where :math:`\boldsymbol v = (v_\theta, v_\phi)` is the velocity (in :math:`m / s`) in the local South-East coordinate system at a location (:math:`\theta, \phi`), and :math:`R` is the :class:`Earth mean radius<Earth>` (in :math:`m`).
-
-    .. note:: | The velocity spatial gradient :math:`\boldsymbol L` is calculated at an arbitrary location in a deforming network using the following procedure:
-
-              | For each triangle in a deforming network's triangulation, an :math:`\boldsymbol L` is calculated using velocities at the triangle's three vertices (and, in the above gradient calculation, :math:`\cot{\theta}`, :math:`v_\theta` and :math:`v_\phi` are calculated at the triangle's centroid location). Then each vertex in the entire triangulation is assigned an :math:`\boldsymbol L` that is an area-weighted average of :math:`\boldsymbol L`'s from faces incident to the vertex. Finally, :math:`\boldsymbol L` at the arbitrary location is either assigned the :math:`\boldsymbol L` of the triangle containing the location, or calculated using barycentric or natural neighbour interpolation of the :math:`\boldsymbol L`'s from nearby vertices (depending on the :attr:`strain rate smoothing parameter <ResolveTopologyParameters.strain_rate_smoothing>` used to resolve the :class:`deforming network <ResolvedTopologicalNetwork>`).
-
-    The spatial gradients of velocity tensor (:math:`\boldsymbol L`) can be decomposed into the rate-of-deformation tensor (:math:`\boldsymbol D`) and the vorticity (or spin) tensor (:math:`\boldsymbol W`):
-
-    .. math::
-
-       \boldsymbol L &= \boldsymbol D + \boldsymbol W\\
-       \boldsymbol D &= \frac{\boldsymbol L + \boldsymbol{L}^T}{2}\\
-       \boldsymbol W &= \frac{\boldsymbol L - \boldsymbol{L}^T}{2}
-
-    ...where :math:`D_{\theta\phi} = D_{\phi\theta}` (since the rate-of-deformation tensor :math:`\boldsymbol D` is symmetric).
-
-    If :math:`\Lambda` is the stretch factor along current direction :math:`\hat{\boldsymbol n}` then the *rate of stretching per unit stretch* is given by:
-
-    .. math::
-
-       \frac{\dot{\Lambda}}{\Lambda} = \hat{\boldsymbol n} \cdot \boldsymbol D \cdot \hat{\boldsymbol n}
-
-    ...where :math:`\hat{\boldsymbol n}` is a 2D unit vector in the local South-East coordinate system at a location (:math:`\theta, \phi`).
-
-    So that means, in the local South direction (ie, :math:`\hat{\boldsymbol n} = (1,0)`) the *rate of stretching per unit stretch* is :math:`D_{\theta\theta}`, and  in the local East direction (ie, :math:`\hat{\boldsymbol n} = (0,1)`) it is :math:`D_{\phi\phi}`. These are the *diagonal* elements of :math:`\boldsymbol D`.
-
-    The *rate of change of angle* :math:`\alpha` between two current directions :math:`\hat{\boldsymbol n}_1` and :math:`\hat{\boldsymbol n}_2` is given by:
-
-    .. math::
-
-       -\dot{\alpha} = \hat{\boldsymbol n}_1 \cdot 2 \boldsymbol D \cdot \hat{\boldsymbol n}_2
-
-    The *shear rate* is commonly defined as half the *rate of change of angle* between two directions that are currently *perpendicular*. And if those directions are aligned with the local coordinate system (ie, :math:`\hat{\boldsymbol n}_1 = (1,0)` and :math:`\hat{\boldsymbol n}_2 = (0,1)`) then the *shear rate* is :math:`D_{\phi\theta}` (which is the same as :math:`D_{\theta\phi}` since :math:`\boldsymbol D` is symmetric). So the symmetric *off-diagonal* elements represent the shear rate between the local coordinate axes (between South and East).
-
-    .. note:: The derivative of the Lagrangian finite strain tensor :math:`\boldsymbol E` (see :class:`Strain`) is related to the rate-of-deformation tensor :math:`\boldsymbol D` (and the deformation gradient tensor :math:`\boldsymbol F` - see :class:`Strain`):
-
-              .. math::
-
-                 \dot{\boldsymbol E} = \boldsymbol{F}^T \cdot \boldsymbol D \cdot \boldsymbol F
-
-              And so the *rate of stretching per unit stretch* :math:`\frac{\dot{\Lambda}_{(\hat{\boldsymbol N})}}{\Lambda_{(\hat{\boldsymbol N})}}` can be specified using a direction :math:`\hat{\boldsymbol N}` in the *initial* configuration (eg, at a time before deformation began):.
-
-              .. math::
-
-                 \frac{\dot{\Lambda}_{(\hat{\boldsymbol N})}}{\Lambda_{(\hat{\boldsymbol N})}} = \frac{\hat{\boldsymbol N} \cdot \dot{\boldsymbol E} \cdot \hat{\boldsymbol N}}{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}
-
-              ...rather than using a direction :math:`\hat{\boldsymbol n}` in the *current* configuration with :math:`\frac{\dot{\Lambda}_{(\hat{\boldsymbol n})}}{\Lambda_{(\hat{\boldsymbol n})}} = \hat{\boldsymbol n} \cdot \boldsymbol D \cdot \hat{\boldsymbol n}`. Note that :math:`\boldsymbol C` is the Lagrangian deformation tensor (see :class:`Strain`).
-
-    References:
-
-    - Malvern, L. E. (1969). `Introduction to the mechanics of a continuous medium. <http://books.google.com/books?id=IIMpAQAAMAAJ>`_ Prentice-Hall.
-    - Mase, G.T., Smelser, R.E., & Mase, G.E. (2010). `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ (3rd ed.). CRC Press.
+    .. seealso:: :ref:`pygplates_primer_strain` in the *Primer* documentation, which includes :ref:`the mathematics of strain rate<pygplates_primer_strain_rate_mathematics>`.
 
     Strain rates are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
@@ -16531,19 +16294,13 @@ class StrainRate:
 
         The dilatation rate is the rate of increase (if positive) or decrease (if negative) of crustal area per unit area at the current location (at which this strain rate was calculated).
 
-        The dilatation rate is defined as the `trace` of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D` (sum of its diagonal elements). So if we define :math:`A` as the area of a parcel of crust at the current location, then the dilatation rate is the *rate of change of area per unit area*, and is given by:
+        The dilatation rate is the trace of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D`. If :math:`A` is the area of a parcel of crust at the current location then:
 
         .. math::
 
-           \frac{\dot{A}}{A} = trace(\boldsymbol D)
+           \frac{\dot{A}}{A} = trace(\boldsymbol D) = D_{\theta\theta} + D_{\phi\phi}
 
-        .. seealso::
-
-           Chapter 4.11 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ for a derivation of the material derivative of volume. We ignore the radial dimension, hence volume becomes area.
-
-        .. note:: The dilatation rate is *invariant* with respect to the local coordinate axes (South and East) since :math:`trace(\boldsymbol D)` is the *first invariant* of :math:`\boldsymbol D` (see Chapter 3.6 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_).
-
-        .. note:: As :class:`shown for the rate-of-deformation tensor<StrainRate>` :math:`\boldsymbol D`, the *rate of stretching per unit stretch* along the local coordinate South and East axes are the *diagonal* elements :math:`D_{\theta\theta}` and :math:`D_{\phi\phi}` (which are included in :math:`trace(\boldsymbol D)`). And the *off-diagonal* elements determine the instantaneous shear rate which does not affect expansion/contraction (and is excluded from :math:`trace(\boldsymbol D))`.
+        .. seealso:: :ref:`pygplates_primer_strain_rate_mathematics` in the *Primer* documentation.
         """
 
     def get_rate_of_deformation(self) -> tuple[float, float, float, float]:
@@ -16564,28 +16321,20 @@ class StrainRate:
 
         :rtype: float
 
-        The strain rate *style* is a way to represent the type of deformation. The approach used here is from *Kreemer, C., G. Blewitt, and E. C. Klein (2014),* `A geodetic plate motion and Global Strain Rate Model <https://10.1002/2014GC005407>`_, which defines *strain rate style* as:
-
-        .. math::
-
-           \frac{\dot{\varepsilon}_{(1)} + \dot{\varepsilon}_{(2)}}{max(\lvert \dot{\varepsilon}_{(1)} \rvert, \lvert \dot{\varepsilon}_{(2)} \rvert)}
-
-        ...and is equivalent to:
+        The strain rate *style* is that of *Kreemer, C., G. Blewitt, and E. C. Klein (2014),* `A geodetic plate motion and Global Strain Rate Model <https://doi.org/10.1002/2014GC005407>`_:
 
         .. math::
 
            \frac{D_{(1)} + D_{(2)}}{max(\lvert D_{(1)} \rvert, \lvert D_{(2)} \rvert)}
 
-        ..where :math:`D_{(1)}` and :math:`D_{(2)}` are the principal values of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D`.
+        ...where :math:`D_{(1)}` and :math:`D_{(2)}` are the principal values of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D`.
 
-        A value of `-1` represents contraction (eg, pure reverse faulting), `0` represents pure strike-slip faulting and `1` represents extension (eg, pure normal faulting).
+        A value of ``-1`` represents contraction (eg, pure reverse faulting), ``0`` represents pure strike-slip faulting and ``1`` represents extension (eg, pure normal faulting).
 
-        .. warning:: | If the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` is zero (ie, no deformation) then `NaN` (zero divided by zero) will be returned.
-                     | Also, the returned value is **not** clamped to the range `[-1, 1]` when *both* principal values are non-zero and have the same sign.
+        .. warning:: | If the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` is zero (ie, no deformation) then ``NaN`` (zero divided by zero) will be returned.
+                     | Also, the returned value is **not** clamped to the range ``[-1, 1]`` when *both* principal values are non-zero and have the same sign.
 
-        .. note:: The strain rate *style* is *invariant* with respect to the local coordinate axes (South and East) since it uses the principal values of :math:`\boldsymbol D`.
-
-        .. note:: A similar measure for *style* is to divide :meth:`dilatation rate<get_dilatation_rate>` by :meth:`total strain rate<get_total_strain_rate>`. This is equivalent to :math:`\frac{trace(\boldsymbol D)}{\sqrt{trace(\boldsymbol{D}^2)}}` which is also *invariant* with respect to the local coordinate axes (South and East).
+        .. seealso:: :ref:`pygplates_primer_strain_rate_mathematics` in the *Primer* documentation.
         """
 
     def get_total_strain_rate(self) -> float:
@@ -16603,7 +16352,7 @@ class StrainRate:
 
         ...where :math:`D_{\phi\theta} = D_{\theta\phi}` since :math:`\boldsymbol D` is symmetric
 
-        .. note:: The total strain rate is *invariant* with respect to the local coordinate axes (South and East) since :math:`\sqrt{trace(\boldsymbol{D}^2)}` is invariant. This is because it is a function of the *second invariant*: :math:`\frac{1}{2} \left[trace(\boldsymbol{D})^2 - trace(\boldsymbol{D}^2)\right]` and the *first invariant*: :math:`trace(\boldsymbol D)` (see Chapter 3.6 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_).
+        .. seealso:: :ref:`pygplates_primer_strain_rate_mathematics` in the *Primer* documentation.
         """
 
     def get_velocity_spatial_gradient(self) -> tuple[float, float, float, float]:
@@ -17007,12 +16756,14 @@ class TopologicalSnapshot:
               strain_rate = strain_rates[point_index]
               topology_point_location = topology_point_locations[point_index]
 
-              if strain_rate:  # if point is inside a resolved boundary or network
+              if strain_rate is not None:  # if point is inside a resolved boundary or network
                   ...
 
         .. note:: It is more efficient to call ``topological_snapshot.get_point_strain_rates(points, return_point_locations=True)`` to get both strain rates and point locations than it is to call both ``topological_snapshot.get_point_strain_rates(points)`` and ``topological_snapshot.get_point_locations(points)``.
 
         .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+
+        .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -17621,7 +17372,7 @@ class VelocityDeltaTimeType(int):
       VelocityDeltaTimeType.t_plus_minus_half_delta_t From :math:`t + \delta t / 2` to :math:`t - \delta t / 2` - the interval is centred on the reconstruction time.
       =============================================== ==============
 
-      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). The interval is not moved for a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), or when calculating :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval.
+      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). The interval is not moved for a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), or for the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. Where the interval is moved, a velocity is zero if the plate still has no rotation at one end of its interval. Where it is not moved, a value at either end of the rotations of a plate should not be relied on.
 
       .. note:: Geological time increases into the past, so :math:`t + \delta t` is *older* than :math:`t`.
 

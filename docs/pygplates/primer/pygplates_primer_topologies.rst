@@ -624,6 +624,8 @@ that is *not* within a deforming network.
 If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the
 returned strain rates will be zero (no deformation).
 
+.. seealso:: :ref:`pygplates_primer_strain` for how a strain rate is calculated in a deforming network, and how to read it.
+
 .. _pygplates_primer_reconstructed_geometry_time_span_strains:
 
 Strains
@@ -659,6 +661,9 @@ If the requested reconstruction time is *outside* the :meth:`time range <pygplat
 returned strains will be identity strains (no deformation) if the requested reconstruction time is older than the oldest time slot, and will be the
 accumulated strains of the youngest time slot if the requested reconstruction time is younger than the youngest time slot (since strains do not accumulate
 outside the time range of the snapshots because strain rates are zero there).
+
+.. seealso:: :ref:`pygplates_primer_strain` for how strain is accumulated from strain rates, and how to read it
+   (:ref:`pygplates_primer_reading_a_strain`).
 
 .. _pygplates_primer_reconstructed_geometry_time_span_scalar_values:
 

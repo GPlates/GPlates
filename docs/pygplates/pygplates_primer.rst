@@ -35,8 +35,14 @@ Each page of the Primer covers one area, and can be read on its own:
   them through time, calculating plate boundary statistics along them, and reconstructing
   geometries through them (including velocities, strains and scalar values along the way).
 * :ref:`pygplates_primer_deformation` explains how a topological network models deformation, from
-  its boundary, rigid blocks and triangulation to the strain rates within it and the exponential
-  stretching profile of rifts.
+  its boundary, rigid blocks and triangulation to the exponential stretching profile of rifts.
+* :ref:`pygplates_primer_strain` covers how fast, and how much, the crust inside a deforming network is stretched,
+  shortened and sheared: which method returns a strain rate or a strain, how to read one (dilatation, total strain
+  rate, style and principal strains), how strain rates are calculated, clamped and smoothed across a network, how
+  strain is accumulated through time, and the continuum mechanics behind both.
+* :ref:`pygplates_primer_net_rotation` covers the net rotation of the plates: what it is, calculating it from
+  topologies, reading the result, why the net rotation of one plate is not the rotation of that plate, what the
+  total means when the topologies do not cover the globe, the time interval and the sample points.
 
 .. toctree::
    :maxdepth: 2
@@ -49,6 +55,8 @@ Each page of the Primer covers one area, and can be read on its own:
    primer/pygplates_primer_velocities
    primer/pygplates_primer_topologies
    primer/pygplates_primer_deformation
+   primer/pygplates_primer_strain
+   primer/pygplates_primer_net_rotation
 
 ..
    The sections above were once all on this page, so links into it (such as
