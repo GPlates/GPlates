@@ -574,7 +574,8 @@ belongs to, forward to present day, so that reconstructing it back to that time 
 is not complete until its geometry is present day geometry.
 
 There are two ways to do that. The first is the *reverse_reconstruct* argument, which takes a tuple of a rotation
-model and the time that the geometry belongs to (and optionally an anchor plate ID). It is accepted by
+model and the time that the geometry belongs to (and optionally an anchor plate ID, see
+:ref:`pygplates_primer_reconstruction_anchor_plate`). It is accepted by
 :meth:`pygplates.Feature.set_geometry` and by the functions that :ref:`create features <pygplates_primer_creating_features>`
 with a geometry:
 ::
@@ -620,7 +621,8 @@ Reverse reconstructing also sets the *geometry import time* of the feature
 (:meth:`pygplates.Feature.get_geometry_import_time`) to the time that the geometry was reverse reconstructed from,
 for every type of feature that can have that property. A flowline cannot, and does not use it.
 Rigidly reconstructing a feature by its plate ID does not depend on it. But a mid-ocean ridge that uses the
-``HalfStageRotationVersion3`` reconstruction method spreads from its geometry import time, so its geometry is only
+``HalfStageRotationVersion3`` reconstruction method (see :ref:`pygplates_primer_what_reconstruction_does`) spreads
+from its geometry import time, so its geometry is only
 recovered correctly if that is the time it was digitised at. This is the usual way to create a mid-ocean ridge, since
 it is much easier to say where a ridge was when it was active than where it would be today:
 ::

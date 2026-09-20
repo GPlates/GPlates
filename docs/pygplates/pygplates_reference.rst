@@ -95,7 +95,8 @@ All three above reconstructed feature types inherit from:
 
    pygplates.ReconstructionGeometry
 
-.. seealso:: The sample code :ref:`pygplates_reconstruct_regular_features`, :ref:`pygplates_reconstruct_motion_path_features` and
+.. seealso:: :ref:`pygplates_primer_reconstruction` in the *Primer*, and the sample code
+   :ref:`pygplates_reconstruct_regular_features`, :ref:`pygplates_reconstruct_motion_path_features` and
    :ref:`pygplates_reconstruct_flowline_features`.
 
 Topology

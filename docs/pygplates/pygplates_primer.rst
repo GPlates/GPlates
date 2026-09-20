@@ -21,6 +21,9 @@ Each page of the Primer covers one area, and can be read on its own:
 * :ref:`pygplates_primer_rotations` explains how plates move relative to each other through a
   hierarchy of plate IDs, and derives the equivalent and relative, total and stage rotations
   that a :class:`pygplates.RotationModel` answers queries with.
+* :ref:`pygplates_primer_reconstruction` covers reconstructing features to past times: what a feature needs in order
+  to be reconstructed (and why one can silently fail to move, or to appear), reconstruct models and snapshots, the
+  anchor plate, motion paths and flowlines, and exporting reconstructed geometries.
 * :ref:`pygplates_primer_topologies` covers topological plate boundaries and networks: resolving
   them through time, calculating plate boundary statistics along them, and reconstructing
   geometries through them (including velocities, strains and scalar values along the way).
@@ -34,6 +37,7 @@ Each page of the Primer covers one area, and can be read on its own:
    primer/pygplates_primer_features
    primer/pygplates_primer_geometries
    primer/pygplates_primer_rotations
+   primer/pygplates_primer_reconstruction
    primer/pygplates_primer_topologies
    primer/pygplates_primer_deformation
 

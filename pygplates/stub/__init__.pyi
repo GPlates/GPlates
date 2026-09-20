@@ -12551,6 +12551,8 @@ class ReconstructModel:
 
     A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+
     .. versionadded:: 0.48
     """
 
@@ -12633,6 +12635,8 @@ class ReconstructSnapshot:
 
     A *ReconstructSnapshot* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+
     .. versionadded:: 0.48
     """
 
@@ -12702,6 +12706,8 @@ class ReconstructSnapshot:
         OGR GMT                         '.gmt'
         GMT xy                          '.xy'
         =============================== =======================
+
+        .. note:: If the export format is ESRI Shapefile then the shapefile attributes of the reconstructable features are only retained in the exported file if there is a single reconstructable feature collection (or file) - see :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
 
         .. note:: Reconstructed geometries are exported in the order of their respective reconstructable features (see :meth:`constructor<__init__>`). This includes the order across any reconstructable feature collections/files.
         """
@@ -18521,11 +18527,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     .. note:: | When exporting to a file, the filename extension of *reconstructed_geometries* determines the export file format.
               | If the export format is ESRI Shapefile then the shapefile attributes from *reconstructable_features* will only be retained in the exported shapefile if there is a single reconstructable feature collection (where *reconstructable_features* is a single feature collection or file, or sequence containing a single feature collection or file). This is because shapefile attributes from multiple input feature collections are not easily combined into a single output shapefile (due to different attribute field names).
 
-    .. note:: *reconstructable_features* can be a :class:`FeatureCollection` or a filename or a :class:`Feature` or a sequence of :class:`features<Feature>`, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
-
-    .. note:: *rotation_model* can be either a :class:`RotationModel` or a rotation :class:`FeatureCollection` or a rotation filename or a sequence (eg, ``list`` or ``tuple``) containing rotation :class:`FeatureCollection` instances or filenames (or a mixture of both). When a :class:`RotationModel` is not specified then a temporary one is created internally (and hence is less efficient if this function is called multiple times with the same rotation data).
-
-    If any filenames are specified then :class:`FeatureCollection` is used internally to read feature collections from those files.
+    .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`ReconstructModel` when reconstructing to more than one time.
 
     Reconstructing a file containing regular reconstructable features to a shapefile at 10Ma:
     ::
@@ -18576,7 +18578,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
       pygplates.reconstruct(feature, rotation_model, reconstructed_feature_geometries, 10)
       # assert(reconstructed_feature_geometries[0].get_feature().get_feature_id() == feature.get_feature_id())
 
-    .. seealso:: :class:`ReconstructModel` and :class:`ReconstructSnapshot`
+    .. seealso:: :class:`ReconstructModel` and :class:`ReconstructSnapshot`, and :ref:`pygplates_primer_reconstruction` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.

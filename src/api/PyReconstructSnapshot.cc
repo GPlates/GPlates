@@ -1096,6 +1096,8 @@ export_reconstruct_snapshot()
 					"\n"
 					"A *ReconstructSnapshot* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
+					".. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
+					"\n"
 					".. versionadded:: 0.48\n",
 					// We need this (even though "__init__" is defined) since
 					// there is no publicly-accessible default constructor...
@@ -1244,6 +1246,10 @@ export_reconstruct_snapshot()
 				"  OGR GMT                         '.gmt'                 \n"
 				"  GMT xy                          '.xy'                  \n"
 				"  =============================== =======================\n"
+				"\n"
+				"  .. note:: If the export format is ESRI Shapefile then the shapefile attributes of the reconstructable features "
+				"are only retained in the exported file if there is a single reconstructable feature collection (or file) - see "
+				":ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.\n"
 				"\n"
 				"  .. note:: Reconstructed geometries are exported in the order of their respective reconstructable features "
 				"(see :meth:`constructor<__init__>`). This includes the order across any reconstructable feature collections/files.\n")
