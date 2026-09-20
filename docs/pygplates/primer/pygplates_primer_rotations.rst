@@ -3,7 +3,8 @@
 Rotations
 =========
 
-This section covers plate rotations in pyGPlates.
+This section covers plate rotations in pyGPlates: the hierarchy of plates, the maths of finite rotations, how to modify
+the rotations in rotation features, and crossovers.
 
 .. contents::
    :local:
@@ -80,6 +81,107 @@ In other words *from* present day *to* a past time.
 
 A *stage* rotation is a rotation at a time in the past relative to *another* time
 in the past.
+
+
+.. _pygplates_primer_reconstruction_trees:
+
+Reconstruction trees
+^^^^^^^^^^^^^^^^^^^^
+
+In pyGPlates the reconstruction tree at one geological time is a :class:`pygplates.ReconstructionTree`, and each of its
+edges is a :class:`pygplates.ReconstructionTreeEdge`. You rarely need either, because
+:meth:`pygplates.RotationModel.get_rotation` answers most questions about rotations (see
+:ref:`pygplates_primer_working_with_finite_rotations`). A tree is for questions about the hierarchy itself: which plate
+a plate moves relative to, which plates move with it, and which plate circuit path joins it to the anchored plate.
+
+A tree comes from a rotation model, for a reconstruction time and an anchor plate:
+::
+
+  import pygplates
+
+  rotation_model = pygplates.RotationModel('rotations.rot')
+  reconstruction_tree = rotation_model.get_reconstruction_tree(10)
+
+  print(reconstruction_tree.get_reconstruction_time())   # 10.0
+  print(reconstruction_tree.get_anchor_plate_id())       # 0
+  print(len(reconstruction_tree.get_edges()))            # 447
+
+An edge joins a moving plate to its fixed plate, and is found by its moving plate. Its parent edge is one step closer
+to the anchored plate, so following the parent edges gives the plate circuit path of a plate:
+::
+
+  edge = reconstruction_tree.get_edge(801)
+  while edge is not None:
+      print('%d relative to %d' % (edge.get_moving_plate_id(), edge.get_fixed_plate_id()))
+      edge = edge.get_parent_edge()
+
+  # 801 relative to 802
+  # 802 relative to 701
+  # 701 relative to 1
+  # 1 relative to 0
+
+Each edge has the rotation of its moving plate relative to its fixed plate, and its rotation relative to the anchored
+plate. Composing the relative rotations along the path, in the order that :ref:`pygplates_primer_plate_circuit_paths`
+describes, gives the equivalent rotation:
+::
+
+  composed_rotation = pygplates.FiniteRotation.create_identity_rotation()
+  edge = reconstruction_tree.get_edge(801)
+  while edge is not None:
+      composed_rotation = edge.get_relative_total_rotation() * composed_rotation
+      edge = edge.get_parent_edge()
+
+  print(composed_rotation == reconstruction_tree.get_edge(801).get_equivalent_total_rotation())   # True
+  print(composed_rotation == rotation_model.get_rotation(10, 801))                                # True
+
+In the other direction, the child edges of an edge are the plates that move relative to its moving plate, and
+:meth:`pygplates.ReconstructionTree.get_anchor_plate_edges` returns the edges at the top of the tree. Together they
+visit every plate from the anchored plate downwards:
+::
+
+  def count_plates_below(edge):
+      return sum(1 + count_plates_below(child_edge) for child_edge in edge.get_child_edges())
+
+  print(len(reconstruction_tree.get_edge(801).get_child_edges()))     # 29
+  print(count_plates_below(reconstruction_tree.get_edge(801)))        # 74
+
+  for anchor_plate_edge in reconstruction_tree.get_anchor_plate_edges():
+      print(anchor_plate_edge.get_moving_plate_id(), 1 + count_plates_below(anchor_plate_edge))
+
+  # 1 446
+  # 3 1
+
+A few things are worth knowing about a tree:
+
+* It belongs to one reconstruction time. A :ref:`rotation sequence <pygplates_primer_rotation_sequences>` becomes an
+  edge only if the time range of its *enabled* time samples contains that time, and the rotation of the edge is
+  interpolated at that time (a time sample can be disabled). A sequence with fewer than two enabled time samples is
+  never an edge. So the tree changes through time: the rotation file above gives 450 edges at present day, and 23 at
+  200Ma. The one exception is a :class:`pygplates.RotationModel` created with
+  ``extend_total_reconstruction_poles_to_distant_past=True``, which extends each plate's oldest rotation sequence
+  back to the distant past.
+* :meth:`pygplates.ReconstructionTree.get_edge` returns ``None`` for a plate that is not in the tree. It also returns
+  ``None`` for the anchored plate, which is the moving plate of no edge.
+* A plate that is not in the tree gets the identity rotation from
+  :meth:`pygplates.ReconstructionTree.get_equivalent_total_rotation`, unless you pass
+  ``use_identity_for_missing_plate_ids=False``, which returns ``None`` instead.
+* With a non-zero anchor plate, the edges along the plate circuit path from that plate up to plate *000* are reversed.
+  In a tree anchored at plate *802*, the edge of plate *701* has the fixed plate *802*, and its relative rotation is
+  the inverse of the rotation of *802* relative to *701*. The plates in a tree are those that are joined to the
+  anchored plate by rotation sequences at that time. For this rotation file they are the same plates with either
+  anchor plate.
+* At the time of a :ref:`crossover<pygplates_primer_crossovers>` a moving plate has two fixed plates, and the tree uses
+  only one of them.
+
+For example:
+::
+
+  print(reconstruction_tree.get_edge(99999))                                   # None
+  print(reconstruction_tree.get_equivalent_total_rotation(99999, False))       # None
+
+  reconstruction_tree_802 = rotation_model.get_reconstruction_tree(10, anchor_plate_id=802)
+  print(reconstruction_tree_802.get_edge(701).get_fixed_plate_id())            # 802
+  print(len(reconstruction_tree_802.get_edges()))                              # 447
 
 
 .. _pygplates_primer_working_with_finite_rotations:
@@ -325,3 +427,441 @@ In pyGPlates, the relative stage rotation can be obtained :meth:`pygplates.Rotat
   rotation_model = pygplates.RotationModel(...)
   ...
   relative_stage_rotation = rotation_model.get_rotation(to_time, moving_plate, from_time, fixed_plate)
+
+
+.. _pygplates_primer_modifying_rotations:
+
+Modifying rotations
+-------------------
+
+A rotation model is built from rotation features, and you change its rotations by changing those features and then
+building a new rotation model.
+
+.. note:: The sample code :ref:`pygplates_modify_reconstruction_pole` is a complete script, and
+   :ref:`pygplates_create_total_reconstruction_sequence_feature` and
+   :ref:`pygplates_query_total_reconstruction_sequence_feature` create and read rotation features.
+
+
+.. _pygplates_primer_rotation_sequences:
+
+Rotation sequences
+^^^^^^^^^^^^^^^^^^
+
+A rotation feature holds one rotation sequence: the total reconstruction poles of one moving plate relative to one
+fixed plate, at a series of times. :meth:`pygplates.Feature.get_total_reconstruction_pole` returns the two plates and
+the sequence, which is a :class:`pygplates.GpmlIrregularSampling`. It returns ``None`` for any other kind of feature.
+Each :class:`time sample<pygplates.GpmlTimeSample>` of the sequence has a time, a
+:class:`pygplates.GpmlFiniteRotation`, a description (the comment in a rotation file) and a flag that disables it:
+::
+
+  rotation_features = pygplates.FeatureCollection('rotations.rot')
+
+  # Every feature in this rotation file is a rotation feature, so none of these is None.
+  for rotation_feature in rotation_features:
+      fixed_plate_id, moving_plate_id, rotation_sequence = rotation_feature.get_total_reconstruction_pole()
+      if moving_plate_id == 801:
+          break
+
+  print(fixed_plate_id)   # 802
+  print([time_sample.get_time() for time_sample in rotation_sequence.get_time_samples()][:5])
+  # [0.0, 10.9, 20.1, 33.1, 40.1]
+
+  time_sample = rotation_sequence.get_time_samples()[1]
+  print(time_sample.get_description())   #  AUS-ANT Royer & Chang 1991
+  print(time_sample.is_enabled())        # True
+  print(time_sample.get_value().get_finite_rotation().get_lat_lon_euler_pole_and_angle_degrees())
+  # about (13.1, 36.1, -6.55)
+
+A plate can have more than one rotation feature: one for each fixed plate either side of a
+:ref:`crossover<pygplates_primer_crossovers>`, and sometimes more than one for the same fixed plate, where a long
+sequence was split. So look at every feature with the moving plate that you want, as the next section does.
+
+There are three ways to change a sequence:
+
+* **Change a pole in place.** ``time_sample.get_value().set_finite_rotation(finite_rotation)`` changes the rotation of
+  an existing time sample, and keeps its time and its description.
+* **Set a pole at any time.** :meth:`pygplates.GpmlIrregularSampling.set_value` replaces the time sample at a time, or
+  inserts a new time sample, in time order, if there is none at that time. It replaces the description too, and
+  enables the time sample. So pass the old description if you want to keep it, and ``is_enabled=False`` to keep a
+  time sample disabled.
+* **Disable a pole.** :meth:`pygplates.GpmlTimeSample.set_disabled` makes a rotation model ignore a time sample, as if
+  it were not in the sequence. :meth:`pygplates.GpmlIrregularSampling.get_enabled_time_samples` returns the rest.
+
+:meth:`pygplates.GpmlIrregularSampling.get_value` returns the pole at any time within the range of the *enabled* time
+samples, interpolated between the two nearest of them, and returns ``None`` outside that range. It skips disabled time
+samples, as a rotation model does. The pole it returns is a copy, so changing it does not change the sequence.
+
+
+.. _pygplates_primer_adjusting_a_pole:
+
+Adjusting a pole
+^^^^^^^^^^^^^^^^
+
+A common task is to move a plate at some time in the past: a point on plate *801* reconstructs to one position at
+60Ma, and you want it at another. The rotation that carries the first position to the second is the *adjustment*. A
+:class:`pygplates.FiniteRotation` created from two points is that rotation: it moves the first point to the second
+along the great circle arc between them (see :meth:`pygplates.FiniteRotation.__init__`).
+::
+
+  rotation_model = pygplates.RotationModel(rotation_features)
+
+  present_day_position = pygplates.PointOnSphere(-20, 135)
+  desired_position = pygplates.PointOnSphere(-45, 130)
+
+  reconstructed_position = rotation_model.get_rotation(60, 801) * present_day_position
+  print(reconstructed_position.to_lat_lon())   # about (-45.96, 131.40)
+
+  adjustment = pygplates.FiniteRotation(reconstructed_position, desired_position)
+
+The adjustment was measured on the *reconstructed* position, which is the present day position rotated by the
+equivalent rotation of plate *801*, :math:`R(P_{A} \rightarrow P_{M})`. So it must be applied *after* that rotation.
+In a composed rotation the rotation applied first is on the right (see
+:ref:`pygplates_primer_composing_finite_rotations`), so the adjusted equivalent rotation is
+:math:`\text{adjustment} \times R(P_{A} \rightarrow P_{M})`, with the adjustment on the *left*. On the right, it would
+be applied to the present day position, which it was not measured on.
+
+But a pole in a rotation feature is not an equivalent rotation. It is relative to the fixed plate of that feature,
+:math:`P_{F}`, so the adjustment cannot simply be composed with it. Instead, write the equivalent rotation as a
+:ref:`plate circuit <pygplates_primer_plate_circuit_paths>`, put the adjusted pole :math:`R'` in place of the pole on
+the left, and the adjusted equivalent rotation on the right:
+
+.. math::
+
+   R(P_{A} \rightarrow P_{F}) \times R'(P_{F} \rightarrow P_{M}) = \text{adjustment} \times R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})
+
+Multiplying both sides on the left by :math:`R(P_{A} \rightarrow P_{F})^{-1}` gives the adjusted pole:
+
+.. math::
+
+   R'(P_{F} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F})^{-1} \times \text{adjustment} \times R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})
+
+...where all rotations are total rotations at 60Ma. The first three rotations on the right are the same adjustment,
+with its pole carried back to present day by the inverse of the fixed plate's rotation: it is the adjustment as seen
+from the fixed plate. In pyGPlates:
+::
+
+  for rotation_feature in rotation_features:
+      total_reconstruction_pole = rotation_feature.get_total_reconstruction_pole()
+      if total_reconstruction_pole is None:
+          continue
+      fixed_plate_id, moving_plate_id, rotation_sequence = total_reconstruction_pole
+      if moving_plate_id != 801:
+          continue
+
+      # The pole at 60Ma, or None if this sequence does not contain 60Ma.
+      pole = rotation_sequence.get_value(60)
+      if pole is None:
+          continue
+
+      fixed_plate_rotation = rotation_model.get_rotation(60, fixed_plate_id)
+      adjusted_rotation = (fixed_plate_rotation.get_inverse() * adjustment *
+          fixed_plate_rotation * pole.get_finite_rotation())
+
+      # There is no time sample at 60Ma, so this inserts one.
+      rotation_sequence.set_value(pygplates.GpmlFiniteRotation(adjusted_rotation), 60, 'Adjusted pole')
+      adjusted_rotation_sequence = rotation_sequence
+
+  print([time_sample.get_time() for time_sample in adjusted_rotation_sequence.get_time_samples()][6:9])
+  # [53.3, 60.0, 67.7]
+
+The rotation model that existed before the change still gives the old rotations. A
+:class:`pygplates.RotationModel` does not notice later changes to its rotation features, so build a new one:
+::
+
+  adjusted_rotation_model = pygplates.RotationModel(rotation_features)
+
+  print((rotation_model.get_rotation(60, 801) * present_day_position).to_lat_lon())            # about (-45.96, 131.40)
+  print((adjusted_rotation_model.get_rotation(60, 801) * present_day_position).to_lat_lon())   # about (-45.0, 130.0)
+
+The change reaches further than the one pole at 60Ma:
+
+* **Neighbouring times.** Rotations are interpolated between time samples, so plate *801* also moves between the time
+  samples either side of the new one (53.3Ma and 67.7Ma). At 50Ma and at 70Ma it is where it was.
+* **Plates below it.** Every plate that moves relative to plate *801*, directly or through other plates, moves with it.
+  Their rotations relative to plate *801* do not change.
+* **Crossovers.** A crossover is put out of step when the change reaches one of its two plate circuit paths at the
+  crossover time, but not the other. That can be a crossover of the plate you changed, if you changed the pole at its
+  crossover time, or a crossover of a plate below it. So :ref:`synchronise the crossovers
+  <pygplates_primer_synchronising_crossovers>` after changing a pole, and then build the rotation model.
+
+::
+
+  print(rotation_model.get_rotation(50, 801) == adjusted_rotation_model.get_rotation(50, 801))   # True
+  print(rotation_model.get_rotation(55, 801) == adjusted_rotation_model.get_rotation(55, 801))   # False
+
+  # Plate 512 moves relative to plate 801 at 60Ma.
+  print(rotation_model.get_reconstruction_tree(60).get_edge(512).get_fixed_plate_id())           # 801
+  print(rotation_model.get_rotation(60, 512) == adjusted_rotation_model.get_rotation(60, 512))   # False
+  print(rotation_model.get_rotation(60, 512, fixed_plate_id=801) ==
+      adjusted_rotation_model.get_rotation(60, 512, fixed_plate_id=801))                         # True
+
+Finally, write the rotation features back to a file with :meth:`pygplates.FeatureCollection.write`. If the features
+came from several files, load them with a :class:`pygplates.FeaturesFunctionArgument`, whose
+:meth:`get_files()<pygplates.FeaturesFunctionArgument.get_files>` returns each feature collection with the filename it
+came from:
+::
+
+  rotation_features.write('adjusted_rotations.rot')
+
+
+.. _pygplates_primer_crossovers:
+
+Crossovers
+----------
+
+A *crossover* is a change of fixed plate. A plate can move relative to one fixed plate for part of its history, and
+relative to another fixed plate before that. In a rotation file this is two
+:ref:`rotation sequences <pygplates_primer_rotation_sequences>` with the same moving plate but different fixed plates,
+where the youngest time of one sequence is the oldest time of the other. That time is the *crossover time*. The
+sequence after the crossover (younger, nearer to present day) is the *young crossover sequence*, and the sequence
+before it (older) is the *old crossover sequence*.
+
+.. note:: The sample code :ref:`pygplates_modify_reconstruction_pole` synchronises crossovers after it changes a pole.
+
+At the crossover time both sequences apply, so two plate circuit paths join the anchored plate to the moving plate.
+The crossover is *synchronised* when both paths give the moving plate the same equivalent rotation. When they do not,
+the plate jumps at the crossover time. Changing a pole, as in :ref:`pygplates_primer_adjusting_a_pole`, is one way to
+put a crossover out of step.
+
+The rotation file used elsewhere in this Primer has 133 crossovers, which is too many to follow. So this section
+builds a small rotation model in which plate *2* moves relative to plate *1* until 10Ma, and relative to plate *3*
+before that:
+::
+
+  import math
+
+  def create_rotation_sequence(fixed_plate_id, moving_plate_id, poles):
+      return pygplates.Feature.create_total_reconstruction_sequence(
+          fixed_plate_id,
+          moving_plate_id,
+          pygplates.GpmlIrregularSampling([
+              pygplates.GpmlTimeSample(
+                  pygplates.GpmlFiniteRotation(
+                      pygplates.FiniteRotation((pole_latitude, pole_longitude), math.radians(angle))),
+                  time)
+              for time, pole_latitude, pole_longitude, angle in poles]))
+
+  def create_rotation_features():
+      return [
+          # Each pole is (time, pole latitude, pole longitude, angle).
+          create_rotation_sequence(0, 1, [(0, 90, 0, 0), (20, 90, 0, 20)]),
+          create_rotation_sequence(0, 3, [(0, 0, 0, 0), (20, 0, 0, -10)]),
+          create_rotation_sequence(1, 2, [(0, 0, 90, 0), (5, 0, 90, 5), (10, 0, 90, 10)]),
+          create_rotation_sequence(3, 2, [(10, 30, 60, 12), (15, 30, 60, 18), (20, 30, 60, 24)]),
+      ]
+
+
+.. _pygplates_primer_finding_crossovers:
+
+Finding crossovers
+^^^^^^^^^^^^^^^^^^
+
+:func:`pygplates.find_crossovers` returns the crossovers in some rotation features, sorted from the youngest crossover
+time to the oldest. Each is a :class:`pygplates.Crossover`, a named tuple of the crossover time, the moving plate, the
+two fixed plates and the two rotation sequences:
+::
+
+  rotation_features = create_rotation_features()
+
+  crossovers = pygplates.find_crossovers(rotation_features)
+  print(len(crossovers))   # 1
+
+  crossover = crossovers[0]
+  print(crossover.time, crossover.moving_plate_id)     # 10.0 2
+  print(crossover.young_crossover_fixed_plate_id)      # 1
+  print(crossover.old_crossover_fixed_plate_id)        # 3
+
+Each rotation sequence is a list of the *enabled* time samples (:class:`pygplates.GpmlTimeSample`) of the rotation
+feature (or features, where a sequence was split), from the youngest to the oldest. So the two poles at the crossover
+time are the last time sample of the young sequence and the first time sample of the old sequence. Composing each with
+the equivalent rotation of its own fixed plate shows whether the crossover is synchronised:
+::
+
+  rotation_model = pygplates.RotationModel(rotation_features)
+
+  young_pole = crossover.young_crossover_rotation_sequence[-1].get_value().get_finite_rotation()
+  old_pole = crossover.old_crossover_rotation_sequence[0].get_value().get_finite_rotation()
+
+  rotation_via_young_fixed_plate = rotation_model.get_rotation(10, 1) * young_pole
+  rotation_via_old_fixed_plate = rotation_model.get_rotation(10, 3) * old_pole
+
+  print(pygplates.FiniteRotation.are_equal(
+      rotation_via_young_fixed_plate, rotation_via_old_fixed_plate))   # False
+
+This crossover is not synchronised, so a point on plate *2* jumps at 10Ma:
+::
+
+  point = pygplates.PointOnSphere(0, 0)
+  print((rotation_model.get_rotation(9.9999, 2) * point).to_lat_lon())    # about (-10.0, 10.0)
+  print((rotation_model.get_rotation(10.0001, 2) * point).to_lat_lon())   # about (-9.2, 5.7)
+
+.. note:: At the crossover time itself the rotation model follows only one of the two sequences, and which one is not
+   specified, so do not rely on it. That is why the example looks either side of 10Ma. When the crossover is
+   synchronised both sequences give the same rotation at that time, and the question does not arise.
+
+A *crossover_filter* function limits the crossovers that are returned. For example,
+``lambda crossover: crossover.moving_plate_id == 2`` returns only the crossovers of plate *2*.
+
+
+.. _pygplates_primer_crossover_types:
+
+Crossover types
+^^^^^^^^^^^^^^^
+
+Synchronising a crossover changes one of its two sequences to match the other. The *type* of the crossover, a
+:class:`pygplates.CrossoverType` value, says which sequence is changed, and how much of it:
+
+* The two ``synch_old`` types keep the young sequence and change the old sequence. The two ``synch_young`` types keep
+  the old sequence and change the young sequence.
+* An ``_only`` type changes just the pole at the crossover time. The other poles of that sequence keep their *total*
+  rotations, so the stage rotation next to the crossover changes.
+* An ``_and_stages`` type changes every pole of that sequence by the same amount, so the sequence keeps its *stage*
+  rotations and all of its total rotations change.
+
+The following synchronises the crossover in each of the four ways, with :func:`pygplates.synchronise_crossovers`
+(described in :ref:`pygplates_primer_synchronising_crossovers`), and lists the poles that changed as
+(moving plate, fixed plate, time):
+::
+
+  def get_poles(rotation_features):
+      poles = {}
+      for rotation_feature in rotation_features:
+          fixed_plate_id, moving_plate_id, rotation_sequence = rotation_feature.get_total_reconstruction_pole()
+          for time_sample in rotation_sequence.get_time_samples():
+              poles[moving_plate_id, fixed_plate_id, time_sample.get_time()] = (
+                  time_sample.get_value().get_finite_rotation())
+      return poles
+
+  original_poles = get_poles(create_rotation_features())
+
+  for crossover_type in (
+          pygplates.CrossoverType.synch_old_crossover_and_stages,
+          pygplates.CrossoverType.synch_old_crossover_only,
+          pygplates.CrossoverType.synch_young_crossover_and_stages,
+          pygplates.CrossoverType.synch_young_crossover_only):
+      rotation_features = create_rotation_features()
+      pygplates.synchronise_crossovers(rotation_features, crossover_type_function=crossover_type)
+      poles = get_poles(rotation_features)
+      print([pole for pole in poles if poles[pole] != original_poles[pole]])
+
+  # [(2, 3, 10.0), (2, 3, 15.0), (2, 3, 20.0)]
+  # [(2, 3, 10.0)]
+  # [(2, 1, 0.0), (2, 1, 5.0), (2, 1, 10.0)]
+  # [(2, 1, 10.0)]
+
+Note the third result. ``CrossoverType.synch_young_crossover_and_stages`` changed the pole at present day, so plate *2*
+no longer has an identity rotation at 0Ma. This happens whenever the young sequence reaches present day. The other
+three types change only poles at, or older than, the crossover time.
+
+The type of a crossover normally comes from the rotation file. The default *crossover_type_function*,
+:meth:`pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment`, looks for a tag in the description of the young
+pole at the crossover time, which is the comment at the end of that line of the rotation file:
+
+=========== ====================================================
+Tag         Crossover type
+=========== ====================================================
+``@xo_ig``  ``CrossoverType.ignore``
+``@xo_ys``  ``CrossoverType.synch_old_crossover_and_stages``
+``@xo_yf``  ``CrossoverType.synch_old_crossover_only``
+``@xo_os``  ``CrossoverType.synch_young_crossover_and_stages``
+``@xo_of``  ``CrossoverType.synch_young_crossover_only``
+=========== ====================================================
+
+A crossover with no tag has the type ``CrossoverType.unknown``, and cannot be synchronised. A rotation file need not
+have any tags (the one used in this Primer has none). In that case pass a function that supplies a default, or pass one
+type to use for every crossover:
+::
+
+  rotation_features = create_rotation_features()
+  print(pygplates.find_crossovers(rotation_features)[0].type == pygplates.CrossoverType.unknown)   # True
+
+  # Tag the young pole at the crossover time.
+  fixed_plate_id, moving_plate_id, rotation_sequence = rotation_features[2].get_total_reconstruction_pole()
+  rotation_sequence.get_time_samples()[-1].set_description('@xo_yf An example comment')
+  print(pygplates.find_crossovers(rotation_features)[0].type ==
+      pygplates.CrossoverType.synch_old_crossover_only)                                            # True
+
+  # Or use a default for the crossovers that have no tag...
+  crossovers = pygplates.find_crossovers(
+      create_rotation_features(),
+      crossover_type_function=pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys)
+  print(crossovers[0].type == pygplates.CrossoverType.synch_old_crossover_and_stages)              # True
+
+  # ...or give every crossover the same type.
+  crossovers = pygplates.find_crossovers(
+      create_rotation_features(),
+      crossover_type_function=pygplates.CrossoverType.synch_old_crossover_only)
+
+You can also pass your own function. It accepts the crossover time, the moving plate, the young and old fixed plates,
+and the young and old rotation sequences, and returns a :class:`pygplates.CrossoverType` value.
+
+
+.. _pygplates_primer_synchronising_crossovers:
+
+Synchronising crossovers
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+:func:`pygplates.synchronise_crossovers` finds the crossovers, as above, and synchronises each one according to its
+type. It changes the rotation features that you pass in:
+::
+
+  rotation_features = create_rotation_features()
+
+  crossover_results = []
+  success = pygplates.synchronise_crossovers(
+      rotation_features,
+      crossover_type_function=pygplates.CrossoverType.synch_old_crossover_and_stages,
+      crossover_results=crossover_results)
+
+  print(success)                                                                # True
+  print(crossover_results[0][1] == pygplates.CrossoverResult.synchronised)      # True
+
+  # Plate 2 no longer jumps at 10Ma.
+  rotation_model = pygplates.RotationModel(rotation_features)
+  print((rotation_model.get_rotation(9.9999, 2) * point).to_lat_lon())    # about (-10.0, 10.0)
+  print((rotation_model.get_rotation(10.0001, 2) * point).to_lat_lon())   # about (-10.0, 10.0)
+
+Things to know:
+
+* **Pass every rotation feature.** A crossover is synchronised using the plate circuit paths to both of its fixed
+  plates, so the rotation features should be the whole rotation model, not only the sequences of the moving plate.
+* **Files are always written back.** If you pass rotation filenames then the rotation features are written back to
+  those files, even when no crossover was synchronised and even when the function returns ``False``. The whole file is
+  written again, so its layout can change where its rotations do not. Pass a :class:`pygplates.FeatureCollection` that
+  you have loaded when you want to decide that for yourself.
+* **Unknown types fail.** The function returns ``False`` if any crossover has the type ``CrossoverType.unknown``. It
+  still synchronises the others. With the default *crossover_type_function*, a rotation file that has no tags gives
+  ``False`` and no rotation changes.
+* **Crossovers affect each other.** Synchronising one crossover usually affects older ones, so the function works from
+  the youngest crossover to the oldest. A ``synch_young`` type changes younger poles, and so can put a crossover that
+  was already synchronised out of step. So the function repeats until nothing changes. It gives up after 8 passes, and
+  returns ``False``, in case the crossovers form a cycle.
+* **A threshold avoids needless changes.** The poles in a PLATES rotation file are typically rounded to two decimal
+  places, so few crossovers match exactly. With *crossover_threshold_degrees* a crossover is left alone unless the
+  crossover pole of the sequence that would change differs from its synchronised value by more than that amount, in
+  its latitude, its longitude or its angle.
+* **The results say what happened.** Each entry appended to *crossover_results* is a tuple of a crossover and a
+  :class:`pygplates.CrossoverResult` value.
+
+For example, with a rotation file that has no tags:
+::
+
+  rotation_features = pygplates.FeatureCollection('rotations.rot')
+
+  # Every crossover is of unknown type.
+  print(pygplates.synchronise_crossovers(rotation_features))   # False
+
+  crossover_results = []
+  success = pygplates.synchronise_crossovers(
+      rotation_features,
+      crossover_threshold_degrees=0.01,
+      crossover_type_function=pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys,
+      crossover_results=crossover_results)
+
+  num_synchronised = sum(
+      1 for crossover, result in crossover_results
+      if result == pygplates.CrossoverResult.synchronised)
+  print(success, len(crossover_results), num_synchronised)     # True 133 111
+
+  # The rotation features were changed, so rotations come from a new rotation model.
+  rotation_model = pygplates.RotationModel(rotation_features)

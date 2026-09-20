@@ -978,6 +978,8 @@ export_rotation_model()
 				"tree is created and stored in the cache (after evicting the reconstruction tree associated "
 				"with the least recently requested reconstruction time and anchored plate id if necessary).\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstruction_trees` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionchanged:: 0.26\n"
 				"     *anchor_plate_id* no longer defaults to zero (see *default_anchor_plate_id* "
 				"in :meth:`constructor<__init__>`).\n")

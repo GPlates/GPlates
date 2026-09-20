@@ -53,7 +53,25 @@ Functions to find and fix finite rotation crossovers (transitions of fixed plate
    pygplates.find_crossovers
    pygplates.synchronise_crossovers
 
-.. seealso:: :ref:`pygplates_primer_plate_reconstruction_hierarchy` and :ref:`pygplates_primer_working_with_finite_rotations` in the *Primer*,
+The crossover that they return or accept (see also :class:`pygplates.CrossoverType` and :class:`pygplates.CrossoverResult`):
+
+.. autosummary::
+   :nosignatures:
+   :toctree: generated
+   :template: autosummary/enum.rst
+
+   pygplates.Crossover
+
+Functions that determine the type of a crossover from a tag in a rotation file comment:
+
+.. autosummary::
+   :nosignatures:
+   :toctree: generated
+
+   pygplates.CrossoverTypeFunction
+
+.. seealso:: :ref:`pygplates_primer_plate_reconstruction_hierarchy`, :ref:`pygplates_primer_working_with_finite_rotations`,
+   :ref:`pygplates_primer_crossovers` and :ref:`pygplates_primer_modifying_rotations` in the *Primer*,
    and the sample code :ref:`pygplates_plate_rotation_hierarchy`, :ref:`pygplates_plate_circuits_to_anchored_plate` and :ref:`pygplates_modify_reconstruction_pole`.
 
 Reconstruction
@@ -465,6 +483,8 @@ Enumerated values accepted by (or returned from) the functions and methods above
    :template: autosummary/enum.rst
 
    pygplates.CoverageReturn
+   pygplates.CrossoverResult
+   pygplates.CrossoverType
    pygplates.FeatureReturn
    pygplates.FlattenLongitudeOverlaps
    pygplates.PartitionMethod

@@ -177,6 +177,7 @@ html_static_path = ['@SPHINX_STATIC_DIR@']
 # Custom autosummary templates. Only '_templates/autosummary/enum.rst' exists: it is selected by the
 # ':template:' option of the Enumerations block in 'pygplates_reference.rst', because the default
 # class template lists every method and attribute a Boost.Python enum inherits from 'int'.
+# The 'Crossover' named tuple uses it too, for the members that 'namedtuple' generates.
 templates_path = ['_templates']
 
 # If not '', a 'Last updated on:' timestamp is inserted at every page bottom,

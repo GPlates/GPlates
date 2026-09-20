@@ -193,7 +193,11 @@ restricts or defaults to. Exceptions take their docstring from
 `export_exception()` in `PyExceptions.cc`. Both are listed in the *Enumerations* and *Exceptions*
 sections of `pygplates_reference.rst`; the enumerations use the custom autosummary template
 `_templates/autosummary/enum.rst`, because the default class template would list every method
-that a Boost.Python enum inherits from `int`.
+that a Boost.Python enum inherits from `int`. The pure-Python `CrossoverType` and `CrossoverResult`
+(classes of integer constants in `Crossovers.py`) follow the same pattern: a class docstring with
+the table of values, and an entry in the *Enumerations* section. The `Crossover` named tuple uses
+the same template, so that its page shows the table of fields in its docstring and not what
+`namedtuple` generates.
 
 Pure-Python API files (`src/qt-resources/python/api/*.py`) are exec'd into the `pygplates`
 module namespace, so every module-level name they define becomes a public attribute of
@@ -235,7 +239,8 @@ undocumented. `autodoc_default_options` supplies the defaults instead:
   showing up on `PointOnSphere`.
 - `'show-inheritance': True` — show base classes.
 
-Autosummary *templates* are not used; the defaults plus `autodoc_default_options` give good enough
+Apart from `enum.rst` (see *What goes in a docstring and what goes in the Primer* above),
+autosummary *templates* are not used; the defaults plus `autodoc_default_options` give good enough
 output.
 
 ### Adding, removing or renaming classes and functions

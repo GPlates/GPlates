@@ -1312,6 +1312,8 @@ def get_total_reconstruction_pole(feature):
     ...although it is much easier to use :class:`RotationModel`.
     
     .. seealso:: :meth:`set_total_reconstruction_pole`
+
+    .. seealso:: :ref:`pygplates_primer_rotation_sequences` in the *Primer* documentation.
     """
 
     fixed_plate_id_property_value = feature.get_value(PropertyName.gpml_fixed_reference_frame)
