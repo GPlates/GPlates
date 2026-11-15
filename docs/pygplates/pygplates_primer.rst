@@ -18,10 +18,12 @@ Each page of the Primer covers one area, and can be read on its own:
   why distances are in radians, why segments are great circle arcs, measuring distances, lengths and areas,
   polygon orientation and partitioning, interpolating between polylines, and date line wrapping. It also covers
   vectors, and converting them to North, East and Down at a point.
-* :ref:`pygplates_primer_rotations` explains how plates move relative to each other through a
-  hierarchy of plate IDs, and derives the equivalent and relative, total and stage rotations
-  that a :class:`pygplates.RotationModel` answers queries with. It also covers reconstruction trees, modifying the
-  poles in rotation features, and finding and synchronising crossovers (changes of fixed plate).
+* :ref:`pygplates_primer_rotations` explains how plates move relative to each other through a hierarchy of plate IDs:
+  plate circuit paths, why a plate can be missing from the hierarchy, and reconstruction trees. It then gives the
+  rules for composing rotations, derives the equivalent and relative, total and stage rotations that a
+  :class:`pygplates.RotationModel` answers queries with, and explains the order of a plate circuit with frames of
+  reference. It also covers modifying the poles in rotation features, and finding and synchronising crossovers
+  (changes of fixed plate).
 * :ref:`pygplates_primer_reconstruction` covers reconstructing features to past times: what a feature needs in order
   to be reconstructed (and why one can silently fail to move, or to appear), reconstruct models and snapshots, the
   anchor plate, motion paths and flowlines, and exporting reconstructed geometries.

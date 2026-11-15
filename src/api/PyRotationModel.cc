@@ -914,7 +914,7 @@ export_rotation_model()
 				"to the anchor plate (at times *to_time* and optionally *from_time*) then an "
 				":meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if "
 				"*use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. "
-				"See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a "
+				"See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a "
 				"plate id can go missing and how to work around it.\n"
 				"\n"
 				"  This method essentially does the following:\n"

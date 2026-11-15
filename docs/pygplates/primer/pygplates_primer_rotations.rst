@@ -3,8 +3,8 @@
 Rotations
 =========
 
-This section covers plate rotations in pyGPlates: the hierarchy of plates, the maths of finite rotations, how to modify
-the rotations in rotation features, and crossovers.
+This section covers plate rotations in pyGPlates: the hierarchy of plates, the maths of finite rotations, how to
+modify the rotations in rotation features, and crossovers.
 
 .. contents::
    :local:
@@ -16,19 +16,22 @@ the rotations in rotation features, and crossovers.
 Plate reconstruction hierarchy
 ------------------------------
 
-.. note:: `Next-generation plate-tectonic reconstructions using GPlates <http://www.gplates.org/publications.html>`_
+.. note:: `Next-generation plate-tectonic reconstructions using GPlates <https://doi.org/10.1017/CBO9780511976308.008>`_
    contains a good introduction to plate reconstruction hierarchies.
 
-A plate-reconstruction hierarchy consists of a tree of total reconstruction poles at an instant in geological time.
+Plate motions are described as rotations of one plate relative to another. Every plate in a model moves relative to
+some other plate, and within each such pair one plate is the *moving* plate and the other is the *fixed* plate. That
+fixed plate, in turn, moves relative to another plate. So the pairs form a tree, known as the *reconstruction tree*,
+and each pair is an *edge* of the tree.
 
-Plate motions are described in terms of relative rotations between pairs of plates.
-Every plate in the model moves relative to some other plate where, within each
-of these plate pairs, one plate is considered the *moving* plate relative to the
-other *fixed* plate. That *fixed* plate, in turn, moves relative to another plate
-thus forming a tree-like structure known as the *reconstruction tree*.
-Each of these *relative* rotations is an *edge* in the tree.
+An edge holds the rotation of its moving plate relative to its fixed plate. That rotation changes through time, so a
+rotation file stores it as a :ref:`rotation sequence<pygplates_primer_rotation_sequences>`: the *total reconstruction
+poles* of the pair at a series of times, where *total* means that each pole is a rotation from present day (0Ma) to
+its time in the past. A *plate reconstruction hierarchy* is the tree of total reconstruction poles at one instant of
+geological time.
 
-The following diagram shows a subset of the hierarchy of relative rotations used in GPlates:
+The following diagram shows a subset of the hierarchy in the example rotation file (``rotations.rot``). A hierarchy
+changes through time, and this is how it is at any time younger than 132.1Ma:
 ::
 
                   000
@@ -53,34 +56,103 @@ The following diagram shows a subset of the hierarchy of relative rotations used
        /     \
      290     291
 
-...where *000* is the anchored plate (the top of the reconstruction tree).
-The edge *802 rel. 701* contains the rotation of *802* (the moving plate in the pair) relative to
-*701* (the fixed plate in the pair).
+...where *000* is the *anchored* plate (also called the *anchor* plate), at the top of the reconstruction tree. The
+edge *802 rel. 701* holds the rotation of *802* (the moving plate of the pair) relative to *701* (the fixed plate of
+the pair).
 
-An *equivalent* rotation is the rotation of a plate relative to the *anchored* plate.
-So the equivalent rotation of plate *802* is the composition of relative rotations along the
-plate circuit *edge* path from anchored plate *000* to plate *802*.
+An edge only relates a plate to its own fixed plate. Plates that are further apart in the tree are related by a
+*plate circuit path*, which is the path of edges that joins them. Composing the rotations of the edges along the path
+gives the rotation of one plate relative to the other (:ref:`pygplates_primer_plate_circuit_paths` gives the order to
+compose them in). There are two cases:
 
-A *relative* rotation is the rotation of one plate relative to *another* plate
-(as opposed to the *anchored* plate). Note that, like *equivalent* rotations,
-the plate circuit *edge* path can consist of one or more edges.
-For example, the rotation of plate *801* relative to plate *291* follows an *edge*
-path that goes via plates *202*, *201*, *701* and *802*. However it should be noted
-that if the edge between *001* and *701* did not exist then, even though a path
-would still exist between *291* and *801*, the *relative* rotation (and *equivalent*
-rotations of *291* and *801* for that matter) would be an :meth:`identity rotation
-<pygplates.FiniteRotation.represents_identity_rotation>`. This is because the sub-tree
-below *001* would not get built into the reconstruction tree and hence all plates
-in the sub-tree would be missing. This can happen when the rotation sequence
-for a moving/fixed plate pair (eg, *701*/*101*) does not span a large enough time
-period. You can work around this situation by setting the anchor plate to the relative plate
-(eg, *291* in the above example).
+* An *equivalent* rotation is the rotation of a plate relative to the *anchored* plate. Its plate circuit path is the
+  path of edges from the anchored plate to that plate. For plate *802* that path goes from *000* via *001* and *701*.
+* A *relative* rotation is the rotation of a plate relative to *another* plate (as opposed to the anchored plate).
+  Its plate circuit path can also consist of one or more edges. For example, the rotation of plate *801* relative to
+  plate *291* follows the path that goes via plates *202*, *201*, *701* and *802*.
 
-A *total* rotation is a rotation at a time in the past relative to *present day* (0Ma).
-In other words *from* present day *to* a past time.
+Both are composed from total reconstruction poles, so both are total rotations, from present day to the time of the
+tree: an *equivalent total rotation* and a *relative total rotation*.
 
-A *stage* rotation is a rotation at a time in the past relative to *another* time
-in the past.
+
+.. _pygplates_primer_plates_missing_from_tree:
+
+Plates missing from the tree
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A plate is in the reconstruction tree only if a path of edges joins it to the anchored plate at that time. And an
+edge only exists at the times that its rotation sequence spans. In the example rotation file the rotation sequence of
+the moving/fixed plate pair *701*/*001* ends at 141Ma, so the edge between *001* and *701* does not exist at any older
+time. At 200Ma, only two of the plates in the diagram above are left in the tree:
+::
+
+                  000
+                   |
+                   |  finite rotation (001 rel. 000)
+                   |
+                  001
+
+...where plate *701* and the whole sub-tree below it, which includes *801* and *291*, is missing, because the edge
+between *001* and *701* is missing at 200Ma.
+
+By default, the equivalent rotation of a plate that is missing from the tree is an
+:meth:`identity rotation<pygplates.FiniteRotation.represents_identity_rotation>`, and so is a relative rotation that
+involves a missing plate. So at 200Ma the rotation of *801* relative to *291* is an identity rotation, even though a
+path still exists between *291* and *801* (both plates are missing from the tree).
+
+You can work around it by setting the anchor plate to the plate that the rotation is relative to (*291* here), so that
+the tree is built from that plate. The following diagram shows the same plates at 200Ma, with plate *291* as the
+anchored plate:
+::
+
+                  291
+                   |
+                   |  finite rotation (202 rel. 291)
+                   |
+                  202
+                  / \
+                 /   \  finite rotation (201 rel. 202)
+                /     \
+              290     201
+                       |
+                       |  finite rotation (701 rel. 201)
+                       |
+                      701(AFR)
+                       |
+                       |  finite rotation (802 rel. 701)
+                       |
+                      802(ANT)
+                      / \
+                     /   \  finite rotation (801 rel. 802)
+                    /     \
+                  702     801(AUS)
+                  / \
+                 /   \
+                /     \
+              704     705
+
+...where *801* is joined to the anchored plate. The path from *701* up to *001* and *000* is still missing, because
+the edge between *001* and *701* is missing at 200Ma. The edges between *291* and *701* are reversed (see
+:ref:`pygplates_primer_reconstruction_trees`). And plate *702* is below *802*, and not *701*, because it moves
+relative to *802* at times older than 132.1Ma.
+
+In pyGPlates the two trees at 200Ma differ by one argument. ``fixed_plate_id=291`` asks for the rotation relative to
+plate *291*, but the tree is still anchored at plate *000*, and both plates are missing from it.
+``anchor_plate_id=291`` anchors the tree at plate *291*, and the rotation of *801* is then relative to its anchored
+plate:
+::
+
+  import pygplates
+
+  rotation_model = pygplates.RotationModel('rotations.rot')
+
+  # The tree anchored at plate 000, at 200Ma.
+  print(rotation_model.get_rotation(
+      200, 801, fixed_plate_id=291).represents_identity_rotation())    # True
+
+  # The tree anchored at plate 291, at 200Ma.
+  print(rotation_model.get_rotation(
+      200, 801, anchor_plate_id=291).represents_identity_rotation())   # False
 
 
 .. _pygplates_primer_reconstruction_trees:
@@ -88,11 +160,12 @@ in the past.
 Reconstruction trees
 ^^^^^^^^^^^^^^^^^^^^
 
-In pyGPlates the reconstruction tree at one geological time is a :class:`pygplates.ReconstructionTree`, and each of its
-edges is a :class:`pygplates.ReconstructionTreeEdge`. You rarely need either, because
+In pyGPlates the reconstruction tree at one geological time is a :class:`pygplates.ReconstructionTree`, and each of
+its edges is a :class:`pygplates.ReconstructionTreeEdge`. You rarely need either, because
 :meth:`pygplates.RotationModel.get_rotation` answers most questions about rotations (see
-:ref:`pygplates_primer_working_with_finite_rotations`). A tree is for questions about the hierarchy itself: which plate
-a plate moves relative to, which plates move with it, and which plate circuit path joins it to the anchored plate.
+:ref:`pygplates_primer_four_kinds_of_rotation`). A tree is for questions about the hierarchy itself: which
+plate a plate moves relative to, which plates move with it, and which plate circuit path joins it to the anchored
+plate.
 
 A tree comes from a rotation model, for a reconstruction time and an anchor plate:
 ::
@@ -170,8 +243,8 @@ A few things are worth knowing about a tree:
   the inverse of the rotation of *802* relative to *701*. The plates in a tree are those that are joined to the
   anchored plate by rotation sequences at that time. For this rotation file they are the same plates with either
   anchor plate.
-* At the time of a :ref:`crossover<pygplates_primer_crossovers>` a moving plate has two fixed plates, and the tree uses
-  only one of them.
+* At the time of a :ref:`crossover<pygplates_primer_crossovers>` a moving plate has two fixed plates, and the tree
+  uses only one of them.
 
 For example:
 ::
@@ -189,20 +262,20 @@ For example:
 Working with finite rotations
 -----------------------------
 
-A finite rotation represents the motion of a plate (relative to another plate) on the surface of the
-globe over a period of geological time.
+A finite rotation represents the motion of a plate (relative to another plate) on the surface of the globe over a
+period of geological time. In pyGPlates it is a :class:`pygplates.FiniteRotation`, which is a rotation about a pole by
+an angle.
 
-In pyGPlates, finite rotations are represented by :class:`pygplates.FiniteRotation`.
+The sections that follow cover the maths of finite rotations:
 
-In the following sections we will first cover some rotation maths and then derive the four
-fundamental finite rotation categories:
-
-* :ref:`pygplates_primer_equivalent_total_rotation`
-* :ref:`pygplates_primer_relative_total_rotation`
-* :ref:`pygplates_primer_equivalent_stage_rotation`
-* :ref:`pygplates_primer_relative_stage_rotation`
-
-In pyGPlates, these can be obtained from a :class:`pygplates.RotationModel`.
+* :ref:`pygplates_primer_composing_finite_rotations` covers what it means to compose two rotations.
+* :ref:`pygplates_primer_plate_circuit_paths` gives the two rules for composing rotations: along a series of times,
+  and along a plate circuit path.
+* :ref:`pygplates_primer_four_kinds_of_rotation` uses those rules to derive the four fundamental categories of finite
+  rotation. In pyGPlates all four are obtained from a :class:`pygplates.RotationModel`, with
+  :meth:`pygplates.RotationModel.get_rotation`.
+* :ref:`pygplates_primer_frames_of_reference` explains why the rotations of a plate circuit are composed in the order
+  that they are.
 
 
 .. _pygplates_primer_composing_finite_rotations:
@@ -210,45 +283,53 @@ In pyGPlates, these can be obtained from a :class:`pygplates.RotationModel`.
 Composing finite rotations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-In the following examples a composed rotation :math:`R2 \times R1` means the rotation :math:`R1`
-is the first rotation to be applied followed by the rotation :math:`R2` such that a geometry is
-rotated in the following way:
+A composed rotation :math:`R2 \times R1` means that the rotation :math:`R1` is applied first, followed by the rotation
+:math:`R2`. So it rotates a geometry in the following way:
 
 .. math::
 
-   \text{geometry\_final} &= R2 \times(R1 \times \text{geometry\_initial}) \\
+   \text{geometry\_final} &= R2 \times (R1 \times \text{geometry\_initial}) \\
                          &= R2 \times R1 \times \text{geometry\_initial}
 
-...which is the equivalent of...
+...which is the same as rotating the geometry in two steps:
 
 .. math::
 
    \text{geometry\_intermediate} &= R1 \times \text{geometry\_initial} \\
-   \text{geometry\_final} &= R2 \times \text{geometry\_intermediate} \\
-                         &= R2 \times (R1 \times \text{geometry\_initial}) \\
-                         &= R2 \times R1 \times \text{geometry\_initial}
+   \text{geometry\_final} &= R2 \times \text{geometry\_intermediate}
 
-.. note:: Rotations are *not* commutative (:math:`R2 \times R1 \neq R1 \times R2`)
+.. note:: Rotations are *not* commutative (:math:`R2 \times R1 \neq R1 \times R2`), so the order matters.
 
-The composed rotation :math:`R2 \times R1` can be written in pyGPlates as either:
+The composed rotation :math:`R2 \times R1` can be written in pyGPlates in either of two ways:
 ::
 
-  R2 * R1
+  import math
 
-...or...
+  R1 = pygplates.FiniteRotation((90, 0), math.radians(90))    # 90 degrees about the North pole
+  R2 = pygplates.FiniteRotation((0, 0), math.radians(90))     # 90 degrees about latitude 0, longitude 0
+
+  composed_rotation = R2 * R1
+  composed_rotation = pygplates.FiniteRotation.compose(R2, R1)
+
+...and so can the rotation of a geometry:
 ::
 
-  pygplates.FiniteRotation.compose(R2, R1)
-
-For example, the above geometry rotation can be written as either:
-::
+  geometry_initial = pygplates.PointOnSphere(0, 0)
 
   geometry_final = R2 * R1 * geometry_initial
-
-...or...
-::
-
   geometry_final = pygplates.FiniteRotation.compose(R2, R1) * geometry_initial
+
+  print(geometry_final.to_lat_lon())                     # (90.0, 0.0)
+  print((R1 * R2 * geometry_initial).to_lat_lon())       # about (0.0, 90.0), since the order matters
+
+The two orders give different results because of where the point is when each rotation acts.
+:math:`R2 \times R1` rotates the point at latitude 0, longitude 0 about the North pole to latitude 0, longitude 90,
+and then rotates that about latitude 0, longitude 0 to the North pole. :math:`R1 \times R2` first rotates the point
+about latitude 0, longitude 0, which is the point itself, so it does not move. It then rotates it about the North pole
+to latitude 0, longitude 90.
+
+Rotating a geometry returns a new geometry. The geometry that was rotated is not changed, since geometries are
+immutable (see :ref:`pygplates_primer_geometry_types`).
 
 
 .. _pygplates_primer_plate_circuit_paths:
@@ -256,13 +337,31 @@ For example, the above geometry rotation can be written as either:
 Plate circuit paths
 ^^^^^^^^^^^^^^^^^^^
 
-The rotation from present day (0Ma) to the *geological time* :math:`t_{2}` (via time :math:`t_{1}`) is given by:
+Rotations are composed along a series of times, and along a plate circuit path. This section gives the rule for each.
+
+In the following, :math:`R(t_{1} \rightarrow t_{2})` is a rotation *from* time :math:`t_{1}` *to* time :math:`t_{2}`,
+and :math:`R(P_{F} \rightarrow P_{M})` is the rotation of the moving plate :math:`P_{M}` *relative to* the fixed plate
+:math:`P_{F}`.
+
+.. note:: The inverse of a rotation :math:`R` is denoted :math:`R^{-1}`, such that
+   :math:`R \times R^{-1} = R^{-1} \times R = I` where :math:`I` is the
+   :meth:`identity rotation<pygplates.FiniteRotation.represents_identity_rotation>`. Reversing an arrow gives the
+   inverse, so :math:`R(t_{2} \rightarrow t_{1}) = R(t_{1} \rightarrow t_{2})^{-1}` and
+   :math:`R(P_{M} \rightarrow P_{F}) = R(P_{F} \rightarrow P_{M})^{-1}`.
+
+A *total* rotation is a rotation at a time in the past relative to *present day* (0Ma). In other words it is *from*
+present day *to* that time in the past, such as :math:`R(0 \rightarrow t_{1})`. A *stage* rotation is a rotation at a
+time in the past relative to *another* time in the past. In other words it is *from* one time *to* the other, such as
+:math:`R(t_{1} \rightarrow t_{2})`.
+
+The rotation from present day (0Ma) to the *geological time* :math:`t_{2}`, via the time :math:`t_{1}`, is given by:
 
 .. math::
 
    R(0 \rightarrow t_{2}) = R(t_{1} \rightarrow t_{2}) \times R(0 \rightarrow t_{1})
 
-...or by post-multiplying both sides by :math:`R(t_{1} \rightarrow 0)`, and then swapping sides, this becomes...
+Post-multiplying both sides by :math:`R(t_{1} \rightarrow 0)`, and then swapping the sides, gives a stage rotation in
+terms of two total rotations:
 
 .. math::
 
@@ -270,13 +369,19 @@ The rotation from present day (0Ma) to the *geological time* :math:`t_{2}` (via 
    R(0 \rightarrow t_{2}) \times R(t_{1} \rightarrow 0) &= R(t_{1} \rightarrow t_{2}) \\
    R(t_{1} \rightarrow t_{2}) &= R(0 \rightarrow t_{2}) \times R(t_{1} \rightarrow 0)
 
-The *plate circuit path* rotation from anchor plate :math:`P_{A}` to moving plate :math:`P_{M}` (via fixed plate :math:`P_{F}`) is given by:
+An *equivalent* rotation is the rotation of a plate relative to the anchor plate, such as
+:math:`R(P_{A} \rightarrow P_{M})`, and a *relative* rotation is its rotation relative to another plate, such as
+:math:`R(P_{F} \rightarrow P_{M})` (see :ref:`pygplates_primer_plate_reconstruction_hierarchy`).
+
+The *plate circuit path* rotation from the anchor plate :math:`P_{A}` to the moving plate :math:`P_{M}`, via the fixed
+plate :math:`P_{F}`, is given by:
 
 .. math::
 
    R(P_{A} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})
 
-...or by pre-multiplying both sides by :math:`R(P_{F} \rightarrow P_{A})` this becomes...
+Pre-multiplying both sides by :math:`R(P_{F} \rightarrow P_{A})` gives a relative rotation in terms of two equivalent
+rotations:
 
 .. math::
 
@@ -284,85 +389,76 @@ The *plate circuit path* rotation from anchor plate :math:`P_{A}` to moving plat
    R(P_{F} \rightarrow P_{A}) \times R(P_{A} \rightarrow P_{M}) &= R(P_{F} \rightarrow P_{M}) \\
    R(P_{F} \rightarrow P_{M}) &= R(P_{F} \rightarrow P_{A}) \times R(P_{A} \rightarrow P_{M})
 
-Note that the rotations for relative times and for relative plates have the opposite order of each other !
+Note that the rotations for times and the rotations for plates are composed in the opposite order of each other:
 
-In other words:
+* For the times :math:`0 \rightarrow t_{1} \rightarrow t_{2}` you apply the :math:`0 \rightarrow t_{1}` rotation
+  first, followed by the :math:`t_{1} \rightarrow t_{2}` rotation.
+* For the plate circuit :math:`P_{A} \rightarrow P_{F} \rightarrow P_{M}` you apply the
+  :math:`P_{F} \rightarrow P_{M}` rotation first, followed by the :math:`P_{A} \rightarrow P_{F}` rotation. This is
+  not :math:`P_{A} \rightarrow P_{F}` followed by :math:`P_{F} \rightarrow P_{M}`, as you might expect from the times.
 
-* For times :math:`0 \rightarrow t_{1} \rightarrow t_{2}` you apply the :math:`0 \rightarrow t_{1}` rotation first followed by the :math:`t_{1} \rightarrow t_{2}` rotation:
-  
-  .. math::
+The reason is the frame of reference that each rotation is in, which :ref:`pygplates_primer_frames_of_reference`
+explains. First, though, :ref:`the four kinds of rotation <pygplates_primer_four_kinds_of_rotation>` put the two
+rules to use.
 
-     R(0 \rightarrow t_{2})  = R(t_{1} \rightarrow t_{2}) \times R(0 \rightarrow t_{1})
 
-* For plate circuit :math:`P_{A} \rightarrow P_{F} \rightarrow P_{M}` you apply the :math:`P_{F} \rightarrow P_{M}` rotation first followed by the :math:`P_{A} \rightarrow P_{F}` rotation:
-  
-  .. math::
+.. _pygplates_primer_four_kinds_of_rotation:
 
-     R(P_{A} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})
+The four kinds of rotation
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-  .. note:: This is not :math:`P_{A} \rightarrow P_{F}` followed by :math:`P_{F} \rightarrow P_{M}` as you might expect (looking at the time example).
+A rotation is equivalent or relative, and it is total or stage. So there are four fundamental categories of finite
+rotation. The two rules of :ref:`pygplates_primer_plate_circuit_paths` give the relative rotations and the stage
+rotations in terms of equivalent total rotations.
 
-This is probably best explained by the difference between thinking in terms of the grand fixed
-coordinate system and local coordinate system (see http://glprogramming.com/red/chapter03.html#name2).
-Essentially, in the plate circuit :math:`P_{A} \rightarrow P_{F} \rightarrow P_{M}`, the :math:`P_{F} \rightarrow P_{M}` rotation can be thought of as a rotation
-within the local coordinate system of :math:`P_{A} \rightarrow P_{F}`. In other words :math:`P_{F} \rightarrow P_{M}` is not a rotation that
-occurs relative to the global spin axis but a rotation relative to the local coordinate system
-of plate :math:`P_{F}` *after* it has been rotated relative to the anchor plate :math:`P_{A}`.
+In pyGPlates all four are obtained from a :class:`pygplates.RotationModel`, with
+:meth:`pygplates.RotationModel.get_rotation`. Which of them it returns depends on the arguments that it is given:
 
-For the times :math:`0 \rightarrow t_{1} \rightarrow t_{2}` this local/relative coordinate system concept does not apply.
+================================================= ================= =======================
+Kind of rotation                                  *fixed_plate_id*  *from_time*
+================================================= ================= =======================
+:ref:`pygplates_primer_equivalent_total_rotation` Not passed        Not passed
+:ref:`pygplates_primer_relative_total_rotation`   The fixed plate   Not passed
+:ref:`pygplates_primer_equivalent_stage_rotation` Not passed        The time to rotate from
+:ref:`pygplates_primer_relative_stage_rotation`   The fixed plate   The time to rotate from
+================================================= ================= =======================
 
-Note that a rotation must be relative to present day (0Ma) before it can be separated into a (plate circuit) chain of moving/fixed plate pairs.
-Hence :math:`R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{C}) \neq R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(t_{1} \rightarrow t_{2},P_{B} \rightarrow P_{C})`
-demonstrates this mistake.
-
-The following shows the correct way to separate :math:`P_{A} \rightarrow P_{C}` into the (plate circuit) chain of moving/fixed plate pairs :math:`P_{A} \rightarrow P_{B}` and :math:`P_{B} \rightarrow P_{C}`...
-
-.. math::
-
-   R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{C}) \\
-   & = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{C}) \times R(t_{1} \rightarrow 0,P_{A} \rightarrow P_{C}) \\
-   & = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{C}) \times R(0 \rightarrow t_{1},P_{A} \rightarrow P_{C})^{-1} \\
-   &   \text{// Now that all times are relative to 0Ma we can split } P_{A} \rightarrow P_{C} \text{ into } P_{A} \rightarrow P_{B} \rightarrow P_{C} \text{ ...} \\
-   & = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(0 \rightarrow t_{2},P_{B} \rightarrow P_{C}) \times [R(0 \rightarrow t_{1},P_{A} \rightarrow P_{B}) \times R(0 \rightarrow t_{1},P_{B} \rightarrow P_{C})]^{-1} \\
-   & = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(0 \rightarrow t_{2},P_{B} \rightarrow P_{C}) \times R(0 \rightarrow t_{1},P_{B} \rightarrow P_{C})^{-1} \times R(0 \rightarrow t_{1},P_{A} \rightarrow P_{B})^{-1}
-
-...where :math:`P_{A} \rightarrow P_{B} \rightarrow P_{C}` means :math:`P_{B} \rightarrow P_{C}` is the rotation of :math:`P_{C}` relative to :math:`P_{B}` and :math:`P_{A} \rightarrow P_{B}` is
-the rotation of :math:`P_{B}` relative to :math:`P_{A}`. The need for rotation :math:`P_{A} \rightarrow P_{C}` to be relative
-to present day (0Ma) before it can be split into :math:`P_{A} \rightarrow P_{B}` and :math:`P_{B} \rightarrow P_{C}` is because
-:math:`P_{A} \rightarrow P_{B}` and :math:`P_{B} \rightarrow P_{C}` are defined (in the rotation file) as total reconstruction
-poles which are always relative to present day.
-
-.. note:: | The inverse of rotation :math:`R` is denoted :math:`R^{-1}`.
-          | Such that :math:`R \times R^{-1} = R^{-1} \times R = I` where :math:`I` is the :meth:`identify rotation<pygplates.FiniteRotation.represents_identity_rotation>`.
-
+Without *fixed_plate_id* the rotation is relative to the anchor plate, which is the default anchor plate of the
+rotation model unless *anchor_plate_id* is passed. Without *from_time* the rotation is from present day.
 
 .. _pygplates_primer_equivalent_total_rotation:
 
 Equivalent total rotation
-^^^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""""
 
-The equivalent total rotation of moving plate :math:`P_{M}` relative to anchor plate :math:`P_{A}`, and
-from present day time :math:`0` to time :math:`t_{to}` is:
+The equivalent total rotation of the moving plate :math:`P_{M}` relative to the anchor plate :math:`P_{A}`, from
+present day (time :math:`0`) to the time :math:`t_{to}`, is:
 
 .. math::
 
    R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M})
 
-In pyGPlates, the equivalent total rotation can be obtained :meth:`pygplates.RotationModel.get_rotation` as:
+It is the rotation that reconstructs a present-day geometry on plate :math:`P_{M}` to the time :math:`t_{to}`. In
+pyGPlates it is obtained from :meth:`pygplates.RotationModel.get_rotation` with a time and a moving plate:
 ::
 
-  rotation_model = pygplates.RotationModel(...)
-  ...
+  rotation_model = pygplates.RotationModel('rotations.rot')
+
+  to_time = 20
+  moving_plate = 801
+
   equivalent_total_rotation = rotation_model.get_rotation(to_time, moving_plate)
 
+  # Where a present-day position on plate 801 was at 20Ma.
+  print((equivalent_total_rotation * pygplates.PointOnSphere(-20, 135)).to_lat_lon())   # about (-29.89, 130.38)
 
 .. _pygplates_primer_relative_total_rotation:
 
 Relative total rotation
-^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""
 
-The relative total rotation of moving plate :math:`P_{M}` relative to fixed plate :math:`P_{F}`, and
-from present day time :math:`0` to time :math:`t_{to}` is:
+The relative total rotation of the moving plate :math:`P_{M}` relative to the fixed plate :math:`P_{F}`, from present
+day (time :math:`0`) to the time :math:`t_{to}`, is:
 
 .. math::
 
@@ -370,23 +466,26 @@ from present day time :math:`0` to time :math:`t_{to}` is:
    &  = R(0 \rightarrow t_{to},P_{F} \rightarrow P_{A}) \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \\
    &  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M})
 
-...where :math:`P_{A}` is the anchor plate.
+...where :math:`P_{A}` is the anchor plate. So it is composed from the equivalent total rotations of the two plates.
 
-In pyGPlates, the relative total rotation can be obtained from :meth:`pygplates.RotationModel.get_rotation` as:
+In pyGPlates it is obtained from :meth:`pygplates.RotationModel.get_rotation` by also passing the fixed plate:
 ::
 
-  rotation_model = pygplates.RotationModel(...)
-  ...
+  fixed_plate = 291
+
   relative_total_rotation = rotation_model.get_rotation(to_time, moving_plate, fixed_plate_id=fixed_plate)
 
+  print(relative_total_rotation ==
+      rotation_model.get_rotation(to_time, fixed_plate).get_inverse() *
+      rotation_model.get_rotation(to_time, moving_plate))                  # True
 
 .. _pygplates_primer_equivalent_stage_rotation:
 
 Equivalent stage rotation
-^^^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""""
 
-The equivalent stage rotation of moving plate :math:`P_{M}` relative to anchor plate :math:`P_{A}`, and
-from time :math:`t_{from}` to time :math:`t_{to}` is:
+The equivalent stage rotation of the moving plate :math:`P_{M}` relative to the anchor plate :math:`P_{A}`, from the
+time :math:`t_{from}` to the time :math:`t_{to}`, is:
 
 .. math::
 
@@ -394,21 +493,27 @@ from time :math:`t_{from}` to time :math:`t_{to}` is:
    &  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times R(t_{from} \rightarrow 0,P_{A} \rightarrow P_{M}) \\
    &  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})^{-1}
 
-In pyGPlates, the equivalent stage rotation can be obtained :meth:`pygplates.RotationModel.get_rotation` as:
+So it is composed from the equivalent total rotations of the plate at the two times. It rotates a geometry on the
+plate from where it was at :math:`t_{from}` to where it was at :math:`t_{to}`.
+
+In pyGPlates it is obtained from :meth:`pygplates.RotationModel.get_rotation` by also passing the time to rotate from:
 ::
 
-  rotation_model = pygplates.RotationModel(...)
-  ...
+  from_time = 10
+
   equivalent_stage_rotation = rotation_model.get_rotation(to_time, moving_plate, from_time)
 
+  print(equivalent_stage_rotation ==
+      rotation_model.get_rotation(to_time, moving_plate) *
+      rotation_model.get_rotation(from_time, moving_plate).get_inverse())  # True
 
 .. _pygplates_primer_relative_stage_rotation:
 
 Relative stage rotation
-^^^^^^^^^^^^^^^^^^^^^^^
+"""""""""""""""""""""""
 
-The relative stage rotation of moving plate :math:`P_{M}` relative to fixed plate :math:`P_{F}`, and
-from time :math:`t_{from}` to time :math:`t_{to}` is:
+The relative stage rotation of the moving plate :math:`P_{M}` relative to the fixed plate :math:`P_{F}`, from the time
+:math:`t_{from}` to the time :math:`t_{to}`, is:
 
 .. math::
 
@@ -419,14 +524,202 @@ from time :math:`t_{from}` to time :math:`t_{to}` is:
    &  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times [R(0 \rightarrow t_{from},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})]^{-1} \\
    &  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})^{-1} \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{F})
 
-...where :math:`P_{A}` is the anchor plate.
+...where :math:`P_{A}` is the anchor plate. The stage rotation is first made relative to present day, and only then
+separated at the anchor plate (see :ref:`pygplates_primer_stage_rotation_plate_circuit`). So it is composed from four
+equivalent total rotations: of the two plates, at the two times.
 
-In pyGPlates, the relative stage rotation can be obtained :meth:`pygplates.RotationModel.get_rotation` as:
+In pyGPlates it is obtained from :meth:`pygplates.RotationModel.get_rotation` by passing both the time to rotate from
+and the fixed plate:
 ::
 
-  rotation_model = pygplates.RotationModel(...)
-  ...
   relative_stage_rotation = rotation_model.get_rotation(to_time, moving_plate, from_time, fixed_plate)
+
+  print(relative_stage_rotation ==
+      rotation_model.get_rotation(to_time, fixed_plate).get_inverse() *
+      rotation_model.get_rotation(to_time, moving_plate) *
+      rotation_model.get_rotation(from_time, moving_plate).get_inverse() *
+      rotation_model.get_rotation(from_time, fixed_plate))                 # True
+
+
+.. _pygplates_primer_frames_of_reference:
+
+Frames of reference
+^^^^^^^^^^^^^^^^^^^
+
+The two rules of :ref:`pygplates_primer_plate_circuit_paths` compose in opposite orders, and the reason is the frame
+of reference that each rotation is in. Every rotation is a rotation in some frame of reference:
+
+* A rotation file gives each pole relative to its fixed plate. So :math:`R(P_{F} \rightarrow P_{M})` is a rotation in
+  the frame of :math:`P_{F}`, which is a frame that is attached to :math:`P_{F}` and is rotated with it. It is also
+  known as the *local frame* of :math:`P_{F}`.
+* The frame of the anchor plate is the *anchor frame*. It never moves, because the anchor plate is never rotated. With
+  the default anchor plate (*000*) the anchor frame of the example rotation file is its absolute reference frame, a
+  hotspot frame, and with another anchor plate it is the frame of that plate.
+* Before any rotation has acted, no plate has been rotated, and the frame of every plate coincides with the anchor
+  frame. That is the state that every total rotation starts from, with each geometry at its present-day coordinates.
+
+Once a plate has been rotated, its frame no longer coincides with the anchor frame. The sub-sections that follow
+depend on that: the pole of :math:`R(P_{F} \rightarrow P_{M})` is a pole in the anchor frame only for as long as
+:math:`P_{F}` has not been rotated.
+
+.. _pygplates_primer_times_and_plates_order:
+
+Why times and plates compose in opposite orders
+"""""""""""""""""""""""""""""""""""""""""""""""
+
+A composition is applied to a geometry from right to left (see :ref:`pygplates_primer_composing_finite_rotations`), so
+each of its rotations acts before the rotations on its left. That decides the order of each rule in
+:ref:`pygplates_primer_plate_circuit_paths`:
+
+* **Times.** :math:`R(0 \rightarrow t_{1})` and :math:`R(t_{1} \rightarrow t_{2})` are rotations of the same moving
+  plate relative to the same fixed plate. So both are in the frame of that fixed plate, and neither of them rotates
+  it. The rotation that happens first is simply applied first, which puts it on the right.
+* **Plates.** :math:`R(P_{F} \rightarrow P_{M})` and :math:`R(P_{A} \rightarrow P_{F})` are in different frames, and
+  in the order of the rule each one acts *before its fixed plate has been rotated*.
+  :math:`R(P_{F} \rightarrow P_{M})` acts first, while :math:`P_{F}` has not been rotated and its frame still
+  coincides with the anchor frame. :math:`R(P_{A} \rightarrow P_{F})` acts second, and :math:`P_{A}` is never rotated.
+  So each pole is used exactly as the rotation file gives it, as a pole in the anchor frame, and the composition is
+  built up in the anchor frame, one rotation at a time. This holds for a plate circuit of any length. In the other
+  order :math:`R(P_{A} \rightarrow P_{F})` would rotate :math:`P_{F}` first, and the pole of
+  :math:`R(P_{F} \rightarrow P_{M})` would no longer be a pole in the anchor frame.
+
+So both of these are true: :math:`R(P_{F} \rightarrow P_{M})` is a rotation in the frame of :math:`P_{F}`, and, in the
+order of the rule, it is a rotation in the anchor frame. The two frames coincide when it acts.
+
+For example, take the two rotations of :ref:`pygplates_primer_composing_finite_rotations` as a plate circuit, with
+:math:`R1` as :math:`R(P_{F} \rightarrow P_{M})` and :math:`R2` as :math:`R(P_{A} \rightarrow P_{F})`. Each rotation
+is about its pole as given:
+::
+
+  fixed_to_moving_rotation = R1     # R(PF -> PM) is 90 degrees about the North pole
+  anchor_to_fixed_rotation = R2     # R(PA -> PF) is 90 degrees about latitude 0, longitude 0
+
+  # A point on the moving plate.
+  geometry_initial = pygplates.PointOnSphere(0, 0)
+
+  geometry_intermediate = fixed_to_moving_rotation * geometry_initial
+  geometry_final = anchor_to_fixed_rotation * geometry_intermediate
+
+  print(geometry_intermediate.to_lat_lon())    # about (0.0, 90.0)
+  print(geometry_final.to_lat_lon())           # (90.0, 0.0), which is the North pole
+
+The orders of both rules can be checked with a rotation model. Here plate *801* moves relative to its fixed plate
+*802*:
+::
+
+  # Times: from present day to 20Ma, via 10Ma.
+  print(rotation_model.get_rotation(20, 801) ==
+      rotation_model.get_rotation(20, 801, from_time=10) * rotation_model.get_rotation(10, 801))        # True
+
+  # Plates: from the anchor plate to plate 801, via plate 802 (at 10Ma).
+  anchor_to_802_rotation = rotation_model.get_rotation(10, 802)
+  plate_802_to_801_rotation = rotation_model.get_rotation(10, 801, fixed_plate_id=802)
+  print(rotation_model.get_rotation(10, 801) == anchor_to_802_rotation * plate_802_to_801_rotation)     # True
+  print(rotation_model.get_rotation(10, 801) == plate_802_to_801_rotation * anchor_to_802_rotation)     # False
+
+.. _pygplates_primer_plate_circuit_left_to_right:
+
+Reading a plate circuit from left to right
+""""""""""""""""""""""""""""""""""""""""""
+
+A plate circuit can also be read from left to right, in the order of its path: :math:`P_{F}` is rotated relative to
+:math:`P_{A}`, and then :math:`P_{M}` is rotated relative to :math:`P_{F}`. This is only a way of thinking about a
+plate circuit. Mathematically, the rotations are still applied from right to left, as they always are. That is what
+:math:`R_{carried}`, below, is for: it expresses this reading as rotations that are applied from right to left.
+
+Read from left to right, :math:`R(P_{A} \rightarrow P_{F})` acts first, and rotates :math:`P_{F}`. So the local frame
+of :math:`P_{F}` no longer coincides with the anchor frame when :math:`R(P_{F} \rightarrow P_{M})` acts.
+:math:`R(P_{F} \rightarrow P_{M})` is still a rotation in that local frame, so its pole must be carried along with
+:math:`P_{F}`, by :math:`R(P_{A} \rightarrow P_{F})`, to become a pole in the anchor frame. The rotation about the
+carried pole is :math:`R_{carried}(P_{F} \rightarrow P_{M})`, and it is applied *after*
+:math:`R(P_{A} \rightarrow P_{F})`:
+
+.. math::
+
+   R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M}) &= R_{carried}(P_{F} \rightarrow P_{M}) \times R(P_{A} \rightarrow P_{F}) \\
+   \text{where } R_{carried}(P_{F} \rightarrow P_{M}) &= R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M}) \times R(P_{A} \rightarrow P_{F})^{-1}
+
+...and :math:`R_{carried}(P_{F} \rightarrow P_{M})` is :math:`R(P_{F} \rightarrow P_{M})` with the same angle, and
+with its pole rotated by :math:`R(P_{A} \rightarrow P_{F})`. Both readings are of the same composition, so they give
+the same rotation. They are known as *extrinsic* rotations (right to left, about the axes of a frame that stays fixed)
+and *intrinsic* rotations (left to right, about axes that move with each rotation).
+
+In the example above, :math:`R(P_{A} \rightarrow P_{F})` carries the pole of :math:`R(P_{F} \rightarrow P_{M})` from
+the North pole to latitude 0, longitude -90, so :math:`R_{carried}(P_{F} \rightarrow P_{M})` is 90 degrees about that
+pole:
+::
+
+  pole, angle = fixed_to_moving_rotation.get_euler_pole_and_angle()
+  carried_pole = anchor_to_fixed_rotation * pole
+  carried_rotation = pygplates.FiniteRotation(carried_pole, angle)
+
+  print(carried_pole.to_lat_lon())             # about (0.0, -90.0)
+
+  geometry_intermediate = anchor_to_fixed_rotation * geometry_initial
+  geometry_final = carried_rotation * geometry_intermediate
+
+  print(geometry_intermediate.to_lat_lon())    # (0.0, 0.0), since the point is at the pole of this rotation
+  print(geometry_final.to_lat_lon())           # (90.0, 0.0), which is the North pole again
+
+This route is :math:`R_{carried}(P_{F} \rightarrow P_{M}) \times R(P_{A} \rightarrow P_{F})`, and it is applied from
+right to left like the first route. Both of its poles are in the anchor frame, since the carried pole has been moved
+into it. So the two readings differ only in whether a pole can be used as the rotation file gives it, because its
+fixed plate has not been rotated yet, or has to be carried along first, because its fixed plate has been rotated.
+
+The same holds for plate *801* and its fixed plate *802*:
+::
+
+  # The pole of the second rotation, after the first rotation has carried it along.
+  pole, angle = plate_802_to_801_rotation.get_euler_pole_and_angle()
+  carried_802_to_801_rotation = pygplates.FiniteRotation(anchor_to_802_rotation * pole, angle)
+  print(anchor_to_802_rotation * plate_802_to_801_rotation ==
+      carried_802_to_801_rotation * anchor_to_802_rotation)            # True
+
+For the times :math:`0 \rightarrow t_{1} \rightarrow t_{2}` there is no local frame to follow: both rotations are in
+the same frame, and nothing is carried along.
+
+.. _pygplates_primer_stage_rotation_plate_circuit:
+
+Splitting a stage rotation into a plate circuit
+"""""""""""""""""""""""""""""""""""""""""""""""
+
+The rule for plates only holds for total rotations. The rotations of the moving/fixed plate pairs are defined, in the
+rotation file, as total reconstruction poles, which are always relative to present day (see
+:ref:`pygplates_primer_rotation_sequences`). So a rotation must be relative to present day (0Ma) before it can be
+separated into a plate circuit chain of moving/fixed plate pairs. Separating a stage rotation directly is a mistake:
+
+.. math::
+
+   R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{C}) \neq R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(t_{1} \rightarrow t_{2},P_{B} \rightarrow P_{C})
+
+The correct way is the one that :ref:`pygplates_primer_relative_stage_rotation` uses. The stage rotation is first
+written as two total rotations (see :ref:`pygplates_primer_equivalent_stage_rotation`). Only then is each total
+rotation separated into the chain :math:`P_{A} \rightarrow P_{B}` (the rotation of :math:`P_{B}` relative to
+:math:`P_{A}`) and :math:`P_{B} \rightarrow P_{C}` (the rotation of :math:`P_{C}` relative to :math:`P_{B}`):
+
+.. math::
+
+   R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{C}) \\
+   & = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{C}) \times R(0 \rightarrow t_{1},P_{A} \rightarrow P_{C})^{-1} \\
+   & = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(0 \rightarrow t_{2},P_{B} \rightarrow P_{C}) \times R(0 \rightarrow t_{1},P_{B} \rightarrow P_{C})^{-1} \times R(0 \rightarrow t_{1},P_{A} \rightarrow P_{B})^{-1}
+
+Expanding the mistake in the same way gives the same four rotations in a different order, and rotations are not
+commutative. What the mistake leaves out is that plate :math:`P_{B}` has already been rotated at :math:`t_{1}`, by
+:math:`R(0 \rightarrow t_{1},P_{A} \rightarrow P_{B})`. So its frame does not coincide with the anchor frame when the
+stage rotation of :math:`P_{C}` relative to :math:`P_{B}` acts, and the pole of that stage rotation has to be carried
+along with :math:`P_{B}` (as in :ref:`pygplates_primer_plate_circuit_left_to_right`):
+::
+
+  def get_stage_rotation(fixed_plate, moving_plate):
+      return rotation_model.get_rotation(20, moving_plate, from_time=10, fixed_plate_id=fixed_plate)
+
+  # The mistake: the stage rotation of plate 801 relative to the anchor plate (0), separated at plate 802.
+  print(get_stage_rotation(0, 801) == get_stage_rotation(0, 802) * get_stage_rotation(802, 801))   # False
+
+  # It is correct once the pole of the second stage rotation is carried along by the rotation of plate 802 at 10Ma.
+  pole, angle = get_stage_rotation(802, 801).get_euler_pole_and_angle()
+  carried_stage_rotation = pygplates.FiniteRotation(rotation_model.get_rotation(10, 802) * pole, angle)
+  print(get_stage_rotation(0, 801) == get_stage_rotation(0, 802) * carried_stage_rotation)         # True
 
 
 .. _pygplates_primer_modifying_rotations:
@@ -537,7 +830,8 @@ Multiplying both sides on the left by :math:`R(P_{A} \rightarrow P_{F})^{-1}` gi
 
 ...where all rotations are total rotations at 60Ma. The first three rotations on the right are the same adjustment,
 with its pole carried back to present day by the inverse of the fixed plate's rotation: it is the adjustment as seen
-from the fixed plate. In pyGPlates:
+from the fixed plate, that is, in the *local frame* of :math:`P_{F}` (see
+:ref:`pygplates_primer_frames_of_reference`). In pyGPlates:
 ::
 
   for rotation_feature in rotation_features:
@@ -570,15 +864,15 @@ The rotation model that existed before the change still gives the old rotations.
 
   adjusted_rotation_model = pygplates.RotationModel(rotation_features)
 
-  print((rotation_model.get_rotation(60, 801) * present_day_position).to_lat_lon())            # about (-45.96, 131.40)
-  print((adjusted_rotation_model.get_rotation(60, 801) * present_day_position).to_lat_lon())   # about (-45.0, 130.0)
+  print((rotation_model.get_rotation(60, 801) * present_day_position).to_lat_lon())           # about (-45.96, 131.40)
+  print((adjusted_rotation_model.get_rotation(60, 801) * present_day_position).to_lat_lon())  # about (-45.0, 130.0)
 
 The change reaches further than the one pole at 60Ma:
 
 * **Neighbouring times.** Rotations are interpolated between time samples, so plate *801* also moves between the time
   samples either side of the new one (53.3Ma and 67.7Ma). At 50Ma and at 70Ma it is where it was.
-* **Plates below it.** Every plate that moves relative to plate *801*, directly or through other plates, moves with it.
-  Their rotations relative to plate *801* do not change.
+* **Plates below it.** Every plate that moves relative to plate *801*, directly or through other plates, moves with
+  it. Their rotations relative to plate *801* do not change.
 * **Crossovers.** A crossover is put out of step when the change reaches one of its two plate circuit paths at the
   crossover time, but not the other. That can be a crossover of the plate you changed, if you changed the pole at its
   crossover time, or a crossover of a plate below it. So :ref:`synchronise the crossovers
@@ -749,8 +1043,8 @@ The following synchronises the crossover in each of the four ways, with :func:`p
   # [(2, 1, 0.0), (2, 1, 5.0), (2, 1, 10.0)]
   # [(2, 1, 10.0)]
 
-Note the third result. ``CrossoverType.synch_young_crossover_and_stages`` changed the pole at present day, so plate *2*
-no longer has an identity rotation at 0Ma. This happens whenever the young sequence reaches present day. The other
+Note the third result. ``CrossoverType.synch_young_crossover_and_stages`` changed the pole at present day, so plate
+*2* no longer has an identity rotation at 0Ma. This happens whenever the young sequence reaches present day. The other
 three types change only poles at, or older than, the crossover time.
 
 The type of a crossover normally comes from the rotation file. The default *crossover_type_function*,
@@ -768,8 +1062,8 @@ Tag         Crossover type
 =========== ====================================================
 
 A crossover with no tag has the type ``CrossoverType.unknown``, and cannot be synchronised. A rotation file need not
-have any tags (the one used in this Primer has none). In that case pass a function that supplies a default, or pass one
-type to use for every crossover:
+have any tags (the one used in this Primer has none). In that case pass a function that supplies a default, or pass
+one type to use for every crossover:
 ::
 
   rotation_features = create_rotation_features()

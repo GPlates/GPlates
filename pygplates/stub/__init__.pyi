@@ -13686,7 +13686,7 @@ class ReconstructionTree:
 
         If the *anchored* plate of both reconstruction trees differs then *DifferentAnchoredPlatesInReconstructionTreesError* is raised. In this situation you can instead use :meth:`get_relative_stage_rotation` and set its *fixed_plate_id* parameter to the *anchored* plate that you want.
 
-        If there is no plate circuit path from *plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         The only real advantage of this function over :meth:`get_relative_stage_rotation` is it is a bit faster when the *fixed* plate is the *anchored* plate.
 
@@ -13726,7 +13726,7 @@ class ReconstructionTree:
 
         The *total* in the method name indicates that the rotation is also relative to *present day*.
 
-        If there is no plate circuit path from *plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This method essentially does the following:
         ::
@@ -13784,7 +13784,7 @@ class ReconstructionTree:
 
         .. note:: This function, unlike :meth:`get_equivalent_stage_rotation`, will still work correctly if the *anchored* plate of both reconstruction trees differ (not that this is usually the case - just that it's allowed).
 
-        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This function essentially does the following:
         ::
@@ -13824,9 +13824,9 @@ class ReconstructionTree:
 
         The *total* in the method name indicates that the rotation is also relative to *present day*.
 
-        If *fixed_plate_id* is the *anchored* plate then this method gives the same result as :meth:`get_equivalent_total_rotation`. Another way to calculate this result is to create a new *ReconstructionTree* using *fixed_plate_id* as the *anchored* plate. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for a description of some subtle differences between these two approaches.
+        If *fixed_plate_id* is the *anchored* plate then this method gives the same result as :meth:`get_equivalent_total_rotation`. Another way to calculate this result is to create a new *ReconstructionTree* using *fixed_plate_id* as the *anchored* plate. See :ref:`pygplates_primer_plates_missing_from_tree` for a description of some subtle differences between these two approaches.
 
-        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This method essentially does the following:
         ::
@@ -15973,7 +15973,7 @@ class RotationModel:
 
         If *fixed_plate_id* is not specified then it defaults to *anchor_plate_id* (which itself defaults to the *default* anchor plate id specified in :meth:`constructor<__init__>`). Normally it is sufficient to specify *fixed_plate_id* (for a relative rotation) and leave *anchor_plate_id* as its default. However if there is no plate circuit path from the default anchor plate to either *moving_plate_id* or *fixed_plate_id*, but there is a path from *fixed_plate_id* to *moving_plate_id*, then the correct result will require setting *anchor_plate_id* to *fixed_plate_id*. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for an overview of plate circuit paths.
 
-        If there is no plate circuit path from *moving_plate_id* (and optionally *fixed_plate_id*) to the anchor plate (at times *to_time* and optionally *from_time*) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *moving_plate_id* (and optionally *fixed_plate_id*) to the anchor plate (at times *to_time* and optionally *from_time*) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This method essentially does the following:
         ::
