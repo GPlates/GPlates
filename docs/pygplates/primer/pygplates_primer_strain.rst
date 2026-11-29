@@ -364,7 +364,7 @@ zone at 20 Ma, and the second starts inside the rigid plate:
 Each point starts with the identity strain at the oldest time of the time span, and accumulates strain going *forward*
 in time. By present day the parcel of crust that started in the zone has lost half of its area, and the one on the
 rigid plate is unchanged. How the time span interpolates between its time slots, and what it returns outside its time
-range, is covered in :ref:`pygplates_primer_reconstructed_geometry_time_span_strains`.
+range, is covered in :ref:`pygplates_primer_reconstructed_geometry_time_span_queries`.
 
 .. note:: The result depends on the time increment of the time span, since it sets the time step that strain is
    accumulated over. With ``time_increment=5`` the first dilatation above is -0.516 at present day, not -0.504.

@@ -36,11 +36,15 @@ Each page of the Primer covers one area, and can be read on its own:
   is calculated from a stage rotation, which method to use for features, for arbitrary points (with static polygons
   or topologies) and along plate boundaries, the time interval and units, reading a velocity as North and East, and
   velocities relative to the anchor plate or to another plate.
-* :ref:`pygplates_primer_topologies` covers topological plate boundaries and networks: what a topological feature
-  is, resolving topologies through time, the resolved plates, networks and lines and their sub-segments, the boundaries
+* :ref:`pygplates_primer_topologies` covers topological plate boundaries and networks: what a topological feature is,
+  resolving topologies through time, the resolved plates, networks and lines and their sub-segments, the boundaries
   that they share (and the gaps and overlaps between them), plate boundary statistics with the left and right plate
-  convention, and reconstructing geometries through topologies (including velocities, strains and scalar values along
-  the way).
+  convention, and exporting resolved topologies.
+* :ref:`pygplates_primer_reconstruction_using_topologies` covers reconstructing geometries through topologies, in
+  place of the plate IDs of features: how the points of a geometry move with the plates and networks that they are in,
+  when they are deactivated, generating a history of the points over a span of time, and querying it for the points
+  and for the velocities, strain rates, strains and scalar values (such as crustal thickness and tectonic subsidence)
+  along the way.
 * :ref:`pygplates_primer_deformation` explains how a topological network models deformation, from
   its boundary, rigid blocks and triangulation to the exponential stretching profile of rifts.
 * :ref:`pygplates_primer_strain` covers how fast, and how much, the crust inside a deforming network is stretched,
@@ -61,6 +65,7 @@ Each page of the Primer covers one area, and can be read on its own:
    primer/pygplates_primer_plate_partitioning
    primer/pygplates_primer_velocities
    primer/pygplates_primer_topologies
+   primer/pygplates_primer_reconstruction_using_topologies
    primer/pygplates_primer_deformation
    primer/pygplates_primer_strain
    primer/pygplates_primer_net_rotation

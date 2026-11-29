@@ -17,7 +17,9 @@ This section covers reconstructing features to past geological times: regular fe
 
 .. seealso:: :ref:`pygplates_primer_topologies` for features whose geometry is *topological*: plate boundaries and
    deforming networks that are assembled from other features at each time. They are *resolved* rather than
-   reconstructed, and the classes on this page ignore them.
+   reconstructed, and the classes on this page ignore them. And
+   :ref:`pygplates_primer_reconstruction_using_topologies` for reconstructing points with those plates and networks,
+   in place of plate IDs.
 
 
 .. _pygplates_primer_what_reconstruction_does:

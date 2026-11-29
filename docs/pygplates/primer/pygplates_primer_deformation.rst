@@ -6,6 +6,14 @@ Deformation
 This section covers how deformation is modelled in pyGPlates: topological networks, their rigid blocks and their
 triangulation, and the exponential stretching profile of rifts.
 
+A topological network is one of the three kinds of topology, so it is built from sections, and resolved at a
+reconstruction time, in the way that :ref:`pygplates_primer_topologies` describes. This page looks inside a resolved
+network. Two other pages take it from there:
+
+* :ref:`pygplates_primer_strain` covers how the deformation inside a network is measured, as strain rates and strains.
+* :ref:`pygplates_primer_reconstruction_using_topologies` covers reconstructing points through the plates and networks
+  over time, which is what accumulates strain, and changes crustal thickness and tectonic subsidence.
+
 .. contents::
    :local:
    :depth: 2
@@ -41,7 +49,8 @@ More information on topological networks in GPlates/pyGPlates can be found in th
   **Computers & Geosciences,** 116, 32-41, doi: 10.1016/j.cageo.2018.04.007
 
 The examples on this page use the one network in the :ref:`example file <pygplates_primer_example_files>`
-``topologies.gpml``, resolved at 10 Ma:
+``topologies.gpml``, resolved at 10 Ma (see :ref:`pygplates_primer_resolved_topologies` for snapshots and the resolved
+topologies that they return):
 ::
 
    import pygplates
@@ -60,12 +69,12 @@ Rigid blocks
 A topological network can *optionally* have interior islands that are rigid. These are its *rigid blocks*. A rigid
 block does not deform: all of it moves with the plate ID of its own feature.
 
-.. note:: Any :meth:`interior geometry of a network <pygplates.GpmlTopologicalSection.create_network_interior>` that
-   is a *polygon* is considered a rigid block. And the *interior* rings (if any) of a rigid block polygon are ignored
-   (ie, only the exterior ring applies).
+.. note:: Any interior geometry of a network (see :meth:`pygplates.GpmlTopologicalSection.create_network_interior`)
+   that is a *polygon* is considered a rigid block. And the *interior* rings (if any) of a rigid block polygon are
+   ignored (ie, only the exterior ring applies).
 
 Each rigid block is represented by a :class:`pygplates.ReconstructedFeatureGeometry`, and is obtained from a
-:class:`pygplates.ResolvedTopologicalNetwork` with :meth:`pygplates.ResolvedTopologicalNetwork.get_rigid_blocks`:
+:class:`pygplates.ResolvedTopologicalNetwork` with :meth:`~pygplates.ResolvedTopologicalNetwork.get_rigid_blocks`:
 ::
 
    rigid_blocks = resolved_topological_network.get_rigid_blocks()
@@ -93,7 +102,7 @@ A Delaunay triangulation is a triangulation of the *convex hull* of its vertices
 *outside* the network's boundary, and triangles that are *inside* its interior rigid blocks. However, the *deforming
 region* of a network is defined to be *inside* the network's boundary polygon but *outside* its interior rigid block
 polygons (if any). Hence the triangulation contains triangles that are outside the deforming region. Therefore each
-triangle has a :attr:`flag <pygplates.NetworkTriangulation.Triangle.is_in_deforming_region>` that says whether it is
+triangle has a flag (:attr:`pygplates.NetworkTriangulation.Triangle.is_in_deforming_region`) that says whether it is
 in the deforming region, which it is if its centroid is in the deforming region. The triangles in the deforming
 region are referred to as the *deforming triangulation*. They represent the *deforming* region of the network, and
 the rigid blocks (if any) represent its *rigid* regions.
@@ -104,10 +113,9 @@ the rigid blocks (if any) represent its *rigid* regions.
    Delaunay triangles (as deforming or non-deforming) deals with this quite effectively for current topological
    network datasets.
 
-A network triangulation is represented by a :class:`pygplates.NetworkTriangulation`, and is obtained from a
-:class:`pygplates.ResolvedTopologicalNetwork` with
-:meth:`pygplates.ResolvedTopologicalNetwork.get_network_triangulation`. It consists of a sequence of triangles and a
-sequence of vertices:
+A network triangulation is represented by a :class:`pygplates.NetworkTriangulation`, and is obtained from the resolved
+network with :meth:`~pygplates.ResolvedTopologicalNetwork.get_network_triangulation`. It consists of a sequence of
+triangles and a sequence of vertices:
 ::
 
    network_triangulation = resolved_topological_network.get_network_triangulation()
@@ -173,15 +181,16 @@ exponentially (along the stretching direction) from the un-stretched side of the
 .. note:: This works reasonably well for regular rifts (like AFR-SAM), but not as well for oblique rifts (like
    AUS-ANT).
 
-.. note:: The exponential rift stretching profile affects quantities derived from strain rate such as crustal thinning
-   and tectonic subsidence.
+.. note:: The exponential rift stretching profile affects quantities derived from strain rate such as
+   :ref:`crustal thinning <pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors>` and
+   :ref:`tectonic subsidence <pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence>`.
 
 Rift left/right plate IDs
 """""""""""""""""""""""""
 
 An *exponential* rift stretching profile is activated by adding a ``gpml:riftLeftPlate``/``gpml:riftRightPlate`` pair
 of conjugate plate ID properties to a topological network :class:`pygplates.Feature`. This can be done, for example,
-by using the *rift_parameters* argument of :meth:`pygplates.Feature.create_topological_network_feature`. The presence
+by using the *rift_parameters* argument of :meth:`~pygplates.Feature.create_topological_network_feature`. The presence
 of these plate IDs triggers the internal generation of an exponential strain rate rift profile when the topological
 networks are resolved at a reconstruction time (using :class:`pygplates.TopologicalModel`,
 :class:`pygplates.TopologicalSnapshot` or :func:`pygplates.resolve_topologies`).
@@ -212,7 +221,7 @@ There are also three other rift parameters, in addition to the rift left/right p
 can be set in either of two places:
 
 * Individually, in a topological network feature (eg, using the *rift_parameters* argument of
-  :meth:`pygplates.Feature.create_topological_network_feature`). They then become feature properties named:
+  ``create_topological_network_feature()``). They then become feature properties named:
 
   * ``gpml:riftExponentialStretchingConstant``
   * ``gpml:riftStrainRateResolutionLog10`` (note that this is :math:`\log_{10}` of the rift strain rate resolution)
@@ -220,19 +229,20 @@ can be set in either of two places:
 
 * As default values for all topological network features, using the following attributes of
   :class:`pygplates.ResolveTopologyParameters`. A feature that is missing one of the properties above gets that
-  parameter from here instead, when the topological networks are resolved at a reconstruction time (using
-  :class:`pygplates.TopologicalModel`, :class:`pygplates.TopologicalSnapshot` or
-  :func:`pygplates.resolve_topologies`):
+  parameter from here instead, when the topological networks are resolved at a reconstruction time:
 
-  * :attr:`pygplates.ResolveTopologyParameters.rift_exponential_stretching_constant`
-  * :attr:`pygplates.ResolveTopologyParameters.rift_strain_rate_resolution`
-  * :attr:`pygplates.ResolveTopologyParameters.rift_edge_length_threshold_degrees`
+  * :attr:`~pygplates.ResolveTopologyParameters.rift_exponential_stretching_constant`
+  * :attr:`~pygplates.ResolveTopologyParameters.rift_strain_rate_resolution`
+  * :attr:`~pygplates.ResolveTopologyParameters.rift_edge_length_threshold_degrees`
 
 .. note:: If a parameter is set in both places, then the feature property has precedence.
 
-The default values (in :meth:`pygplates.ResolveTopologyParameters() <pygplates.ResolveTopologyParameters.__init__>`)
-should be fine for resolving rift features that do not contain the associated rift feature properties. But you can
-change the defaults as needed. For example, new default values can be specified for a topological model:
+The rift parameters of
+:meth:`pygplates.ResolveTopologyParameters() <pygplates.ResolveTopologyParameters.__init__>` are used only by rift
+networks (those with both rift plate IDs), and only for a parameter that the network's own feature does not set. Their
+default values should be fine for most rifts, but you can change them as needed, for example for every network of a
+topological model (see :ref:`pygplates_primer_topological_model`). Any parameter that you do not pass, whether it is a
+rift parameter or not, keeps its default value:
 ::
 
    topological_model = pygplates.TopologicalModel(
