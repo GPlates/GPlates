@@ -69,10 +69,29 @@ Which method to use depends on where the positions come from:
   :attr:`pygplates.PlateBoundaryStatistic.right_plate_strain_rate` are the strain rates on each side of a boundary
   point. See :ref:`pygplates_primer_plate_boundary_statistics`.
 
-The topologies in the example files do not move, so nothing in them deforms. This example builds the two small
-topologies of :ref:`pygplates_primer_point_velocities_topologies`: a rigid plate that moves as plate 801, and a
-deforming zone between a line that moves with plate 801 and a line that does not move. Plate 801 moves North, towards
-the line that does not move, so the zone is being shortened from South to North:
+The topologies in the :ref:`example files <pygplates_primer_example_files>` do not move, so nothing in them deforms.
+This example builds the two small topologies of the
+:ref:`Velocities page <pygplates_primer_point_velocities_topologies>`: a rigid plate that moves as plate 801, and a
+deforming zone along its northern side, between a line that moves with plate 801 and a line that does not move. This
+is how they are arranged at 10 Ma (not to scale), the time that most of the examples resolve them at:
+::
+
+                   Zone north (does not move)
+             +-------------------------------------+
+             |          Zone (deforming)           |
+   +---------+ - - - - - - - - - - - - - - - - - - +---------+   Plate north (moves with plate 801)
+   |         | inside both the plate and the zone  |         |
+   |         +-------------------------------------+         |
+   |            Zone south (moves with plate 801)            |
+   |                                                         |
+   |                      Plate (rigid)                      |
+   |                                                         |
+   +---------------------------------------------------------+
+               Plate south (moves with plate 801)
+
+Plate 801 moves North, towards the line that does not move, so the zone is being shortened from South to North. Where
+the zone lies over the plate, between 'Zone south' and 'Plate north', a point is inside both topologies. This builds
+them:
 ::
 
    import math

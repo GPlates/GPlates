@@ -64,9 +64,10 @@ Some things follow from this that are easy to get wrong:
   they cannot make a polygon then there is no resolved topology at all. None of this raises an error, or prints a
   warning (see :ref:`pygplates_primer_topology_gaps_and_overlaps` for how to look for it).
 
-The topologies in the example files do not move, so most of the examples in this section use two small plates that do.
-They meet along a trench. The north plate and the trench do not move (plate 0), and the south plate moves north
-towards them (plate 801). This is how they are arranged at 10 Ma, the time that most of the examples resolve them at:
+The topologies in the :ref:`example files <pygplates_primer_example_files>` do not move, so most of the examples in
+this section use two small plates that do. They meet along a trench. The north plate and the trench do not move (plate
+0), and the south plate moves north towards them (plate 801). This is how they are arranged at 10 Ma (not to scale),
+the time that most of the examples resolve them at:
 ::
 
                                 North edge

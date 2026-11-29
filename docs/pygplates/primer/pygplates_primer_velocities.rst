@@ -220,8 +220,9 @@ A rotation file holds a plate's poles at a list of times, often several million 
 two of those times is interpolated, which makes it steady relative to the plate's fixed plate. So the velocity changes
 most where an interval crosses one of those times, and there a longer interval blends more of the motion on either
 side. (Relative to the anchor plate the motion is a chain of such rotations, one for each plate along the plate
-circuit path, so the times of all of those plates matter, and the velocity drifts a little between them.) In
-``rotations.rot`` plate 801 has a pole at 10.9 Ma. For the site at 10.4 Ma:
+circuit path, so the times of all of those plates matter, and the velocity drifts a little between them.) In the
+:ref:`example rotation file <pygplates_primer_example_files>` (``rotations.rot``) plate 801 has a pole at 10.9 Ma. For
+the site at 10.4 Ma:
 
 =================== ===============
 velocity_delta_time Speed (km/Myr)
@@ -393,7 +394,7 @@ With static polygons
 """"""""""""""""""""
 
 :meth:`pygplates.ReconstructSnapshot.get_point_velocities` uses the reconstructed polygons in the snapshot as plates.
-The example files have no static polygons, so this one is made here:
+The :ref:`example files <pygplates_primer_example_files>` have no static polygons, so this one is made here:
 ::
 
    australia = pygplates.Feature.create_reconstructable_feature(
@@ -433,9 +434,30 @@ With topologies
 
 :meth:`pygplates.TopologicalSnapshot.get_point_velocities` uses the resolved plates and deforming networks of a
 :class:`pygplates.TopologicalSnapshot` (see :ref:`pygplates_primer_topological_snapshot`). The topologies in the
-example files do not move, so this example builds two small ones that do: a rigid plate that moves as plate 801, and a
-deforming zone along its northern side, between a line that moves with plate 801 and a line that does not move.
-Each topology here has two sections that cross at both ends:
+:ref:`example files <pygplates_primer_example_files>` do not move, so this example builds two small ones that do: a
+rigid plate that moves as plate 801, and a deforming zone along its northern side, between a line that moves with
+plate 801 and a line that does not move. This is how they are arranged at 10 Ma (not to scale), the time that the
+examples resolve them at:
+::
+
+                   Zone north (does not move)
+             +-------------------------------------+
+             |          Zone (deforming)           |
+   +---------+ - - - - - - - - - - - - - - - - - - +---------+   Plate north (moves with plate 801)
+   |         | inside both the plate and the zone  |         |
+   |         +-------------------------------------+         |
+   |            Zone south (moves with plate 801)            |
+   |                                                         |
+   |                      Plate (rigid)                      |
+   |                                                         |
+   +---------------------------------------------------------+
+               Plate south (moves with plate 801)
+
+The zone is laid over the northern part of the plate, so a point between 'Zone south' and 'Plate north' is inside both
+topologies. Plate 801 moves north, so 'Zone south' closes on 'Zone north', and the zone between them is shortened.
+Each topology has two sections, a southern line and a northern line. The ends of the southern line bend north and the
+ends of the northern line bend south, so the two cross at both ends and enclose the topology (the diagram draws those
+ends as straight sides):
 ::
 
    def create_line(name, plate_id, lat_lon_points):

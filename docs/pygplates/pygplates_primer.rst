@@ -5,6 +5,8 @@ Primer
 
 This document covers the main areas of pyGPlates functionality, and some plate tectonic foundations.
 
+.. _pygplates_primer_example_files:
+
 The examples load a few small *example files* (``rotations.rot``, ``topologies.gpml``, ``volcanoes.gpml`` and
 ``flowline.gpml``), which are in the ``pygplates/test/fixtures`` directory of the GPlates source code. The results
 shown in the comments of the examples were calculated with those files, so your own files will give other numbers.

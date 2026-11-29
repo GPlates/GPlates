@@ -40,7 +40,8 @@ More information on topological networks in GPlates/pyGPlates can be found in th
   `Global tectonic reconstructions with continuously deforming and evolving rigid plates <https://doi.org/10.1016/j.cageo.2018.04.007>`_,
   **Computers & Geosciences,** 116, 32-41, doi: 10.1016/j.cageo.2018.04.007
 
-The examples on this page use the one network in the example file ``topologies.gpml``, resolved at 10 Ma:
+The examples on this page use the one network in the :ref:`example file <pygplates_primer_example_files>`
+``topologies.gpml``, resolved at 10 Ma:
 ::
 
    import pygplates

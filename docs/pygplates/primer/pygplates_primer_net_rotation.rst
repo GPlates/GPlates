@@ -41,13 +41,32 @@ Net rotation is calculated from resolved topologies (see :ref:`pygplates_primer_
 
 * A :class:`pygplates.NetRotationModel` wraps a topological model, and returns a
   :class:`pygplates.NetRotationSnapshot` for any reconstruction time with
-  :meth:`pygplates.NetRotationModel.net_rotation_snapshot`. Use this for a series of times.
-* A :class:`pygplates.NetRotationSnapshot` can also be created directly from a
-  :class:`pygplates.TopologicalSnapshot`.
+  :meth:`~pygplates.NetRotationModel.net_rotation_snapshot`. Use this for a series of times.
+* A net rotation snapshot can also be created directly from a topological snapshot.
 
-The topologies in the example files do not move, so their net rotation is zero. This example builds the two small
-topologies of :ref:`pygplates_primer_point_velocities_topologies`: a rigid plate that moves as plate 801, and a
-deforming zone that is laid over its northern side:
+The topologies in the :ref:`example files <pygplates_primer_example_files>` do not move, so their net rotation is
+zero. The examples on this page use the two small topologies of the
+:ref:`Velocities page <pygplates_primer_point_velocities_topologies>` instead: a rigid plate that moves as plate 801,
+and a deforming zone that is laid over its northern side. This is how they are arranged at 10 Ma (not to scale), the
+time that most of the examples resolve them at:
+::
+
+                   Zone north (does not move)
+             +-------------------------------------+
+             |          Zone (deforming)           |
+   +---------+ - - - - - - - - - - - - - - - - - - +---------+   Plate north (moves with plate 801)
+   |         | inside both the plate and the zone  |         |
+   |         +-------------------------------------+         |
+   |            Zone south (moves with plate 801)            |
+   |                                                         |
+   |                      Plate (rigid)                      |
+   |                                                         |
+   +---------------------------------------------------------+
+               Plate south (moves with plate 801)
+
+The zone is between a line that moves with plate 801 and a line that does not move. Where the zone lies over the
+plate, between 'Zone south' and 'Plate north', a point is inside both topologies. This builds the two topologies (the
+two lines of each one cross at both ends), and calculates their net rotation at 10 Ma:
 ::
 
    import math

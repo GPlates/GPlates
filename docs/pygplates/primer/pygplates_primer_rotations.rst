@@ -30,8 +30,9 @@ poles* of the pair at a series of times, where *total* means that each pole is a
 its time in the past. A *plate reconstruction hierarchy* is the tree of total reconstruction poles at one instant of
 geological time.
 
-The following diagram shows a subset of the hierarchy in the example rotation file (``rotations.rot``). A hierarchy
-changes through time, and this is how it is at any time younger than 132.1Ma:
+The following diagram shows a subset of the hierarchy in the
+:ref:`example rotation file <pygplates_primer_example_files>` (``rotations.rot``). A hierarchy changes through time,
+and this is how it is at any time younger than 132.1Ma:
 ::
 
                   000
@@ -80,10 +81,11 @@ tree: an *equivalent total rotation* and a *relative total rotation*.
 Plates missing from the tree
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A plate is in the reconstruction tree only if a path of edges joins it to the anchored plate at that time. And an
-edge only exists at the times that its rotation sequence spans. In the example rotation file the rotation sequence of
-the moving/fixed plate pair *701*/*001* ends at 141Ma, so the edge between *001* and *701* does not exist at any older
-time. At 200Ma, only two of the plates in the diagram above are left in the tree:
+A plate is in the reconstruction tree only if a path of edges joins it to the anchored plate at that time. And an edge
+only exists at the times that its rotation sequence spans. In the
+:ref:`example rotation file <pygplates_primer_example_files>` the rotation sequence of the moving/fixed plate pair
+*701*/*001* ends at 141Ma, so the edge between *001* and *701* does not exist at any older time. At 200Ma, only two of
+the plates in the diagram above are left in the tree:
 ::
 
                   000
@@ -553,8 +555,9 @@ of reference that each rotation is in. Every rotation is a rotation in some fram
   the frame of :math:`P_{F}`, which is a frame that is attached to :math:`P_{F}` and is rotated with it. It is also
   known as the *local frame* of :math:`P_{F}`.
 * The frame of the anchor plate is the *anchor frame*. It never moves, because the anchor plate is never rotated. With
-  the default anchor plate (*000*) the anchor frame of the example rotation file is its absolute reference frame, a
-  hotspot frame, and with another anchor plate it is the frame of that plate.
+  the default anchor plate (*000*) the anchor frame of the
+  :ref:`example rotation file <pygplates_primer_example_files>` is its absolute reference frame, a hotspot frame, and
+  with another anchor plate it is the frame of that plate.
 * Before any rotation has acted, no plate has been rotated, and the frame of every plate coincides with the anchor
   frame. That is the state that every total rotation starts from, with each geometry at its present-day coordinates.
 

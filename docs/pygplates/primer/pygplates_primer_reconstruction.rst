@@ -289,10 +289,11 @@ followed by those of the feature's times that are older, and there is likewise n
 feature's times, or at any older time. A flowline drawn over a grid of ocean floor age should follow the fracture
 zones, which makes flowlines a check on the rotations between the two plates.
 
-.. note:: Start the times of a flowline at present day (0), as the flowlines in ``flowline.gpml`` do. The spreading of
-   the seed point is worked out from the first of the feature's times, and not from present day. With times of 10, 20,
-   30 and 40 Ma there is no flowline at a reconstruction time younger than 10 Ma, the reconstructed seed point is not
-   where a ridge between the same two plates would be, and the right half does not start at the seed point.
+.. note:: Start the times of a flowline at present day (0), as the flowlines in the
+   :ref:`example file <pygplates_primer_example_files>` ``flowline.gpml`` do. The spreading of the seed point is
+   worked out from the first of the feature's times, and not from present day. With times of 10, 20, 30 and 40 Ma
+   there is no flowline at a reconstruction time younger than 10 Ma, the reconstructed seed point is not where a ridge
+   between the same two plates would be, and the right half does not start at the seed point.
 
 
 .. _pygplates_primer_exporting_reconstructed_geometries:
