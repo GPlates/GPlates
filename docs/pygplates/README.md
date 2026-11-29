@@ -203,6 +203,51 @@ Pure-Python API files (`src/qt-resources/python/api/*.py`) are exec'd into the `
 module namespace, so every module-level name they define becomes a public attribute of
 `pygplates`. Alias imports with a leading underscore (`import itertools as _itertools`).
 
+## Links in Primer prose
+
+These rules are for the prose of the Primer pages (`primer/*.rst`); docstrings keep the conventions
+above. A *sub-section* here is the text under one heading, down to the next heading of any level.
+So far the rules have been applied to the Topologies, Reconstruction using topologies and
+Deformation pages only.
+
+1. **Link every pyGPlates name at its first mention in each sub-section**, whether or not it is
+   the subject of the sentence. Do not link a repeat in the same sub-section: write it as an
+   inline literal.
+2. **A link displays the name, in one of two forms.**
+   - The first mention is the full name:
+     `` :meth:`pygplates.TopologicalSnapshot.get_resolved_topologies` ``.
+   - A later link in the same sub-section, once the class is clear from the text, uses the short
+     `~` form, which displays the last part only:
+     `` :meth:`~pygplates.TopologicalSnapshot.get_point_locations` `` reads `get_point_locations()`.
+   - In running prose, a list of the members of one class gives the first in full and the rest
+     short. In a bulleted list (or a table) whose lead-in names the class, every item uses the
+     short form, so that the items look alike.
+   - There is no partially qualified form (`TopologicalSnapshot.get_point_locations()`).
+   - The one exception: prose may be the text of a link to a **class** when it names that class's
+     concept, as in "a `` :class:`topology location <pygplates.TopologyPointLocation>` ``" or "the
+     `` :class:`strain rates <pygplates.StrainRate>` `` of the points". Keep it to that. A method or
+     an attribute is always linked by its name, since the name tells the reader more than prose
+     would: "make a copy with `` :meth:`pygplates.Feature.clone` ``", not "make a
+     `` :meth:`copy <pygplates.Feature.clone>` ``".
+3. **An unqualified method name that means a member of a class named earlier is a short link**, not
+   a literal. The link shows the reader its owner. (A second mention of the same method is a
+   repeat, and so a literal.)
+4. **Inline literals stay for what is code but not a pyGPlates name**: arguments and keyword values
+   (``` ``export_topological_line_sub_segments=False`` ```), expressions
+   (``` ``pygplates.TopologicalSnapshot(...)`` ```), attributes of the variables of an example, and
+   Python's own names (``` ``None`` ```, ``` ``math.isnan()`` ```).
+5. **Tables** may use the short form throughout, to keep the columns narrow.
+
+A name that has no target of its own, such as an enumeration value or a class constant
+(`pygplates.ScalarType.gpml_crustal_thickness`), links to its class with the name as the text:
+`` :class:`pygplates.SortPartitioningPlates.by_plate_id <pygplates.SortPartitioningPlates>` ``.
+In the short form the text is the last part alone. A constructor is linked the same way, to
+`__init__`:
+`` :meth:`pygplates.ResolveTopologyParameters() <pygplates.ResolveTopologyParameters.__init__>` ``.
+
+Check the built page after changing links: an unresolved `:class:` or `:meth:` is not a build
+error (`nitpicky` is off), it just renders without a link.
+
 ## Math markup
 
 The narrative pages (the primer and the sample-code walkthroughs) use `:math:` roles and `.. math::`
