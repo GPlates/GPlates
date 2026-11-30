@@ -271,8 +271,9 @@ Flowlines
 A flowline traces the ocean floor that has spread from a point on a mid-ocean ridge. Crust created at that point
 moves away on both sides, so a flowline has two halves: one on the *left plate* and one on the *right plate*. A
 flowline feature (:meth:`pygplates.Feature.create_flowline`) has a seed point (or several) **on the ridge**, the left
-and right plate IDs, and a list of times. It has no reconstruction plate ID, because a ridge is not fixed to either
-plate: it is reconstructed with half-stage rotations, like a mid-ocean ridge.
+and right plate IDs, a list of times, and a *geometry import time*, which is the time at which the seed point is on
+the ridge. It has no reconstruction plate ID, because a ridge is not fixed to either plate: it is reconstructed with
+half-stage rotations, like a mid-ocean ridge.
 ::
 
    flowline_features = pygplates.FeatureCollection('flowline.gpml')
@@ -288,14 +289,41 @@ As with motion paths there is one :class:`pygplates.ReconstructedFlowline` for e
 other way around to a motion path: each **starts at the reconstructed seed point** and its following points are
 progressively older, since the oldest crust is the furthest from the ridge. Its points are the reconstruction time
 followed by those of the feature's times that are older, and there is likewise no flowline at the oldest of the
-feature's times, or at any older time. A flowline drawn over a grid of ocean floor age should follow the fracture
+feature's times, or at any older time. At a reconstruction time *younger* than all of the feature's times, each half
+has a point for each of those times and none for the reconstruction time, so it starts at the youngest of them and
+not at the reconstructed seed point. A flowline drawn over a grid of ocean floor age should follow the fracture
 zones, which makes flowlines a check on the rotations between the two plates.
 
-.. note:: Start the times of a flowline at present day (0), as the flowlines in the
-   :ref:`example file <pygplates_primer_example_files>` ``flowline.gpml`` do. The spreading of the seed point is
-   worked out from the first of the feature's times, and not from present day. With times of 10, 20, 30 and 40 Ma
-   there is no flowline at a reconstruction time younger than 10 Ma, the reconstructed seed point is not where a ridge
-   between the same two plates would be, and the right half does not start at the seed point.
+Like a mid-ocean ridge that uses the ``HalfStageRotationVersion3`` reconstruction method, the seed point spreads from
+where it is at the geometry import time (:meth:`pygplates.Feature.get_geometry_import_time`). ``create_flowline`` sets
+that time to the youngest of the times, which suits a seed point that is on the ridge at present day and times that
+start at 0. To give the seed point at a past time instead, pass that time in the *reverse_reconstruct* argument (see
+:ref:`pygplates_primer_present_day_geometry`), which sets the geometry import time to it:
+::
+
+   flowline_feature = pygplates.Feature.create_flowline(
+       pygplates.PointOnSphere(-35, -14),                    # On the ridge at 20 Ma.
+       [0, 10, 20, 30, 40],
+       valid_time=(40, 0),
+       left_plate=201,
+       right_plate=701,
+       reverse_reconstruct=(rotation_model, 20))
+
+   print(flowline_feature.get_geometry_import_time())        # 20.0
+
+   snapshot = pygplates.ReconstructSnapshot(flowline_feature, rotation_model, 20)
+   reconstructed_flowline = snapshot.get_reconstructed_geometries(pygplates.ReconstructType.flowline)[0]
+   seed_point = reconstructed_flowline.get_reconstructed_seed_point()
+   print(seed_point == pygplates.PointOnSphere(-35, -14))    # True
+   print(len(reconstructed_flowline.get_left_flowline()))    # 3 (20, 30 and 40 Ma)
+
+The feature still stores a present day position, as every feature does: the left plate carries the seed point there
+from the geometry import time. So here ``flowline_feature.get_geometry()`` is not where the ridge is today.
+Reconstruct the flowline to present day for that.
+
+The times decide where each half has a point, and they need not start at present day: the spreading starts at the
+geometry import time, whatever the times are. A flowline that has no geometry import time, such as the one in the
+:ref:`example file <pygplates_primer_example_files>` ``flowline.gpml``, spreads from the youngest of its times.
 
 
 .. _pygplates_primer_exporting_reconstructed_geometries:
@@ -319,13 +347,17 @@ it does not include GPML, for a reason:
    positions. Each exported file records the reconstruction time and anchor plate it was exported at (as the ``TIME``
    and ``ANCHOR`` attributes of each geometry, or in the header of a GMT xy file).
 
-Three details of exporting are worth knowing:
+Four details of exporting are worth knowing:
 
 * **Shapefile attributes.** The original attributes of features that were loaded from a Shapefile are written to the
   exported file only if *all* the reconstructed features came from a **single** feature collection (or file). The
   attributes of two files generally have different names, and cannot be combined into one table. With more than one
   feature collection, the exported attributes are instead generated from the common properties of each feature (its
   name, plate ID, valid time, and so on). Either way, the exported geometries are in the order of their features.
+* **More than one type of geometry.** A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. As when
+  :ref:`writing features <pygplates_primer_file_formats>`, an export of more than one type (points and polylines, say,
+  or points and multi-points) creates a directory instead, named after the file, with a file for each type. A GMT xy
+  file holds them all.
 * **The date line.** Geometries exported to a Shapefile are cut at the date line by default, since most software that
   reads Shapefiles needs that (see :ref:`pygplates_primer_date_line_wrapping`). Pass ``wrap_to_dateline=False`` to keep
   them whole. The other formats are never cut.

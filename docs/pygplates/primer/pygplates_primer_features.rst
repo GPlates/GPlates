@@ -120,15 +120,16 @@ GMT xy                          .xy                     No    Yes   Geometry, wi
 GMAP Virtual Geomagnetic Poles  .vgp                    Yes   No    Virtual geomagnetic pole features.
 =============================== ======================= ===== ===== ==========================================================
 
-A filename whose extension is not recognised raises :class:`pygplates.FileFormatNotSupportedError`, and a file that
-cannot be opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
+A filename whose extension is not recognised raises :class:`pygplates.FileFormatNotSupportedError`. So does reading a
+format that can only be written (``.xy``), or writing one that can only be read (``.vgp``). A file that cannot be
+opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
 
 **Only GPML stores everything.** Every other format stores the subset of a feature that it has room for, so a
 feature that is saved to it and loaded again can come back with fewer properties. For example a description
-survives a Shapefile but not a PLATES4 line file, and topological features survive only GPML (written to a
-Shapefile or to GeoJSON on their own, they produce no file at all, and no error). Use GPML (or compressed GPML) for
-anything you intend to load again with pyGPlates or GPlates, and the other formats to exchange data with other
-software.
+survives a Shapefile but not a PLATES4 line file, and topological features survive only GPML. A Shapefile, GeoJSON,
+GeoPackage or OGR GMT file leaves them out, and writing nothing but topological features to one raises
+:class:`pygplates.GPlatesError`. Use GPML (or compressed GPML) for anything you intend to load again with pyGPlates
+or GPlates, and the other formats to exchange data with other software.
 
 The Shapefile, GeoJSON, GeoPackage and OGR GMT formats are all written through the same library (OGR) and behave alike:
 
@@ -142,9 +143,8 @@ The Shapefile, GeoJSON, GeoPackage and OGR GMT formats are all written through t
 * Each file holds one type of geometry. If the features being written contain more than one type (points and
   polylines, say) then a *directory* is created instead, named after the file, containing a file for each type (such
   as ``volcanoes/volcanoes_point.shp`` and ``volcanoes/volcanoes_polyline.shp``). Load those files individually.
-  Points and multi-points count as two types. A Shapefile gets a ``_point`` and a ``_multi_point`` file, and a
-  GeoPackage keeps both in its ``_point`` file. GeoJSON and OGR GMT cannot hold both, and writing points and
-  multi-points together to either of them raises :class:`pygplates.GPlatesError`.
+  Points and multi-points count as two types, and go in a ``_point`` and a ``_multi_point`` file. (An OGR GMT file of
+  multi-points is the exception when loading: it loads as no features.)
 
 More than one file can be read at once with :meth:`pygplates.FeatureCollection.read`, which returns a list of
 feature collections when it is given a list of filenames. A filename can be a string or an ``os.PathLike`` object
@@ -358,8 +358,9 @@ the geometry in its other properties. :meth:`pygplates.Feature.get_geometries` r
 more than one default geometry, and :meth:`pygplates.Feature.get_all_geometries` returns the geometries of every
 geometry property.
 
-A geometry can also carry scalar values, one per point (velocities, or crustal thicknesses, say). The two together are
-a *coverage*, which :meth:`pygplates.Feature.set_geometry` accepts in place of a geometry, and which
+A geometry can also carry scalar values, one per point (velocities, or crustal thicknesses, say). For a polygon that
+is one for each point of every ring, interior rings included. The two together are a *coverage*, which
+:meth:`pygplates.Feature.set_geometry` accepts in place of a geometry, and which
 :meth:`pygplates.Feature.get_geometry` returns when asked for :class:`pygplates.CoverageReturn.geometry_and_scalars
 <pygplates.CoverageReturn>`.
 
@@ -543,8 +544,8 @@ And to interpolate the pole of one of them (the last, here) at 10 Ma:
 Support for values that really do change with time is limited to what plate reconstructions need:
 
 * A value is extracted at a *time* only from within the range of times covered by the time samples, or time windows.
-  Outside that range the result is ``None``. It takes two enabled time samples to make a range, so an irregular
-  sampling with one gives ``None`` even at the time of that sample.
+  Outside that range the result is ``None``. Only the enabled time samples count, and an irregular sampling with one
+  of them covers just the time of that sample: it gives the value there, and ``None`` at any other time.
 * Only :class:`pygplates.GpmlFiniteRotation` and :class:`pygplates.XsDouble` values can be interpolated. An irregular
   sampling of any other type of value always extracts as ``None``.
 * A geometry is always extracted at present day. :meth:`pygplates.Feature.get_geometry` looks inside a
@@ -619,12 +620,12 @@ is rewritten):
 
 Reverse reconstructing also sets the *geometry import time* of the feature
 (:meth:`pygplates.Feature.get_geometry_import_time`) to the time that the geometry was reverse reconstructed from,
-for every type of feature that can have that property. A flowline cannot, and does not use it.
+for every type of feature that can have that property.
 Rigidly reconstructing a feature by its plate ID does not depend on it. But a mid-ocean ridge that uses the
 ``HalfStageRotationVersion3`` reconstruction method (see :ref:`pygplates_primer_what_reconstruction_does`) spreads
-from its geometry import time, so its geometry is only
-recovered correctly if that is the time it was digitised at. This is the usual way to create a mid-ocean ridge, since
-it is much easier to say where a ridge was when it was active than where it would be today:
+from its geometry import time, and so does a flowline (see :ref:`pygplates_primer_flowlines`). The geometry of
+either is only recovered correctly if that is the time it was digitised at. This is the usual way to create a
+mid-ocean ridge, since it is much easier to say where a ridge was when it was active than where it would be today:
 ::
 
    time_of_appearance = 55.9

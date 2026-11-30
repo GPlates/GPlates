@@ -10,10 +10,11 @@ and the vectors (such as velocities) that are attached to them.
    :local:
    :depth: 2
 
-.. note:: The following sample codes measure distances, lengths and areas, and work with vectors:
+.. note:: The following sample codes measure distances, lengths and areas, combine polygons, and work with vectors:
 
    * :ref:`pygplates_find_nearest_feature_to_a_point`
    * :ref:`pygplates_find_features_overlapping_a_polygon`
+   * :ref:`pygplates_find_overlap_union_and_difference_of_polygons`
    * :ref:`pygplates_find_total_ridge_and_subduction_zone_lengths`
    * :ref:`pygplates_split_isochron_into_ridges_and_transforms`
    * :ref:`pygplates_calculate_velocities_by_plate_id`
@@ -47,7 +48,7 @@ PyGPlates models the globe as a sphere of radius one. Everything follows from th
    print(point.to_xyz())                      # (0.925..., 0.336..., 0.173...)
 
    # From latitude 10 to the North pole.
-   distance = pygplates.GeometryOnSphere.distance(point, pygplates.PointOnSphere.north_pole)
+   distance = point.distance(pygplates.PointOnSphere.north_pole)
    print(math.degrees(distance))                           # 80.0 (degrees of arc)
    print(distance * pygplates.Earth.mean_radius_in_kms)    # 8895.6... (kilometres)
 
@@ -174,11 +175,13 @@ Distances, lengths and areas
 
 :meth:`pygplates.GeometryOnSphere.distance` returns the shortest distance between any two geometries, of any types.
 For a polyline or polygon that is the distance to the nearest point *on its segments*, not to its nearest vertex.
+It is a method of every geometry, and takes the other geometry as its argument. (It can also be called on the class,
+with both geometries as arguments: ``pygplates.GeometryOnSphere.distance(point, polyline)``.)
 ::
 
    point = pygplates.PointOnSphere(5, 20)
 
-   distance_to_polyline = pygplates.GeometryOnSphere.distance(point, polyline)
+   distance_to_polyline = point.distance(polyline)
    print(distance_to_polyline * pygplates.Earth.mean_radius_in_kms)
 
 Three of its options are worth knowing:
@@ -189,25 +192,26 @@ Three of its options are worth knowing:
   since a distance of zero is also false:
   ::
 
-     if pygplates.GeometryOnSphere.distance(point, polyline, math.radians(15)) is not None:
+     if point.distance(polyline, math.radians(15)) is not None:
          print('Within 15 degrees of the polyline.')
 
 * **Solid polygons.** By default a polygon is just its outline, so a point *inside* a polygon is some distance from
-  it. With *geometry1_is_solid* or *geometry2_is_solid* the interior counts as part of the polygon, and the distance
-  to anything inside it, or overlapping it, is zero. That makes ``distance(...) == 0`` with a solid polygon a test for
-  whether any geometry overlaps a region:
+  it. With *geometry_is_solid* (for the geometry that the method is called on) or *other_geometry_is_solid* (for the
+  geometry that it is given) the interior counts as part of the polygon, and the distance to anything inside it, or
+  overlapping it, is zero. That makes ``distance(...) == 0`` with a solid polygon a test for whether any geometry
+  overlaps a region:
   ::
 
      inside_point = pygplates.PointOnSphere(5, 5)
-     print(pygplates.GeometryOnSphere.distance(inside_point, polygon))                           # 0.0869...
-     print(pygplates.GeometryOnSphere.distance(inside_point, polygon, geometry2_is_solid=True))  # 0.0
+     print(inside_point.distance(polygon))                                  # 0.0869...
+     print(inside_point.distance(polygon, other_geometry_is_solid=True))    # 0.0
 
 * **Where the closest points are.** *return_closest_positions* also returns the closest point on each geometry, and
   *return_closest_indices* the index of the closest point (of a multi-point) or segment (of a polyline or polygon):
   ::
 
-     distance, _, closest_point_on_polyline, _, closest_segment_index = pygplates.GeometryOnSphere.distance(
-         point, polyline, return_closest_positions=True, return_closest_indices=True)
+     distance, _, closest_point_on_polyline, _, closest_segment_index = point.distance(
+         polyline, return_closest_positions=True, return_closest_indices=True)
 
      closest_segment = polyline.get_segments()[closest_segment_index]
 
@@ -272,6 +276,9 @@ Iterating over a polygon (and :meth:`pygplates.GeometryOnSphere.get_points`, and
 are available separately from :meth:`pygplates.PolygonOnSphere.get_exterior_ring_points`,
 :meth:`pygplates.PolygonOnSphere.get_interior_ring_points` and their ``..._segments`` equivalents.
 
+A point on the outline of a polygon counts as inside it, and so does a point within about 9 metres of the outline. So
+a point on a boundary that two polygons share is inside both of them.
+
 .. warning:: ``point in polygon`` does **not** test whether the point is inside the polygon. A polygon is a sequence
    of points, so ``in`` tests whether the point is one of its *vertices*, as it would for a ``list``. Use
    :meth:`pygplates.PolygonOnSphere.is_point_in_polygon`.
@@ -290,11 +297,13 @@ does **not** use the order of the points to decide. It takes the inside to be th
 reversing the points of a polygon does not turn it inside out: the same points are inside, and
 :meth:`pygplates.PolygonOnSphere.get_area` is unchanged.
 
-.. note:: "Smaller" is decided by assuming that the point on the opposite side of the globe from the polygon's
-   :ref:`boundary centroid <pygplates_primer_polygon_centroids>` is outside the polygon. That is true of any polygon
-   shaped like a plate or a continent. It can fail for a pathological ring, such as a thin band that runs all the way
-   around the globe. So a polygon cannot represent "everything *except* this region": use the region's polygon, and
-   invert the test.
+.. note:: "Smaller" means less than half the area of the sphere, and that side is the inside whatever the shape of the
+   ring, even one that wraps around the globe. So a polygon cannot represent "everything *except* this region": use
+   the region's polygon, and invert the test. The order of the points decides only for a ring that divides the sphere
+   exactly in half (four points on the equator, say): its inside is on the left as the points are followed in order.
+
+   The rule applies to each ring of a polygon separately, and a point is inside the polygon if it is inside an odd
+   number of its rings. That is why a point inside an interior ring is outside the polygon.
 
 The order of the points is still recorded, as the orientation of the polygon *when viewed from above the surface of
 the globe*. :meth:`pygplates.PolygonOnSphere.get_orientation` returns it, and it is the sign of
@@ -332,15 +341,77 @@ and appends the pieces that are inside and outside to two lists, if you provide 
    print(len(inside_pieces), len(outside_pieces))                             # 1 2
 
 A point is either inside or outside. A multi-point that has points on both sides is *intersecting*, and is split into
-an inside multi-point and an outside multi-point. A polyline is cut into polylines.
+an inside multi-point and an outside multi-point. A polyline is cut into polylines, and a polygon into polygons:
+::
 
-.. note:: Support for partitioning a *polygon* is currently partial. A polygon that intersects the partitioning
-   polygon is cut into **polylines**, not into polygons. (A polygon that is entirely inside or outside remains a
-   polygon.)
+   overlapping_polygon = pygplates.PolygonOnSphere([(5, 5), (5, 15), (15, 15), (15, 5)])
+
+   inside_polygons = []
+   outside_polygons = []
+   polygon.partition(overlapping_polygon, inside_polygons, outside_polygons)
+
+   print(len(inside_polygons), len(outside_polygons))          # 1 1
+   print(len(inside_polygons[0]), len(outside_polygons[0]))    # 4 6 (points)
+
+Three details of cutting are worth knowing:
+
+* **Interior rings.** The pieces of a polygon have interior rings where they need them, and the interior rings of both
+  polygons take part in the cut. A polygon that surrounds the partitioning polygon, for example, is cut into the
+  region of the partitioning polygon (inside) and itself with a hole there (outside).
+* **Touching is not intersecting.** A geometry that only touches the polygon, or runs along its outline, is not cut.
+  It is entirely inside or entirely outside (a polyline that runs along the outline is inside), and the geometry
+  itself is appended to that list.
+* **Slivers.** A piece of a cut polygon that is narrower than *sliver_width_threshold_radians* is dropped. If that
+  leaves nothing on one side, the polygon is not cut: it is entirely on the other side. The default is about 9 metres,
+  which is the distance within which two outlines count as touching. Zero keeps every piece.
 
 This is the operation that assigning plate IDs is built on: partitioning features with the polygons of each plate,
 which :class:`pygplates.PlatePartitioner` does for a whole set of plates and features at once (see
-:ref:`pygplates_primer_plate_partitioning`).
+:ref:`pygplates_primer_plate_partitioning`, and the sample code
+:ref:`pygplates_partition_a_polygon_into_resolved_plates`).
+
+.. _pygplates_primer_polygon_set_operations:
+
+Intersection, union and difference
+""""""""""""""""""""""""""""""""""
+
+Four methods of :class:`pygplates.PolygonOnSphere` combine a polygon with another polygon:
+
+* :meth:`~pygplates.PolygonOnSphere.intersection` returns the region inside both polygons (their overlap),
+* :meth:`~pygplates.PolygonOnSphere.union` the region inside either of them,
+* :meth:`~pygplates.PolygonOnSphere.difference` the region inside the first polygon but outside the second, and
+* :meth:`~pygplates.PolygonOnSphere.symmetric_difference` the region inside exactly one of them.
+
+Each returns the region as a *list* of polygons, since it can be in several pieces, or empty:
+::
+
+   overlap = polygon.intersection(overlapping_polygon)
+   either = polygon.union(overlapping_polygon)
+   remainder = polygon.difference(overlapping_polygon)
+   one_only = polygon.symmetric_difference(overlapping_polygon)
+
+   print(len(overlap), len(either), len(remainder), len(one_only))    # 1 1 1 2
+
+   # The overlap and the remainder make up the polygon.
+   print(polygon.get_area())                                          # 0.0303...
+   print(overlap[0].get_area() + remainder[0].get_area())             # 0.0303...
+
+The polygons in a list do not overlap each other, and they have interior rings where the region has holes: the
+difference between a polygon and a smaller polygon inside it is one polygon with a hole. Two polygons that are apart,
+or that only touch, have an empty intersection, and their difference is the first polygon itself.
+
+The intersection and the difference are the pieces that :meth:`~pygplates.PolygonOnSphere.partition` makes of a
+polygon: ``polygon.partition(other_polygon, inside, outside)`` appends the polygons of
+``other_polygon.intersection(polygon)`` to *inside*, and those of ``other_polygon.difference(polygon)`` to *outside*.
+As there, each of the four methods drops the pieces that are narrower than its *sliver_width_threshold_radians* (about
+9 metres by default).
+
+No ring of a polygon can enclose more than half of the sphere (see :ref:`pygplates_primer_polygon_orientation`). So
+``union`` and ``symmetric_difference`` raise :class:`pygplates.PartitionError` when a ring of their result would have
+to, as with the union of two polygons that overlap and together cover more than half of the sphere.
+
+The sample code :ref:`pygplates_find_overlap_union_and_difference_of_polygons` uses these methods to find how much of
+a region each plate covers, and to compare two positions of a polygon.
 
 .. _pygplates_primer_polygon_centroids:
 
@@ -351,9 +422,9 @@ Every type of geometry has a ``get_centroid()`` method. A polygon has two kinds 
 centroid* (:meth:`pygplates.PolygonOnSphere.get_boundary_centroid`) is the average of the mid-points of the segments
 of its exterior ring, weighted by the length of each segment. It ignores any interior rings. Its *interior centroid*
 (:meth:`pygplates.PolygonOnSphere.get_interior_centroid`, which is what ``get_centroid()`` returns for a polygon) is
-weighted by area, with the area of any interior rings removed, and is closer to the polygon's centre of mass.
-For a pear-shaped polygon the interior centroid is nearer the wide end. Neither is guaranteed to be *inside* a
-concave polygon.
+the centre of mass of the polygon's interior, with any interior rings cut out of it, projected onto the surface of
+the sphere. For a pear-shaped polygon the interior centroid is nearer the wide end. Neither is guaranteed to be
+*inside* a concave polygon.
 
 
 .. _pygplates_primer_rotation_interpolation:
@@ -573,9 +644,12 @@ multiplication by a number, as well as the dot product, the cross product and th
 
    print((2 * vector + pygplates.Vector3D.x_axis).to_xyz())          # (3.0, 4.0, 6.0)
    print(vector.get_magnitude())                                     # 3.74...
-   print(pygplates.Vector3D.dot(vector, (1, 0, 0)))                  # 1.0
+   print(vector.dot((1, 0, 0)))                                      # 1.0
    print(pygplates.Vector3D.cross((1, 0, 0), (0, 1, 0)).to_xyz())    # (0.0, 0.0, 1.0)
    print(pygplates.Vector3D.angle_between((1, 0, 0), (0, 1, 0)))     # 1.57... (radians)
+
+The dot product, the cross product and the angle are methods of a vector, which take the other vector as their
+argument. They can also be called on the class with both vectors as arguments, as the last two lines are.
 
 Wherever a vector is accepted, so is an (x, y, z) tuple. And since a point is also (x, y, z), the same functions work
 on the positions of points, using ``point.to_xyz()``.
@@ -617,10 +691,10 @@ A local vector can also be expressed as a **magnitude**, an **azimuth** and an *
    magnitude, azimuth, inclination = local_cartesian.from_geocentric_to_magnitude_azimuth_inclination(0, 1, 1)
    print(magnitude, math.degrees(azimuth), math.degrees(inclination))     # 1.41..., 45 degrees, 0 degrees
 
-Each conversion comes in three forms. The methods of a ``LocalCartesian`` instance (above) convert one vector at one
-point. The static functions with the same names prefixed by ``convert_`` take the point as their first argument, which
-saves creating an instance. They also accept a *sequence* of points and a sequence of vectors, and convert each vector
-at its own point, which is the form to use for the velocities at the points of a geometry:
+Each conversion comes in two forms. The methods of a ``LocalCartesian`` instance (above) convert vectors at one point.
+The static functions with the same names prefixed by ``convert_`` take a *sequence* of points and a sequence of
+vectors, and convert each vector at its own point, which is the form to use for the velocities at the points of a
+geometry:
 ::
 
    points = [(0, 0), (0, 90), (45, 0)]

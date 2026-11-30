@@ -4657,6 +4657,8 @@ export_polygon_on_sphere()
 				"        if area > 0:\n"
 				"            print(area * pygplates.Earth.mean_radius_in_kms**2)\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 1.1\n")
 		.def("union",
 				&GPlatesApi::polygon_on_sphere_union,
@@ -4692,6 +4694,8 @@ export_polygon_on_sphere()
 				"\n"
 				"    merged_polygons = polygon.union(other_polygon)\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 1.1\n")
 		.def("difference",
 				&GPlatesApi::polygon_on_sphere_difference,
@@ -4720,6 +4724,8 @@ export_polygon_on_sphere()
 				"  See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for "
 				"slivers.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 1.1\n")
 		.def("symmetric_difference",
 				&GPlatesApi::polygon_on_sphere_symmetric_difference,
@@ -4747,6 +4753,8 @@ export_polygon_on_sphere()
 				"\n"
 				"  See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for "
 				"slivers.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 1.1\n")
 		.def("get_boundary_centroid",

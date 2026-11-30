@@ -18,8 +18,8 @@ Each page of the Primer covers one area, and can be read on its own:
   It also covers the feature collections, and file formats, that features are loaded from and saved to.
 * :ref:`pygplates_primer_geometries` covers points, multi-points, polylines and polygons on the unit sphere:
   why distances are in radians, why segments are great circle arcs, measuring distances, lengths and areas,
-  polygon orientation and partitioning, interpolating between polylines, and date line wrapping. It also covers
-  vectors, and converting them to North, East and Down at a point.
+  polygon orientation and partitioning, the intersection, union and difference of polygons, interpolating between
+  polylines, and date line wrapping. It also covers vectors, and converting them to North, East and Down at a point.
 * :ref:`pygplates_primer_rotations` explains how plates move relative to each other through a hierarchy of plate IDs:
   plate circuit paths, why a plate can be missing from the hierarchy, and reconstruction trees. It then gives the
   rules for composing rotations, derives the equivalent and relative, total and stage rotations that a

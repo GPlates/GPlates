@@ -1022,9 +1022,9 @@ class Feature:
               right_plate=701,
               reverse_reconstruct=(rotation_model, 50))
 
-        .. note:: This function also calls :meth:`set_reconstruction_method` to set up a half-stage rotation.
+        .. note:: This function sets the reconstruction method to 'HalfStageRotationVersion3', but a flowline is always reconstructed that way (spreading from its geometry import time, which reverse reconstructing sets), whatever its reconstruction method.
 
-        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+        .. seealso:: :ref:`pygplates_primer_flowlines` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 1.1
            Sets the geometry import time, and the flowline spreads from it (previously from its youngest time, as a flowline without a geometry import time still does, so existing flowlines stay where they were). A flowline is also reconstructed at times younger than its youngest time (previously only between its youngest and oldest times), and its two halves start at the seed point even when the left and right plates don't coincide at its geometry import time.
@@ -10860,6 +10860,8 @@ class PolygonOnSphere(GeometryOnSphere):
 
         See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
 
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
+
         .. versionadded:: 1.1
         """
 
@@ -11188,6 +11190,8 @@ class PolygonOnSphere(GeometryOnSphere):
               if area > 0:
                   print(area * pygplates.Earth.mean_radius_in_kms**2)
 
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
+
         .. versionadded:: 1.1
         """
 
@@ -11303,6 +11307,8 @@ class PolygonOnSphere(GeometryOnSphere):
 
         See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
 
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
+
         .. versionadded:: 1.1
         """
 
@@ -11394,6 +11400,8 @@ class PolygonOnSphere(GeometryOnSphere):
         ::
 
           merged_polygons = polygon.union(other_polygon)
+
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
 
         .. versionadded:: 1.1
         """
