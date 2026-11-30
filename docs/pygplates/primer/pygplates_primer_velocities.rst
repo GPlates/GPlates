@@ -14,6 +14,9 @@ method returns the velocity you want, and how to read the result.
 
    * :ref:`pygplates_calculate_velocities_by_plate_id`
    * :ref:`pygplates_calculate_velocities_in_dynamic_plates`
+   * :ref:`pygplates_calculate_velocities_in_static_polygons`
+   * :ref:`pygplates_calculate_velocities_of_plate_boundaries`
+   * :ref:`pygplates_calculate_velocities_of_motion_path_and_flowline_seed_points`
    * :ref:`pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges`
 
 
@@ -43,9 +46,7 @@ consequences that are worth knowing before calling anything:
   point is *at the reconstruction time*, not where it is at present day.
 * **A velocity is tangent to the surface.** It is returned as a :class:`pygplates.Vector3D` in the same geocentric
   (x, y, z) axes as the points, which is good for calculating with and hard to read.
-  :ref:`pygplates_primer_reading_a_velocity` converts it to North and East, or to a speed and a direction. The one
-  exception is a velocity that is interpolated inside a deforming network, which is very nearly tangent (see
-  :ref:`pygplates_primer_point_velocities_topologies`).
+  :ref:`pygplates_primer_reading_a_velocity` converts it to North and East, or to a speed and a direction.
 * **A velocity is an average over a time interval,** one million years by default, and not an instantaneous rate.
   :ref:`pygplates_primer_velocity_time_interval` covers which interval, and what happens at the ends of a rotation
   model.
@@ -74,7 +75,7 @@ The calculation can be done by hand, with :func:`pygplates.calculate_velocities`
    print(velocity.get_magnitude())                  # 60.4 (kilometres per million years)
 
    # The same speed, from the pole and the angle.
-   angle_from_pole = pygplates.GeometryOnSphere.distance(pole, point)    # in radians
+   angle_from_pole = pole.distance(point)    # in radians
    print(pygplates.Earth.mean_radius_in_kms * abs(angle) * math.sin(angle_from_pole))    # 60.4
 
 There is rarely a need to do it by hand, though. The methods in the next section find the stage rotation themselves.
@@ -227,7 +228,7 @@ the site at 10.4 Ma:
 =================== ===============
 velocity_delta_time Speed (km/Myr)
 =================== ===============
-0.1                 60.80
+0.1                 60.79
 1 (the default)     59.00
 5                   57.53
 =================== ===============
@@ -236,13 +237,8 @@ The interval of 0.1 Myr (10.5 Ma to 10.4 Ma) lies wholly on the young side of 10
 of them is wrong, they answer different questions. A short interval gives the motion at that time, and a long one
 gives a smoother velocity that is less sensitive to exactly when the model changes its poles.
 
-``velocity_delta_time`` must be positive.
-
-.. note:: Only some methods check that. :meth:`pygplates.ReconstructedGeometryTimeSpan.get_velocities`,
-   :meth:`pygplates.NetworkTriangulation.Vertex.get_velocity`,
-   :meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics` and the constructors of
-   :class:`pygplates.NetRotationModel` and :class:`pygplates.NetRotationSnapshot` raise ``ValueError`` for an
-   interval that is zero or negative. The others return a velocity that means nothing, such as zero.
+``velocity_delta_time`` must be positive. Every method raises ``ValueError`` for an interval that is zero or negative,
+and so does :func:`pygplates.calculate_velocities` for its time interval.
 
 At present day, and at the old end of a rotation model
 """"""""""""""""""""""""""""""""""""""""""""""""""""""
@@ -256,13 +252,6 @@ to happen, and the methods that find their own stage rotation handle both by mov
   only happens when the old end of the interval is not in the future as well.
 * **The old end of the interval is older than the plate's oldest rotation.** Then the interval from :math:`t` to
   :math:`t - \delta t` is used instead.
-
-.. note:: The interval is moved for a point that moves with a plate ID, which includes the vertices of a deforming
-   network. It is *not* moved for a geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or
-   a flowline. At present day, with rotations that stop at 0 Ma, ``t_to_t_minus_delta_t`` gives such a geometry a
-   velocity of zero and ``t_plus_minus_half_delta_t`` gives it half of its velocity. Use the default interval type
-   there. Nor is the interval moved for the rigid plates of a net rotation (see
-   :ref:`pygplates_primer_net_rotation_time_interval`).
 
 If that does not help either, because the reconstruction time itself is outside the plate's rotations, then the
 velocity is **zero, and there is no error**:
@@ -283,6 +272,12 @@ velocity is **zero, and there is no error**:
 So a band of zero velocities in the oldest part of a result usually means that the rotation model has run out, not
 that the plates stood still.
 
+.. note:: A geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or a flowline, has its
+   interval moved if either of its two plates has no rotation at one end. But where that does not help, its velocity
+   is not set to zero. It is calculated over the interval as it was, with a plate that has no rotation counted as not
+   rotated, and can be far too large. So do not use the velocity of such a geometry at a time older than the rotations
+   of either of its plates.
+
 .. warning:: None of this happens when calculating by hand. When a :class:`pygplates.RotationModel` cannot find the
    plate at *either* end of a stage rotation, the whole stage rotation is the identity rotation. So every velocity
    from it is zero, nothing moves the interval to rescue it, and again there is no error:
@@ -300,24 +295,26 @@ Reading a velocity
 
 A velocity is a geocentric :class:`pygplates.Vector3D`. :class:`pygplates.LocalCartesian` converts it to the North,
 East and Down directions at the point, or to a magnitude, an azimuth (clockwise from North) and an inclination. Both
-are described in :ref:`pygplates_primer_local_cartesian`. For the velocity of a rigid plate the Down component and
-the inclination are zero, since the velocity is tangent to the surface.
+are described in :ref:`pygplates_primer_local_cartesian`. The Down component and the inclination of a velocity are
+zero, since a velocity is tangent to the surface.
 ::
 
    site_point = reconstructed_site.get_reconstructed_geometry_points()[0]
    site_velocity = reconstructed_site.get_reconstructed_geometry_point_velocities()[0]
    print(site_velocity.to_xyz())    # (-33.5, 8.1, 49.6), which says little
 
-   north, east, down = pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down(
-       site_point, site_velocity).to_xyz()
+   local_cartesian = pygplates.LocalCartesian(site_point)
+
+   north, east, down = local_cartesian.from_geocentric_to_north_east_down(site_velocity).to_xyz()
    print(north, east)               # 57.3 North and 19.2 East
 
-   speed, azimuth, inclination = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
-       site_point, site_velocity)
-   print(speed, math.degrees(azimuth))    # 60.4 km/Myr, towards 18.6 degrees East of North
+   speed, azimuth, inclination = local_cartesian.from_geocentric_to_magnitude_azimuth_inclination(site_velocity)
+   print(speed, math.degrees(azimuth))    # 60.4 km/Myr, towards 18.5 degrees East of North
 
-Both functions also accept a sequence of points and a sequence of velocities, and convert each velocity at its own
-point. North and East are different directions at different places, so the point given with a velocity must be the
+The static functions :meth:`pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down` and
+:meth:`~pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination` take a sequence of points
+and a sequence of velocities, and convert each velocity at its own point (the grid of velocities below uses one).
+North and East are different directions at different places, so the point given with a velocity must be the
 one that the velocity was calculated at: the reconstructed point, not the present day one.
 
 
@@ -520,11 +517,6 @@ from -37 to -30:
   vertices, which each move with their own feature. Across the zone above the speed falls from that of plate 801 on
   the southern side to zero on the northern side. A point inside one of a network's interior rigid blocks (see
   :ref:`pygplates_primer_rigid_blocks`) gets the velocity of that block.
-* The interpolated velocity is a weighted sum of the vertex velocities as 3D vectors. Each of those is tangent to the
-  surface at its own vertex and not at the point, so the sum has a small Down component, and ``get_magnitude()``
-  includes it. It grows with the size of the triangles. In the zone above, whose triangles are far larger than those
-  of a real network, it is 1.6 km/Myr of the 42.0 at the second point. Use the North and East components (see
-  :ref:`pygplates_primer_reading_a_velocity`) where that matters.
 * A network takes priority over a rigid plate, since networks are usually laid over the plates. The second point
   above is inside both.
 * ``resolve_topology_types`` restricts the search. With ``pygplates.ResolveTopologyType.boundary`` the networks are

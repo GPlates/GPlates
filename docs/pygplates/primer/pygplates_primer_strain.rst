@@ -13,8 +13,12 @@ mechanics behind it.
 
 .. note:: The following sample codes use strain rates and strains:
 
+   * :ref:`pygplates_find_plates_and_strain_rates_at_static_points`
    * :ref:`pygplates_reconstruct_strain_and_strain_rate`
    * :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones`
+   * :ref:`pygplates_find_distance_and_strain_rate_along_subduction_zones`
+   * :ref:`pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters`
+   * :ref:`pygplates_query_network_triangulation_and_rigid_blocks`
    * :ref:`pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence`
 
 
@@ -143,8 +147,8 @@ is inside the zone only, and the fourth is outside both:
            print(point, strain_rate.get_dilatation_rate())
 
    # (-45, 130) 0.0
-   # (-33, 130) -1.162e-15     Inside both the plate and the zone: the network wins.
-   # (-25, 130) -1.146e-15
+   # (-33, 130) -1.161e-15     Inside both the plate and the zone: the network wins.
+   # (-25, 130) -1.145e-15
    # (-5, 130) None
 
 * A point inside a rigid plate gets ``pygplates.StrainRate.zero``. A point inside one of a network's interior rigid
@@ -162,10 +166,7 @@ Unlike a velocity, a strain rate has no time interval or Earth radius to choose.
 always calculated over the 1 Myr from :math:`t + 1` to :math:`t` (``t_plus_delta_t_to_t`` in
 :ref:`pygplates_primer_velocity_time_interval`). They are calculated with the equatorial radius of the Earth, and the
 distances that their gradients are taken over use the mean radius, which makes every strain rate about 0.1 % larger
-than it would be with one radius throughout. The velocities are also converted to metres per second with a year of
-365 days, where a time span accumulates strain with a year of 365.25 days (see
-:ref:`pygplates_primer_strain_accumulation`). That makes a strain rate a further 0.07 % larger than one worked out by
-hand with 365.25 days.
+than it would be with one radius throughout. They are converted to metres per second with a year of 365.25 days.
 
 
 .. _pygplates_primer_reading_a_strain_rate:
@@ -180,8 +181,8 @@ the direction of the coordinate axes, and these are what is usually mapped:
 
    strain_rate = strain_rates[2]
 
-   print(strain_rate.get_dilatation_rate())        # -1.146e-15
-   print(strain_rate.get_total_strain_rate())      # 1.242e-15
+   print(strain_rate.get_dilatation_rate())        # -1.145e-15
+   print(strain_rate.get_total_strain_rate())      # 1.241e-15
    print(strain_rate.get_strain_rate_style())      # -0.925
 
    seconds_per_myr = 1e6 * 365.25 * 24 * 60 * 60
@@ -205,8 +206,8 @@ where :math:`\theta` is **co**-latitude. So the first axis points *South* and th
    velocity_gradient = strain_rate.get_velocity_spatial_gradient()
    rate_of_deformation = strain_rate.get_rate_of_deformation()
 
-   print(velocity_gradient)      # (-1.230e-15, -1.646e-16, 3.763e-16, 8.419e-17)
-   print(rate_of_deformation)    # (-1.230e-15, 1.059e-16, 1.059e-16, 8.419e-17)
+   print(velocity_gradient)      # (-1.229e-15, -1.644e-16, 3.761e-16, 8.413e-17)
+   print(rate_of_deformation)    # (-1.229e-15, 1.058e-16, 1.058e-16, 8.413e-17)
 
 The first element of the rate of deformation is the rate of stretching from North to South, and it is negative: the
 zone is shortening in that direction. The last element is the rate of stretching from West to East, which is small.
@@ -254,10 +255,10 @@ of its triangle:
                triangle.strain_rate.get_dilatation_rate(),
                resolved_network.get_point_strain_rate(triangle_centroid) == triangle.strain_rate)
 
-   # -2.757e-15 True
-   # -7.628e-16 True
-   # -1.782e-15 True
-   # -6.663e-16 True
+   # -2.755e-15 True
+   # -7.623e-16 True
+   # -1.781e-15 True
+   # -6.659e-16 True
 
 .. note:: Both :ref:`clamping <pygplates_primer_strain_rate_clamping>` and
    :ref:`smoothing <pygplates_primer_strain_rate_smoothing>` affect strain *rate* queries. They also affect *strain*
@@ -368,6 +369,8 @@ range, is covered in :ref:`pygplates_primer_reconstructed_geometry_time_span_que
 
 .. note:: The result depends on the time increment of the time span, since it sets the time step that strain is
    accumulated over. With ``time_increment=5`` the first dilatation above is -0.516 at present day, not -0.504.
+   A time increment that is too large for the strain rates gives a strain that means nothing (see
+   :ref:`pygplates_primer_strain_integration`).
 
 
 .. _pygplates_primer_reading_a_strain:
@@ -437,7 +440,9 @@ solution of the equation that is being integrated, :math:`\dot{\boldsymbol F} = 
 :math:`\boldsymbol F = e^{\boldsymbol L t}`, and with no shear that makes the stretch from North to South
 :math:`e^{L_{\theta\theta} t}`. 10 Myr is :math:`3.156 \times 10^{14}` seconds, so that stretch should be
 :math:`e^{-1.2 \times 10^{-15} \times 3.156 \times 10^{14}} = e^{-0.3787} = 0.68476`. The ten steps of 1 Myr above
-gave 0.68473, and a single step of 10 Myr gives 0.68160.
+gave 0.68473, and a single step of 10 Myr gives 0.68160. The error grows with the strain rate multiplied by the time
+increment (0.38 for the single step), which must stay well below one (see
+:ref:`pygplates_primer_strain_integration`).
 
 
 .. _pygplates_primer_strain_rate_mathematics:
@@ -677,7 +682,9 @@ Chapter 4.11 in Mase for the change in volume, which becomes area when the radia
    \frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1
 
 It does not depend on the direction of the coordinate axes, since :math:`\det \boldsymbol F` is an invariant of
-:math:`\boldsymbol F`.
+:math:`\boldsymbol F`. The determinant is the ratio of the current area to the initial area, so it is positive for
+any physical strain, and the absolute value then makes no difference. Only a strain that was accumulated with too
+large a time increment can have a determinant that is not positive (see :ref:`pygplates_primer_strain_integration`).
 
 Principal strains
 """""""""""""""""
@@ -740,6 +747,14 @@ gradient :math:`\boldsymbol F` in terms of the spatial gradients of velocity :ma
 :math:`\boldsymbol{L}_{t + \Delta t}` is the current strain rate, :math:`\boldsymbol{F}_{t}` is the previous strain
 and :math:`\boldsymbol{F}_{t + \Delta t}` is the current strain. Here :math:`t` runs forward, so :math:`t + \Delta t`
 is the *younger* of the two geological times.
+
+.. note:: The scheme is only accurate while each strain rate multiplied by :math:`\Delta t` is small (well below
+   one). A step multiplies :math:`\det \boldsymbol F` by :math:`\det(\boldsymbol I + \boldsymbol{L}_{t}
+   \frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})`, which changes sign
+   once a strain rate times :math:`\frac{\Delta t}{2}` passes about one. The strain is then not physical: its
+   determinant is not positive, and :meth:`pygplates.Strain.get_principal_strain` returns ``(0, 0, 0)`` for it. For
+   scale, a strain rate of :math:`5 \times 10^{-15}` per second (the default maximum of
+   :ref:`clamping <pygplates_primer_strain_rate_clamping>`) times 1 Myr is 0.16.
 
 References
 """"""""""

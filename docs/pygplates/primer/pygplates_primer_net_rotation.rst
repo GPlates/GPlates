@@ -10,9 +10,10 @@ result, and what the result does and does not mean for a single plate or for top
    :local:
    :depth: 2
 
-.. note:: The following sample code calculates net rotation:
+.. note:: The following sample codes calculate net rotation:
 
    * :ref:`pygplates_calculate_net_rotation`
+   * :ref:`pygplates_calculate_net_rotation_from_point_samples`
 
 
 .. _pygplates_primer_what_is_net_rotation:
@@ -105,8 +106,7 @@ two lines of each one cross at both ends), and calculates their net rotation at 
        [plate_south, plate_north, zone_south, zone_north, plate, zone],
        rotation_model)
 
-   net_rotation_model = pygplates.NetRotationModel(
-       topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
+   net_rotation_model = pygplates.NetRotationModel(topological_model)
    net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(10)
 
    total_net_rotation = net_rotation_snapshot.get_total_net_rotation()
@@ -161,8 +161,9 @@ The net rotation of each resolved topology, from :meth:`pygplates.NetRotationSna
    # Plate (11.18, 47.85, 0.8038, 0.12199)
    # Zone (16.60, 49.44, 0.3893, 0.07237)
 
-Only the topologies that contain at least one sample point are in the ``dict``. Asking for one that is not, with
-``net_rotation_snapshot.get_net_rotation(resolved_topology)``, returns ``None``.
+Only the topologies that contain at least one sample point are in the ``dict``. They are in the order of the
+topological snapshot's resolved topologies: the rigid plates, then the deforming networks. Asking for a topology that
+is not in the ``dict``, with ``net_rotation_snapshot.get_net_rotation(resolved_topology)``, returns ``None``.
 
 
 .. _pygplates_primer_net_rotation_meaning:
@@ -235,13 +236,13 @@ although it is not a small plate, the rule comes close:
 
    plate_position = resolved_plate.get_resolved_boundary().get_boundary_centroid()
    plate_pole, plate_angle = stage_rotation.get_euler_pole_and_angle()
-   angle_from_pole = pygplates.GeometryOnSphere.distance(plate_position, plate_pole)    # in radians
+   angle_from_pole = plate_position.distance(plate_pole)    # in radians
 
    print(math.degrees(angle_from_pole))                                  # 112.2
    print(1.5 * math.sin(angle_from_pole) * math.degrees(plate_angle))    # 0.817, close to the 0.804 above
 
    net_rotation_pole, net_rotation_angle = plate_net_rotation.get_finite_rotation().get_euler_pole_and_angle()
-   print(math.degrees(pygplates.GeometryOnSphere.distance(plate_position, net_rotation_pole)))    # 89.9
+   print(math.degrees(plate_position.distance(net_rotation_pole)))    # 89.9
 
 So the net rotation of a single topology is its *contribution* to the total, and it is not the way to get the rotation
 of a plate (for that, see :ref:`pygplates_primer_equivalent_stage_rotation`). The total is the average of the
@@ -311,41 +312,10 @@ The rotation rates are calculated over a time interval, which is chosen with ``v
 ``velocity_delta_time_type``, as for velocities (see :ref:`pygplates_primer_velocity_time_interval`). The default is
 the 1 Myr from :math:`t + 1` to :math:`t`. An interval that is zero or negative raises ``ValueError``.
 
-.. warning:: Unlike a velocity, the rotation of a *rigid plate* in a net rotation does *not* have its interval moved
-   when one end of the interval has no rotation. At present day an interval that reaches into the future, where most
-   rotation files have nothing, silently gives each rigid plate a net rotation that is zero
-   (``t_to_t_minus_delta_t``) or half of what it should be (``t_plus_minus_half_delta_t``). A deforming network is
-   not affected, since the rotations of its vertices are calculated as they are for velocities, with the interval
-   moved:
-
-::
-
-   present_day_snapshot = topological_model.topological_snapshot(0)
-   for velocity_delta_time_type in (
-           pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t,
-           pygplates.VelocityDeltaTimeType.t_to_t_minus_delta_t,
-           pygplates.VelocityDeltaTimeType.t_plus_minus_half_delta_t):
-       present_day_net_rotation_snapshot = pygplates.NetRotationSnapshot(
-           present_day_snapshot, 1.0, velocity_delta_time_type)
-       print([
-           (resolved_topology.get_feature().get_name(),
-            math.degrees(net_rotation.get_rotation_rate_vector().get_magnitude()))
-           for resolved_topology, net_rotation in present_day_net_rotation_snapshot.get_net_rotation().items()])
-
-   # [('Plate', 0.7986), ('Zone', 0.3840)]
-   # [('Plate', 0.0), ('Zone', 0.3840)]
-   # [('Plate', 0.3993), ('Zone', 0.3840)]
-
-So keep the default (``t_plus_delta_t_to_t``) for a series of times that ends at present day.
-
-The old end of a plate's rotations is worse. A plate has no rotation at a time older than its oldest pole, and it is
-then treated as not rotated at all. So an interval that reaches past that time counts the *whole* rotation of the
-plate, from present day to its oldest pole, as the motion of one interval. A plate with poles from 0 to 100 Ma, turning
-steadily, gave a net rotation at 100 Ma that was a hundred times too large with the default interval type (and with
-``t_plus_minus_half_delta_t``), and the right value with ``t_to_t_minus_delta_t``. A velocity does not have this
-problem, since its interval is moved. So for the rigid plates of a net rotation, make sure that both ends of every
-interval are within the rotations of every plate: stop a series of times one interval short of the oldest poles, and
-look for a sudden jump in the oldest values of a series.
+Where a plate has no rotation at one end of the interval, the interval is moved, as it is for velocities. So at
+present day, where most rotation files stop, all three interval types give the same net rotation. A plate that has no
+rotation at the reconstruction time itself gets a net rotation of zero, and its area still counts, which lowers the
+total.
 
 
 .. _pygplates_primer_net_rotation_point_distribution:
@@ -385,7 +355,8 @@ This samples only the region of the two topologies above, four times more densel
 The default grid gave (12.39, 48.20, 0.6489, 0.19436). The small difference comes from the denser sample points.
 
 .. note:: The areas that the points of a custom distribution stand for should not overlap each other. A point
-   outside every resolved topology is ignored, and so is its area. An empty sequence raises an error.
+   outside every resolved topology is ignored, and so is its area. An empty sequence raises ``ValueError``, and so
+   does an integer that is zero or negative.
 
 
 .. _pygplates_primer_net_rotation_by_hand:
@@ -421,6 +392,9 @@ To decide for yourself which rotation each sample point gets, create the contrib
    print(describe(plate_net_rotation))    # (11.18, 47.85, 0.8038, 0.12199)
 
 A sample whose rotation is the identity still adds its area, so a plate that does not move lowers the total.
+
+The sample code :ref:`pygplates_calculate_net_rotation_from_point_samples` calculates net rotation this way for
+static polygons, which need no topologies, and from a velocity at each sample point.
 
 
 .. _pygplates_primer_net_rotation_mathematics:

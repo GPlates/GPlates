@@ -9006,8 +9006,6 @@ class NetRotationModel:
 
         Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
-        .. note:: The time interval of the velocities is not moved for a resolved topological boundary (a rigid plate) when one end of the interval has no rotation (see :class:`VelocityDeltaTimeType`). So at present day, with rotations that stop there, only the default *velocity_delta_time_type* gives the net rotation of the rigid plates. And at a time when an interval reaches past the oldest rotation of a plate, the net rotation of that plate is far too large (only ``t_to_t_minus_delta_t`` avoids that at the time of the oldest rotation itself).
-
         To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):  ::
 
           net_rotation_model = pygplates.NetRotationModel(
@@ -9076,8 +9074,6 @@ class NetRotationSnapshot:
         :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
 
         Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
-
-        .. note:: The time interval of the velocities is not moved for a resolved topological boundary (a rigid plate) when one end of the interval has no rotation (see :class:`VelocityDeltaTimeType`). So at present day, with rotations that stop there, only the default *velocity_delta_time_type* gives the net rotation of the rigid plates. And at a time when an interval reaches past the oldest rotation of a plate, the net rotation of that plate is far too large (only ``t_to_t_minus_delta_t`` avoids that at the time of the oldest rotation itself).
 
         To create a net rotation snapshot (of a topological snapshot) calculated with a velocity delta of 1 Myr, and a grid of sample points with a spacing of two degrees:
         ::
@@ -17718,7 +17714,7 @@ class VelocityDeltaTimeType(int):
       VelocityDeltaTimeType.t_plus_minus_half_delta_t From :math:`t + \delta t / 2` to :math:`t - \delta t / 2` - the interval is centred on the reconstruction time.
       =============================================== ==============
 
-      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). The interval is not moved for a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), or for the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. Where the interval is moved, a velocity is zero if the plate still has no rotation at one end of its interval. Where it is not moved, a value at either end of the rotations of a plate should not be relied on.
+      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). This includes either plate of a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), and the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval, except for a geometry reconstructed by half-stage rotation: its velocity is then calculated over the interval that was not moved, and should not be relied on.
 
       .. note:: Geological time increases into the past, so :math:`t + \delta t` is *older* than :math:`t`.
 
