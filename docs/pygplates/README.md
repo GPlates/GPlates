@@ -487,8 +487,9 @@ undocumented. `autodoc_default_options` supplies the defaults instead:
 - `'show-inheritance': True` — show base classes.
 
 Two autosummary templates, in `_templates/autosummary/`, change the defaults: `enum.rst` (selected
-by the Enumerations block of `pygplates_reference.rst`) leaves out the members an enum inherits
-from `int`, and `class.rst` adds the class attributes (see *Class attributes* above).
+by the Enumerations block of `pygplates_reference.rst`, and for `Crossover`; see *What goes in a
+docstring and what goes in the Primer* above) leaves out the members an enum inherits from `int`,
+and `class.rst` adds the class attributes (see *Class attributes* above).
 
 ### Adding, removing or renaming classes and functions
 

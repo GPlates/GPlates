@@ -10290,14 +10290,14 @@ class PlatePartitioner:
 
         The features in *features* are tested for overlap/intersection with the partitioning plates using the partition method
         specified by *partition_method* (see :class:`PartitionMethod`). With *PartitionMethod.split_into_plates*, a
-        geometry's scalar coverage is carried to its pieces (each piece with a coverage in a feature of its own). Properties
-        are copied from the partitioning plate features to the features partitioned by them as specified by *properties_to_copy*
-        (by default this is only the reconstruction plate ID). Nothing is copied to the unpartitioned features (those outside
-        all partitioning plates).
+        geometry's scalar coverage is carried to its pieces (each piece with a coverage in a feature of its own), as GPlates'
+        Assign Plate IDs does. Properties are copied from the partitioning plate features to the features partitioned by them as
+        specified by *properties_to_copy* (by default this is only the reconstruction plate ID). Nothing is copied to the
+        unpartitioned features (those outside all partitioning plates).
 
         A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
-        that contains the reconstruction time, and is then partitioned like a constant geometry. Any other time-dependent
-        geometry is kept unchanged on every feature returned (with *PartitionMethod.most_overlapping_plate*, only the
+        that contains the reconstruction time: it is then partitioned like a constant geometry, and its pieces set as constant
+        geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned (with *PartitionMethod.most_overlapping_plate*, only the
         geometries partitioned decide the plate). A feature with nothing to partition (such as no geometry) is returned
         unpartitioned.
 
@@ -18273,8 +18273,9 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
 
             return plate_partitioner.partition_features(features_to_partition, properties_to_copy, partition_method, partition_return)
 
-    So see :class:`PlatePartitioner` for *partitioning_features*, *reconstruction_time* and *sort_partitioning_plates*,
-    and see :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
+    So see :class:`PlatePartitioner` for *partitioning_features*, *reconstruction_time*, *sort_partitioning_plates*,
+    *anchor_plate_id* and *sliver_width_threshold_radians*, and see :meth:`PlatePartitioner.partition_features` for the
+    remaining arguments and the return value.
 
     .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
 
