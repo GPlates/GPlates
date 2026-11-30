@@ -10,10 +10,10 @@ properties) to features.
    :local:
    :depth: 2
 
-.. note:: The following sample codes partition features or points into plates:
+.. note:: The following sample codes partition features or geometries into plates:
 
    * :ref:`pygplates_import_geometries_and_assign_plate_ids`
-   * :ref:`pygplates_calculate_velocities_in_dynamic_plates`
+   * :ref:`pygplates_partition_features_into_plates`
 
 
 .. _pygplates_primer_why_partition:
@@ -97,16 +97,18 @@ All the plates must have the same reconstruction time, otherwise
 partitioner. The rotation model should be the one that the plates were reconstructed or resolved with, because it is
 used again when partitioning features at a past time (see :ref:`pygplates_primer_partition_past_time`).
 
-There is no anchor plate argument. When the partitioner reconstructs the plates itself, it uses the default anchor
-plate of the rotation model (see :ref:`pygplates_primer_reconstruction_anchor_plate`), and partitioned features are
-later reverse reconstructed with that same anchor plate, so the two always agree.
+The *anchor_plate_id* argument is the anchor plate of the partitioning plates (see
+:ref:`pygplates_primer_reconstruction_anchor_plate`). It defaults to the default anchor plate of the rotation model
+(or to zero, if the rotation model is given as files or features). A partitioner that is created from features
+reconstructs and resolves them relative to that plate, and partitioned features are later reverse reconstructed with
+it, so the two always agree.
 
-That is not so for plates that come from a snapshot which was given an *anchor_plate_id* of its own. The rotation
-model you created still has its old default anchor plate, so partitioned features would be reverse reconstructed with
-a different anchor plate to the one that the plates were reconstructed with. Their present day geometries come out
-wrong, and nothing reports it. Pass the rotation model of the snapshot in that case (``get_rotation_model()`` of a
-:class:`pygplates.ReconstructSnapshot` or a :class:`pygplates.TopologicalSnapshot`), since its default anchor plate
-is the anchor plate of the snapshot.
+A partitioner that is created from plates does not check which anchor plate they were reconstructed or resolved with.
+If their snapshot (or its model) was given an *anchor_plate_id* of its own, give the partitioner the same one. Or give
+it the rotation model that the snapshot returns (:meth:`~pygplates.TopologicalSnapshot.get_rotation_model`, which both
+kinds of snapshot have), since the default anchor plate of that rotation model is the anchor plate of the snapshot.
+Otherwise features that are partitioned at a past time are reverse reconstructed with a different anchor plate to the
+one that the plates were reconstructed with: their present day geometries come out wrong, and nothing reports it.
 
 Either way, only plates with a *polygon* boundary are used, since only a polygon can contain something:
 
@@ -228,6 +230,23 @@ them, set the plate ID of the unpartitioned features to zero so that they do not
 zero stays still unless the anchor plate is changed). See :ref:`pygplates_primer_partition_return` for how to get
 them separately.
 
+A polygon is cut into polygons in the same way, with interior rings where the pieces need them (see
+:ref:`pygplates_primer_polygon_partitioning`). The region below lies across *West* and *East*, and comes back as one
+polygon in each:
+::
+
+   region = pygplates.Feature.create_reconstructable_feature(
+       pygplates.FeatureType.gpml_unclassified_feature,
+       pygplates.PolygonOnSphere([(-5, 10), (-5, 30), (5, 30), (5, 10)]),
+       name='Region')
+
+   for feature in plate_partitioner.partition_features(region):
+       piece = feature.get_geometry()
+       longitudes = [round(lon) for lat, lon in piece.to_lat_lon_list()]
+       print(feature.get_reconstruction_plate_id(), type(piece).__name__, min(longitudes), max(longitudes))
+   # 801 PolygonOnSphere 10 20
+   # 701 PolygonOnSphere 20 30
+
 ``PartitionMethod.most_overlapping_plate`` does not cut anything. Each feature is returned whole, with the properties
 of the plate that contains the most of it:
 ::
@@ -239,10 +258,10 @@ of the plate that contains the most of it:
    print(len(most_overlapping_features))                                 # 1
    print(most_overlapping_features[0].get_reconstruction_plate_id())     # 701
 
-The fault has 10 degrees of its length in *West* and 20 degrees in *East*, so *East* wins. The measure is the length
-inside each plate for polylines and polygons (the length of a polygon's boundary, not its area), and the number of
-points for points and multi-points. If a feature has several geometries they are measured together, but the two
-measures are not added: the length decides, and the number of points only breaks a tie. So for a feature that mixes a
+The fault has 10 degrees of its length in *West* and 20 degrees in *East*, so *East* wins. The measure is the area
+inside each plate for polygons, the length for polylines, and the number of points for points and multi-points. If a
+feature has several geometries they are measured together, but the measures are not added: the area decides, the
+length only breaks a tie in area, and the number of points only breaks a tie in length. So for a feature that mixes a
 line with points, the points count for nothing unless no plate contains any of the line. A feature that overlaps no
 plate is unpartitioned, as before.
 
@@ -256,9 +275,17 @@ A few details are worth knowing:
   feature. A line that leaves a plate and re-enters it gives that plate's feature two geometries, so
   ``feature.get_geometry()`` returns ``None`` for it and :meth:`pygplates.Feature.get_geometries` should be used
   instead. Only if the feature's type refuses several geometries in that property is an extra feature returned for
-  each extra piece.
-* Support for cutting a *polygon* is partial. A polygon that lies across a plate boundary is cut into *polylines*
-  (see :ref:`pygplates_primer_polygon_partitioning`). A polygon that is entirely inside one plate stays a polygon.
+  each extra piece. A geometry that has scalar values (a *coverage*, see :ref:`pygplates_primer_feature_geometry`)
+  keeps them through the cut, and each of its pieces is returned in a feature of its own.
+* A cut can leave *slivers*. Where the outline of a polygon was digitised along a plate boundary it strays a few
+  metres across it, and each excursion is a thin piece in the neighbouring plate. A piece of a polygon that is
+  narrower than the *sliver_width_threshold_radians* argument of :class:`pygplates.PlatePartitioner` is dropped rather
+  than given that plate's ID, and a polygon with nothing but slivers on one side of a boundary is not cut there at
+  all. The default is about 90 metres, ten times that of :meth:`pygplates.PolygonOnSphere.partition` (see
+  :ref:`pygplates_primer_polygon_partitioning`). Zero keeps every piece, so that the pieces cover the polygon exactly.
+* A feature with nothing to partition is returned whole, as unpartitioned: one with no geometry, a topological
+  feature, or one whose geometry is stored in time windows (a :class:`pygplates.GpmlPiecewiseAggregation` is
+  partitioned only if it has a single time window, and that window contains the reconstruction time).
 * A virtual geomagnetic pole feature (``FeatureType.gpml_virtual_geomagnetic_pole``) ignores *partition_method*. It
   is always partitioned, whole, by its average sample site position. Its pole position takes no part.
 * A *point* on the shared boundary of two plates is inside both, so it goes to whichever is searched first
@@ -363,12 +390,13 @@ Only plates that contain something have a group.
 Partitioning at a past time
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A plate partitioner created with a past reconstruction time has its plates where they were at that time. The
-geometries you give it are then taken to be positions **at that time** too. They are *not* reconstructed first, even
-if their features already have plate IDs.
+A plate partitioner created with a past reconstruction time has its plates where they were at that time, relative to
+its anchor plate. The geometries you give it are then taken to be positions **at that time** too, relative to the same
+anchor plate. They are *not* reconstructed first, even if their features already have plate IDs.
 
 This suits data whose position is known in the past rather than at present day, such as a point picked from a
-palaeogeographic map. The point below is a position at 30 Ma, where it lies inside the reconstructed *West* polygon:
+palaeogeographic map (the sample code :ref:`pygplates_partition_features_at_a_past_time` partitions features of that
+kind). The point below is a position at 30 Ma, where it lies inside the reconstructed *West* polygon:
 ::
 
    partitioner_at_30 = pygplates.PlatePartitioner('static_polygons.gpml', rotation_model, 30)
@@ -385,11 +413,11 @@ palaeogeographic map. The point below is a position at 30 Ma, where it lies insi
 
 A feature stores its geometry at present day (see :ref:`pygplates_primer_present_day_geometry`). So, having assigned
 the plate ID, ``partition_features()`` *reverse reconstructs* each partitioned feature from the reconstruction time to
-present day, using the plate ID it now has and the partitioner's rotation model. The returned feature is therefore a
-normal one: reconstructing it to 30 Ma puts it back at latitude 5 and longitude 5. A feature that is cut into several
-plates has each piece reverse reconstructed by its own plate. The reverse reconstruction also sets the *geometry
-import time* of each partitioned feature to the reconstruction time (zero included), which matters for a mid-ocean
-ridge that is reconstructed by half-stage rotations.
+present day, using the plate ID it now has, and the rotation model and anchor plate of the partitioner. The returned
+feature is therefore a normal one: reconstructing it to 30 Ma puts it back at latitude 5 and longitude 5. A feature
+that is cut into several plates has each piece reverse reconstructed by its own plate. The reverse reconstruction also
+sets the *geometry import time* of each partitioned feature to the reconstruction time (zero included), which matters
+for a mid-ocean ridge that is reconstructed by half-stage rotations.
 
 Unpartitioned features get no such treatment: only the partitioned features are reverse reconstructed, so the geometry
 of an unpartitioned feature is returned exactly as it was given. At a past time that is a trap. The unpartitioned
@@ -503,12 +531,14 @@ and appends the pieces to the lists you provide:
    print(len(outside_pieces))    # 1
 
 Each entry of the inside list is a tuple of a partitioning plate and the list of pieces inside it. The outside list
-is just pieces. Neither list is cleared first, and both are optional: leave them out to simply test whether a geometry
-touches any plate. Geometries are not reverse reconstructed, so at a past time the pieces are positions at that time.
+is just pieces. Neither list is cleared first, and both are optional: leave them out to simply test whether any part
+of a geometry is inside any plate. Geometries are not reverse reconstructed, so at a past time the pieces are
+positions at that time, relative to the anchor plate of the partitioner.
 
 This is the same operation as :meth:`pygplates.PolygonOnSphere.partition`
 (see :ref:`pygplates_primer_polygon_partitioning`), applied by each plate in turn to what the plates before it left
-outside.
+outside. So a polygon is cut into polygons here too: the sample code
+:ref:`pygplates_partition_a_polygon_into_resolved_plates` finds the area of a polygon that each plate covers.
 
 
 .. _pygplates_primer_partition_many_points:
@@ -535,7 +565,9 @@ snapshots have a method that takes them all in one call, and returns a result fo
    # ['West', 'East', None]
 
 The first has the same concern with overlapping polygons, and its own *sort_reconstructed_static_polygons* argument
-to control the order they are searched.
+to control the order they are searched. The sample codes :ref:`pygplates_calculate_velocities_in_static_polygons` and
+:ref:`pygplates_calculate_velocities_in_dynamic_plates` locate the points of a velocity grid in static polygons and in
+topologies.
 
 
 .. _pygplates_primer_partition_into_plates_function:

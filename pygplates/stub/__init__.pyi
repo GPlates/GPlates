@@ -10297,15 +10297,15 @@ class PlatePartitioner:
 
         A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
         that contains the reconstruction time: it is then partitioned like a constant geometry, and its pieces set as constant
-        geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned (with *PartitionMethod.most_overlapping_plate*, only the
-        geometries partitioned decide the plate). A feature with nothing to partition (such as no geometry) is returned
-        unpartitioned.
+        geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned
+        (with *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with
+        nothing to partition (such as no geometry) is returned unpartitioned.
 
         .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
 
-        *properties_to_copy* is either a sequence whose entries are any of the :class:`PartitionProperty` values, or a :class:`PropertyName`
+        *properties_to_copy* is either a sequence, each of whose entries is a :class:`PartitionProperty` value or a :class:`PropertyName`
         (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
-        :class:`feature type<FeatureType>` supports it), or it is a single callable (function) that copies the properties itself.
+        :class:`feature type<FeatureType>` supports it), or a single callable (function) that copies the properties itself.
         The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned. A property is copied
         whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
 
@@ -10317,8 +10317,7 @@ class PlatePartitioner:
         partitioning plates. So they are *not* reconstructed before testing for overlap/intersection with the partitioning plates (even if
         their features already have a reconstruction plate ID). After properties are copied, each partitioned feature is reverse reconstructed
         to present day (using the rotation model and anchor plate of this plate partitioner), which also sets its geometry import time to
-        that reconstruction time
-        (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
+        that reconstruction time (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
 
         .. note:: VirtualGeomagneticPole features (of :class:`type<FeatureType>` ``FeatureType.gpml_virtual_geomagnetic_pole``) ignore *partition_method*
            since these features are always partitioned using the average sample site position (``PropertyName.gpml_average_sample_site_position``).
@@ -18281,9 +18280,9 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
 
             return plate_partitioner.partition_features(features_to_partition, properties_to_copy, partition_method, partition_return)
 
-    So see :class:`PlatePartitioner` for *partitioning_features*, *reconstruction_time*, *sort_partitioning_plates*,
-    *anchor_plate_id* and *sliver_width_threshold_radians*, and see :meth:`PlatePartitioner.partition_features` for the
-    remaining arguments and the return value.
+    So see :class:`PlatePartitioner` for *partitioning_features*, *rotation_model*, *reconstruction_time*,
+    *sort_partitioning_plates*, *anchor_plate_id* and *sliver_width_threshold_radians*, and see
+    :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
 
     .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
 
