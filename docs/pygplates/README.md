@@ -60,6 +60,9 @@ The docstrings are hand-written in the C++ sources under `src/api/` and in the P
 files under `src/qt-resources/python/api/`. **Both** are compiled into the module, so a
 convention or style sweep has to cover both.
 
+Write "pyGPlates" in the middle of a sentence and "PyGPlates" as the first word of a sentence,
+paragraph, bullet, note or table cell, in the docstrings and on the narrative pages alike.
+
 ### Signature and body
 
 Autodoc cannot introspect a Boost.Python function, so the **first line of the docstring is the
