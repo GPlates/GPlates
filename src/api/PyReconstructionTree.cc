@@ -173,12 +173,6 @@ namespace GPlatesApi
 				d_edges_end(edges_end)
 			{  }
 
-			Iterator &
-			self()
-			{
-				return *this;
-			}
-
 			ReconstructionTreeEdge
 			next()
 			{
@@ -651,6 +645,10 @@ namespace GPlatesApi
 		// build trees for different reconstruction times (as done by the ReconstructionTreeCreator)
 		// but it needs to be handled in a different way to account for the fact that poles can
 		// come from different sources (not just rotation features).
+		//
+		// NOTE: Building the graph empties the builder (it consumes the poles), so a second call gives an
+		// empty tree. That is intended for this deprecated (and undocumented) class, and is pinned by
+		// 'test_app_logic/test.py' ('ReconstructionTreeCase.test_build').
 		const GPlatesAppLogic::ReconstructionGraph::non_null_ptr_to_const_type reconstruction_graph =
 				reconstruction_graph_builder.build_graph();
 
@@ -686,9 +684,7 @@ export_reconstruction_tree()
 			GPlatesApi::reconstruction_tree_edge_vector_view_type::Iterator>(
 					"ReconstructionTreeEdgesViewIterator",
 					bp::no_init)
-		.def("__iter__",
-				&GPlatesApi::reconstruction_tree_edge_vector_view_type::Iterator::self,
-				bp::return_value_policy<bp::copy_non_const_reference>())
+		.def("__iter__", &GPlatesApi::PythonConverterUtils::get_iterator_self)
 		.def(
 				"__next__",
 				&GPlatesApi::reconstruction_tree_edge_vector_view_type::Iterator::next)
@@ -715,9 +711,7 @@ export_reconstruction_tree()
 			GPlatesApi::reconstruction_tree_edge_map_view_type::Iterator>(
 					"AllReconstructionTreeEdgesViewIterator",
 					bp::no_init)
-		.def("__iter__",
-				&GPlatesApi::reconstruction_tree_edge_map_view_type::Iterator::self,
-				bp::return_value_policy<bp::copy_non_const_reference>())
+		.def("__iter__", &GPlatesApi::PythonConverterUtils::get_iterator_self)
 		.def(
 				"__next__",
 				&GPlatesApi::reconstruction_tree_edge_map_view_type::Iterator::next)
@@ -1095,8 +1089,8 @@ export_reconstruction_tree()
 				"  ::\n"
 				"\n"
 				"    def traverse_sub_tree(edge):\n"
-				"        print 'Parent plate: %d, child plate:%d' % ("
-				"edge.get_fixed_plate_id(), edge.get_moving_plate_id())\n"
+				"        print('Parent plate: %d, child plate: %d' % ("
+				"edge.get_fixed_plate_id(), edge.get_moving_plate_id()))\n"
 				"        # Recurse into the children sub-trees.\n"
 				"        for child_edge in edge.get_child_edges():\n"
 				"            traverse_sub_tree(child_edge)\n"
@@ -1185,9 +1179,9 @@ export_reconstruction_tree()
 				"  ::\n"
 				"\n"
 				"    while True:\n"
-				"        print 'Plate: %d' % edge.get_moving_plate_id()\n"
+				"        print('Plate:', edge.get_moving_plate_id())\n"
 				"        if not edge.get_parent_edge():\n"
-				"            print 'Anchored plate: %d' % edge.get_fixed_plate_id()\n"
+				"            print('Anchored plate:', edge.get_fixed_plate_id())\n"
 				"            break\n"
 				"        edge = edge.get_parent_edge()\n")
 		.def("get_child_edges",
@@ -1221,8 +1215,8 @@ export_reconstruction_tree()
 				"  ::\n"
 				"\n"
 				"    def traverse_sub_tree(edge):\n"
-				"        print 'Parent plate: %d, child plate:%d' % ("
-				"edge.get_fixed_plate_id(), edge.get_moving_plate_id())\n"
+				"        print('Parent plate: %d, child plate: %d' % ("
+				"edge.get_fixed_plate_id(), edge.get_moving_plate_id()))\n"
 				"        # Recurse into the children sub-trees.\n"
 				"        for child_edge in edge.get_child_edges():\n"
 				"            traverse_sub_tree(child_edge)\n"

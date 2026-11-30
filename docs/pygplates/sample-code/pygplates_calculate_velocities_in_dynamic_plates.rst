@@ -1,250 +1,223 @@
+.. The first example below also carries two labels named after section anchors of this page in the
+   pyGPlates 1.0 documentation, because links to those anchors are published. They are listed, and
+   checked, in '_OLD_PAGE_ANCHORS' in conf.py.
+
 .. _pygplates_calculate_velocities_in_dynamic_plates:
 
 Calculate velocities in dynamic plates
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-This example shows three similar ways to calculate velocities of topological plates at static point locations.
+This example shows two similar ways to calculate velocities of topological plates at static point locations.
+
+Both read the same files and calculate the same velocities: at each time the topological plates
+(and deforming networks) are resolved, and :meth:`pygplates.TopologicalSnapshot.get_point_velocities`
+calculates the velocity at each point from the plate or network that contains it.
+
+Inside a rigid plate that is the velocity of the plate, which comes from the motion of its
+reconstruction plate ID. Inside a deforming network it is the velocity of the network at the point,
+which varies across the network.
+
+The first example calculates a velocity at each point, keeping the points in their order. The second
+also finds which plate contains each point, and groups the points and their velocities by plate.
 
 .. contents::
    :local:
    :depth: 2
 
-Calculate velocities by assigning plate IDs of dynamic plates to static points
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Data files
+++++++++++
+
+Both scripts read the same files:
+
+``rotations.rot``
+    A rotation file. It must contain rotations for the plate IDs of the topological plates in
+    ``topologies.gpml``, since the velocity of a plate comes from the motion of its plate ID.
+
+``topologies.gpml``
+    Topological plate polygon features, with or without deforming network features. They are resolved
+    at each time. Each plate polygon should have a reconstruction plate ID, since that is the plate ID
+    whose motion gives its velocity (a plate polygon without one is given plate ID zero).
+
+``lat_lon_velocity_domain_9_18.gpml``
+    The velocity domain: features whose geometries contain the static points at which velocities are
+    calculated. Any geometry type will do, since only its points are used. Such a file can be
+    generated in GPlates using the menu ``Features > Generate Velocity Domain Points``.
+
+Rotation files and topological plate polygons are in the GPlates `sample data <https://www.gplates.org/download/>`_.
+
+.. _calculate-velocities-by-assigning-plate-ids-of-dynamic-plates-to-static-points:
+.. _calculate-velocities-by-individually-partitioning-each-static-point-into-dynamic-plates:
+
+Calculate velocities of dynamic plates at static points
++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 Sample code
 """""""""""
 
-::
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
 
-    import pygplates
+Details
+"""""""
 
+A :class:`topological model<pygplates.TopologicalModel>` is created from the topological features and the rotation file.
 
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
+The topological features are not resolved here. That happens at each time, in the loop below.
 
-    # Load the topological plate polygon features.
-    topology_features = pygplates.FeatureCollection('dynamic_polygons.gpml')
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: create-topological-model
 
-    # Load the features that contain the geometries we will calculate velocities at.
-    # These can be generated in GPlates via the menu 'Features > Generate Velocity Domain Points'.
-    velocity_domain_features = pygplates.FeatureCollection('lat_lon_velocity_domain_90_180.gpml')
+The velocity domain features contain the static points at which velocities are calculated.
 
-    # Calculate velocities using a delta time interval of 1My.
-    delta_time = 1
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: load-velocity-domain
 
-    # Our geological times will be from 0Ma to 'num_time_steps' Ma (inclusive) in 1 My intervals.
-    num_time_steps = 140
+The points of all the velocity domain features are gathered into one list.
 
-    # 'time' = 0, 1, 2, ... , 140
-    for time in range(num_time_steps + 1):
-        
-        print 'Time: %d' % time
-        
-        # All domain points and associated (magnitude, azimuth, inclination) velocities for the current time.
-        all_domain_points = []
-        all_velocities = []
-        
-        # Partition our velocity domain features into our topological plate polygons at the current 'time'.
-        partitioned_domain_features = pygplates.partition_into_plates(
-            topology_features,
-            rotation_model,
-            velocity_domain_features,
-            reconstruction_time = time)
-        
-        for partitioned_domain_feature in partitioned_domain_features:
-            
-            # We need the newly assigned plate ID to get the equivalent stage rotation of that tectonic plate.
-            partitioning_plate_id = partitioned_domain_feature.get_reconstruction_plate_id()
-            
-            # Get the stage rotation of partitioning plate from 'time + delta_time' to 'time'.
-            equivalent_stage_rotation = rotation_model.get_rotation(time, partitioning_plate_id, time + delta_time)
-            
-            # A velocity domain feature usually has a single geometry but we'll assume it can be any number.
-            # Iterate over them all.
-            for partitioned_domain_geometry in partitioned_domain_feature.get_geometries():
-                
-                partitioned_domain_points = partitioned_domain_geometry.get_points()
-                
-                # Calculate velocities at the velocity domain geometry points.
-                # This is from 'time + delta_time' to 'time' on the partitioning plate.
-                partitioned_domain_velocity_vectors = pygplates.calculate_velocities(
-                    partitioned_domain_points,
-                    equivalent_stage_rotation,
-                    delta_time)
+A velocity domain feature usually has a single geometry, but :meth:`pygplates.Feature.get_geometries`
+handles any number, and :meth:`pygplates.GeometryOnSphere.get_points` reduces each geometry to its points.
 
-                # Convert global 3D velocity vectors to local (magnitude, azimuth, inclination) tuples (one tuple per point).
-                partitioned_domain_velocities = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
-                        partitioned_domain_points,
-                        partitioned_domain_velocity_vectors)
+The points are not reconstructed. They stay where they are while the plates move over them, so the
+same list is used at every time.
 
-                # Append results for the current geometry to the final results.
-                all_domain_points.extend(partitioned_domain_points)
-                all_velocities.extend(partitioned_domain_velocities)
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: domain-points
+
+The velocities at each ``time`` are calculated over a 1My interval, from ``time + delta_time`` to ``time``.
+
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: delta-time
+
+The topological features are resolved to the current ``time`` using :meth:`pygplates.TopologicalModel.topological_snapshot`.
+
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: topological-snapshot
+
+.. note:: A new snapshot is needed at each ``time`` because the plates are dynamic: which plate
+   contains a point changes as the plate boundaries move.
+
+:meth:`pygplates.TopologicalSnapshot.get_point_velocities` returns one velocity for each point, in the
+order of the points. Each is a :class:`pygplates.Vector3D` (a global cartesian velocity vector), in
+kilometres per million years unless the *velocity_units* argument says otherwise.
+
+A point that is outside all the resolved plates and networks has no velocity: its entry in the list is ``None``.
+
+Where a deforming network overlays a rigid plate, a point inside both gets the velocity of the network.
+
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: point-velocities
+
+The points that have no velocity are left out before the velocities are converted, since the
+conversion below raises ``TypeError`` if it is given ``None`` in place of a vector.
+
+The points that remain are still in the order of the velocity domain points. A script that needs
+an entry for every velocity domain point can use ``domain_velocity_vectors`` instead, which lines
+up with ``domain_points``.
+
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: points-in-plates
+
+The vectors are converted to local (magnitude, azimuth, inclination) tuples, one per point, using
+:meth:`pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination`.
+
+Each point determines its own local coordinate system. For example, the velocity *azimuth* is
+relative to North as viewed from that point.
+
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates.py
+   :fragment: convert-velocities
+
+.. seealso:: :ref:`pygplates_calculate_velocities_by_plate_id`, whose alternate sample code calculates
+   the velocity of a rigid plate by hand, from the stage rotation of its plate ID.
 
 Calculate velocities by grouping static points into dynamic plates
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-| This example is similar to the above example except it groups velocities by partitioning plates.
-| It is also slightly faster than the above example, but only by one or two percent.
+This example is like the one above, except that it groups the points, and their velocities, by
+the plate that contains them.
 
 Sample code
 """""""""""
 
-::
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
 
-    import pygplates
+Details
+"""""""
 
+The topological model, velocity domain points and time interval are the same as in the first example.
 
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: load-inputs
 
-    # Load the topological plate polygon features.
-    topology_features = pygplates.FeatureCollection('dynamic_polygons.gpml')
+:meth:`pygplates.TopologicalSnapshot.get_point_velocities` is called as before, but with
+*return_point_locations* set to ``True``.
 
-    # Load the features that contain the geometries we will calculate velocities at.
-    # These can be generated in GPlates via the menu 'Features > Generate Velocity Domain Points'.
-    velocity_domain_features = pygplates.FeatureCollection('lat_lon_velocity_domain_90_180.gpml')
+It then returns a 2-tuple: the list of velocities, and a list with the
+:class:`location<pygplates.TopologyPointLocation>` of each point in the resolved topologies.
+Both lists are in the order of the points.
 
-    # Calculate velocities using a delta time interval of 1My.
-    delta_time = 1
+This is more efficient than getting the locations in a separate call to
+:meth:`pygplates.TopologicalSnapshot.get_point_locations`.
 
-    # Our geological times will be from 0Ma to 'num_time_steps' Ma (inclusive) in 1 My intervals.
-    num_time_steps = 140
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: point-velocities
 
-    # 'time' = 0, 1, 2, ... , 140
-    for time in range(num_time_steps + 1):
-        
-        print 'Time: %d' % time
-        
-        # All domain points and associated (magnitude, azimuth, inclination) velocities for the current time.
-        all_domain_points = {}
-        all_velocities = {}
-        
-        # Partition our velocity domain features into our topological plate polygons at the current 'time'.
-        # Note that we don't copy plate IDs - we rely on the returned partition grouping instead.
-        partitioned_domain_feature_groups, unpartitioned_domain_features = pygplates.partition_into_plates(
-            topology_features,
-            rotation_model,
-            velocity_domain_features,
-            # We'll get plate ID directly from partitioning plate instead of assigned plate ID in partitioned feature...
-            properties_to_copy = [],
-            reconstruction_time = time,
-            partition_return = pygplates.PartitionReturn.partitioned_groups_and_unpartitioned)
-        
-        for partitioning_plate, partitioned_domain_features in partitioned_domain_feature_groups:
-            
-            # All domain points and associated velocities in the current partitioning plate.
-            all_domain_points_in_partitioning_plate = []
-            all_velocities_in_partitioning_plate = []
-                
-            # We need the partitioning plate ID to get the equivalent stage rotation of that tectonic plate.
-            partitioning_plate_id = partitioning_plate.get_feature().get_reconstruction_plate_id()
-            
-            # Get the stage rotation of partitioning plate from 'time + delta_time' to 'time'.
-            equivalent_stage_rotation = rotation_model.get_rotation(time, partitioning_plate_id, time + delta_time)
-            
-            for partitioned_domain_feature in partitioned_domain_features:
-                
-                # A velocity domain feature usually has a single geometry but we'll assume it can be any number.
-                # Iterate over them all.
-                for partitioned_domain_geometry in partitioned_domain_feature.get_geometries():
-                    
-                    partitioned_domain_points = partitioned_domain_geometry.get_points()
-                    
-                    # Calculate velocities at the velocity domain geometry points.
-                    # This is from 'time + delta_time' to 'time' on the partitioning plate.
-                    partitioned_domain_velocity_vectors = pygplates.calculate_velocities(
-                        partitioned_domain_points,
-                        equivalent_stage_rotation,
-                        delta_time)
+Each point is visited with its velocity and its location.
 
-                    # Convert global 3D velocity vectors to local (magnitude, azimuth, inclination) tuples (one tuple per point).
-                    partitioned_domain_velocities = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
-                            partitioned_domain_points,
-                            partitioned_domain_velocity_vectors)
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: iterate-points
 
-                    # Append results for the current geometry to the final results.
-                    all_domain_points_in_partitioning_plate.extend(partitioned_domain_points)
-                    all_velocities_in_partitioning_plate.extend(partitioned_domain_velocities)
-            
-            all_domain_points[partitioning_plate_id] = all_domain_points_in_partitioning_plate
-            all_velocities[partitioning_plate_id] = all_velocities_in_partitioning_plate
+:meth:`pygplates.TopologyPointLocation.located_in_resolved_boundary` returns the
+:class:`resolved topological boundary<pygplates.ResolvedTopologicalBoundary>` (the rigid plate) that
+contains the point, or ``None``.
 
-Calculate velocities by individually partitioning each static point into dynamic plates
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+:meth:`pygplates.TopologyPointLocation.located_in_resolved_network` returns the
+:class:`resolved topological network<pygplates.ResolvedTopologicalNetwork>` that contains the point,
+or ``None``. That includes a point inside one of the network's interior rigid blocks.
 
-| This example is **ten times slower** than the above two examples.
-| However it has the advantage of keeping the output velocities (and domain positions) in the same
-  order as the input domain points (ie, the order of points in each domain multipoint).
+A point is located in one or the other, not both: where a network overlays a plate, the point is
+located in the network.
 
-Sample code
-"""""""""""
+A point located in neither is outside all the plates and networks. Its velocity is ``None``, and it is skipped.
 
-::
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: containing-plate
 
-    import pygplates
+The point and its velocity are appended to the lists of the plate that contains the point.
 
+The lists are kept in two dictionaries whose keys are the resolved plates themselves. A plate's
+plate ID would not do as the key, since nothing stops two topologies from having the same plate ID.
 
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: group-points
 
-    # Load the topological plate polygon features.
-    topology_features = pygplates.FeatureCollection('dynamic_polygons.gpml')
+Iterating over a dictionary visits each plate that contains a point once.
 
-    # Load the features that contain the geometries we will calculate velocities at.
-    # These can be generated in GPlates via the menu 'Features > Generate Velocity Domain Points'.
-    velocity_domain_features = pygplates.FeatureCollection('lat_lon_velocity_domain_90_180.gpml')
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: iterate-plates
 
-    # Calculate velocities using a delta time interval of 1My.
-    delta_time = 1
+The velocities are converted as in the first example, but one plate at a time.
 
-    # Our geological times will be from 0Ma to 'num_time_steps' Ma (inclusive) in 1 My intervals.
-    num_time_steps = 140
+No point here is without a velocity, since every point in the dictionaries is inside a plate.
 
-    # 'time' = 0, 1, 2, ... , 140
-    for time in range(num_time_steps + 1):
-        
-        print 'Time: %d' % time
-        
-        # All domain points and associated (magnitude, azimuth, inclination) velocities for the current time.
-        all_domain_points = []
-        all_velocities = []
-        
-        # Partition our velocity domain features into our topological plate polygons at the current 'time'.
-        plate_partitioner = pygplates.PlatePartitioner(topology_features, rotation_model, time)
-        
-        for velocity_domain_feature in velocity_domain_features:
-            
-            # A velocity domain feature usually has a single geometry but we'll assume it can be any number.
-            # Iterate over them all.
-            for velocity_domain_geometry in velocity_domain_feature.get_geometries():
-                
-                for velocity_domain_point in velocity_domain_geometry.get_points():
-                    
-                    all_domain_points.append(velocity_domain_point)
-                    
-                    partitioning_plate = plate_partitioner.partition_point(velocity_domain_point)
-                    if partitioning_plate:
-                        
-                        # We need the newly assigned plate ID to get the equivalent stage rotation of that tectonic plate.
-                        partitioning_plate_id = partitioning_plate.get_feature().get_reconstruction_plate_id()
-                        
-                        # Get the stage rotation of partitioning plate from 'time + delta_time' to 'time'.
-                        equivalent_stage_rotation = rotation_model.get_rotation(time, partitioning_plate_id, time + delta_time)
-                    
-                        # Calculate velocity at the velocity domain point.
-                        # This is from 'time + delta_time' to 'time' on the partitioning plate.
-                        velocity_vectors = pygplates.calculate_velocities(
-                            [velocity_domain_point],
-                            equivalent_stage_rotation,
-                            delta_time)
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: convert-velocities
 
-                        # Convert global 3D velocity vectors to local (magnitude, azimuth, inclination) tuples (one tuple per point).
-                        velocities = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
-                                [velocity_domain_point],
-                                velocity_vectors)
-                        all_velocities.append(velocities[0])
-                        
-                    else:
-                        all_velocities.append((0,0,0))
+Finally the plate ID and name of each plate are read from its feature
+(:meth:`pygplates.ResolvedTopologicalBoundary.get_feature`, or
+:meth:`pygplates.ResolvedTopologicalNetwork.get_feature` for a network), and printed with the number
+of points in the plate.
+
+.. sample-code:: pygplates_calculate_velocities_in_dynamic_plates_group_points.py
+   :fragment: plate-id
+
+See also
+++++++++
+
+- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_topological_snapshot`
+- Reference: :class:`pygplates.TopologicalModel`, :meth:`pygplates.TopologicalSnapshot.get_point_velocities`,
+  :meth:`pygplates.TopologicalSnapshot.get_point_locations`, :class:`pygplates.TopologyPointLocation`,
+  :class:`pygplates.LocalCartesian`
+- Sample code: :ref:`pygplates_calculate_velocities_in_static_polygons`,
+  :ref:`pygplates_calculate_velocities_by_plate_id`,
+  :ref:`pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges`,
+  :ref:`pygplates_find_plates_and_strain_rates_at_static_points`,
+  :ref:`pygplates_reconstruct_strain_and_strain_rate`

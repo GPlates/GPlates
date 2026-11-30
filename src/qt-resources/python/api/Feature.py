@@ -205,7 +205,7 @@ def set_name(feature, name, verify_information_model=VerifyInformationModel.yes)
     Set the name (or names) of this feature.
     
     :param name: the name or names
-    :type name: str, or sequence of str
+    :type name: str, or iterable of str
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the name, or properties containing the names
@@ -631,6 +631,10 @@ def set_reconstruction_method(feature, reconstruction_method, verify_information
     
       feature.set_reconstruction_method('HalfStageRotationVersion2')
     
+    .. note:: :meth:`Flowlines<create_flowline>` and :meth:`motion paths<create_motion_path>` are reconstructed
+       the same way whatever their reconstruction method (a flowline like 'HalfStageRotationVersion3', a motion path
+       by its plate IDs).
+    
     .. seealso:: :meth:`get_reconstruction_method`
     """
     
@@ -822,7 +826,7 @@ def set_conjugate_plate_id(feature, conjugate_plate_id, verify_information_model
     Set the conjugate plate ID (or IDs) of this feature.
     
     :param conjugate_plate_id: the conjugate plate ID or plate IDs
-    :type conjugate_plate_id: int, or sequence of int
+    :type conjugate_plate_id: int, or iterable of int
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the conjugate plate ID, or properties containing the conjugate plate IDs
@@ -1001,13 +1005,13 @@ def set_times(feature, times, verify_information_model=VerifyInformationModel.ye
     :rtype: Property
     :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
     does not support the `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property.
-    :raises ValueError: if the time values in *times* are not in monotonically increasing order, or there are fewer than two time values.
+    :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), or there are fewer than two time values.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ used in flowlines and motion paths.
     
-    The list of times must progressively be from most recent (closest to present day) to least recent (furthest in the geological past)
-    otherwise *ValueError* will be raised.
+    The list of times must progressively be from most recent (closest to present day) to least recent (furthest in the geological past),
+    with no time repeated, otherwise *ValueError* will be raised.
     
     Set the list of times:
     ::
@@ -1017,7 +1021,17 @@ def set_times(feature, times, verify_information_model=VerifyInformationModel.ye
     .. note:: The 'gpml:times' property actually contains a :class:`list<GpmlArray>` of :class:`time periods<GmlTimePeriod>`
        (not time instants). So this method converts the time instants (in *times*) to adjoining time periods when creating the property.
     
+    .. note:: Changing the times of a :meth:`flowline<create_flowline>` doesn't shift it (at any reconstruction time),
+       since it spreads from its :meth:`geometry import time<set_geometry_import_time>`. So if it has times but no geometry
+       import time (it then spreads from its youngest time) this method first sets its geometry import time to its current
+       youngest time. Other ways of changing its times don't (eg, :meth:`set` with ``pygplates.PropertyName.gpml_times``,
+       or modifying the :class:`GpmlArray` it contains), so first :meth:`set the geometry import time<set_geometry_import_time>`
+       of a flowline that has none.
+    
     .. seealso:: :meth:`get_times`
+    
+    .. versionchanged:: 1.1
+       Sets the geometry import time of a flowline that has none, and raises *ValueError* for a repeated time.
     """
     
     if len(times) < 2:
@@ -1029,13 +1043,21 @@ def set_times(feature, times, verify_information_model=VerifyInformationModel.ye
     prev_time = times[0]
     for time_index in range(1, len(times)):
         time = times[time_index]
-        if time < prev_time:
-            raise ValueError('Time sequence is not in monotonically increasing order')
+        if time <= prev_time:
+            raise ValueError('Time sequence is not in strictly increasing order')
         
         # Add the time period from current time to previous time.
         gml_time_periods.append(GmlTimePeriod(time, prev_time))
         
         prev_time = time
+    
+    # A flowline without a geometry import time spreads from its youngest time, so give it one there
+    # first (it then stays where it is when its times change).
+    if (feature.get_feature_type() == FeatureType.gpml_flowline and
+        feature.get_geometry_import_time(None) is None):
+        current_times = feature.get_times()
+        if current_times:
+            feature.set_geometry_import_time(current_times[0], verify_information_model)
     
     return feature.set(PropertyName.gpml_times, GpmlArray(gml_time_periods), verify_information_model)
 
@@ -1112,8 +1134,8 @@ def set_shapefile_attribute(feature, key, value, verify_information_model=Verify
     :type value: int, float or str
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
-    :returns: the property containing all the shapefile attributes
-    :rtype: Property containing a GpmlKeyValueDictionary property value
+    :returns: the property value containing all the shapefile attributes
+    :rtype: GpmlKeyValueDictionary
     :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
         does not support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ \
         property (although all feature :class:`types<FeatureType>` do support it).
@@ -1226,12 +1248,11 @@ def set_shapefile_attributes(feature, attribute_mapping=None, verify_information
     Sets the shapefile attributes of this feature.
     
     :param attribute_mapping: optional mapping of keys to values
-    :type attribute_mapping: dict mapping each key (str) to a value (int, float or str), \
-    or a sequence of (key, value) tuples, or None
+    :type attribute_mapping: dict[str, int | float | str], or sequence of tuple[str, int | float | str], or None
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing all the shapefile attributes
-    :rtype: Property containing a GpmlKeyValueDictionary property value
+    :rtype: Property
     :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
         does not support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ \
         property (although all feature :class:`types<FeatureType>` do support it).
@@ -1360,7 +1381,7 @@ def set_total_reconstruction_pole(feature, fixed_plate_id, moving_plate_id, tota
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the fixed plate id property, the moving plate id property and the total reconstruction pole property
-    :rtype: tuple of three Property
+    :rtype: tuple[Property, Property, Property]
     :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
         does not support `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_, \
         `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ and \

@@ -45,7 +45,7 @@
 # environment up (see 'msvc_env.sh') so it runs from any shell - the CI workflow imports that
 # same file's results into its job, which is what its wheel builds compile with.
 
-set -e -u
+set -e -u -o pipefail
 
 PYGPLATES_DEPS=${PYGPLATES_DEPS:-C:/pygplates-wheel-deps}
 
@@ -75,6 +75,11 @@ WHEEL_DIR=$(cd "$(dirname "$(cygpath --unix "$0")")" && pwd)
 # Put cl/the Windows SDK in this shell's environment (for Boost's b2, which is not a CMake
 # build and so cannot find Visual Studio for itself).
 . "${WHEEL_DIR}/msvc_env.sh"
+
+# The source downloads, each checked against the SHA-256 pinned in 'versions.sh' (shared by all
+# three platforms). The archive is downloaded into the deps prefix.
+DOWNLOAD_ARCHIVE=${PYGPLATES_DEPS}/src/download.tmp
+. "${WHEEL_DIR}/download.sh"
 
 NPROC=$(nproc)
 
@@ -109,7 +114,9 @@ cd "${PYGPLATES_DEPS}/src"
 if [ ! -f "${PYGPLATES_DEPS}/stamps/sccache-${SCCACHE_VERSION}" ]; then
     sccache_dir=sccache-v${SCCACHE_VERSION}-x86_64-pc-windows-msvc
     rm -rf "${sccache_dir}"
-    curl -sSL https://github.com/mozilla/sccache/releases/download/v${SCCACHE_VERSION}/${sccache_dir}.tar.gz | tar xz
+    download_and_extract "${SCCACHE_SHA256_WINDOWS_X86_64}" \
+        "https://github.com/mozilla/sccache/releases/download/v${SCCACHE_VERSION}/${sccache_dir}.tar.gz" \
+        xz
     install -m 755 "${sccache_dir}/sccache.exe" "${PYGPLATES_DEPS}/bin/sccache.exe"
     rm -rf "${sccache_dir}"
     touch "${PYGPLATES_DEPS}/stamps/sccache-${SCCACHE_VERSION}"
@@ -261,7 +268,10 @@ if [ ! -f "${PYGPLATES_DEPS}/stamps/boost-${BOOST_VERSION}" ]; then
     # one; in CI the version is part of the cache key) would link a Boost.Python from the old Boost
     # against the new Boost's headers.
     rm -f "${PYGPLATES_DEPS}"/lib/boost_python*.* "${PYGPLATES_DEPS}"/bin/boost_python*.*
-    curl -sSL https://archives.boost.io/release/${BOOST_VERSION}/source/boost_${BOOST_UNDERSCORE_VERSION}.tar.bz2 | tar xj
+    download_and_extract "${BOOST_SHA256}" \
+        "https://archives.boost.io/release/${BOOST_VERSION}/source/boost_${BOOST_UNDERSCORE_VERSION}.tar.bz2
+         https://sourceforge.net/projects/boost/files/boost/${BOOST_VERSION}/boost_${BOOST_UNDERSCORE_VERSION}.tar.bz2/download" \
+        xj
     cd boost_${BOOST_UNDERSCORE_VERSION}
     cmd //c "$(cygpath --windows ./bootstrap.bat)"
     ./b2 -j ${NPROC} toolset=msvc address-model=64 variant=release \
@@ -275,7 +285,9 @@ fi
 # for GMP and MPFR while configuring, hence the vcpkg prefix.
 if [ ! -f "${PYGPLATES_DEPS}/stamps/cgal-${CGAL_VERSION}" ]; then
     rm -rf cgal && mkdir cgal && cd cgal
-    curl -sSL https://github.com/CGAL/cgal/releases/download/v${CGAL_VERSION}/CGAL-${CGAL_VERSION}.tar.xz | tar xJ --strip-components=1
+    download_and_extract "${CGAL_SHA256}" \
+        "https://github.com/CGAL/cgal/releases/download/v${CGAL_VERSION}/CGAL-${CGAL_VERSION}.tar.xz" \
+        xJ --strip-components=1
     cmake -DCMAKE_INSTALL_PREFIX="${PYGPLATES_DEPS}" -DCMAKE_PREFIX_PATH="${VCPKG_PREFIX}" .
     cmake --build . --config Release --target install
     cd .. && rm -rf cgal

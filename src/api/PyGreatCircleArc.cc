@@ -23,6 +23,9 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <cmath>
+#include <limits>
+#include <sstream>
 #include <boost/foreach.hpp>
 #include <boost/noncopyable.hpp>
 #include <boost/shared_ptr.hpp>
@@ -38,6 +41,7 @@
 
 #include "maths/GreatCircleArc.h"
 #include "maths/LatLonPoint.h"
+#include "maths/MathsUtils.h"
 #include "maths/PointOnSphere.h"
 #include "maths/Real.h"
 #include "maths/Rotation.h"
@@ -45,6 +49,36 @@
 
 
 namespace bp = boost::python;
+
+
+double
+GPlatesApi::get_minimum_tessellate_radians()
+{
+	// The tessellation of a great circle arc (see 'tessellate()' in "maths/GreatCircleArc.cc") counts
+	// its segments in an 'int', as 1 + arc_length / threshold, and an arc is at most PI long.
+	return GPlatesMaths::PI / (std::numeric_limits<int>::max)();
+}
+
+
+void
+GPlatesApi::raise_value_error_if_invalid_tessellate_radians(
+		const double &tessellate_radians)
+{
+	// Note: '!(x > 0)' also catches NaN.
+	if (!(tessellate_radians > 0))
+	{
+		PyErr_SetString(PyExc_ValueError, "'tessellate_radians' should be positive");
+		bp::throw_error_already_set();
+	}
+
+	if (tessellate_radians < get_minimum_tessellate_radians())
+	{
+		std::ostringstream error_message;
+		error_message << "'tessellate_radians' should not be less than " << get_minimum_tessellate_radians();
+		PyErr_SetString(PyExc_ValueError, error_message.str().c_str());
+		bp::throw_error_already_set();
+	}
+}
 
 
 namespace GPlatesApi
@@ -134,11 +168,7 @@ namespace GPlatesApi
 			const GPlatesMaths::GreatCircleArc &great_circle_arc,
 			const double &tessellate_radians)
 	{
-		if (tessellate_radians <= 0)
-		{
-			PyErr_SetString(PyExc_ValueError, "'tessellate_radians' should be positive");
-			bp::throw_error_already_set();
-		}
+		raise_value_error_if_invalid_tessellate_radians(tessellate_radians);
 
 		std::vector<GPlatesMaths::PointOnSphere> tessellation_points;
 		tessellate(tessellation_points, great_circle_arc, tessellate_radians);
@@ -160,9 +190,18 @@ namespace GPlatesApi
 			const double &first_point_spacing_radians,
 			bool return_segment_interpolations)
 	{
-		if (point_spacing_radians <= 0)
+		// Written '!(x > 0)' so that NaN is rejected too.
+		if (!(point_spacing_radians > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "'point_spacing_radians' should be positive");
+			bp::throw_error_already_set();
+		}
+		// Minus infinity would never advance to the first point (plus infinity just gives no points).
+		if (std::isnan(first_point_spacing_radians) ||
+			(std::isinf(first_point_spacing_radians) && first_point_spacing_radians < 0))
+		{
+			PyErr_SetString(PyExc_ValueError,
+					"'first_point_spacing_radians' cannot be NaN or negative infinity");
 			bp::throw_error_already_set();
 		}
 
@@ -248,11 +287,9 @@ export_great_circle_arc()
 				"  Create a great circle arc from two points.\n"
 				"\n"
 				"  :param start_point: the start point of the arc.\n"
-				"  :type start_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type start_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param end_point: the end point of the arc.\n"
-				"  :type end_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type end_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises IndeterminateResultError: if points are antipodal (opposite each other)\n"
 				"\n"
 				"  | An arc is specified by a start-point and an end-point:\n"
@@ -326,7 +363,8 @@ export_great_circle_arc()
 				"\n"
 				"  The normal vector is the same direction as the :meth:`cross product<Vector3D.cross>` "
 				"of the start point and the end point. In fact it is equivalent to "
-				"``pygplates.Vector3D.cross(arc.start_point().to_xyz(), arc.end_point().to_xyz()).to_normalised()``.\n"
+				"``pygplates.Vector3D(arc.get_start_point().to_xyz()).cross("
+				"arc.get_end_point().to_xyz()).to_normalised()``.\n"
 				"\n"
 				"  If the arc start and end points are the same (if :meth:`is_zero_length` is ``True``) "
 				"then *IndeterminateGreatCircleArcNormalError* is raised.\n"
@@ -381,6 +419,7 @@ export_great_circle_arc()
 				"then *IndeterminateArcRotationAxisError* is raised.\n")
 		.def("get_arc_point",
 				&GPlatesApi::great_circle_arc_get_arc_point,
+				(bp::arg("normalised_distance_from_start_point")),
 				"get_arc_point(normalised_distance_from_start_point)\n"
 				"  Return a point on this arc.\n"
 				"\n"
@@ -404,6 +443,7 @@ export_great_circle_arc()
 				"then *ValueError* is raised.\n")
 		.def("get_arc_direction",
 				&GPlatesApi::great_circle_arc_get_arc_direction,
+				(bp::arg("normalised_distance_from_start_point")),
 				"get_arc_direction(normalised_distance_from_start_point)\n"
 				"  Return the direction along the arc at a point on the arc.\n"
 				"\n"
@@ -443,7 +483,7 @@ export_great_circle_arc()
 				"  :param tessellate_radians: maximum tessellation angle (in radians)\n"
 				"  :type tessellate_radians: float\n"
 				"  :rtype: list of PointOnSphere\n"
-				"  :raises ValueError: if *tessellate_radians* is negative or zero\n"
+				"  :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)\n"
 				"\n"
 				"  .. note:: If this great circle arc subtends an angle less than *tessellate_radians* then "
 				"only its :meth:`start point <get_start_point>` and :meth:`end point <get_end_point>` are returned. "
@@ -479,7 +519,7 @@ export_great_circle_arc()
 				"  :returns: list of points, or (if *return_segment_interpolations* is ``True``) a 2-tuple containing a list of points and "
 				"a list of segment interpolations (where each uniform point is located, *on* this great circle arc, in the range [0,1])\n"
 				"  :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[float]]\n"
-				"  :raises ValueError: if *point_spacing_radians* is negative or zero\n"
+				"  :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity\n"
 				"\n"
 				"  .. note:: The distance (along the arc) between the last uniform point and the arc's end point "
 				"can be less than *point_spacing_radians* (since the length of the arc minus *first_point_spacing_radians* "

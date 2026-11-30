@@ -250,7 +250,7 @@ class CrossoverResult(object):
     ================================= ==============
     Value                             Description
     ================================= ==============
-    CrossoverResult.error             The crossover could not be processed because its type is ``CrossoverType.unknown``.
+    CrossoverResult.error             The crossover could not be processed: its type is ``CrossoverType.unknown``, or there is no plate circuit from the moving plate to the fixed plate being synchronised at the crossover time.
     CrossoverResult.synchronised      The crossover was synchronised: one of its rotation sequences was changed.
     CrossoverResult.not_synchronised  The crossover did not need synchronising. Its two rotation sequences already matched at the crossover time, to within the *crossover_threshold_degrees* if that was specified.
     CrossoverResult.ignored           The crossover was ignored because its type is ``CrossoverType.ignore``.
@@ -258,7 +258,7 @@ class CrossoverResult(object):
 
     .. seealso:: :ref:`pygplates_primer_synchronising_crossovers` in the *Primer* documentation.
     """
-    error = 0             # Crossover was not processed due to an error (eg, crossover type was unknown).
+    error = 0             # Crossover was not processed due to an error (eg, crossover type was unknown, or no plate circuit).
     synchronised = 1      # Crossover was synchronised.
     not_synchronised = 2  # Crossover did not need synchronisation (was already in-synch).
     ignored = 3           # Crossover was ignored (since crossover type was 'ignore').
@@ -319,7 +319,7 @@ def find_crossovers(
         (crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id, \
         young_crossover_rotation_sequence, old_crossover_rotation_sequence) and returns a :class:`CrossoverType` value - \
         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment`
-    :type crossover_type_function: a callable, or a CrossoverType enumerated value
+    :type crossover_type_function: callable, or int (a CrossoverType value)
 
     :returns: A list of crossovers sorted by time, from most recent (youngest) to least recent (oldest)
     :rtype: list[Crossover]
@@ -521,8 +521,7 @@ def synchronise_crossovers(
     :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines \
         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to \
         synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
-    :type crossover_filter: callable (accepting single Crossover argument), or \
-        sequence of Crossover, or None
+    :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude, \
         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by \
@@ -533,15 +532,17 @@ def synchronise_crossovers(
         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) - \
         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` - \
         can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
-    :type crossover_type_function: a callable, or a CrossoverType enumerated value, or None
+    :type crossover_type_function: callable, or int (a CrossoverType value), or None
 
     :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value) \
         is appended for each filtered crossover - the appended tuples are sorted by crossover time - default is None
     :type crossover_results: list[tuple[Crossover, int]], or None
 
-    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown`` (which \
-        generates a ``CrossoverResult.error`` in *crossover_results*, if specified, due to inability to \
-        process crossover). Also returns False if unable to synchronise all crossovers due to an infinite \
+    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is \
+        no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the \
+        crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified, \
+        and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all \
+        crossovers due to an infinite \
         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be \
         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
@@ -557,8 +558,8 @@ def synchronise_crossovers(
     Synchronising crossovers results in modifications to *rotation_features*.
     The modified rotation features can then be used to create a new :class:`RotationModel` with updated rotations.
     If any filenames are specified in *rotation_features* then the modified feature collection(s) (containing synchronised crossovers)
-    that are associated with those files are written back out to those same files
-    (even if no crossover needed synchronising, and even if ``False`` is returned).
+    that are associated with those files are written back out to those same files. They are written only if at least one
+    crossover was synchronised (otherwise the files are left untouched).
     :class:`FeatureCollection` is used internally to read/write feature collections from/to those files.
 
     *crossover_filter* can optionally be used to limit (or specify) the crossovers to synchronise. It can either be a predicate function
@@ -780,6 +781,7 @@ def synchronise_crossovers(
     # Perform up to a maximum number of iterations over all the crossovers until there are no remaining
     # crossovers to synchronise. If this is exceeded then it's likely there was an infinite cycle.
     iteration = 0
+    synchronised_any_crossovers = False
     while iteration < _MAX_CROSSOVER_ITERATIONS:
         synchronised_crossovers_in_current_iteration = False
         for crossover_info in crossover_infos:
@@ -811,12 +813,25 @@ def synchronise_crossovers(
                 crossover_info.crossover.moving_plate_id,
                 # Note: Setting anchor plate instead of fixed plate in case there's no plate circuit path
                 # from plate zero (default anchor plate) to moving or fixed plates (see pygplates API docs)...
-                anchor_plate_id=crossover_info.synchronised_fixed_plate_id)
+                anchor_plate_id=crossover_info.synchronised_fixed_plate_id,
+                # No plate circuit from the moving plate to the synchronised-crossover fixed plate at the
+                # crossover time gives None (rather than an identity rotation, which would then be written
+                # as the synchronised-crossover rotation).
+                use_identity_for_missing_plate_ids=False)
             
             # Now that we've obtained the current synchronised-crossover rotation we can re-enable the
             # sample(s) at the crossover time that we disabled above.
             for time_sample in crossover_info.disabled_samples_at_crossover_time:
                 time_sample.set_enabled()
+
+            # If there's no plate circuit then leave this crossover's time samples untouched and record an error
+            # (eg, the preserved-crossover sequence has only one enabled time sample, which the rotation model ignores).
+            if current_synchronised_crossover_moving_fixed_relative_rotation is None:
+                success = False
+                if crossover_results is not None:
+                    crossover_results[crossover_results_first_index + crossover_info.crossover_index] = (
+                        crossover_info.crossover, CrossoverResult.error)
+                continue
             
             # The previous synchronised-crossover rotation.
             previous_synchronised_crossover_moving_fixed_relative_rotation = (
@@ -834,6 +849,7 @@ def synchronise_crossovers(
             
             # Record that the crossover was synchronised.
             synchronised_crossovers_in_current_iteration = True
+            synchronised_any_crossovers = True
             if crossover_results is not None:
                 crossover_results[crossover_results_first_index + crossover_info.crossover_index] = (
                     crossover_info.crossover, CrossoverResult.synchronised)
@@ -895,10 +911,12 @@ def synchronise_crossovers(
         success = False
     
     # If any rotation features came from files then write those feature collections back out to the same files.
+    # But only if a crossover was synchronised (the rotation features are unchanged otherwise, and writing
+    # would still re-lay-out the files).
     #
     # Only interested in those feature collections that came from files (have filenames).
     rotation_files = rotation_features.get_files()
-    if rotation_files:
+    if synchronised_any_crossovers and rotation_files:
         for feature_collection, filename in rotation_files:
             # This can raise OpenFileForWritingError if file is not writable.
             feature_collection.write(filename)

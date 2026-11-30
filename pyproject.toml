@@ -33,7 +33,9 @@ requires = [
     # PyGPlates accesses the NumPy C API.
     #
     # Note: We must *build* against NumPy 2.x in order to support both NumPy 1.x and 2.x at *runtime*.
-    #       However the NumPy *runtime* requirement (in 'dependencies' below) needs no version restriction.
+    #       The oldest NumPy a wheel then works with is set by NPY_TARGET_VERSION (in
+    #       'src/global/python.h'), not by the NumPy it was built against, and the runtime
+    #       requirement in 'dependencies' below must match it.
     'numpy>=2.0'
 ]
 
@@ -46,7 +48,9 @@ description = "Python library for fine-grained access to GPlates functionality."
 dynamic = ["version"]
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = ["numpy"]
+# The NumPy floor must match NPY_TARGET_VERSION in 'src/global/python.h' (an older NumPy fails
+# 'import pygplates'), and the run requirement in 'pygplates/conda/meta.yaml'.
+dependencies = ["numpy>=1.19"]
 # A PEP 639 SPDX license expression (metadata 2.4) - the 'License:' header becomes a short
 # 'License-Expression:' instead of an inlined license text (see [build-system] above for how
 # that once went wrong). The full text still ships in the wheel, via 'license-files', at
@@ -77,6 +81,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering :: GIS",
 ]
 
@@ -85,7 +90,7 @@ classifiers = [
 #
 [project.urls]
 Homepage = "https://www.gplates.org"
-Documentation = "https://www.gplates.org/docs/pygplates/index.html"
+Documentation = "https://gplates.github.io/GPlates/pygplates/stable/"
 Source = "https://github.com/GPlates/GPlates"
 Discussions = "https://discourse.gplates.org/"
 
@@ -171,7 +176,7 @@ GPLATES_BUILD_GPLATES = "FALSE"
 
 
 # Optionally determine whether to install binary shared library dependencies of pyGPlates
-# (using the GPLATES_INSTALL_STANDALONE and GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES variables).
+# (using the GPLATES_INSTALL_STANDALONE and GPLATES_INSTALL_FOR_WHEEL_REPAIR variables).
 #
 # By default, dependency shared libraries ARE installed when running 'pip wheel ...' or 'pip install ...' directly, but
 # NOT installed when running 'conda install ...' (note that conda uses 'pip install ...' and so also uses scikit-build-core).
@@ -182,11 +187,13 @@ GPLATES_BUILD_GPLATES = "FALSE"
 # which no longer searches for DLLs using the PATH environment variable.
 #
 # Note that it is better to first build a wheel and then repair it with auditwheel(manylinux)/delocate(macOS)/delvewheel(Windows)
-# in order to check dependencies (manylinux), copy them into the wheel and (most importantly) give them unique names (to avoid conflicts).
+# in order to check dependencies (manylinux), copy them into the wheel and (most importantly) link the module to those copies,
+# renaming them on Linux and Windows (to avoid conflicts).
 # And then install that repaired wheel (using 'pip wheel ...'). This avoids potential issues with binary dependency conflicts from other
-# installed Python packages that have the same dependencies (eg, the GDAL dependency). This means first creating a wheel *without* copying
-# dependency libraries into it. For example, building a wheel that will subsequently be repaired by auditwheel/delocate/delvewheel can be done with:
-#    "python -m pip wheel --wheel-dir dist -v --config-settings cmake.define.GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES=FALSE <source_dir>"
+# installed Python packages that have the same dependencies (eg, the GDAL dependency). This means first creating a wheel that leaves the
+# dependency libraries to the repair tool. For example, building a wheel that will subsequently be repaired by auditwheel/delocate/delvewheel can be done with:
+#    "python -m pip wheel --wheel-dir dist -v --config-settings cmake.define.GPLATES_INSTALL_FOR_WHEEL_REPAIR=TRUE <source_dir>"
+# Such a wheel is only meant as the input to the repair: install the repaired wheel, never this one.
 
 
 # Build in parallel on Windows (in Visual Studio).
@@ -250,7 +257,7 @@ provider-path = "cmake"
 # version is added deliberately: NumPy must ship wheels for it first (we build against the
 # NumPy C API), and the Linux images must be rebuilt with its Boost.Python library
 # (keep PYTHON_VERSIONS in 'pygplates/wheel/versions.sh' in sync with this list).
-build = ["cp39-*", "cp310-*", "cp311-*", "cp312-*", "cp313-*", "cp314-*"]
+build = ["cp39-*", "cp310-*", "cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp315-*"]
 
 # Belt-and-braces versus the explicit 'build' list above:
 # - musllinux (Alpine etc) would need a separate dependency stack built against musl
@@ -267,6 +274,9 @@ build-verbosity = 1
 # 'test-sources' copies 'pygplates/test' into the test working directory (preserving the
 # relative path), so the test command below finds it without referencing {project}
 # (which is unavailable when testing on a different machine/container than the build).
+# A test that reads a file from outside 'pygplates/test' (eg, an input shared with the C++ unit
+# tests in 'src/unit-test/data') needs that file listed here too: the CI build-and-test runs pass
+# from the full checkout, so only a wheel run shows one missing.
 # -X faulthandler prints the Python stack if the native library crashes (a crash otherwise
 # reports nothing but the exit code, which makes CI failures undiagnosable).
 #
@@ -281,6 +291,7 @@ build-verbosity = 1
 # segfault at 'import pygplates' was in a wheel whose build-tree module was fine.
 test-sources = [
     "pygplates/test",
+    "src/unit-test/data/polygon-overlay/inconsistent.txt",  # test_geometries_on_sphere.py's test_partition_error
     "pygplates/wheel/check_wheel_contents.py",
     "cmake/check_linkage.py",
 ]
@@ -292,13 +303,14 @@ test-command = [
 
 [tool.cibuildwheel.config-settings]
 # The wheel-repair step (auditwheel/delocate/delvewheel) vendors the dependency shared
-# libraries into the wheel and mangles their names - so CMake must not copy them in as well.
-# This must be explicit: the automatic disabling of it keys on CONDA_BUILD, not on conda
-# presence (see 'cmake/modules/ConfigDefault.cmake').
+# libraries into the wheel and mangles their names - so CMake must not copy them in as well
+# (and the wheel-only measures in the build key on it; see 'cmake/modules/ConfigDefault.cmake').
+# Nothing turns it on automatically, so it must be set here (only GPLATES_INSTALL_STANDALONE
+# has an automatic default, and that keys on CONDA_BUILD, not on conda presence).
 #
 # NOTE: Platform 'config-settings' tables below do NOT merge with this table - they override
 #       it entirely, so each platform table repeats this define.
-"cmake.define.GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES" = "FALSE"
+"cmake.define.GPLATES_INSTALL_FOR_WHEEL_REPAIR" = "TRUE"
 
 # Build every Python version in the one directory, overriding the temporary directory that
 # [tool.scikit-build] leaves everything else with.
@@ -361,7 +373,7 @@ before-test = "sccache --show-stats"
 
 [tool.cibuildwheel.linux.config-settings]
 # See the notes in [tool.cibuildwheel.config-settings] - this table replaces it, not extends it.
-"cmake.define.GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES" = "FALSE"
+"cmake.define.GPLATES_INSTALL_FOR_WHEEL_REPAIR" = "TRUE"
 "build-dir" = "build/wheel"
 # No 'OpenGL_GL_PREFERENCE' here any more: the module links only Qt6Core, so nothing on its
 # link line reaches OpenGL and there is no GL family to choose. It was needed while the module
@@ -419,7 +431,7 @@ PATH = "$HOME/pygplates-wheel-deps/bin:$PATH"
 
 [tool.cibuildwheel.macos.config-settings]
 # See the notes in [tool.cibuildwheel.config-settings] - this table replaces it, not extends it.
-"cmake.define.GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES" = "FALSE"
+"cmake.define.GPLATES_INSTALL_FOR_WHEEL_REPAIR" = "TRUE"
 "build-dir" = "build/wheel"
 # Prefer dylibs/headers over Apple frameworks when CMake searches - otherwise dependencies
 # like Python and zlib can resolve to a framework rather than the intended library. (The root
@@ -506,7 +518,7 @@ CMAKE_PROGRAM_PATH = "C:/pygplates-wheel-deps/vcpkg/x64-windows/tools/proj"
 
 [tool.cibuildwheel.windows.config-settings]
 # See the notes in [tool.cibuildwheel.config-settings] - this table replaces it, not extends it.
-"cmake.define.GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES" = "FALSE"
+"cmake.define.GPLATES_INSTALL_FOR_WHEEL_REPAIR" = "TRUE"
 "build-dir" = "build/wheel"
 # Compile with MSVC. The Visual Studio generator would imply it; Ninja instead has CMake search
 # PATH, which on a machine with Visual Studio finds the LLVM it bundles ('VC/Tools/Llvm') and

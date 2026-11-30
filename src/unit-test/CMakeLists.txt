@@ -7,19 +7,33 @@
 #
 set(srcs
     ApplicationStateTest.cc
+    CircleSweepTest.cc
     CommandLineParserTest.cc
     CptPaletteTest.cc
     CsvExportTest.cc
     DataAssociationDataTableTest.cc
     ExportTemplateFilenameTest.cc
+    FlowlineUtilsTest.cc
     GenerateVelocityDomainCitcomsTest.cc
+    GeometryDistanceTest.cc
+    GeometryIntersectTest.cc
     GeoscimlReaderTest.cc
+    GrotFileTest.cc
     GsmlXmlQueryTest.cc
     MipmapperTest.cc
+    PartitionFeatureUtilsTest.cc
+    PointInPolygonTest.cc
+    PolygonOnSphereTest.cc
+    PolygonOverlayOracle.h
+    PolygonOverlayPrototypeTest.cc
+    PolygonOverlayRealDataTest.cc
+    PolygonOverlayTest.cc
+    PolygonPartitionerTest.cc
     RealTest.cc
     ScribeExportUnitTest.h
     SmartNodeLinkedListTest.cc
     StringSetTest.cc
+    TopologyReconstructTest.cc
     TranscribeTest.cc
     TranscribeTest.h
 )

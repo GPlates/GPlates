@@ -2,34 +2,254 @@
      Regenerate: python cmake/pygplates_source_closure.py --output-doc docs/design/architecture/dependency-matrix.md
      The pygplates-source-closure test fails if this file is stale. -->
 
-# `src/` dependency matrix
+# `src/` dependencies
+
+Generated from the `#include` lines in `src/`: the layer diagrams (the intended
+layering, and where the code departs from it), the include matrix between
+directories, and the files the pyGPlates module compiles.
+
+# Layer diagrams
+
+Each node is a directory *part*: the part of a directory that the pyGPlates module
+compiles (blue), or the GPlates-only part (grey). Directories the module never
+reaches are wholly grey. The groups are the intended layering, `LAYERS` in
+`cmake/pygplates_source_closure.py`, lowest at the bottom; [README.md](README.md)
+says what each group is for. An arrow means *includes*. Downward arrows are
+transitively reduced (thick: 100 or more includes), and includes between parts in
+one group are not drawn. **Red** dotted arrows go *up* the layering, with their
+include counts; **amber** ones go up from `utils`, which is cross-cutting. The files
+in `src/` itself and `unit-test/` are left out.
+
+## Both products
+
+```mermaid
+flowchart TD
+  subgraph L0 ["Foundation"]
+    global["global<br/>module: 24 of 32 files"]:::module
+    utils["utils<br/>module: 45 of 75 files"]:::module
+  end
+  subgraph L1 ["Maths + serialisation"]
+    maths["maths<br/>module: 102 of 133 files"]:::module
+    scribe["scribe<br/>module: 56 of 64 files"]:::module
+  end
+  subgraph L2 ["Model + value types"]
+    model["model<br/>97 files"]:::module
+    property_values["property-values<br/>module: 127 of 128 files"]:::module
+    gui["gui<br/>module: 12 of 249 files"]:::module
+  end
+  subgraph L3 ["Shared core"]
+    file_io["file-io<br/>module: 173 of 235 files"]:::module
+    app_logic["app-logic<br/>module: 153 of 287 files"]:::module
+  end
+  subgraph L4 ["pyGPlates bindings"]
+    api["api<br/>module: 78 of 111 files"]:::module
+  end
+  subgraph L5 ["GPlates engine"]
+    app_logic_gp["app-logic<br/>GPlates-only: 134 of 287 files"]:::gplates
+    file_io_gp["file-io<br/>GPlates-only: 62 of 235 files"]:::gplates
+    scribe_gp["scribe<br/>GPlates-only: 8 of 64 files"]:::gplates
+    data_mining["data-mining<br/>42 files"]:::gplates
+    maths_gp["maths<br/>GPlates-only: 31 of 133 files"]:::gplates
+    property_values_gp["property-values<br/>GPlates-only: 1 of 128 files"]:::gplates
+    global_gp["global<br/>GPlates-only: 8 of 32 files"]:::gplates
+    utils_gp["utils<br/>GPlates-only: 30 of 75 files"]:::gplates
+    cli["cli<br/>20 files"]:::gplates
+  end
+  subgraph L6 ["OpenGL rendering"]
+    opengl["opengl<br/>158 files"]:::gplates
+  end
+  subgraph L7 ["GPlates user interface"]
+    gui_gp["gui<br/>GPlates-only: 237 of 249 files"]:::gplates
+    presentation["presentation<br/>48 files"]:::gplates
+    view_operations["view-operations<br/>82 files"]:::gplates
+    canvas_tools["canvas-tools<br/>51 files"]:::gplates
+    api_gp["api<br/>GPlates-only: 33 of 111 files"]:::gplates
+    qt_widgets["qt-widgets<br/>441 files"]:::gplates
+  end
+  maths --> global
+  maths --> utils
+  scribe --> global
+  scribe --> utils
+  gui --> maths
+  gui --> scribe
+  model --> maths
+  model --> scribe
+  property_values --> maths
+  property_values ==> scribe
+  app_logic ==> model
+  app_logic ==> property_values
+  file_io --> gui
+  file_io ==> model
+  file_io ==> property_values
+  api ==> app_logic
+  api --> file_io
+  app_logic_gp ==> app_logic
+  app_logic_gp --> file_io
+  cli --> app_logic
+  cli --> file_io
+  data_mining --> app_logic
+  data_mining --> file_io
+  file_io_gp --> app_logic
+  file_io_gp --> file_io
+  global_gp --> global
+  maths_gp --> model
+  scribe_gp --> maths
+  scribe_gp --> scribe
+  utils_gp --> file_io
+  opengl --> app_logic_gp
+  opengl --> file_io_gp
+  opengl --> maths_gp
+  opengl --> utils_gp
+  api_gp --> data_mining
+  api_gp --> opengl
+  canvas_tools --> app_logic_gp
+  canvas_tools --> global_gp
+  gui_gp --> data_mining
+  gui_gp --> global_gp
+  gui_gp ==> opengl
+  presentation --> data_mining
+  presentation --> opengl
+  presentation --> scribe_gp
+  qt_widgets --> data_mining
+  qt_widgets --> global_gp
+  qt_widgets --> opengl
+  view_operations --> app_logic_gp
+  view_operations --> maths_gp
+  view_operations --> utils_gp
+  opengl <-.->|12| app_logic_gp
+  file_io <-.->|11| property_values
+  gui_gp <-.->|8| opengl
+  app_logic <-.->|7| model
+  gui_gp <-.->|5| file_io_gp
+  view_operations <-.->|3| opengl
+  file_io <-.->|2| model
+  gui_gp <-.->|1| data_mining
+  opengl <-.->|1| data_mining
+  maths <-.->|7| utils
+  scribe <-.->|3| utils
+  model <-.->|1| utils
+  api_gp <-.->|1| utils_gp
+  classDef module fill:#dbeafe,stroke:#1d4ed8,color:#111
+  classDef gplates fill:#f3f4f6,stroke:#6b7280,color:#111
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49 stroke:#888
+  linkStyle 59,60,61,62 stroke:#b7791f,stroke-dasharray:4 4,color:#b7791f,marker-end:none
+  linkStyle 50,51,52,53,54,55,56,57,58 stroke:#d33,stroke-width:2px,color:#d33,marker-end:none
+```
+
+## The pyGPlates module on its own
+
+```mermaid
+flowchart TD
+  subgraph L0 ["Foundation"]
+    global["global<br/>module: 24 of 32 files"]:::module
+    utils["utils<br/>module: 45 of 75 files"]:::module
+  end
+  subgraph L1 ["Maths + serialisation"]
+    maths["maths<br/>module: 102 of 133 files"]:::module
+    scribe["scribe<br/>module: 56 of 64 files"]:::module
+  end
+  subgraph L2 ["Model + value types"]
+    model["model<br/>97 files"]:::module
+    property_values["property-values<br/>module: 127 of 128 files"]:::module
+    gui["gui<br/>module: 12 of 249 files"]:::module
+  end
+  subgraph L3 ["Shared core"]
+    file_io["file-io<br/>module: 173 of 235 files"]:::module
+    app_logic["app-logic<br/>module: 153 of 287 files"]:::module
+  end
+  subgraph L4 ["pyGPlates bindings"]
+    api["api<br/>module: 78 of 111 files"]:::module
+  end
+  maths --> global
+  maths --> utils
+  scribe --> global
+  scribe --> utils
+  gui --> maths
+  gui --> scribe
+  model --> maths
+  model --> scribe
+  property_values --> maths
+  property_values ==> scribe
+  app_logic ==> model
+  app_logic ==> property_values
+  file_io --> gui
+  file_io ==> model
+  file_io ==> property_values
+  api ==> app_logic
+  api --> file_io
+  file_io <-.->|11| property_values
+  app_logic <-.->|7| model
+  file_io <-.->|2| model
+  maths <-.->|7| utils
+  scribe <-.->|3| utils
+  model <-.->|1| utils
+  classDef module fill:#dbeafe,stroke:#1d4ed8,color:#111
+  classDef gplates fill:#f3f4f6,stroke:#6b7280,color:#111
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 stroke:#888
+  linkStyle 20,21,22 stroke:#b7791f,stroke-dasharray:4 4,color:#b7791f,marker-end:none
+  linkStyle 17,18,19 stroke:#d33,stroke-width:2px,color:#d33,marker-end:none
+```
+
+## Upward includes
+
+Every include that goes up the layering, and the files making it (`M` marks an edge
+inside the pyGPlates module).
+
+| from | to | includes | files (includes) |
+| --- | --- | ---: | --- |
+| `app-logic+` | `opengl` | 12 | `app-logic/RasterLayerProxy.h` (10), `app-logic/CoRegistrationLayerProxy.cc` (1), `app-logic/ReconstructLayerProxy.h` (1) |
+| `property-values` | `file-io` | 11 M | `property-values/ProxiedRasterResolver.h` (6), `property-values/GmlFile.h` (1), `property-values/GpmlMetadata.h` (1), `property-values/ProxiedRasterCache.cc` (1), `property-values/ProxiedRasterCache.h` (1), `property-values/RawRaster.h` (1) |
+| `opengl` | `gui+` | 8 | `opengl/GLLight.h` (2), `opengl/GLVisualLayers.h` (2), `opengl/GLMapCubeMeshGenerator.h` (1), `opengl/GLMultiResolutionMapCubeMesh.h` (1), `opengl/GLMultiResolutionStaticPolygonReconstructedRaster.h` (1), `opengl/GLText.cc` (1) |
+| `model` | `app-logic` | 7 M | `model/WeakObserverVisitor.cc` (7) |
+| `file-io+` | `gui+` | 5 | `file-io/CptReader.cc` (2), `file-io/CptReader.h` (1), `file-io/SymbolFileReader.cc` (1), `file-io/SymbolFileReader.h` (1) |
+| `opengl` | `view-operations` | 3 | `opengl/GLVisualLayers.h` (2), `opengl/GLScalarField3D.h` (1) |
+| `model` | `file-io` | 2 M | `model/Gpgim.cc` (1), `model/Metadata.h` (1) |
+| `data-mining` | `gui+` | 1 | `data-mining/DataTable.cc` (1) |
+| `data-mining` | `opengl` | 1 | `data-mining/DataSelector.cc` (1) |
+| `utils` | `maths` | 7 M | `utils/GeometryCreationUtils.h` (6), `utils/StringFormattingUtils.h` (1) |
+| `utils` | `scribe` | 3 M | `utils/UnicodeString.cc` (2), `utils/UnicodeString.h` (1) |
+| `utils` | `model` | 1 M | `utils/XmlNamespaces.cc` (1) |
+| `utils+` | `api+` | 1 | `utils/GetPropertyAsPythonObjVisitor.h` (1) |
+
+## Include cycles
+
+The layering the code actually has, before any intent is applied: the groups of
+parts that include each other in a cycle (strongly connected components), counting
+only the edges that carry at least a given number of includes.
+
+| edges counted | parts in one cycle |
+| --- | --- |
+| every include | `api+`, `app-logic+`, `canvas-tools`, `data-mining`, `file-io+`, `gui+`, `opengl`, `presentation`, `qt-widgets`, `utils+`, `view-operations`; `app-logic`, `file-io`, `global`, `gui`, `maths`, `model`, `property-values`, `scribe`, `utils` |
+| 3 or more includes | `api+`, `app-logic+`, `canvas-tools`, `data-mining`, `file-io+`, `gui+`, `opengl`, `presentation`, `qt-widgets`, `view-operations`; `app-logic`, `file-io`, `gui`, `model`, `property-values`; `global`, `maths`, `scribe`, `utils` |
+| 10 or more includes | `api+`, `canvas-tools`, `gui+`, `presentation`, `qt-widgets`, `view-operations`; `app-logic`, `file-io`, `model`, `property-values`; `app-logic+`, `opengl` |
+
+# Dependency matrix
 
 Counts of resolved quoted `#include` lines from files in the *row* directory to files
 in the *column* directory, over every `.h`/`.cc` in the built `src/` subdirectories.
-`(src root)` is the files directly in `src/`. The intended layering these numbers
-should respect is described in [README.md](README.md).
+`(src root)` is the files directly in `src/`.
 
 | includes -> | (src root) | api | app-logic | canvas-tools | cli | data-mining | file-io | global | gui | maths | model | opengl | presentation | property-values | qt-widgets | scribe | unit-test | utils | view-operations |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | (src root) |  | 2 | 2 |  | 1 | 1 | 1 | 4 | 4 | 3 | 1 | 1 | 2 | 1 | 2 | 6 | 1 | 3 |  |
-| api |  | 275 | 125 |  |  | 8 | 36 | 156 | 15 | 86 | 78 | 2 | 3 | 114 | 5 | 29 |  | 44 |  |
-| app-logic |  |  | 936 |  |  | 7 | 21 | 161 |  | 279 | 293 | 12 |  | 307 |  | 25 |  | 121 |  |
+| api |  | 281 | 129 |  |  | 8 | 36 | 156 | 15 | 89 | 79 | 2 | 3 | 116 | 5 | 29 |  | 44 |  |
+| app-logic |  |  | 949 |  |  | 7 | 21 | 163 |  | 285 | 302 | 12 |  | 314 |  | 25 |  | 123 |  |
 | canvas-tools |  |  | 12 | 42 |  |  |  | 3 | 36 | 27 | 14 |  | 7 | 2 | 38 |  |  | 8 | 68 |
 | cli |  |  | 17 |  | 42 |  | 29 | 6 |  | 5 | 24 |  |  |  |  |  |  |  |  |
 | data-mining |  |  | 18 |  |  | 81 | 4 | 6 | 1 | 8 | 9 | 1 |  | 72 |  | 11 |  | 6 |  |
-| file-io |  |  | 82 |  |  |  | 537 | 117 | 19 | 112 | 241 |  |  | 415 |  |  |  | 78 |  |
+| file-io |  |  | 84 |  |  |  | 540 | 117 | 19 | 116 | 244 |  |  | 417 |  |  |  | 78 |  |
 | global |  |  |  |  |  |  |  | 25 |  |  |  |  |  |  |  |  |  | 5 |  |
 | gui |  | 18 | 169 | 53 |  | 3 | 53 | 95 | 480 | 117 | 81 | 113 | 79 | 98 | 163 | 14 |  | 89 | 108 |
-| maths |  |  |  |  |  |  |  | 75 |  | 410 | 1 |  |  |  |  | 24 |  | 41 |  |
+| maths |  |  |  |  |  |  |  | 75 |  | 439 | 1 |  |  |  |  | 24 |  | 40 |  |
 | model |  |  | 7 |  |  |  | 2 | 30 |  | 1 | 218 |  |  | 58 |  | 23 |  | 48 |  |
-| opengl |  |  | 16 |  |  |  | 10 | 189 | 32 | 100 |  | 614 |  | 24 |  |  |  | 125 | 3 |
+| opengl |  |  | 16 |  |  |  | 10 | 189 | 32 | 101 |  | 614 |  | 24 |  |  |  | 125 | 3 |
 | presentation |  | 1 | 100 |  |  | 1 | 24 | 23 | 76 | 12 | 9 | 3 | 93 | 6 | 26 | 25 |  | 11 | 19 |
 | property-values |  |  |  |  |  |  | 11 | 64 | 5 | 26 | 292 |  |  | 176 |  | 103 |  | 35 |  |
-| qt-widgets |  | 17 | 276 | 7 |  | 8 | 79 | 133 | 223 | 116 | 268 | 35 | 116 | 212 | 834 |  |  | 55 | 26 |
+| qt-widgets |  | 17 | 277 | 7 |  | 8 | 79 | 133 | 223 | 116 | 268 | 35 | 116 | 212 | 834 |  |  | 55 | 26 |
 | scribe |  |  |  |  |  |  |  | 31 |  | 8 |  |  |  |  |  | 172 |  | 23 |  |
-| unit-test |  |  | 4 |  |  | 2 | 11 | 2 | 5 | 9 | 11 |  |  | 5 |  | 16 | 2 | 6 |  |
+| unit-test |  |  | 31 |  |  | 2 | 23 | 3 | 5 | 112 | 36 |  |  | 27 |  | 16 | 6 | 8 |  |
 | utils |  | 1 |  |  |  |  | 1 | 34 |  | 13 | 1 |  |  | 54 |  | 3 |  | 50 |  |
-| view-operations |  |  | 44 | 6 |  |  | 5 | 27 | 56 | 92 | 27 |  | 6 | 9 | 1 | 3 |  | 13 | 232 |
+| view-operations |  |  | 45 | 6 |  |  | 5 | 27 | 56 | 92 | 27 |  | 6 | 9 | 1 | 3 |  | 13 | 232 |
 
 # The pyGPlates module subset
 
@@ -44,22 +264,22 @@ Roots: the exporter `.cc` of every `export_*()` call registered in
 | directory | module files / total |
 | --- | ---: |
 | (src root) | 1 / 7 |
-| api | 77 / 110 |
-| app-logic | 151 / 285 |
+| api | 78 / 111 |
+| app-logic | 153 / 287 |
 | canvas-tools | 0 / 51 |
 | cli | 0 / 20 |
 | data-mining | 0 / 42 |
 | file-io | 173 / 235 |
 | global | 24 / 32 |
 | gui | 12 / 249 |
-| maths | 100 / 133 |
+| maths | 102 / 133 |
 | model | 97 / 97 |
 | opengl | 0 / 158 |
 | presentation | 0 / 48 |
 | property-values | 127 / 128 |
 | qt-widgets | 0 / 441 |
 | scribe | 56 / 64 |
-| unit-test | 0 / 16 |
+| unit-test | 0 / 30 |
 | utils | 45 / 75 |
 | view-operations | 0 / 82 |
 
@@ -69,7 +289,7 @@ What the module takes from each partially-included directory:
 
 - `ScribeExportPyGPlates.cc`
 
-## api (77 of 110)
+## api (78 of 111)
 
 - `api/APIVersion.cc`
 - `api/APIVersion.h`
@@ -90,6 +310,7 @@ What the module takes from each partially-included directory:
 - `api/PyFiniteRotation.cc`
 - `api/PyGPlatesModule.cc`
 - `api/PyGeoTimeInstant.cc`
+- `api/PyGeoTimeInstant.h`
 - `api/PyGeometriesOnSphere.cc`
 - `api/PyGeometriesOnSphere.h`
 - `api/PyGreatCircleArc.cc`
@@ -149,7 +370,7 @@ What the module takes from each partially-included directory:
 - `api/PythonVariableFunctionArguments.cc`
 - `api/PythonVariableFunctionArguments.h`
 
-## app-logic (151 of 285)
+## app-logic (153 of 287)
 
 - `app-logic/AppLogicUtils.cc`
 - `app-logic/AppLogicUtils.h`
@@ -183,6 +404,8 @@ What the module takes from each partially-included directory:
 - `app-logic/MultiPointVectorField.h`
 - `app-logic/NetRotationUtils.cc`
 - `app-logic/NetRotationUtils.h`
+- `app-logic/PartitionFeatureGeometries.cc`
+- `app-logic/PartitionFeatureGeometries.h`
 - `app-logic/PlateBoundaryStats.cc`
 - `app-logic/PlateBoundaryStats.h`
 - `app-logic/PlateVelocityUtils.cc`
@@ -521,7 +744,7 @@ What the module takes from each partially-included directory:
 - `gui/RasterColourPalette.cc`
 - `gui/RasterColourPalette.h`
 
-## maths (100 of 133)
+## maths (102 of 133)
 
 - `maths/AngularDistance.cc`
 - `maths/AngularDistance.h`
@@ -535,6 +758,8 @@ What the module takes from each partially-included directory:
 - `maths/CartesianConvMatrix3D.h`
 - `maths/Centroid.cc`
 - `maths/Centroid.h`
+- `maths/CircleSweep.cc`
+- `maths/CircleSweep.h`
 - `maths/ConstGeometryOnSphereVisitor.h`
 - `maths/DateLineWrapper.cc`
 - `maths/DateLineWrapper.h`
@@ -586,11 +811,11 @@ What the module takes from each partially-included directory:
 - `maths/PolygonOnSphere.h`
 - `maths/PolygonOrientation.cc`
 - `maths/PolygonOrientation.h`
+- `maths/PolygonOverlay.cc`
+- `maths/PolygonOverlay.h`
 - `maths/PolygonPartitioner.cc`
 - `maths/PolygonPartitioner.h`
 - `maths/PolygonProximityHitDetail.h`
-- `maths/PolylineIntersections.cc`
-- `maths/PolylineIntersections.h`
 - `maths/PolylineOnSphere.cc`
 - `maths/PolylineOnSphere.h`
 - `maths/PolylineProximityHitDetail.h`

@@ -10,7 +10,7 @@
 # Full runs (every Python version) happen on release tags and manual dispatch. A pull request
 # that touches the wheel machinery instead builds two Python versions per platform - enough to
 # prove the machinery works, and to show the compiler cache carrying from the first version to
-# the second, without spending six builds' worth of runner time - and a dispatch can ask for
+# the second, without spending seven builds' worth of runner time - and a dispatch can ask for
 # the same, for a build that only tests something. Wheels of a development
 # version, for someone to try before a release, come from a manual dispatch - from a
 # 'PyGPlates-*.dev*' tag on the commit, by preference, so that the build stays findable by its
@@ -34,7 +34,7 @@ on:
     # sdist job rejects one anyway, but not before the matrix has been queued.
     tags: [ "PyGPlates-*", "!PyGPlates-*.dev*" ]
   pull_request:
-    branches: [ "gplates" ]
+    branches: [ "main" ]
     paths:
       - pygplates/wheel/**
       - pyproject.toml
@@ -118,29 +118,23 @@ jobs:
           echo "pyGPlates version: ${pygplates_version}"
           echo "GPlates version: ${gplates_version}"
 
-      - name: Check the tag matches the version
-        # A release tag must be 'PyGPlates-' plus the resolved version. A mismatch means the
-        # release target in 'cmake/modules/VersionRelease.cmake' was not set for this release
-        # - far better caught here, in the run's first minute, than noticed in what the
-        # publish jobs upload five hours later. (The resolver rejects most such tags itself,
-        # but this also catches a tag naming a different version of the same commit.)
-        # Development versions are rejected outright: pip never installs them by default, and
-        # publishing one would permanently reserve its filenames on PyPI for nothing.
+      - name: Check the release tag
         # Only a *pushed* tag, because only a pushed tag can publish: a manual dispatch may be
         # started from a tag as well - a development tag, to build that commit's wheels for
         # someone to try - and nothing it builds goes further than the run's artifacts.
+        #
+        # Checked here, in the run's first minute, rather than noticed in what the publish jobs
+        # upload hours later: the tag must name the resolved version, and a release rather than
+        # a development version; the release must sort above every earlier one in its history;
+        # and a final release whose history holds a candidate for it must be that candidate plus
+        # one commit changing only the target and the changelog headings - what was tested is
+        # what is released. In a script, so that it can be run locally before the tag is pushed
+        # (the 'release-wheel' skill does), and tested ('pygplates-release-commit-test'). Its
+        # header says why these are not in the version resolver.
         if: github.event_name == 'push' && github.ref_type == 'tag'
-        run: |
-          pygplates_version='${{ steps.versions.outputs.pygplates-version }}'
-          if [ "${GITHUB_REF_NAME}" != "PyGPlates-${pygplates_version}" ]; then
-              echo "Tag '${GITHUB_REF_NAME}' does not match 'PyGPlates-${pygplates_version}'" \
-                   "(resolved from cmake/modules/VersionRelease.cmake and the repository tags)." >&2
-              exit 1
-          fi
-          case ${pygplates_version} in *.dev*)
-              echo "'${pygplates_version}' is a development version - not something to tag and release." >&2
-              exit 1
-          esac
+        env:
+          PYGPLATES_RELEASE_ALLOW_CHANGES_SINCE_CANDIDATE: ${{ vars.PYGPLATES_RELEASE_ALLOW_CHANGES_SINCE_CANDIDATE }}
+        run: python3 pygplates/wheel/check_release_commit.py "${GITHUB_REF_NAME}" '${{ steps.versions.outputs.pygplates-version }}'
 
       - name: Check the Python version lists agree
         # A mismatch means Linux wheel builds fail much later with a Boost linker error - the
@@ -170,17 +164,19 @@ jobs:
     # of wheel builds start. The sdist job takes under a minute.
     needs: build-sdist
     runs-on: ${{ matrix.os }}
-    # A full run is six Python versions: the first compiles pyGPlates from scratch and the rest
+    # A full run is seven Python versions: the first compiles pyGPlates from scratch and the rest
     # reuse about 90% of its object files from the compiler cache (measured - only the ~100
     # sources that include Python's own headers really differ between versions).
     #
-    # The worst case is a fully cold run on the slowest platform (Windows): ~64 minutes building
-    # the dependencies, ~63 minutes compiling the first wheel from scratch, then ~23 minutes per
-    # remaining wheel - about 4.5 hours in all (measured, 2026-08). So this limit is not expected
-    # to trip; hitting it means something is broken (a hung build, or compile times have
-    # genuinely grown). It sits deliberately below GitHub's hard 6-hour kill so that on a timeout
-    # the 'always()' steps below still get a window to salvage the run's work: the dependency
-    # cache is saved (the retry then starts warm) and the wheels already built are uploaded.
+    # The worst case is a fully cold run on the slowest platform (Windows): ~60 minutes building
+    # the dependencies, ~21 minutes compiling the first wheel from scratch, then ~8 minutes per
+    # remaining wheel - about 2.2 hours in all (measured, 2026-10, with seven versions). It was 4.5
+    # hours with six in 2026-08, before the module was cut to the pyGPlates API's include closure
+    # (971 sources compiled per version, now ~365). So this limit is not expected to trip; hitting
+    # it means something is broken (a hung build, or compile times have genuinely grown). It sits
+    # deliberately below GitHub's hard 6-hour kill so that on a timeout the 'always()' steps below
+    # still get a window to salvage the run's work: the dependency cache is saved (the retry then
+    # starts warm) and the wheels already built are uploaded.
     #
     # If the arithmetic ever creeps toward the ceiling (eg, many more sources come to include
     # Python.h, eroding the ~90% compiler-cache reuse), the fallback is to build the dependencies
@@ -232,11 +228,14 @@ jobs:
           # The macOS runners are pinned to the oldest non-deprecated image per architecture
           # (macos-latest is much newer) - not that the runner version matters much, since the
           # wheels target the macOS 11 of MACOSX_DEPLOYMENT_TARGET in pyproject.toml.
+          # GitHub retires an image after a few brownouts, and a job pinned to a retired image is
+          # rejected, not queued ("The configuration 'macos-14-arm64-us-default' is not supported"
+          # after macos-14 was retired on 2026-11-02), so move a pin on when its image is deprecated.
           - id: macos-x86_64
             os: macos-15-intel
             deps-path: ~/pygplates-wheel-deps
           - id: macos-arm64
-            os: macos-14
+            os: macos-15
             deps-path: ~/pygplates-wheel-deps
           # Visual Studio 2022 (windows-latest has moved on to VS 2026, which nothing here has
           # been built against). The deps path is the 'C:/' form: git-bash and actions/cache
@@ -276,9 +275,9 @@ jobs:
           if [ "${{ runner.os }}" = macOS ]; then
               target=$(sed -n 's/^MACOSX_DEPLOYMENT_TARGET *= *"\([^"]*\)".*/\1/p' pyproject.toml)
               [ -n "${target}" ] # fail here if the pyproject.toml line was reformatted
-              key=pygplates-wheel-deps-${{ matrix.id }}-target${target}-${{ hashFiles('pygplates/wheel/versions.sh', 'pygplates/wheel/build_macos_deps.sh', 'pygplates/wheel/build_boost_python.sh') }}
+              key=pygplates-wheel-deps-${{ matrix.id }}-target${target}-${{ hashFiles('pygplates/wheel/versions.sh', 'pygplates/wheel/download.sh', 'pygplates/wheel/build_macos_deps.sh', 'pygplates/wheel/build_boost_python.sh') }}
           else
-              key=pygplates-wheel-deps-${{ matrix.id }}-${{ hashFiles('pygplates/wheel/versions.sh', 'pygplates/wheel/vcpkg.json', 'pygplates/wheel/build_windows_deps.sh', 'pygplates/wheel/build_boost_python.sh', 'pygplates/wheel/msvc_env.sh') }}
+              key=pygplates-wheel-deps-${{ matrix.id }}-${{ hashFiles('pygplates/wheel/versions.sh', 'pygplates/wheel/download.sh', 'pygplates/wheel/vcpkg.json', 'pygplates/wheel/build_windows_deps.sh', 'pygplates/wheel/build_boost_python.sh', 'pygplates/wheel/msvc_env.sh') }}
           fi
           echo "key=${key}" >> "$GITHUB_OUTPUT"
 
@@ -383,7 +382,7 @@ jobs:
           echo "CIBW_MANYLINUX_AARCH64_IMAGE=${image}_aarch64:${IMAGE_TAG}" >> "$GITHUB_ENV"
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@v4.2.0
+        uses: pypa/cibuildwheel@v4.3.1
 
       - name: Check the Linux wheel imports with no system packages installed
         # The manylinux wheel is meant to need nothing from the user's system beyond glibc and
@@ -406,7 +405,7 @@ jobs:
           # before the message below, which is the whole reason the check is here.
           wheel=$(ls wheelhouse/pygplates-*-cp313-*manylinux*_x86_64.whl 2> /dev/null | head -1 || true)
           if [ -z "${wheel}" ]; then
-              # Every run builds cp313 (full runs build all six versions; pull request runs,
+              # Every run builds cp313 (full runs build every version; pull request runs,
               # and a dispatch limited to two versions, build cp312 and cp313), so there is no
               # case where skipping is right.
               echo "No cp313 manylinux x86_64 wheel in wheelhouse/ to check." >&2
@@ -500,8 +499,8 @@ jobs:
 
       - name: Upload wheels
         # 'always()' so the wheels already built and repaired survive a later version failing
-        # (or the job timing out) - a full run is six sequential builds, and losing five good
-        # wheels to a test flake on the sixth would force the whole job to run again.
+        # (or the job timing out) - a full run is seven sequential builds, and losing six good
+        # wheels to a test flake on the seventh would force the whole job to run again.
         # 'if-no-files-found: ignore' keeps the step green when the failure came before any
         # wheel finished.
         # 'overwrite' because an artifact belongs to the run, not to the attempt: a leg that
@@ -639,7 +638,7 @@ jobs:
         # See the TestPyPI step for the choice of 'release/v1' and the attestations note.
         # 'skip-existing' here is what makes a partial upload recoverable: PyPI reserves
         # filenames forever (even after deletion) and rejects re-uploads, and the upload stops
-        # at the first rejection - so a network failure partway through 31 files would
+        # at the first rejection - so a network failure partway through 36 files would
         # otherwise wedge the release permanently, with re-runs dying on the first
         # already-uploaded file. With it, "Re-run failed jobs" finishes the job. The risk
         # 'skip-existing' usually carries - quietly not uploading a stale rebuild - is closed

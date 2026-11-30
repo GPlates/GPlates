@@ -42,7 +42,8 @@ build:
 
 requirements:
   build:
-    # Cross builds (conda-forge cross-compiles linux-aarch64, linux-ppc64le and osx-arm64).
+    # Cross builds only. None at present, but pyGPlates 1.0 cross-compiled three platforms, and
+    # pygplates/conda/README.md (in the source) says why these entries are needed.
     - python                                 # [build_platform != target_platform]
     - cross-python_{{ target_platform }}     # [build_platform != target_platform]
     - numpy                                  # [build_platform != target_platform]
@@ -62,8 +63,8 @@ requirements:
     - scikit-build-core >=0.11.1,<2
     # Must be NumPy 2.x at build time (pyproject's 'numpy>=2.0' build requirement is not enforced
     # here): a module built against 1.x refuses to import under NumPy 2. conda-forge pins numpy 2;
-    # conda_build_config.yaml does the same locally. Without NumPy, configure only warns and the
-    # module silently loses NumPy scalar support (src/CMakeLists.txt).
+    # conda_build_config.yaml does the same locally. Without NumPy, configure fails
+    # (src/CMakeLists.txt).
     - numpy
     # CGAL is header-only (no run_exports), so host-only. GMP/MPFR reach the link line only through
     # the CGAL::CGAL target; their run_exports cover run time.
@@ -86,7 +87,10 @@ requirements:
     # links is libz/zlib1, which ships in 'libzlib', and host 'zlib' exports a pin on that. Naming
     # 'zlib' here adds a second, unpinned dependency on the development package instead.
     - python
-    - numpy
+    # The floor is NPY_TARGET_VERSION in 'src/global/python.h' (as is 'numpy>=' in 'pyproject.toml').
+    # NumPy's run_export carries a floor of its own, from its headers' default target, which need
+    # not be the same as ours; conda installs a version that satisfies both.
+    - numpy >=1.19
     - qt6-main
     - libgdal
     - proj
@@ -116,7 +120,7 @@ about:
   license: GPL-2.0-only
   license_family: GPL
   license_file: COPYING
-  doc_url: https://www.gplates.org/docs/pygplates/index.html
+  doc_url: https://gplates.github.io/GPlates/pygplates/stable/
   dev_url: https://github.com/GPlates/GPlates
 
 extra:

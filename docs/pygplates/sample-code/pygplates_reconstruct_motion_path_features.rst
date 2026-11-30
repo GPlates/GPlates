@@ -3,12 +3,11 @@
 Reconstruct motion path features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-This example shows a couple of different scenarios involving the reconstruction of
-`motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features to geological times.
+This example shows two scenarios that reconstruct
+`motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features to a past geological
+time.
 
-.. seealso:: :ref:`pygplates_reconstruct_flowline_features`
-
-.. seealso:: :ref:`pygplates_reconstruct_regular_features`
+.. seealso:: :ref:`pygplates_reconstruct_flowline_features` and :ref:`pygplates_reconstruct_regular_features`
 
 .. contents::
    :local:
@@ -20,71 +19,63 @@ This example shows a couple of different scenarios involving the reconstruction 
 Exported reconstructed motion paths to a file
 +++++++++++++++++++++++++++++++++++++++++++++
 
-In this example we reconstruct `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
-features and export the results to a Shapefile.
+This example reconstructs `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
+features and exports the results to a Shapefile.
 
 .. seealso:: :ref:`pygplates_create_motion_path_feature` and :ref:`pygplates_query_motion_path_feature`
+
+Data files
+""""""""""
+
+``rotations.rot``
+    A rotation file. It must contain rotations for the reconstruction and relative plates of the motion paths.
+
+``motion_path_features.gpml``
+    Motion path features, each with a reconstruction plate ID, a relative plate ID, a list of times, a
+    valid time period and seed point geometry (see :ref:`pygplates_query_motion_path_feature`). Such a
+    file can be created as in :ref:`pygplates_create_motion_path_feature`.
+
+Rotation files are in the GPlates `sample data <https://www.gplates.org/download/>`_.
 
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-
-
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
-
-    # Create a reconstruct model from some motion path features and the rotation model.
-    reconstruct_model = pygplates.ReconstructModel('motion_path_features.gpml', rotation_model)
-
-    # Reconstruct features to this geological time.
-    reconstruction_time = 50
-    
-    # The filename of the exported reconstructed motion paths.
-    # It's a shapefile called 'motion_path_output_50Ma.shp'.
-    export_filename = 'motion_path_output_{0}Ma.shp'.format(reconstruction_time)
-
-    # Reconstruct the motion paths to the reconstruction time and export them to a shapefile.
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstruct_snapshot.export_reconstructed_geometries(export_filename,
-        reconstruct_type=pygplates.ReconstructType.motion_path)
+.. sample-code:: pygplates_reconstruct_motion_path_features_export.py
 
 Details
 """""""
 
 The rotations are loaded from a rotation file into a :class:`pygplates.RotationModel`.
-::
 
-    rotation_model = pygplates.RotationModel('rotations.rot')
+.. sample-code:: pygplates_reconstruct_motion_path_features_export.py
+   :fragment: load-rotations
 
-Create a :class:`reconstruct model <pygplates.ReconstructModel>` from the motion path features and the rotation model.
-::
+A :class:`reconstruct model <pygplates.ReconstructModel>` is created from the motion path features
+and the rotation model.
 
-    reconstruct_model = pygplates.ReconstructModel('motion_path_features.gpml', rotation_model)
+.. sample-code:: pygplates_reconstruct_motion_path_features_export.py
+   :fragment: reconstruct-model
 
-The motion path features will be reconstructed to their 50Ma positions.
-::
+The motion path features will be reconstructed to 50Ma.
 
-    reconstruction_time = 50
+.. sample-code:: pygplates_reconstruct_motion_path_features_export.py
+   :fragment: reconstruction-time
 
-| All motion path features are :meth:`reconstructed <pygplates.ReconstructModel.reconstruct_snapshot>` to 50Ma.
-| We then :meth:`export the reconstructed geometries <pygplates.ReconstructSnapshot.export_reconstructed_geometries>` to a file.
-| We specify we only want to reconstruct motion path features by specifying
-  ``pygplates.ReconstructType.motion_path`` for the *reconstruct_type* argument.
+:meth:`pygplates.ReconstructModel.reconstruct_snapshot` reconstructs the motion path features to
+50Ma, and returns the result as a :class:`pygplates.ReconstructSnapshot`.
 
-::
+:meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries` then exports the reconstructed
+motion paths to a file. By default it exports only regular features. So the *reconstruct_type*
+argument is set to ``pygplates.ReconstructType.motion_path``, to export the motion paths instead.
 
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstruct_snapshot.export_reconstructed_geometries(export_filename,
-        reconstruct_type=pygplates.ReconstructType.motion_path)
+.. sample-code:: pygplates_reconstruct_motion_path_features_export.py
+   :fragment: reconstruct-and-export
 
 Output
 """"""
 
-We should now have a file called ``motion_path_output_50Ma.shp`` containing the motion paths
-reconstructed to their 50Ma positions.
+There should now be a file called ``motion_path_output_50Ma.shp`` containing the motion paths
+reconstructed to 50Ma.
 
 
 .. _pygplates_query_reconstructed_motion_path:
@@ -92,138 +83,87 @@ reconstructed to their 50Ma positions.
 Query a reconstructed motion path
 +++++++++++++++++++++++++++++++++
 
-In this example we print out the point locations in a reconstructed motion path.
+This example prints the locations of the points in a reconstructed motion path.
+
+Data files
+""""""""""
+
+``rotations.rot``
+    A rotation file. It must contain rotations for plates 701 and 201 (the reconstruction and relative
+    plates of the motion path the script creates) back to 90Ma.
+
+Rotation files are in the GPlates `sample data <https://www.gplates.org/download/>`_.
 
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-
-
-    # Specify two (lat/lon) seed points on the present-day African coastline.
-    seed_points = pygplates.MultiPointOnSphere(
-        [
-            (-19, 12.5),
-            (-28, 15.7)
-        ])
-
-    # A list of times to sample the motion path - from 0 to 90Ma in 1My intervals.
-    times = range(0, 91, 1)
-
-    # Create a motion path feature.
-    motion_path_feature = pygplates.Feature.create_motion_path(
-            seed_points,
-            times,
-            valid_time=(max(times), min(times)),
-            relative_plate=201,
-            reconstruction_plate_id=701)
-
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
-
-    # Create a reconstruct model from the motion path feature and the rotation model.
-    reconstruct_model = pygplates.ReconstructModel(motion_path_feature, rotation_model)
-
-    # Reconstruct features to this geological time.
-    reconstruction_time = 50
-
-    # Reconstruct the motion path feature to the reconstruction time.
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstructed_motion_paths = reconstruct_snapshot.get_reconstructed_geometries(
-        reconstruct_types=pygplates.ReconstructType.motion_path)
-
-    # Iterate over all reconstructed motion paths.
-    # There will be two (one for each seed point).
-    for reconstructed_motion_path in reconstructed_motion_paths:
-        
-        # Print the motion path plate IDs.
-        print 'Motion path: %d relative to %d at %fMa' % (
-            reconstructed_motion_path.get_feature().get_reconstruction_plate_id(),
-            reconstructed_motion_path.get_feature().get_relative_plate(),
-            reconstruction_time)
-        
-        # Print the reconstructed seed point location.
-        print '  reconstructed seed point: lat: %f, lon: %f' % reconstructed_motion_path.get_reconstructed_seed_point().to_lat_lon()
-        
-        motion_path_times = reconstructed_motion_path.get_feature().get_times()
-        
-        # Iterate over the points in the motion path.
-        for point_index, point in enumerate(reconstructed_motion_path.get_motion_path()):
-            
-            lat, lon = point.to_lat_lon()
-            
-            # The first point in the path is the oldest and the last point is the youngest.
-            # So we need to start at the last time and work our way backwards.
-            time = motion_path_times[-1-point_index]
-            
-            # Print the point location and the time associated with it.
-            print '  time: %f, lat: %f, lon: %f' % (time, lat, lon)
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
 
 Details
 """""""
 
-| The first part of this example comes from :ref:`pygplates_create_motion_path_feature`.
-| It creates a motion path feature specifying the seed point locations that each motion path emanates
-  from as well as a list of times to plot points in the path.
+The first part of the script comes from :ref:`pygplates_create_motion_path_feature`. It creates a
+motion path feature from two seed points and a list of times. A motion path starts at each seed
+point, and has a point at each of the times.
 
-::
-
-    seed_points = pygplates.MultiPointOnSphere([(-19, 12.5), (-28, 15.7)])
-    times = range(0, 91, 1)
-    motion_path_feature = pygplates.Feature.create_motion_path(
-            seed_points,
-            times,
-            valid_time=(max(times), min(times)),
-            relative_plate=201,
-            reconstruction_plate_id=701)
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
+   :fragment: create-motion-path
 
 The rotations are loaded from a rotation file into a :class:`pygplates.RotationModel`.
-::
 
-    rotation_model = pygplates.RotationModel('rotations.rot')
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
+   :fragment: load-rotations
 
-Create a :class:`reconstruct model <pygplates.ReconstructModel>` from the motion path feature and the rotation model.
-::
+A :class:`reconstruct model <pygplates.ReconstructModel>` is created from the motion path feature
+and the rotation model.
 
-    reconstruct_model = pygplates.ReconstructModel(motion_path_feature, rotation_model)
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
+   :fragment: reconstruct-model
 
-The motion path feature will be reconstructed to its 50Ma position.
-::
+The motion path feature will be reconstructed to 50Ma.
 
-    reconstruction_time = 50
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
+   :fragment: reconstruction-time
 
-| The motion path feature is :meth:`reconstructed <pygplates.ReconstructModel.reconstruct_snapshot>` to 50Ma.
-| We then :meth:`query the reconstructed geometries <pygplates.ReconstructSnapshot.get_reconstructed_geometries>`.
-| We also specify we only want to reconstruct motion path features by specifying
-  ``pygplates.ReconstructType.motion_path`` for the *reconstruct_types* argument.
+:meth:`pygplates.ReconstructModel.reconstruct_snapshot` reconstructs the motion path feature to
+50Ma.
 
-::
+:meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries` then returns the reconstructed
+motion paths. By default it returns only the reconstructed geometries of regular features. So the
+*reconstruct_types* argument is set to ``pygplates.ReconstructType.motion_path``, to return the
+motion paths instead.
 
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstructed_motion_paths = reconstruct_snapshot.get_reconstructed_geometries(
-        reconstruct_types=pygplates.ReconstructType.motion_path)
+There is a :class:`pygplates.ReconstructedMotionPath` for each seed point, so there are two here.
 
-| We iterate over the points in the :meth:`reconstructed motion path<pygplates.ReconstructedMotionPath.get_motion_path>`
-  and print each point location and its associated time.
-| The first point in the path is the oldest and the last point is the youngest.
-  So we need to start at the last (oldest) time and work our way backwards.
-  The last sample is at index ``-1`` and ``point_index`` starts at zero.
-  So our time indices are ``-1``, ``-2``, etc, which means last sample, then second last sample, etc.
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
+   :fragment: reconstruct
 
-::
+For each reconstructed motion path, the script first prints the plate IDs of its feature and the
+location of its :meth:`reconstructed seed point<pygplates.ReconstructedMotionPath.get_reconstructed_seed_point>`.
 
-    for point_index, point in enumerate(reconstructed_motion_path.get_motion_path()):
-        lat, lon = point.to_lat_lon()
-        time = motion_path_times[-1-point_index]
-        print '  time: %f, lat: %f, lon: %f' % (time, lat, lon)
+It then iterates over the points of the
+:meth:`motion path<pygplates.ReconstructedMotionPath.get_motion_path>`, and prints the location of
+each point and the time associated with it.
+
+The first point of the path is the oldest and the last point is the youngest. The times of the
+feature are in the opposite order, from youngest to oldest. So the script starts at the last
+(oldest) time and works backwards. The last time is at index ``-1`` and ``point_index`` starts at
+zero, so the time indices are ``-1``, ``-2``, etc, which are the last time, then the second last
+time, etc.
+
+This labelling assumes that the reconstruction time is one of the times of the motion path (as
+50Ma is here), or is younger than all of them (where the path ends at the youngest time). At any
+other reconstruction time the youngest point of the path is at the reconstruction time itself, but
+is labelled with the next younger time of the motion path.
+
+.. sample-code:: pygplates_reconstruct_motion_path_features_query.py
+   :fragment: motion-path-points
 
 Output
 """"""
 
-Our time range is 90Ma to 0Ma, but since the reconstruction time is 50Ma the output is only
-from 90Ma to 50Ma.
+The times of the motion path are from 90Ma to 0Ma. But the reconstruction time is 50Ma, so the
+output is only from 90Ma to 50Ma.
 
 ::
 
@@ -315,3 +255,12 @@ from 90Ma to 50Ma.
       time: 50.000000, lat: -35.733432, lon: 7.829851
 
 .. note:: The reconstructed seed point is the same position as the last point in a motion path.
+
+See also
+++++++++
+
+- Reference: :class:`pygplates.ReconstructModel`, :meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries`,
+  :meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries`,
+  :class:`pygplates.ReconstructedMotionPath`
+- Sample code: :ref:`pygplates_create_motion_path_feature`, :ref:`pygplates_query_motion_path_feature`,
+  :ref:`pygplates_reconstruct_flowline_features`, :ref:`pygplates_reconstruct_regular_features`

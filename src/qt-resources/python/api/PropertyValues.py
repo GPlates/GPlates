@@ -52,7 +52,8 @@ class _InterpolateVisitor(PropertyValueVisitor):
     def visit_xs_double(self, xs_double1):
         # Use the epsilon comparison implicitly provided by GeoTimeInstant.
         if self.time2 == self.time1:
-            return xs_double1
+            self.interpolated_property_value = XsDouble(xs_double1.get_double())
+            return
         
         interpolation = (self.target_time.get_value() - self.time1.get_value()) / (
                 self.time2.get_value() - self.time1.get_value())
@@ -279,6 +280,10 @@ def gpml_piecewise_aggregation_get_time_window_containing_time(gpml_piecewise_ag
     Returns ``None`` if *time* is outside the time ranges of all time windows.
     """
     
+    # Use GeoTimeInstant to compare (within epsilon) floating point time values
+    # (so a 'float' time compares the same way as a 'GeoTimeInstant' time).
+    time = GeoTimeInstant(time)
+
     # Find the time window containing the time.
     for window in gpml_piecewise_aggregation.get_time_windows():
         # Time period includes begin time and end time.
@@ -298,10 +303,11 @@ def gpml_irregular_sampling_get_value(gpml_irregular_sampling, time=0):
     :param time: the time to extract value (defaults to present day)
     :type time: float or GeoTimeInstant
     :rtype: PropertyValue or None
-    :raises InterpolationError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or \
-    :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is \
+    :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
-    Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`.
+    Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`
+    (including a *time* that is itself distant past or distant future).
     
     Note that the extracted property value is interpolated (at reconstruction *time*) if property
     value can be interpolated (currently only :class:`GpmlFiniteRotation` and :class:`XsDouble`),
@@ -351,7 +357,7 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     :type time: float or GeoTimeInstant
     :param description: description of the time sample
     :type description: str or None
-    :param is_enabled: whether time sample is enabled
+    :param is_enabled: whether time sample is enabled (defaults to ``True``, as does ``None``)
     :type is_enabled: bool or None
     :returns: the time sample that is modified, or inserted into the time sequence
     :rtype: GpmlTimeSample
@@ -366,8 +372,19 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     ordered by time from most recent to least recent.
     
     Note that *time* can be outside the time range of existing :meth:`time samples<get_time_samples>`.
+
+    .. note:: *is_enabled* set to ``None`` means enabled (the default), not disabled.
+       A disabled time sample is ignored when interpolating (eg, a disabled sample of a total reconstruction pole
+       is ignored when calculating rotations).
+
+    .. versionchanged:: 1.1
+       *is_enabled* set to ``None`` means enabled (previously it disabled the time sample).
     """
     
+    # 'None' means the default (enabled), rather than being converted to 'False' (disabled).
+    if is_enabled is None:
+        is_enabled = True
+
     # Use GeoTimeInstant to compare (within epsilon) floating point time values.
     time = GeoTimeInstant(time)
     
@@ -419,7 +436,8 @@ def gpml_irregular_sampling_get_time_samples_bounding_time(gpml_irregular_sampli
     :rtype: tuple[GpmlTimeSample, GpmlTimeSample], or None
 
     Returns ``None`` if *time* is outside the range of times (later than the most recent time sample
-    or earlier than the least recent time sample).
+    or earlier than the least recent time sample). If there is only one time sample then *time* must
+    equal its time, and that sample is returned as both samples.
     
     *Note:* The returned time samples are ordered forward in time (the first sample is further in the past than the second sample).
     This is opposite the typical ordering of time samples in a :class:`GpmlIrregularSampling` (which are progressively further
@@ -434,16 +452,27 @@ def gpml_irregular_sampling_get_time_samples_bounding_time(gpml_irregular_sampli
     
     if not time_samples:
         return
-    
-    # GpmlIrregularSampling should already be sorted most recent to least recent
-    # (ie, backwards in time from present to past times).
-    # But create a reversed list if need be.
+
+    # Compare times using the epsilon comparison provided by GeoTimeInstant
+    # (the time sample times are 'float' and so is *time*, if not already a GeoTimeInstant).
+    time = GeoTimeInstant(time)
+
+    # The time samples are ordered most recent to least recent (ie, backwards in time from present
+    # to past times): GpmlIrregularSampling sorts them when created, and documents that they must stay so.
+    # But a sampling reordered since then can be least recent first (eg, after 'reverse()', or unpickled from
+    # pyGPlates 1.0, which kept the order given), so accept that too (as before) rather than silently finding none.
     if time_samples[0].get_time() > time_samples[-1].get_time():
         time_samples = list(reversed(time_samples))
     
     # If the requested time is later than the first (most-recent) time sample then
     # it is outside the time range of the time sample sequence.
     if time < time_samples[0].get_time():
+        return
+    
+    # A single time sample only bounds its own time (so it is returned as both samples).
+    if len(time_samples) == 1:
+        if time == time_samples[0].get_time():
+            return (time_samples[0], time_samples[0])
         return
     
     # Find adjacent time samples that span the requested time.

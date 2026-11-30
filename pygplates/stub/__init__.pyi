@@ -10,7 +10,8 @@
 import numpy
 import os
 
-from typing import Any, Callable, ClassVar, NamedTuple, Sequence, overload
+from typing import Any, Callable, ClassVar, Iterable, NamedTuple, Mapping, Sequence, overload
+from typing_extensions import deprecated
 
 __version__: str
 
@@ -38,6 +39,39 @@ class AmbiguousGeometryCoverageError(PreconditionViolationError):
       Raised by :meth:`Feature.set_geometry` when it is given more than one coverage and two or more of the coverage
       geometries have the same number of points. A range is matched to its geometry by its number of scalar values,
       so pyGPlates could not tell which range belongs to which geometry.
+    """
+
+class ArgumentError(TypeError):
+    """No form of a pyGPlates function or method accepts the arguments of a call (for example, an argument
+      of the wrong type, or too many arguments).
+
+      Its message lists the documented signatures of the function, each with the types of its parameters
+      (or, for a function that documents none, the first paragraph of its documentation).
+
+      It inherits from Python's ``TypeError`` (so an ``except TypeError`` handler also catches it), not from
+      :class:`GPlatesError`.
+
+      ::
+
+        try:
+            arc_length = polyline.get_arc_length('degrees')
+        except pygplates.ArgumentError as error:
+            print(error)
+
+      .. note:: Write ``pygplates.ArgumentError``, rather than ``from pygplates import ArgumentError``.
+         The class itself can't be pickled (its instances can), since its module, ``Boost.Python``, can't
+         be imported. So it can't be passed to another process (eg, with ``multiprocessing``), and joblib or
+         dask (which use cloudpickle) can't send a function defined in a script or notebook that refers to
+         ``ArgumentError`` by itself. A function that refers to ``pygplates.ArgumentError`` can be sent,
+         since only the ``pygplates`` module is sent then (by name).
+
+      .. note:: The class belongs to Boost.Python (the library that exposes pyGPlates' C++ code to Python),
+         so its type is shown as ``Boost.Python.ArgumentError``. Another extension module built with
+         Boost.Python raises the same class if it uses the same copy of the Boost.Python library as
+         pyGPlates (as can happen in a conda environment), so ``except pygplates.ArgumentError`` also
+         catches its argument errors.
+
+      .. versionadded:: 1.1
     """
 
 class AssertionFailureError(GPlatesError):
@@ -105,7 +139,7 @@ class CrossoverResult:
     ================================= ==============
     Value                             Description
     ================================= ==============
-    CrossoverResult.error             The crossover could not be processed because its type is ``CrossoverType.unknown``.
+    CrossoverResult.error             The crossover could not be processed: its type is ``CrossoverType.unknown``, or there is no plate circuit from the moving plate to the fixed plate being synchronised at the crossover time.
     CrossoverResult.synchronised      The crossover was synchronised: one of its rotation sequences was changed.
     CrossoverResult.not_synchronised  The crossover did not need synchronising. Its two rotation sequences already matched at the crossover time, to within the *crossover_threshold_degrees* if that was specified.
     CrossoverResult.ignored           The crossover was ignored because its type is ``CrossoverType.ignore``.
@@ -324,7 +358,7 @@ class DateLineWrapper:
 
         :param geometry: the geometry to wrap
         :type geometry: GeometryOnSphere
-        :param tessellate_degrees: optional tessellation threshold (in degrees) - threshold is clamped to the range [0, 180] if specified
+        :param tessellate_degrees: optional tessellation threshold (in degrees) - threshold is clamped to the range [0, 180] if specified (zero, negative or NaN means no tessellation)
         :type tessellate_degrees: float or None
         :rtype: LatLonPoint, or DateLineWrapper.LatLonMultiPoint, or list of DateLineWrapper.LatLonPolyline, or list of DateLineWrapper.LatLonPolygon
 
@@ -495,11 +529,7 @@ class DifferentTimesInPartitioningPlatesError(PreconditionViolationError):
 class Earth:
     """Various Earth-related parameters (such as radius).
 
-    The following *radius* parameters are available as class attributes:
-
-    * ``pygplates.Earth.equatorial_radius_in_kms``: radius at equator (6378.137 kms)
-    * ``pygplates.Earth.polar_radius_in_kms``: radius at the poles (6356.7523142 kms)
-    * ``pygplates.Earth.mean_radius_in_kms``: mean radius (6371.009 kms)
+    The *radius* parameters are available as class attributes: :attr:`equatorial_radius_in_kms` (6378.137 kms), :attr:`polar_radius_in_kms` (6356.7523142 kms) and :attr:`mean_radius_in_kms` (6371.009 kms).
 
     For example, to access the mean radius:
     ::
@@ -639,7 +669,7 @@ class EnumerationType:
 
         The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:SubductionPolarityEnumeration``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
 
-        An over-qualified name string (eg, containing two or more ``:`` characters) will result in ``None`` being returned.
+        An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
 
           enumeration_type = pygplates.EnumerationType.create_from_qualified_string('gpml:SubductionPolarityEnumeration')
@@ -651,6 +681,7 @@ class EnumerationType:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: EnumerationType
 
         ::
@@ -829,13 +860,13 @@ class Feature:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, feature_type: FeatureType = ..., feature_id: FeatureId = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> None:
+    def __init__(self, feature_type: FeatureType | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> None:
         """Create a new feature instance that is (initially) empty (has no properties).
 
         :param feature_type: the type of feature
-        :type feature_type: FeatureType
+        :type feature_type: FeatureType, or None
         :param feature_id: the feature identifier
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check *feature_type* with the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *feature_type* is not a recognised feature type
@@ -867,13 +898,13 @@ class Feature:
     def __setstate__(self, state: Any) -> None: ...
 
     @overload
-    def add(self, property_name: PropertyName, property_value: PropertyValue | Sequence[PropertyValue], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def add(self, property_name: PropertyName, property_value: PropertyValue | Iterable[PropertyValue], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Adds a property (or properties) to this feature.
 
         :param property_name: the name of the property (or properties) to add
         :type property_name: PropertyName
         :param property_value: the value (or values) of the property (or properties) to add
-        :type property_value: PropertyValue, or sequence (eg, list or tuple) of PropertyValue
+        :type property_value: PropertyValue, or iterable of PropertyValue
         :param verify_information_model: whether to check the information model before adding (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property added to the feature, or a ``list`` of properties added if *property_value* is a sequence of property values
@@ -894,11 +925,11 @@ class Feature:
         """
 
     @overload
-    def add(self, properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> list[Property]:
+    def add(self, properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> list[Property]:
         """Adds properties to this feature.
 
         :param properties: the property name/value pairs to add
-        :type properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue)
         :param verify_information_model: whether to check the information model before adding (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the list of properties added to the feature
@@ -935,7 +966,7 @@ class Feature:
         """
 
     @staticmethod
-    def create_flowline(seed_geometry: PointOnSphere | MultiPointOnSphere, times: Sequence[float | GeoTimeInstant], name: str | Sequence[str] = ..., description: str = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] = ..., left_plate: int = ..., right_plate: int = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_flowline(seed_geometry: PointOnSphere | MultiPointOnSphere, times: Sequence[float | GeoTimeInstant], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., left_plate: int | None = ..., right_plate: int | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a flowline feature.
 
         :param seed_geometry: the seed point (or points) - see :meth:`set_geometry` - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
@@ -943,28 +974,30 @@ class Feature:
         :param times: the list of times
         :type times: sequence (eg, list or tuple) of float or GeoTimeInstant
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
-        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant)
+        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
         :param left_plate: the left plate id, if not specified then a `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property is not added
-        :type left_plate: int
+        :type left_plate: int, or None
         :param right_plate: the right plate id, if not specified then a `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property is not added
-        :type right_plate: int
+        :type right_plate: int, or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param reverse_reconstruct: the tuple (rotation model, seed geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *seed_geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *left_plate*) - this is only required if *seed_geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
-        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int])
+        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *seed_geometry* is not a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`.
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
 
-        This function calls :meth:`set_geometry`. It optionally calls :meth:`set_times`, :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_left_plate`, :meth:`set_right_plate`, :meth:`set_reconstruction_method` and :meth:`add`. The :class:`feature type<FeatureType>` is a `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_.
+        This function calls :meth:`set_geometry`, :meth:`set_times`, :meth:`set_reconstruction_method` and :meth:`set_geometry_import_time`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_left_plate`, :meth:`set_right_plate` and :meth:`add`. The :class:`feature type<FeatureType>` is a `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_.
+
+        The seed point is on the *left* plate: it is where the spreading centre was at the flowline's :meth:`geometry import time<set_geometry_import_time>`, carried to present day by the left plate. Reverse reconstructing *seed_geometry* (with *reverse_reconstruct*) sets the geometry import time to the reconstruction time, otherwise it is set to the youngest of the *times*. The flowline spreads from there along both plates (like a 'HalfStageRotationVersion3' mid-ocean ridge, so forward in time at times younger than the geometry import time), and has a point at each of the *times*. So changing the *times* doesn't shift the flowline (at any reconstruction time it stays where it was, only gaining or losing points), and pieces of a flowline with the same seed point and geometry import time join up (as for motion paths). Both are exact unless a plate's rotation changes pole (at a rotation sample time) between two of the *times*, or outside them, where one step spans from the nearest of them: each half-stage step uses only the rotations at its two ends, so the flowline then depends on which *times* it has (slightly between them, more so far outside them), and slightly on the reconstruction time, which also ends a step. At a reconstruction time younger than the youngest time, each half starts at that time (not at the seed point, which is where the spreading centre is at the reconstruction time). At (or older than) the oldest time there is no flowline, so :func:`reconstruct` returns none for it (as for a motion path), but its seed point is still where the spreading centre is: add older *times* (which doesn't shift the flowline) to follow it there. So outside its *times* a flowline keeps spreading, which needs rotations of both plates there: use *valid_time* if the flowline should not be visible then. A flowline without a geometry import time spreads from its youngest time.
 
         Create a flowline feature:
         ::
@@ -992,10 +1025,13 @@ class Feature:
         .. note:: This function also calls :meth:`set_reconstruction_method` to set up a half-stage rotation.
 
         .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+
+        .. versionchanged:: 1.1
+           Sets the geometry import time, and the flowline spreads from it (previously from its youngest time, as a flowline without a geometry import time still does, so existing flowlines stay where they were). A flowline is also reconstructed at times younger than its youngest time (previously only between its youngest and oldest times), and its two halves start at the seed point even when the left and right plates don't coincide at its geometry import time.
         """
 
     @staticmethod
-    def create_motion_path(seed_geometry: PointOnSphere | MultiPointOnSphere, times: Sequence[float | GeoTimeInstant], name: str | Sequence[str] = ..., description: str = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] = ..., relative_plate: int = ..., reconstruction_plate_id: int = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_motion_path(seed_geometry: PointOnSphere | MultiPointOnSphere, times: Sequence[float | GeoTimeInstant], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., relative_plate: int | None = ..., reconstruction_plate_id: int | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a motion path feature.
 
         :param seed_geometry: the seed point (or points) - see :meth:`set_geometry` - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
@@ -1003,28 +1039,28 @@ class Feature:
         :param times: the list of times
         :type times: sequence (eg, list or tuple) of float or GeoTimeInstant
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
-        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant)
+        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
         :param relative_plate: the relative plate id, if not specified then a `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property is not added
-        :type relative_plate: int
+        :type relative_plate: int, or None
         :param reconstruction_plate_id: the reconstruction plate id, if not specified then a `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property is not added
-        :type reconstruction_plate_id: int
+        :type reconstruction_plate_id: int, or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param reverse_reconstruct: the tuple (rotation model, seed geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *seed_geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *reconstruction_plate_id*) - this is only required if *seed_geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
-        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int])
+        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *seed_geometry* is not a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`.
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
 
-        This function calls :meth:`set_geometry`. It optionally calls :meth:`set_times`, :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_relative_plate`, :meth:`set_reconstruction_plate_id`, :meth:`set_reconstruction_method` and :meth:`add`. The :class:`feature type<FeatureType>` is a `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_.
+        This function calls :meth:`set_geometry` and :meth:`set_times`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_relative_plate`, :meth:`set_reconstruction_plate_id` and :meth:`add`. The :class:`feature type<FeatureType>` is a `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_.
 
         Create a motion path feature:
         ::
@@ -1053,29 +1089,29 @@ class Feature:
         """
 
     @staticmethod
-    def create_reconstructable_feature(feature_type: FeatureType, geometry: GeometryOnSphere | Sequence[GeometryOnSphere], name: str | Sequence[str] = ..., description: str = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] = ..., reconstruction_plate_id: int = ..., conjugate_plate_id: int | Sequence[int] = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_reconstructable_feature(feature_type: FeatureType, geometry: GeometryOnSphere | Iterable[GeometryOnSphere] | tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]] | Iterable[tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]]], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., reconstruction_plate_id: int | None = ..., conjugate_plate_id: int | Iterable[int] | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a reconstructable feature.
 
         :param feature_type: the type of feature to create
         :type feature_type: FeatureType
         :param geometry: the geometry (or geometries, or a coverage or a sequence of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
-        :type geometry: GeometryOnSphere, or sequence (eg, list or tuple) of GeometryOnSphere (or a coverage or a sequence of coverages)
+        :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
-        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant)
+        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
         :param reconstruction_plate_id: the reconstruction plate id, if not specified then a `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property is not added
-        :type reconstruction_plate_id: int
+        :type reconstruction_plate_id: int, or None
         :param conjugate_plate_id: the conjugate plate ID or plate IDs, if not specified then no `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ properties are added - **note** that not all `reconstructable features <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_ have a conjugate plate ID (*conjugate_plate_id* is provided to support the `Isochron feature type <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_)
-        :type conjugate_plate_id: int, or sequence of int
+        :type conjugate_plate_id: int, or iterable of int, or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param reverse_reconstruct: the tuple (rotation model, geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *reconstruction_plate_id*) - this is only required if *geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
-        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int])
+        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
@@ -1127,35 +1163,35 @@ class Feature:
         """
 
     @staticmethod
-    def create_tectonic_section(feature_type: FeatureType, geometry: GeometryOnSphere | Sequence[GeometryOnSphere], name: str | Sequence[str] = ..., description: str = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] = ..., reconstruction_plate_id: int = ..., conjugate_plate_id: int | Sequence[int] = ..., left_plate: int = ..., right_plate: int = ..., reconstruction_method: str = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_tectonic_section(feature_type: FeatureType, geometry: GeometryOnSphere | Iterable[GeometryOnSphere] | tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]] | Iterable[tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]]], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., reconstruction_plate_id: int | None = ..., conjugate_plate_id: int | Iterable[int] | None = ..., left_plate: int | None = ..., right_plate: int | None = ..., reconstruction_method: str | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a tectonic section feature.
 
         :param feature_type: the type of feature to create
         :type feature_type: FeatureType
         :param geometry: the geometry (or geometries, or a coverage or a sequence of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
-        :type geometry: GeometryOnSphere, or sequence (eg, list or tuple) of GeometryOnSphere (or a coverage or a sequence of coverages)
+        :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
-        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant)
+        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
         :param reconstruction_plate_id: the reconstruction plate id, if not specified then a `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property is not added
-        :type reconstruction_plate_id: int
+        :type reconstruction_plate_id: int, or None
         :param conjugate_plate_id: the conjugate plate ID or plate IDs, if not specified then no `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ properties are added
-        :type conjugate_plate_id: int, or sequence of int
+        :type conjugate_plate_id: int, or iterable of int, or None
         :param left_plate: the left plate id, if not specified then a `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property is not added
-        :type left_plate: int
+        :type left_plate: int, or None
         :param right_plate: the right plate id, if not specified then a `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property is not added
-        :type right_plate: int
-        :param reconstruction_method: the reconstruction method, if not specified then a `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property is not added (note that a missing property essentially defaults to 'ByPlateId' behaviour) - note that 'HalfStageRotationVersion3' is the latest and most accurate half-stage method and should generally be used unless backward compatibility with old GPlates versions is required
-        :type reconstruction_method: str  (see `supported values <http://www.gplates.org, or docs, or gpgim/#gpml:ReconstructionMethodEnumeration>`_)
+        :type right_plate: int, or None
+        :param reconstruction_method: the reconstruction method, if not specified then a `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property is not added (note that a missing property essentially defaults to 'ByPlateId' behaviour) - note that 'HalfStageRotationVersion3' is the latest and most accurate half-stage method and should generally be used unless backward compatibility with old GPlates versions is required (see the `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_)
+        :type reconstruction_method: str, or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param reverse_reconstruct: the tuple (rotation model, geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *reconstruction_plate_id*) - this is only required if *geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
-        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int])
+        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
@@ -1191,23 +1227,23 @@ class Feature:
         """
 
     @staticmethod
-    def create_topological_feature(feature_type: FeatureType, topological_geometry: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | Sequence[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork], name: str | Sequence[str] = ..., description: str = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_topological_feature(feature_type: FeatureType, topological_geometry: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | Iterable[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a topological feature.
 
         :param feature_type: the type of feature to create
         :type feature_type: FeatureType
         :param topological_geometry: the topological geometry or geometries
-        :type topological_geometry: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or a sequence (eg, list or tuple) of them
+        :type topological_geometry: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or an iterable (eg, list or tuple) of them
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
-        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant)
+        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
@@ -1249,7 +1285,7 @@ class Feature:
         """
 
     @staticmethod
-    def create_topological_network_feature(topological_network_geometry: GpmlTopologicalNetwork, network_feature_type: FeatureType = FeatureType.gpml_topological_network, name: str | Sequence[str] = ..., description: str = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] = ..., rift_parameters: tuple = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_topological_network_feature(topological_network_geometry: GpmlTopologicalNetwork, network_feature_type: FeatureType = FeatureType.gpml_topological_network, name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., rift_parameters: tuple[int, int] | tuple[int, int, float | None] | tuple[int, int, float | None, float | None] | tuple[int, int, float | None, float | None, float | None] | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         r"""Create a topological *network* feature.
 
         :param topological_network_geometry: the topological *network* geometry
@@ -1257,18 +1293,18 @@ class Feature:
         :param network_feature_type: The type of *network* feature to create. Defaults to ``pygplates.FeatureType.gpml_topological_network``.
         :type network_feature_type: FeatureType
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
-        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant)
+        :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
         :param rift_parameters: An optional tuple containing between 2 and 5 rift parameters. If a tuple is specified, then the first two parameters must be specified, and are the rift's conjugate left/right plate IDs (it doesn't matter which is left or right; can swap them). These 2 parameters will add the feature properties ``gpml:riftLeftPlate``/``gpml:riftRightPlate``. The remaining 3 rift parameters are optional and are equivalent to the 3 rift parameters in :class:`ResolveTopologyParameters`. If any of these 3 parameters are specified then they'll override those in :class:`ResolveTopologyParameters` (for the returned network feature only). Any of these 3 parameters can be ``None``. Those that are *not* ``None`` will add an associated feature property to the returned network feature. The first optional parameter is the rift exponential stretching constant (see :attr:`ResolveTopologyParameters.rift_exponential_stretching_constant`) which adds the feature property ``gpml:riftExponentialStretchingConstant``. The second optional parameter is the rift strain rate resolution (see :attr:`ResolveTopologyParameters.rift_strain_rate_resolution`) which adds the feature property ``gpml::riftStrainRateResolutionLog10`` (with the property name indicating that :math:`\log_{10}(param)` is stored in the property). The third optional parameter is the rift edge length threshold in degrees (see :attr:`ResolveTopologyParameters.rift_edge_length_threshold_degrees`) which adds the feature property ``gpml:riftEdgeLengthThresholdDegrees``.
 
-        :type rift_parameters: tuple
+        :type rift_parameters: tuple (int, int [, float or None [, float or None [, float or None]]]), or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
@@ -1313,7 +1349,7 @@ class Feature:
         """
 
     @staticmethod
-    def create_total_reconstruction_sequence(fixed_plate_id: int, moving_plate_id: int, total_reconstruction_pole: GpmlIrregularSampling, name: str | Sequence[str] = ..., description: str = ..., other_properties: Sequence[tuple[PropertyName, PropertyValue | Sequence[PropertyValue]]] = ..., feature_id: FeatureId = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
+    def create_total_reconstruction_sequence(fixed_plate_id: int, moving_plate_id: int, total_reconstruction_pole: GpmlIrregularSampling, name: str | Iterable[str] | None = ..., description: str | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a rotation feature for a fixed/moving plate pair.
 
         :param fixed_plate_id: the fixed plate id
@@ -1323,13 +1359,13 @@ class Feature:
         :param total_reconstruction_pole: the time-sequence of rotations
         :type total_reconstruction_pole: GpmlIrregularSampling of GpmlFiniteRotation
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str, or None
         :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
-        :type description: str
+        :type description: str, or None
         :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
-        :type other_properties: a sequence (eg, list or tuple) of (PropertyName, PropertyValue or sequence of PropertyValue)
+        :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
         :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
-        :type feature_id: FeatureId
+        :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
@@ -1355,11 +1391,11 @@ class Feature:
           rotation_feature.set_total_reconstruction_pole(550, 801, total_reconstruction_pole_801_rel_550)
         """
 
-    def get(self, property_query: PropertyName | Callable[[Property], Any], property_return: PropertyReturn = PropertyReturn.exactly_one) -> Property | list[Property] | None:
+    def get(self, property_query: PropertyName | Callable[[Property], Any] | None, property_return: PropertyReturn = PropertyReturn.exactly_one) -> Property | list[Property] | None:
         r"""Returns one or more properties matching a property name or predicate.
 
-        :param property_query: the property name (or predicate function) that matches the property (or properties) to get
-        :type property_query: PropertyName, or callable (accepting single Property argument)
+        :param property_query: the property name (or predicate function) that matches the property (or properties) to get, or ``None`` to match every property
+        :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :param property_return: whether to return exactly one property, the first property or all matching properties
         :type property_return: PropertyReturn
         :rtype: Property, or list of Property, or None
@@ -1637,11 +1673,11 @@ class Feature:
         :rtype: FeatureType
         """
 
-    def get_geometries(self, property_query: PropertyName | Callable[[Property], Any] = ..., coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> list[GeometryOnSphere] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]]:
+    def get_geometries(self, property_query: PropertyName | Callable[[Property], Any] | None = ..., coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> list[GeometryOnSphere] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]]:
         """Return a list of the *present day* geometries of this feature.
 
         :param property_query: The optional property name or predicate function used to find the geometry properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default geometry properties then non-default geometry properties are queried instead.
-        :type property_query: PropertyName, or callable (accepting single Property argument)
+        :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :param coverage_return: whether to return geometries only (the default), or coverages (where a coverage is a geometry and associated per-point scalar values)
         :type coverage_return: CoverageReturn
         :returns: the geometries - or coverages (2-tuples of geometry and a ``dict`` mapping :class:`ScalarType` to a ``list`` of scalar values) if *CoverageReturn.geometry_and_scalars* is specified
@@ -1667,11 +1703,11 @@ class Feature:
            When *property_query* not specified and no *default* geometries found then *non-default* geometries are returned.
         """
 
-    def get_geometry(self, property_query: PropertyName | Callable[[Property], Any] = ..., property_return: PropertyReturn = PropertyReturn.exactly_one, coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> GeometryOnSphere | list[GeometryOnSphere] | tuple[GeometryOnSphere, dict[ScalarType, list[float]]] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]] | None:
+    def get_geometry(self, property_query: PropertyName | Callable[[Property], Any] | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one, coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> GeometryOnSphere | list[GeometryOnSphere] | tuple[GeometryOnSphere, dict[ScalarType, list[float]]] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]] | None:
         """Return the *present day* geometry (or geometries) of this feature.
 
         :param property_query: The optional property name or predicate function used to find the geometry property or properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default geometry properties then non-default geometry properties are queried instead.
-        :type property_query: PropertyName, or callable (accepting single Property argument)
+        :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :param property_return: whether to return exactly one geometry, the first geometry or all geometries
         :type property_return: PropertyReturn
         :param coverage_return: whether to return geometry(s) only (the default), or coverage(s) (where a coverage is a geometry and associated per-point scalar values)
@@ -1743,7 +1779,7 @@ class Feature:
 
         This differs from ``feature.get_geometry()`` because the feature could have two geometries, one *default* and one *non-default*, and ``feature.get_geometry(lambda property: True)`` would return ``None`` (because there's not exactly one geometry) whereas ``feature.get_geometry()`` would return the sole *default* geometry.
 
-        .. note:: If *CoverageReturn.geometry_and_scalars* is specified for *coverage_return* then a coverage (or sequence of coverages) is returned - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is returned as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry.
+        .. note:: If *CoverageReturn.geometry_and_scalars* is specified for *coverage_return* then a coverage (or sequence of coverages) is returned - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is returned as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
 
            Get the velocity coverage on the default geometry (returns ``None`` if not exactly one *default* geometry property containing a coverage was found and not exactly one *non-default* geometry property containing a coverage was found):
            ::
@@ -1759,12 +1795,17 @@ class Feature:
 
            **Starting with version 0.43**, if a sole *default* geometry/coverage is not found then a sole *non-default* geometry/coverage is returned instead (or `None` if neither is found). This is more useful when you are expecting a single geometry/coverage but don't know which property name it's under. Previously only the *default* geometry property name was queried.
 
+           A file written before version 1.1 can have a coverage of a polygon with interior rings that has scalar values for the exterior ring only. The geometry of such a coverage is returned as a polygon of the exterior ring alone, so that it still has one scalar value per point (the geometry returned without its scalar values keeps its interior rings).
+
         .. seealso:: :meth:`get_geometries` and :meth:`get_all_geometries`
 
         .. seealso:: :meth:`set_geometry`
 
         .. versionchanged:: 0.43
            When *property_query* not specified and no *default* geometry(s) found then *non-default* geometry(s) are returned.
+
+        .. versionchanged:: 1.1
+           A coverage of a polygon with interior rings has scalar values for the points of its interior rings too. Previously such a coverage, as set by :meth:`set_geometry`, was not found.
         """
 
     def get_geometry_import_time(self, default: float | None = 0.0) -> float | Any:
@@ -2161,11 +2202,11 @@ class Feature:
         .. seealso:: :meth:`set_times`
         """
 
-    def get_topological_geometries(self, property_query: PropertyName | Callable[[Property], Any] = ...) -> list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork]:
+    def get_topological_geometries(self, property_query: PropertyName | Callable[[Property], Any] | None = ...) -> list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork]:
         """Return a list of topological geometries of this feature.
 
         :param property_query: The optional property name or predicate function used to find the topological geometry properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default topological geometry properties then non-default topological geometry properties are queried instead.
-        :type property_query: PropertyName, or callable (accepting single Property argument)
+        :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :rtype: list of GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork
 
         | This is a convenient alternative to :meth:`get_topological_geometry` that returns a ``list`` of matching topological geometries without having to specify ``pygplates.PropertyReturn.all``.
@@ -2190,11 +2231,11 @@ class Feature:
            When *property_query* not specified and no *default* topological geometries found then *non-default* topological geometries are returned.
         """
 
-    def get_topological_geometry(self, property_query: PropertyName | Callable[[Property], Any] = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork] | None:
+    def get_topological_geometry(self, property_query: PropertyName | Callable[[Property], Any] | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork] | None:
         """Return the topological geometry (or geometries) of this feature.
 
         :param property_query: The optional property name or predicate function used to find the topological geometry property or properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default topological geometry properties then non-default topological geometry properties are queried instead.
-        :type property_query: PropertyName, or callable (accepting single Property argument)
+        :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :param property_return: whether to return exactly one topological geometry, the first geometry or all topological geometries
         :type property_return: PropertyReturn
         :rtype: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or list of them, or None
@@ -2312,11 +2353,11 @@ class Feature:
         .. seealso:: :meth:`set_valid_time` and :meth:`is_valid_at_time`
         """
 
-    def get_value(self, property_query: PropertyName | Callable[[Property], Any], time: float | GeoTimeInstant = 0, property_return: PropertyReturn = PropertyReturn.exactly_one) -> PropertyValue | list[PropertyValue] | None:
+    def get_value(self, property_query: PropertyName | Callable[[Property], Any] | None, time: float | GeoTimeInstant = 0, property_return: PropertyReturn = PropertyReturn.exactly_one) -> PropertyValue | list[PropertyValue] | None:
         """Returns one or more values of properties matching a property name or predicate.
 
-        :param property_query: the property name (or predicate function) that matches the property (or properties) to get
-        :type property_query: PropertyName, or callable (accepting single Property argument)
+        :param property_query: the property name (or predicate function) that matches the property (or properties) to get, or ``None`` to match every property
+        :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :param time: the time to extract value (defaults to present day)
         :type time: float or GeoTimeInstant
         :param property_return: whether to return exactly one property, the first property or all matching properties
@@ -2371,14 +2412,14 @@ class Feature:
         .. seealso:: :meth:`get_valid_time` and :meth:`set_valid_time`
         """
 
-    def remove(self, property_query: PropertyName | Property | Callable[[Property], Any] | Sequence[PropertyName | Property | Callable[[Property], Any]]) -> None:
+    def remove(self, property_query: PropertyName | Property | Callable[[Property], Any] | Iterable[PropertyName | Property | Callable[[Property], Any]]) -> None:
         """Removes properties from this feature.
 
         :param property_query: one or more property names, property instances or predicate functions that determine which properties to remove
-        :type property_query: PropertyName, or Property, or callable (accepting single Property argument), or a sequence (eg, list or tuple) of any combination of them
+        :type property_query: PropertyName, or Property, or callable (accepting single Property argument), or an iterable (eg, list, tuple or generator) of any combination of them
         :raises ValueError: if any specified :class:`Property` is not currently a property in this feature
 
-        All feature properties matching any :class:`PropertyName` or predicate callable (if any specified) will be removed. Any specified :class:`PropertyName` or predicate callable that does not match a property in this feature is ignored. However if any specified :class:`Property` is not currently a property in this feature then the ``ValueError`` exception is raised - note that the same :class:`Property` *instance* must have previously been added (in other words the property *values* are not compared - it actually looks for the same property *instance*).
+        All feature properties matching any :class:`PropertyName` or predicate callable (if any specified) will be removed. Any specified :class:`PropertyName` or predicate callable that does not match a property in this feature is ignored. However if any specified :class:`Property` is not currently a property in this feature then the ``ValueError`` exception is raised - note that the same :class:`Property` *instance* must have previously been added (in other words the property *values* are not compared - it actually looks for the same property *instance*). If ``ValueError`` is raised then no properties are removed.
 
         ::
 
@@ -2415,13 +2456,13 @@ class Feature:
         .. seealso:: :meth:`add`
         """
 
-    def set(self, property_name: PropertyName, property_value: PropertyValue | Sequence[PropertyValue], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set(self, property_name: PropertyName, property_value: PropertyValue | Iterable[PropertyValue], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Sets a property (or properties) to this feature.
 
         :param property_name: the name of the property (or properties) to set
         :type property_name: PropertyName
         :param property_value: the value (or values) of the property (or properties) to set
-        :type property_value: PropertyValue, or sequence (eg, list or tuple) of PropertyValue
+        :type property_value: PropertyValue, or iterable of PropertyValue
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property set in the feature, or a ``list`` of properties set if *property_value* is a sequence of property values
@@ -2446,13 +2487,13 @@ class Feature:
         .. seealso:: :meth:`get`
         """
 
-    def set_boolean(self, property_name: PropertyName, boolean: bool | Sequence[bool], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_boolean(self, property_name: PropertyName, boolean: bool | Iterable[bool], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Sets the boolean property value associated with *property_name*.
 
         :param property_name: the property name of the boolean property
         :type property_name: PropertyName
         :param boolean: the boolean or booleans
-        :type boolean: bool, or sequence of bool
+        :type boolean: bool, or iterable of bool
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the boolean, or properties containing the booleans
@@ -2471,11 +2512,11 @@ class Feature:
         .. seealso:: :meth:`get_boolean`
         """
 
-    def set_conjugate_plate_id(self, conjugate_plate_id: int | Sequence[int], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_conjugate_plate_id(self, conjugate_plate_id: int | Iterable[int], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Set the conjugate plate ID (or IDs) of this feature.
 
         :param conjugate_plate_id: the conjugate plate ID or plate IDs
-        :type conjugate_plate_id: int, or sequence of int
+        :type conjugate_plate_id: int, or iterable of int
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the conjugate plate ID, or properties containing the conjugate plate IDs
@@ -2522,13 +2563,13 @@ class Feature:
         .. seealso:: :meth:`get_description`
         """
 
-    def set_double(self, property_name: PropertyName, double: float | Sequence[float], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_double(self, property_name: PropertyName, double: float | Iterable[float], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Sets the floating-point (double) property value associated with *property_name*.
 
         :param property_name: the property name of the float property
         :type property_name: PropertyName
         :param double: the float or floats
-        :type double: float, or sequence of float
+        :type double: float, or iterable of float
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the float, or properties containing the floats
@@ -2572,15 +2613,15 @@ class Feature:
         .. seealso:: :meth:`get_enumeration`
         """
 
-    def set_geometry(self, geometry: GeometryOnSphere | Sequence[GeometryOnSphere], property_name: PropertyName = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property] | tuple[Property, Property] | list[tuple[Property, Property]]:
+    def set_geometry(self, geometry: GeometryOnSphere | Iterable[GeometryOnSphere] | tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]] | Iterable[tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]]], property_name: PropertyName | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property] | tuple[Property, Property] | list[tuple[Property, Property]]:
         """Set the geometry (or geometries) of this feature.
 
         :param geometry: the geometry or geometries (or coverage or coverages - see below) to set - if the geometry(s) is not present-day geometry then this feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before this feature can be reconstructed to an arbitrary reconstruction time
-        :type geometry: GeometryOnSphere, or sequence (eg, list or tuple) of GeometryOnSphere (or a coverage or a sequence of coverages - see below)
+        :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
         :param property_name: the optional property name of the geometry property or properties to set, if not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead
-        :type property_name: PropertyName
+        :type property_name: PropertyName, or None
         :param reverse_reconstruct: the tuple (rotation model, geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *geometry* is reverse reconstructed using those parameters and this feature's existing properties (eg, reconstruction plate id) - this is only required if *geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
-        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int])
+        :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the geometry property or properties set in the feature (or 2-tuple of geometry property and scalars property, or list of those, if a coverage or coverages was specified for *geometry*)
@@ -2650,7 +2691,7 @@ class Feature:
 
         .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
-        .. note:: *geometry* can also be a coverage or sequence of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or a sequence of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry.
+        .. note:: *geometry* can also be a coverage or sequence of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or a sequence of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
 
            Set the velocity coverage on the default geometry:
            ::
@@ -2691,13 +2732,13 @@ class Feature:
         .. seealso:: :meth:`get_geometry_import_time`
         """
 
-    def set_integer(self, property_name: PropertyName, integer: int | Sequence[int], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_integer(self, property_name: PropertyName, integer: int | Iterable[int], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Sets the integer property value associated with *property_name*.
 
         :param property_name: the property name of the integer property
         :type property_name: PropertyName
         :param integer: the integer or integers
-        :type integer: int, or sequence of int
+        :type integer: int, or iterable of int
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the integer, or properties containing the integers
@@ -2738,11 +2779,11 @@ class Feature:
         .. seealso:: :meth:`get_left_plate`
         """
 
-    def set_name(self, name: str | Sequence[str], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_name(self, name: str | Iterable[str], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Set the name (or names) of this feature.
 
         :param name: the name or names
-        :type name: str, or sequence of str
+        :type name: str, or iterable of str
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the name, or properties containing the names
@@ -2785,6 +2826,10 @@ class Feature:
         ::
 
           feature.set_reconstruction_method('HalfStageRotationVersion2')
+
+        .. note:: :meth:`Flowlines<create_flowline>` and :meth:`motion paths<create_motion_path>` are reconstructed
+           the same way whatever their reconstruction method (a flowline like 'HalfStageRotationVersion3', a motion path
+           by its plate IDs).
 
         .. seealso:: :meth:`get_reconstruction_method`
         """
@@ -2855,7 +2900,7 @@ class Feature:
         .. seealso:: :meth:`get_right_plate`
         """
 
-    def set_shapefile_attribute(self, key: str, value: int | float | str, verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property:
+    def set_shapefile_attribute(self, key: str, value: int | float | str, verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> GpmlKeyValueDictionary:
         """Sets the value of a shapefile attribute associated with a key.
 
         :param key: the key of the shapefile attribute
@@ -2864,8 +2909,8 @@ class Feature:
         :type value: int, float or str
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
-        :returns: the property containing all the shapefile attributes
-        :rtype: Property containing a GpmlKeyValueDictionary property value
+        :returns: the property value containing all the shapefile attributes
+        :rtype: GpmlKeyValueDictionary
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>`         does not support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_         property (although all feature :class:`types<FeatureType>` do support it).
         :raises InformationModelError: if a `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_         property name is found in this feature but the property value is not a :class:`GpmlKeyValueDictionary` (this should not normally happen).
 
@@ -2890,15 +2935,15 @@ class Feature:
         .. seealso:: :meth:`get_shapefile_attribute`
         """
 
-    def set_shapefile_attributes(self, attribute_mapping: dict[str, int | float | str] | Sequence[tuple[Any, Any]] | None = None, verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property:
+    def set_shapefile_attributes(self, attribute_mapping: Mapping[str, int | float | str] | Sequence[tuple[str, int | float | str]] | None = None, verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property:
         """Sets the shapefile attributes of this feature.
 
         :param attribute_mapping: optional mapping of keys to values
-        :type attribute_mapping: dict mapping each key (str) to a value (int, float or str),     or a sequence of (key, value) tuples, or None
+        :type attribute_mapping: dict[str, int | float | str], or sequence of tuple[str, int | float | str], or None
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing all the shapefile attributes
-        :rtype: Property containing a GpmlKeyValueDictionary property value
+        :rtype: Property
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>`         does not support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_         property (although all feature :class:`types<FeatureType>` do support it).
         :raises InformationModelError: if a `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_         property name is found in this feature but the property value is not a :class:`GpmlKeyValueDictionary` (this should not normally happen).
 
@@ -2935,13 +2980,13 @@ class Feature:
         .. seealso:: :meth:`get_shapefile_attributes`
         """
 
-    def set_string(self, property_name: PropertyName, string: str | Sequence[str], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_string(self, property_name: PropertyName, string: str | Iterable[str], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Sets the string property value associated with *property_name*.
 
         :param property_name: the property name of the string property
         :type property_name: PropertyName
         :param string: the string or strings
-        :type string: str, or sequence of str
+        :type string: str, or iterable of str
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the string, or properties containing the strings
@@ -2970,13 +3015,13 @@ class Feature:
         :returns: the property containing the list of times
         :rtype: Property
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>`     does not support the `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property.
-        :raises ValueError: if the time values in *times* are not in monotonically increasing order, or there are fewer than two time values.
+        :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), or there are fewer than two time values.
 
         This is a convenience method that wraps :meth:`set` for the common property
         `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ used in flowlines and motion paths.
 
-        The list of times must progressively be from most recent (closest to present day) to least recent (furthest in the geological past)
-        otherwise *ValueError* will be raised.
+        The list of times must progressively be from most recent (closest to present day) to least recent (furthest in the geological past),
+        with no time repeated, otherwise *ValueError* will be raised.
 
         Set the list of times:
         ::
@@ -2986,16 +3031,26 @@ class Feature:
         .. note:: The 'gpml:times' property actually contains a :class:`list<GpmlArray>` of :class:`time periods<GmlTimePeriod>`
            (not time instants). So this method converts the time instants (in *times*) to adjoining time periods when creating the property.
 
+        .. note:: Changing the times of a :meth:`flowline<create_flowline>` doesn't shift it (at any reconstruction time),
+           since it spreads from its :meth:`geometry import time<set_geometry_import_time>`. So if it has times but no geometry
+           import time (it then spreads from its youngest time) this method first sets its geometry import time to its current
+           youngest time. Other ways of changing its times don't (eg, :meth:`set` with ``pygplates.PropertyName.gpml_times``,
+           or modifying the :class:`GpmlArray` it contains), so first :meth:`set the geometry import time<set_geometry_import_time>`
+           of a flowline that has none.
+
         .. seealso:: :meth:`get_times`
+
+        .. versionchanged:: 1.1
+           Sets the geometry import time of a flowline that has none, and raises *ValueError* for a repeated time.
         """
 
-    def set_topological_geometry(self, topological_geometry: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | Sequence[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork], property_name: PropertyName = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
+    def set_topological_geometry(self, topological_geometry: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | Iterable[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork], property_name: PropertyName | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
         """Set the topological geometry (or geometries) of this feature.
 
         :param topological_geometry: the topological geometry or geometries to set
-        :type topological_geometry: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or a sequence (eg, list or tuple) of them
+        :type topological_geometry: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or an iterable (eg, list or tuple) of them
         :param property_name: the optional property name of the topological geometry property or properties to set, if not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead
-        :type property_name: PropertyName
+        :type property_name: PropertyName, or None
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the topological geometry property set in the feature, or a ``list`` of properties set if *topological_geometry* is a sequence
@@ -3054,7 +3109,7 @@ class Feature:
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the fixed plate id property, the moving plate id property and the total reconstruction pole property
-        :rtype: tuple of three Property
+        :rtype: tuple[Property, Property, Property]
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>`         does not support `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_,         `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ and         `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_ properties.
 
         This is a convenience method that wraps :meth:`set` for the common properties
@@ -3154,11 +3209,11 @@ class FeatureCollection:
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, features: str | os.PathLike | Sequence[Feature] | Feature = ...) -> None:
+    def __init__(self, features: str | os.PathLike | FeatureCollection | Sequence[Feature] | Feature | None = ...) -> None:
         """Create a new feature collection instance.
 
         :param features: an optional filename, or sequence of features, or a single feature
-        :type features: str, or os.PathLike, or a sequence (eg, list or tuple) of Feature, or a single Feature
+        :type features: str, or os.PathLike, or FeatureCollection, or a sequence (eg, list or tuple) of Feature, or a single Feature, or None
         :raises OpenFileForReadingError: if file is not readable (if filename specified)
         :raises FileFormatNotSupportedError: if file format (identified by the filename extension) does not support reading (when filename specified)
 
@@ -3197,6 +3252,9 @@ class FeatureCollection:
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+        .. versionchanged:: 1.1
+           Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty feature collection.
         """
 
     def __iter__(self) -> Any: ...
@@ -3205,13 +3263,15 @@ class FeatureCollection:
 
     def __setstate__(self, state: Any) -> None: ...
 
-    def add(self, feature: Feature | Sequence[Feature]) -> None:
+    def add(self, feature: Feature | Iterable[Feature]) -> None:
         """Adds one or more features to this collection.
 
         :param feature: one or more features to add
-        :type feature: Feature or sequence (eg, list or tuple) of Feature
+        :type feature: Feature, or iterable of Feature
 
         A feature collection is an *unordered* collection of features so there is no concept of where a feature is inserted in the sequence of features.
+
+        This does not check for duplicates: a feature added twice is in this collection twice (and is written twice to a file). :meth:`remove` removes every copy.
 
         ::
 
@@ -3264,11 +3324,11 @@ class FeatureCollection:
         """
 
     @staticmethod
-    def read(filename: str | os.PathLike | Sequence[str | os.PathLike]) -> FeatureCollection | list[FeatureCollection]:
+    def read(filename: str | os.PathLike | Iterable[str | os.PathLike]) -> FeatureCollection | list[FeatureCollection]:
         """Reads one or more feature collections (from one or more files).
 
         :param filename: the name of the file (or files) to read
-        :type filename: str, or os.PathLike, or sequence of str/os.PathLike
+        :type filename: str, or os.PathLike, or iterable of str/os.PathLike
         :rtype: FeatureCollection, list of FeatureCollection
         :raises OpenFileForReadingError: if any file is not readable
         :raises FileFormatNotSupportedError: if any file format (identified by a filename extension) does not support reading
@@ -3290,16 +3350,19 @@ class FeatureCollection:
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+        .. versionchanged:: 1.1
+           Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty feature collection.
         """
 
-    def remove(self, feature_query: FeatureType | FeatureId | Feature | Callable[[Feature], Any] | Sequence[FeatureType | FeatureId | Feature | Callable[[Feature], Any]]) -> None:
+    def remove(self, feature_query: FeatureType | FeatureId | Feature | Callable[[Feature], Any] | Iterable[FeatureType | FeatureId | Feature | Callable[[Feature], Any]]) -> None:
         """Removes features from this collection.
 
         :param feature_query: one or more feature types, feature IDs, feature instances or predicate functions that determine which features to remove
-        :type feature_query: FeatureType, or FeatureId, or Feature, or callable (accepting single Feature argument), or a sequence (eg, list or tuple) of any combination of them
+        :type feature_query: FeatureType, or FeatureId, or Feature, or callable (accepting single Feature argument), or an iterable (eg, list, tuple or generator) of any combination of them
         :raises ValueError: if any specified :class:`Feature` is not currently a feature in this collection
 
-        All features matching any :class:`FeatureType`, :class:`FeatureId` or predicate callable (if any specified) will be removed. Any specified :class:`FeatureType`, :class:`FeatureId` or predicate callable that does not match a feature in this collection is ignored. However if any specified :class:`Feature` is not currently a feature in this collection then the ``ValueError`` exception is raised - note that the same :class:`Feature` *instance* must have previously been added (in other words the feature *values* are not compared - it actually looks for the same feature *instance*).
+        All features matching any :class:`FeatureType`, :class:`FeatureId` or predicate callable (if any specified) will be removed. Any specified :class:`FeatureType`, :class:`FeatureId` or predicate callable that does not match a feature in this collection is ignored. However if any specified :class:`Feature` is not currently a feature in this collection then the ``ValueError`` exception is raised - note that the same :class:`Feature` *instance* must have previously been added (in other words the feature *values* are not compared - it actually looks for the same feature *instance*). If ``ValueError`` is raised then no features are removed. A :class:`Feature` added to this collection more than once (see :meth:`add`) has every copy removed.
 
         ::
 
@@ -3340,6 +3403,7 @@ class FeatureCollection:
         :type filename: str, or os.PathLike
         :raises OpenFileForWritingError: if the file is not writable
         :raises FileFormatNotSupportedError: if the file format (identified by the filename extension) does not support writing
+        :raises GPlatesError: if the file format can store none of the features' geometries (for example, a Shapefile or GeoJSON file of only topological features, or of no features)
 
         ::
 
@@ -3347,6 +3411,9 @@ class FeatureCollection:
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+        .. versionchanged:: 1.1
+           Raises :class:`FileFormatNotSupportedError` for a format that is read only (such as ``.vgp``), and :class:`GPlatesError` when there are no geometries to write to a Shapefile, GeoJSON, GeoPackage or OGR GMT file. Both used to write no file and raise nothing.
         """
 
 class FeatureCollectionFileFormatRegistry:
@@ -3452,60 +3519,9 @@ class FeatureType:
 
     All comparison operators (==, !=, <, <=, >, >=) are supported. FeatureType is hashable (can be used as a key in a ``dict``).
 
-    The default feature type for :meth:`Feature()<Feature.__init__>` is ``pygplates.FeatureType.gpml_unclassified_feature`` (which is the same as ``pygplates.FeatureType.create_gpml('UnclassifiedFeature')``).
+    The default feature type for :meth:`Feature()<Feature.__init__>` is :attr:`pygplates.FeatureType.gpml_unclassified_feature` (which is the same as ``pygplates.FeatureType.create_gpml('UnclassifiedFeature')``).
 
-    As a convenience the following common feature types are available as class attributes:
-
-    * `pygplates.FeatureType.gpml_aseismic_ridge <http://www.gplates.org/docs/gpgim/#gpml:AseismicRidge>`_
-    * `pygplates.FeatureType.gpml_basic_rock_unit <http://www.gplates.org/docs/gpgim/#gpml:BasicRockUnit>`_
-    * `pygplates.FeatureType.gpml_basin <http://www.gplates.org/docs/gpgim/#gpml:Basin>`_
-    * `pygplates.FeatureType.gpml_closed_continental_boundary <http://www.gplates.org/docs/gpgim/#gpml:ClosedContinentalBoundary>`_
-    * `pygplates.FeatureType.gpml_closed_plate_boundary <http://www.gplates.org/docs/gpgim/#gpml:ClosedPlateBoundary>`_
-    * `pygplates.FeatureType.gpml_coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_
-    * `pygplates.FeatureType.gpml_continental_crust <http://www.gplates.org/docs/gpgim/#gpml:ContinentalCrust>`_
-    * `pygplates.FeatureType.gpml_continental_fragment <http://www.gplates.org/docs/gpgim/#gpml:ContinentalFragment>`_
-    * `pygplates.FeatureType.gpml_continental_rift <http://www.gplates.org/docs/gpgim/#gpml:ContinentalRift>`_
-    * `pygplates.FeatureType.gpml_craton <http://www.gplates.org/docs/gpgim/#gpml:Craton>`_
-    * `pygplates.FeatureType.gpml_extended_continental_crust <http://www.gplates.org/docs/gpgim/#gpml:ExtendedContinentalCrust>`_
-    * `pygplates.FeatureType.gpml_fault <http://www.gplates.org/docs/gpgim/#gpml:Fault>`_
-    * `pygplates.FeatureType.gpml_flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
-    * `pygplates.FeatureType.gpml_fold_plane <http://www.gplates.org/docs/gpgim/#gpml:FoldPlane>`_
-    * `pygplates.FeatureType.gpml_fracture_zone <http://www.gplates.org/docs/gpgim/#gpml:FractureZone>`_
-    * `pygplates.FeatureType.gpml_fracture_zone_identification <http://www.gplates.org/docs/gpgim/#gpml:FractureZoneIdentification>`_
-    * `pygplates.FeatureType.gpml_geological_lineation <http://www.gplates.org/docs/gpgim/#gpml:GeologicalLineation>`_
-    * `pygplates.FeatureType.gpml_geological_plane <http://www.gplates.org/docs/gpgim/#gpml:GeologicalPlane>`_
-    * `pygplates.FeatureType.gpml_hot_spot <http://www.gplates.org/docs/gpgim/#gpml:HotSpot>`_
-    * `pygplates.FeatureType.gpml_hot_spot_trail <http://www.gplates.org/docs/gpgim/#gpml:HotSpotTrail>`_
-    * `pygplates.FeatureType.gpml_inferred_paleo_boundary <http://www.gplates.org/docs/gpgim/#gpml:InferredPaleoBoundary>`_
-    * `pygplates.FeatureType.gpml_island_arc <http://www.gplates.org/docs/gpgim/#gpml:IslandArc>`_
-    * `pygplates.FeatureType.gpml_isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_
-    * `pygplates.FeatureType.gpml_large_igneous_province <http://www.gplates.org/docs/gpgim/#gpml:LargeIgneousProvince>`_
-    * `pygplates.FeatureType.gpml_magnetic_anomaly_identification <http://www.gplates.org/docs/gpgim/#gpml:MagneticAnomalyIdentification>`_
-    * `pygplates.FeatureType.gpml_magnetic_anomaly_lineation <http://www.gplates.org/docs/gpgim/#gpml:MagneticAnomalyLineation>`_
-    * `pygplates.FeatureType.gpml_magnetic_anomaly_ship_track <http://www.gplates.org/docs/gpgim/#gpml:MagneticAnomalyShipTrack>`_
-    * `pygplates.FeatureType.gpml_mid_ocean_ridge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_
-    * `pygplates.FeatureType.gpml_motion_path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
-    * `pygplates.FeatureType.gpml_oceanic_crust <http://www.gplates.org/docs/gpgim/#gpml:OceanicCrust>`_
-    * `pygplates.FeatureType.gpml_ophiolite <http://www.gplates.org/docs/gpgim/#gpml:Ophiolite>`_
-    * `pygplates.FeatureType.gpml_orogenic_belt <http://www.gplates.org/docs/gpgim/#gpml:OrogenicBelt>`_
-    * `pygplates.FeatureType.gpml_passive_continental_boundary <http://www.gplates.org/docs/gpgim/#gpml:PassiveContinentalBoundary>`_
-    * `pygplates.FeatureType.gpml_pluton <http://www.gplates.org/docs/gpgim/#gpml:Pluton>`_
-    * `pygplates.FeatureType.gpml_pseudo_fault <http://www.gplates.org/docs/gpgim/#gpml:PseudoFault>`_
-    * `pygplates.FeatureType.gpml_seamount <http://www.gplates.org/docs/gpgim/#gpml:Seamount>`_
-    * `pygplates.FeatureType.gpml_slab_edge <http://www.gplates.org/docs/gpgim/#gpml:SlabEdge>`_
-    * `pygplates.FeatureType.gpml_subduction_zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_
-    * `pygplates.FeatureType.gpml_suture <http://www.gplates.org/docs/gpgim/#gpml:Suture>`_
-    * `pygplates.FeatureType.gpml_terrane_boundary <http://www.gplates.org/docs/gpgim/#gpml:TerraneBoundary>`_
-    * `pygplates.FeatureType.gpml_topological_closed_plate_boundary <http://www.gplates.org/docs/gpgim/#gpml:TopologicalClosedPlateBoundary>`_
-    * `pygplates.FeatureType.gpml_topological_network <http://www.gplates.org/docs/gpgim/#gpml:TopologicalNetwork>`_
-    * `pygplates.FeatureType.gpml_topological_slab_boundary <http://www.gplates.org/docs/gpgim/#gpml:TopologicalSlabBoundary>`_
-    * `pygplates.FeatureType.gpml_total_reconstruction_sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
-    * `pygplates.FeatureType.gpml_transform <http://www.gplates.org/docs/gpgim/#gpml:Transform>`_
-    * `pygplates.FeatureType.gpml_transitional_crust <http://www.gplates.org/docs/gpgim/#gpml:TransitionalCrust>`_
-    * `pygplates.FeatureType.gpml_unconformity <http://www.gplates.org/docs/gpgim/#gpml:Unconformity>`_
-    * `pygplates.FeatureType.gpml_unknown_contact <http://www.gplates.org/docs/gpgim/#gpml:UnknownContact>`_
-    * `pygplates.FeatureType.gpml_virtual_geomagnetic_pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
-    * `pygplates.FeatureType.gpml_volcano <http://www.gplates.org/docs/gpgim/#gpml:Volcano>`_
+    Common feature types are available as class attributes, listed under *Attributes* below.
 
     A *FeatureType* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -3551,7 +3567,7 @@ class FeatureType:
 
         The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:Coastline``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
 
-        An over-qualified name string (eg, containing two or more ``:`` characters) will result in ``None`` being returned.
+        An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
 
           feature_type = pygplates.FeatureType.create_from_qualified_string('gpml:Coastline')
@@ -3563,6 +3579,7 @@ class FeatureType:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: FeatureType
 
         ::
@@ -3967,13 +3984,13 @@ class FiniteRotation:
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
     @overload
-    def __init__(self, pole: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], angle_radians: float) -> None:
+    def __init__(self, pole: PointOnSphere | LatLonPoint | Sequence[float], angle_radians: float) -> None:
         """A *FiniteRotation* object can be constructed in more than one way...
 
         Create a finite rotation from an Euler pole and a rotation angle (in *radians*).
 
         :param pole: the Euler pole.
-        :type pole: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param angle_radians: the rotation angle (in *radians*).
         :type angle_radians: float
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
@@ -3993,13 +4010,13 @@ class FiniteRotation:
         """
 
     @overload
-    def __init__(self, from_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], to_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> None:
+    def __init__(self, from_point: PointOnSphere | LatLonPoint | Sequence[float], to_point: PointOnSphere | LatLonPoint | Sequence[float]) -> None:
         """Create a finite rotation that rotates one point to another along the great circle arc connecting them.
 
         :param from_point: the point to rotate *from*
-        :type from_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type from_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param to_point: the point to rotate *to*
-        :type to_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type to_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
 
@@ -4037,7 +4054,7 @@ class FiniteRotation:
     def __str__(self) -> str: ...
 
     @staticmethod
-    def are_equal(finite_rotation1: FiniteRotation, finite_rotation2: FiniteRotation, threshold_degrees: float = ...) -> bool:
+    def are_equal(finite_rotation1: FiniteRotation, finite_rotation2: FiniteRotation, threshold_degrees: float | None = ...) -> bool:
         """Return whether two finite rotations have equal pole latitude, longitude and angle to within a threshold in degrees.
 
         :param finite_rotation1: the first finite rotation
@@ -4045,7 +4062,7 @@ class FiniteRotation:
         :param finite_rotation2: the second finite rotation
         :type finite_rotation2: FiniteRotation
         :param threshold_degrees: optional closeness threshold in degrees
-        :type threshold_degrees: float
+        :type threshold_degrees: float, or None
         :rtype: bool
 
         If *threshold_degrees* is *not* specified then this function is the same as equality comparison (``==``).
@@ -4110,13 +4127,13 @@ class FiniteRotation:
         """
 
     @staticmethod
-    def create_great_circle_point_rotation(from_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], to_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> FiniteRotation:
+    def create_great_circle_point_rotation(from_point: PointOnSphere | LatLonPoint | Sequence[float], to_point: PointOnSphere | LatLonPoint | Sequence[float]) -> FiniteRotation:
         """Create a finite rotation that rotates one point to another along the great circle arc connecting them.
 
         :param from_point: the point to rotate *from*
-        :type from_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type from_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param to_point: the point to rotate *to*
-        :type to_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type to_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: FiniteRotation
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
@@ -4154,17 +4171,17 @@ class FiniteRotation:
         """
 
     @staticmethod
-    def create_segment_rotation(from_segment_start: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], from_segment_end: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], to_segment_start: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], to_segment_end: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> FiniteRotation:
+    def create_segment_rotation(from_segment_start: PointOnSphere | LatLonPoint | Sequence[float], from_segment_end: PointOnSphere | LatLonPoint | Sequence[float], to_segment_start: PointOnSphere | LatLonPoint | Sequence[float], to_segment_end: PointOnSphere | LatLonPoint | Sequence[float]) -> FiniteRotation:
         """Create a finite rotation that rotates the *from* line segment to the *to* line segment.
 
         :param from_segment_start: the start point of the segment to rotate *from*
-        :type from_segment_start: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type from_segment_start: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param from_segment_end: the end point of the segment to rotate *from*
-        :type from_segment_end: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type from_segment_end: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param to_segment_start: the start point of the segment to rotate *to*
-        :type to_segment_start: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type to_segment_start: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param to_segment_end: the end point of the segment to rotate *to*
-        :type to_segment_end: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type to_segment_end: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: FiniteRotation
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
@@ -4187,15 +4204,15 @@ class FiniteRotation:
         """
 
     @staticmethod
-    def create_small_circle_point_rotation(rotation_pole: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], from_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], to_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> FiniteRotation:
+    def create_small_circle_point_rotation(rotation_pole: PointOnSphere | LatLonPoint | Sequence[float], from_point: PointOnSphere | LatLonPoint | Sequence[float], to_point: PointOnSphere | LatLonPoint | Sequence[float]) -> FiniteRotation:
         """Create a finite rotation, using the specified rotation pole, that rotates *from_point* to *to_point*.
 
         :param rotation_pole: the rotation pole to rotate around
-        :type rotation_pole: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param from_point: the point to rotate *from*
-        :type from_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type from_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param to_point: the point to rotate *to*
-        :type to_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type to_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: FiniteRotation
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
@@ -4267,11 +4284,11 @@ class FiniteRotation:
           pole_latitude, pole_longitude, angle_degrees = finite_rotation.get_lat_lon_euler_pole_and_angle_degrees()
         """
 
-    def get_rotation_distance(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> float:
+    def get_rotation_distance(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> float:
         """Return the distance that a point rotates along its small circle rotation arc (in radians).
 
         :param point: the point being rotated (the start point of the rotation arc)
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: float
 
         Returns the distance along the (small circle) rotation arc from the start point *point* to the end point ``finite_rotation * point``. Note that the returned distance is not the angle of rotation - it is the actual distance on the unit radius sphere (hence radians). To convert to distance on the Earth's surface multiply by the Earth radius (see :class:`Earth`).
@@ -4343,10 +4360,11 @@ class FlattenLongitudeOverlaps(int):
     values: ClassVar[dict[int, FlattenLongitudeOverlaps]]
 
 class GPlatesError(Exception):
-    """The base class of all pyGPlates exceptions.
+    """The base class of all pyGPlates exceptions, except :class:`ArgumentError`.
 
       Catch this to handle any error raised by pyGPlates itself. It inherits from Python's ``Exception``,
-      so an ``except Exception`` handler also catches it.
+      so an ``except Exception`` handler also catches it. :class:`ArgumentError` (no form of a function
+      accepts the arguments of a call) inherits from Python's ``TypeError`` instead.
 
       ::
 
@@ -4369,7 +4387,7 @@ class GeoTimeInstant:
 
     So far this is the same as the native ``float`` type which can represent *distant past* as ``float('inf')`` and *distant future* as ``float('-inf')`` (and support all comparisons with +/- infinity). The advantage with :class:`GeoTimeInstant` is comparisons use a numerical tolerance such that they compare equal when close enough to each other, and there are explicit methods to create and test *distant past* and *distant future*. Note that due to the numerical tolerance in comparisons, a GeoTimeInstant is not hashable and hence cannot be used as a key in a ``dict`` - however the ``float`` returned by :meth:`get_value` can be.
 
-    Comparisons can also be made between a GeoTimeInstant and a ``float`` (or ``int``, etc).
+    Comparisons can also be made between a GeoTimeInstant and a ``float`` (or ``int``, etc). As between two ``float`` values, a comparison with ``float('nan')`` is ``False``, except ``!=``, which is ``True``.
     ::
 
       print('Time instant is distant past:', pygplates.GeoTimeInstant(float_time).is_distant_past())
@@ -4393,6 +4411,9 @@ class GeoTimeInstant:
 
     .. versionchanged:: 0.42
        Added pickle support.
+
+    .. versionchanged:: 1.1
+       A comparison with ``float('nan')`` no longer raises an error.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -4412,6 +4433,7 @@ class GeoTimeInstant:
 
         :param time_value: the time position - positive values represent times in the *past*
         :type time_value: float or GeoTimeInstant
+        :raises ValueError: if *time_value* is NaN
 
         Note that if *time_value* is +infinity then :meth:`is_distant_past` will subsequently return true. And if *time_value* is -infinity then :meth:`is_distant_future` will subsequently return true.
         ::
@@ -4520,51 +4542,41 @@ class GeometryOnSphere:
            Geometry is immutable so there's no need to clone (instead you can just share the geometry).
         """
 
-    @staticmethod
-    def distance(geometry1: GeometryOnSphere, geometry2: GeometryOnSphere, distance_threshold_radians: float | None = ..., return_closest_positions: bool = False, return_closest_indices: bool = False, geometry1_is_solid: bool = False, geometry2_is_solid: bool = False) -> float | tuple[float, PointOnSphere, PointOnSphere] | tuple[float, int, int] | tuple[float, PointOnSphere, PointOnSphere, int, int] | None:
-        r"""Returns the (minimum) distance between two geometries (in radians).
+    @overload
+    def distance(self, other_geometry: GeometryOnSphere, distance_threshold_radians: float | None = ..., return_closest_positions: bool = False, return_closest_indices: bool = False, geometry_is_solid: bool = False, other_geometry_is_solid: bool = False) -> float | tuple[float, PointOnSphere, PointOnSphere] | tuple[float, int, int] | tuple[float, PointOnSphere, PointOnSphere, int, int] | None:
+        r"""Returns the (minimum) distance between this geometry and another geometry (in radians).
 
-        :param geometry1: the first geometry
-        :type geometry1: GeometryOnSphere
-        :param geometry2: the second geometry
-        :type geometry2: GeometryOnSphere
+        :param other_geometry: the other geometry
+        :type other_geometry: GeometryOnSphere
         :param distance_threshold_radians: optional distance threshold in radians - threshold is clamped to the range [0, PI] if specified
-        :type distance_threshold_radians: float or None
+        :type distance_threshold_radians: float, or None
         :param return_closest_positions: whether to also return the closest point on each geometry - default is ``False``
         :type return_closest_positions: bool
         :param return_closest_indices: whether to also return the index of the closest :class:`point<PointOnSphere>` (for multi-points) or the index of the closest :class:`segment<GreatCircleArc>` (for polylines and polygons) - default is ``False``
         :type return_closest_indices: bool
-        :param geometry1_is_solid: whether the interior of *geometry1* is solid or not - this parameter is ignored if *geometry1* is not a :class:`PolygonOnSphere` - default is ``False``
-        :type geometry1_is_solid: bool
-        :param geometry2_is_solid: whether the interior of *geometry2* is solid or not - this parameter is ignored if *geometry2* is not a :class:`PolygonOnSphere` - default is ``False``
-        :type geometry2_is_solid: bool
-        :returns: distance (in radians), or a tuple containing distance and the closest point on each geometry if *return_closest_positions* is ``True``, or a tuple containing distance and the indices of the closest :class:`point<PointOnSphere>` (for multi-points) or :class:`segment<GreatCircleArc>` (for polylines and polygons) on each geometry if *return_closest_indices* is ``True``, or a tuple containing distance and the closest point on each geometry and the indices of the closest :class:`point<PointOnSphere>` (for multi-points) or :class:`segment<GreatCircleArc>` (for polylines and polygons) on each geometry if both *return_closest_positions* and *return_closest_indices* are ``True``, or ``None`` if *distance_threshold_radians* is specified and exceeded
+        :param geometry_is_solid: whether the interior of this geometry is solid or not - this parameter is ignored if this geometry is not a :class:`PolygonOnSphere` - default is ``False``
+        :type geometry_is_solid: bool
+        :param other_geometry_is_solid: whether the interior of *other_geometry* is solid or not - this parameter is ignored if *other_geometry* is not a :class:`PolygonOnSphere` - default is ``False``
+        :type other_geometry_is_solid: bool
+        :returns: distance (in radians), or a tuple containing distance and the closest point on this geometry and on *other_geometry* if *return_closest_positions* is ``True``, or a tuple containing distance and the indices of the closest :class:`point<PointOnSphere>` (for multi-points) or :class:`segment<GreatCircleArc>` (for polylines and polygons) on this geometry and on *other_geometry* if *return_closest_indices* is ``True``, or a tuple containing distance and the closest point on each geometry and the indices of the closest :class:`point<PointOnSphere>` (for multi-points) or :class:`segment<GreatCircleArc>` (for polylines and polygons) on each geometry if both *return_closest_positions* and *return_closest_indices* are ``True``, or ``None`` if *distance_threshold_radians* is specified and exceeded
         :rtype: float, or tuple[float, PointOnSphere, PointOnSphere], or tuple[float, int, int], or tuple[float, PointOnSphere, PointOnSphere, int, int], or None
+        :raises ValueError: if *distance_threshold_radians* is NaN
 
-        The returned distance is the shortest path between *geometry1* and *geometry2* along the surface of the sphere (great circle arc path). To convert the distance from radians (distance on a unit radius sphere) to real distance you will need to multiply it by the Earth's radius (see :class:`Earth`).
+        The returned distance is the shortest path between this geometry and *other_geometry* along the surface of the sphere (great circle arc path). To convert the distance from radians (distance on a unit radius sphere) to real distance you will need to multiply it by the Earth's radius (see :class:`Earth`).
 
-        Each geometry (*geometry1* and *geometry2*) can be any of the four geometry types (:class:`PointOnSphere`, :class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and :class:`PolygonOnSphere`) allowing all combinations of distance calculations:
+        This geometry and *other_geometry* can each be any of the four geometry types (:class:`PointOnSphere`, :class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and :class:`PolygonOnSphere`) allowing all combinations of distance calculations. For example:
         ::
 
-          distance_radians = pygplates.GeometryOnSphere.distance(point1, point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(point1, multi_point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(point1, polyline2)
-          distance_radians = pygplates.GeometryOnSphere.distance(point1, polygon2)
+          distance_radians = point.distance(other_point)
+          distance_radians = point.distance(polygon)
+          distance_radians = multi_point.distance(polyline)
+          distance_radians = polygon.distance(other_polygon)
 
-          distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, multi_point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, polyline2)
-          distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, polygon2)
+        This method can also be called on the :class:`GeometryOnSphere` class, passing this geometry as the first argument. So the following two calls are equivalent:
+        ::
 
-          distance_radians = pygplates.GeometryOnSphere.distance(polyline1, point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(polyline1, multi_point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(polyline1, polyline2)
-          distance_radians = pygplates.GeometryOnSphere.distance(polyline1, polygon2)
-
-          distance_radians = pygplates.GeometryOnSphere.distance(polygon1, point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(polygon1, multi_point2)
-          distance_radians = pygplates.GeometryOnSphere.distance(polygon1, polyline2)
-          distance_radians = pygplates.GeometryOnSphere.distance(polygon1, polygon2)
+          distance_radians = polyline.distance(polygon)
+          distance_radians = pygplates.GeometryOnSphere.distance(polyline, polygon)
 
         If *distance_threshold_radians* is specified and the (minimum) distance between the two geometries exceeds this threshold then ``None`` is returned.
         ::
@@ -4572,8 +4584,8 @@ class GeometryOnSphere:
           # Perform a region-of-interest query between two geometries to see if
           # they are within 1 degree of each other.
           #
-          # Note that we explicitly test against None because a distance of zero is equilavent to False.
-          if pygplates.GeometryOnSphere.distance(geometry1, geometry2, math.radians(1)) is not None:
+          # Note that we explicitly test against None because a distance of zero is equivalent to False.
+          if geometry.distance(other_geometry, math.radians(1)) is not None:
               ...
 
         Note that it is more efficient to specify a distance threshold parameter (as shown in the above example) than it is to explicitly compare the returned distance to a threshold yourself. This is because internally each polyline/polygon geometry has an inbuilt spatial tree that optimises distance queries.
@@ -4581,19 +4593,19 @@ class GeometryOnSphere:
         The minimum distance between two geometries is zero (and hence does not exceed any distance threshold) **if**:
 
         * both geometries are a polyline/polygon and they intersect each other, or
-        * *geometry1_is_solid* is ``True`` and *geometry1* is a :class:`PolygonOnSphere` and *geometry2* overlaps the interior of the polygon (even if it doesn't intersect the polygon boundary) - similarly for *geometry2_is_solid*. However note that *geometry1_is_solid* is ignored if *geometry1* is not a :class:`PolygonOnSphere` - similarly for *geometry2_is_solid*.
+        * *geometry_is_solid* is ``True`` and this geometry is a :class:`PolygonOnSphere` and *other_geometry* overlaps the interior of the polygon (even if it doesn't intersect the polygon boundary) - similarly for *other_geometry_is_solid*. However note that *geometry_is_solid* is ignored if this geometry is not a :class:`PolygonOnSphere` - similarly for *other_geometry_is_solid*.
 
-        If *return_closest_positions* is ``True`` then the closest point on each geometry is returned (unless the distance threshold is exceeded, if specified). Note that for polygons the closest point is always on the polygon boundary regardless of whether the polygon is solid or not (see *geometry1_is_solid* and *geometry2_is_solid*). Also note that the closest position on a polyline/polygon can be anywhere along any of its :class:`segments<GreatCircleArc>`. In other words it's not the nearest vertex of the polyline/polygon - it's the nearest point *on* the polyline/polygon itself. If both geometries are polyline/polygon and they intersect then the intersection point is returned (same point for both geometries). If both geometries are polyline/polygon and they intersect more than once then any intersection point can be returned (but the same point is returned for both geometries). If one geometry is a solid :class:`PolygonOnSphere` and the other geometry is a :class:`MultiPointOnSphere` with more than one of its points inside the interior of the polygon then the closest point in the multi-point could be any of those inside points.
+        If *return_closest_positions* is ``True`` then the closest point on each geometry is returned (unless the distance threshold is exceeded, if specified). Note that for polygons the closest point is always on the polygon boundary regardless of whether the polygon is solid or not (see *geometry_is_solid* and *other_geometry_is_solid*). Also note that the closest position on a polyline/polygon can be anywhere along any of its :class:`segments<GreatCircleArc>`. In other words it's not the nearest vertex of the polyline/polygon - it's the nearest point *on* the polyline/polygon itself. If both geometries are polyline/polygon and they intersect then the intersection point is returned (same point for both geometries). If both geometries are polyline/polygon and they intersect more than once then any intersection point can be returned (but the same point is returned for both geometries). If one geometry is a solid :class:`PolygonOnSphere` and the other geometry is a :class:`MultiPointOnSphere` with more than one of its points inside the interior of the polygon then the closest point in the multi-point could be any of those inside points.
         ::
 
-          distance_radians, closest_point_on_geometry1, closest_point_on_geometry2 = \
-              pygplates.GeometryOnSphere.distance(geometry1, geometry2, return_closest_positions=True)
+          distance_radians, closest_point_on_geometry, closest_point_on_other_geometry = \
+              geometry.distance(other_geometry, return_closest_positions=True)
 
         If *return_closest_indices* is ``True`` then the index of the closest :class:`point<PointOnSphere>` (for multi-points) or the index of the closest :class:`segment<GreatCircleArc>` (for polylines and polygons) is returned (unless the threshold is exceeded, if specified). Note that for :class:`point<PointOnSphere>` geometries the index will always be zero. The point indices can be used to index directly into :class:`MultiPointOnSphere` and the segment indices can be used with :meth:`PolylineOnSphere.get_segments` or :meth:`PolygonOnSphere.get_segments` as shown in the following example:
         ::
 
           distance_radians, closest_point_index_on_multipoint, closest_segment_index_on_polyline = \
-              pygplates.GeometryOnSphere.distance(multipoint, polyline, return_closest_indices=True)
+              multipoint.distance(polyline, return_closest_indices=True)
 
           closest_point_on_multipoint = multipoint[closest_point_index_on_multipoint]
           closest_segment_on_polyline = polyline.get_segments()[closest_segment_index_on_polyline]
@@ -4604,18 +4616,27 @@ class GeometryOnSphere:
 
           # Distance between a polyline and a solid polygon.
           distance_radians, polyline_point, polygon_point, polyline_segment_index, polygon_segment_index = \
-              pygplates.GeometryOnSphere.distance(
-                  polyline,
+              polyline.distance(
                   polygon,
                   return_closest_positions=True,
                   return_closest_indices=True,
-                  geometry2_is_solid=True)
+                  other_geometry_is_solid=True)
 
         .. seealso:: :ref:`pygplates_primer_distances` in the *Primer* documentation.
 
         .. versionchanged:: 0.41
          distance threshold is clamped to the range [0, PI] to avoid an exception.
+
+        .. versionchanged:: 1.1
+         ``None`` is returned only if the distance that would be returned is greater than *distance_threshold_radians*, so a distance equal to the threshold is returned (eg, PI for antipodal points with a threshold of PI, or zero for intersecting polylines and polygons with a threshold of zero). A NaN threshold raises ``ValueError`` (it was ignored). The closest positions and indices always belong to the same closest pair.
+
+        .. versionchanged:: 1.1
+         Can be called on a geometry (``geometry.distance(other_geometry)``), as well as on the :class:`GeometryOnSphere` class (it was a static method). Renamed the arguments *geometry2*, *geometry1_is_solid* and *geometry2_is_solid* to *other_geometry*, *geometry_is_solid* and *other_geometry_is_solid* (the old names, including *geometry1*, still work, but cannot be mixed with the new names in the same call).
         """
+
+    @overload
+    @deprecated('Call distance() on a geometry, eg geometry.distance(other_geometry): geometry2, geometry1_is_solid and geometry2_is_solid are renamed other_geometry, geometry_is_solid and other_geometry_is_solid')
+    def distance(geometry1: GeometryOnSphere, geometry2: GeometryOnSphere, distance_threshold_radians: float | None = ..., return_closest_positions: bool = False, return_closest_indices: bool = False, geometry1_is_solid: bool = False, geometry2_is_solid: bool = False) -> float | tuple[float, PointOnSphere, PointOnSphere] | tuple[float, int, int] | tuple[float, PointOnSphere, PointOnSphere, int, int] | None: ...  # pyright: ignore[reportSelfClsParameterName]
 
     def get_points(self) -> Sequence[PointOnSphere]:
         """Returns a *read-only* sequence of :class:`points<PointOnSphere>` in this geometry.
@@ -4809,11 +4830,11 @@ class GmlDataBlock(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, scalar_type_to_values_mapping: dict[ScalarType, Sequence[float]] | Sequence[tuple[ScalarType, Sequence[float]]]) -> None:
+    def __init__(self, scalar_type_to_values_mapping: Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]) -> None:
         """Create a data block containing one or more :class:`scalar types<ScalarType>` and their associated scalar values.
 
         :param scalar_type_to_values_mapping: maps each scalar type to a sequence of scalar values
-        :type scalar_type_to_values_mapping: dict mapping each ScalarType to a sequence of float, or a sequence of (ScalarType, sequence of float) tuples
+        :type scalar_type_to_values_mapping: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples
         :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values.
 
         To create ``gpml:VelocityColat`` and ``gpml:VelocityLon`` scalar values:
@@ -4874,13 +4895,13 @@ class GmlDataBlock(PropertyValue):
         .. note:: If *scalar_type* does not exist in the data block then it is ignored and nothing is done.
         """
 
-    def set(self, scalar_type: ScalarType, scalar_values: Sequence[float]) -> None:
+    def set(self, scalar_type: ScalarType, scalar_values: Iterable[float]) -> None:
         """Sets the scalar values of the data block associated with a scalar type.
 
         :param scalar_type: the type of the scalars
         :type scalar_type: ScalarType
         :param scalar_values: the scalar values associated with *scalar_type*
-        :type scalar_values: sequence (eg, list or tuple) of float
+        :type scalar_values: iterable of float
         :raises ValueError: if the length of *scalar_values* does not match the length of existing scalar values for other :class:`scalar types<ScalarType>`.
 
         To set (or replace) the scalar values associated with ``gpml:VelocityColat``:
@@ -4890,7 +4911,7 @@ class GmlDataBlock(PropertyValue):
               pygplates.ScalarType.create_gpml('VelocityColat'),
               [-1.5, -1.6, -1.55])
 
-        .. note:: If there is no list of scalar values associated with *scalar_type* then a new list is added, otherwise the existing list is replaced.
+        .. note:: If there is no list of scalar values associated with *scalar_type* then a new list is added, otherwise the existing list is replaced (keeping its place in the order of scalar types).
         """
 
 class GmlLineString(PropertyValue):
@@ -5025,11 +5046,11 @@ class GmlPoint(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> None:
+    def __init__(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> None:
         """Create a property value representing a point geometry.
 
         :param point: the point geometry
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
 
         ::
 
@@ -5044,11 +5065,11 @@ class GmlPoint(PropertyValue):
         :rtype: PointOnSphere
         """
 
-    def set_point(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> None:
+    def set_point(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> None:
         """Sets the point geometry of this property value.
 
         :param point: the point geometry
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         """
 
 class GmlPolygon(PropertyValue):
@@ -5127,14 +5148,14 @@ class GmlTimeInstant(PropertyValue):
         ::
 
           float_time = time_instant.get_time()
-          print 'Time instant is distant past: %s' % pygplates.GeoTimeInstant(float_time).is_distant_past()
+          print('Time instant is distant past:', pygplates.GeoTimeInstant(float_time).is_distant_past())
 
         ...or just test directly using ``float`` comparisons...
 
         ::
 
           float_time = time_instant.get_time()
-          print 'Time instant is distant past: %s' % (float_time == float('inf'))
+          print('Time instant is distant past:', float_time == float('inf'))
         """
 
     def set_time(self, time_position: float | GeoTimeInstant) -> None:
@@ -5278,11 +5299,11 @@ class GpmlArray(PropertyValue):
 
     def __iadd__(self, other: Any) -> Any: ...
 
-    def __init__(self, elements: Sequence[Any]) -> None:
+    def __init__(self, elements: Iterable[PropertyValue]) -> None:
         """Create an array from a sequence of property value elements.
 
         :param elements: A sequence of :class:`PropertyValue` elements.
-        :type elements: Any sequence such as a list or a tuple
+        :type elements: iterable of PropertyValue
         :raises RuntimeError: if sequence is empty
 
         Note that all elements should have the same type (such as :class:`GmlTimePeriod`).
@@ -5319,11 +5340,11 @@ class GpmlArray(PropertyValue):
         :rtype: int
         """
 
-    def extend(self, t: Sequence[PropertyValue]) -> None:
+    def extend(self, t: Iterable[PropertyValue]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`PropertyValue`
+        :type t: iterable of :class:`PropertyValue`
         """
 
     def index(self, x: PropertyValue, i: int = ..., j: int = ...) -> int:
@@ -5340,6 +5361,8 @@ class GpmlArray(PropertyValue):
 
     def insert(self, i: int, x: PropertyValue) -> None:
         """Insert element *x* at index *i*.
+
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
 
         :param i: the index to insert at
         :type i: int
@@ -5445,8 +5468,9 @@ class GpmlConstantValue(PropertyValue):
     def set_value(self, property_value: PropertyValue) -> None:
         """Sets the property value of this constant value wrapper.
 
-        :param property_value: arbitrary property value
+        :param property_value: property value of the same type as the current value (see :meth:`get_value`)
         :type property_value: PropertyValue
+        :raises ValueError: if *property_value* is not of the same type as the current value
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
         """
@@ -5492,6 +5516,10 @@ class GpmlFiniteRotation(PropertyValue):
 
 class GpmlIrregularSampling(PropertyValue):
     """A time-dependent property consisting of a sequence of time samples irregularly spaced in time.
+
+    The time samples are kept in order of time, from most recent (closest to present day) to least recent (furthest in the geological past). The :meth:`constructor<__init__>` sorts them into that order (keeping time samples with equal times in the order given). Everything that uses the time samples relies on that order (eg, :meth:`get_value` and :class:`RotationModel`).
+
+    **Keep the time samples in that order when changing them directly** (eg, inserting a time sample, or changing a time sample's time with :meth:`GpmlTimeSample.set_time`). Otherwise interpolation finds the wrong time samples, or none. For example, :meth:`sort` them afterwards, or use :meth:`set_value`, which keeps them in order.
 
     GpmlIrregularSampling behaves like a regular python ``list`` (of :class:`GpmlTimeSample` elements) in that the following operations are supported:
 
@@ -5554,11 +5582,11 @@ class GpmlIrregularSampling(PropertyValue):
 
     def __iadd__(self, other: Any) -> Any: ...
 
-    def __init__(self, time_samples: Sequence[Any]) -> None:
+    def __init__(self, time_samples: Iterable[GpmlTimeSample]) -> None:
         """Create an irregularly sampled time-dependent property from a sequence of time samples.
 
-        :param time_samples: A sequence of :class:`GpmlTimeSample` elements.
-        :type time_samples: Any sequence such as a list or a tuple
+        :param time_samples: A sequence of :class:`GpmlTimeSample` elements, in any order (they are sorted by time, from most recent to least recent).
+        :type time_samples: iterable of GpmlTimeSample
         :raises RuntimeError: if time sample sequence is empty
 
         .. note:: The sequence of time samples must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
@@ -5566,6 +5594,9 @@ class GpmlIrregularSampling(PropertyValue):
         ::
 
           irregular_sampling = pygplates.GpmlIrregularSampling(time_samples)
+
+        .. versionchanged:: 1.1
+           Sorts the time samples by time (previously they were kept in the order given).
         """
 
     def __iter__(self) -> Any: ...
@@ -5593,11 +5624,11 @@ class GpmlIrregularSampling(PropertyValue):
         :rtype: int
         """
 
-    def extend(self, t: Sequence[GpmlTimeSample]) -> None:
+    def extend(self, t: Iterable[GpmlTimeSample]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`GpmlTimeSample`
+        :type t: iterable of :class:`GpmlTimeSample`
         """
 
     def get_enabled_time_samples(self) -> list[GpmlTimeSample]:
@@ -5650,7 +5681,8 @@ class GpmlIrregularSampling(PropertyValue):
         :rtype: tuple[GpmlTimeSample, GpmlTimeSample], or None
 
         Returns ``None`` if *time* is outside the range of times (later than the most recent time sample
-        or earlier than the least recent time sample).
+        or earlier than the least recent time sample). If there is only one time sample then *time* must
+        equal its time, and that sample is returned as both samples.
 
         *Note:* The returned time samples are ordered forward in time (the first sample is further in the past than the second sample).
         This is opposite the typical ordering of time samples in a :class:`GpmlIrregularSampling` (which are progressively further
@@ -5663,9 +5695,10 @@ class GpmlIrregularSampling(PropertyValue):
         :param time: the time to extract value (defaults to present day)
         :type time: float or GeoTimeInstant
         :rtype: PropertyValue or None
-        :raises InterpolationError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or     :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is     :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
-        Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`.
+        Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`
+        (including a *time* that is itself distant past or distant future).
 
         Note that the extracted property value is interpolated (at reconstruction *time*) if property
         value can be interpolated (currently only :class:`GpmlFiniteRotation` and :class:`XsDouble`),
@@ -5705,6 +5738,8 @@ class GpmlIrregularSampling(PropertyValue):
     def insert(self, i: int, x: GpmlTimeSample) -> None:
         """Insert element *x* at index *i*.
 
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
+
         :param i: the index to insert at
         :type i: int
         :param x: the element to insert
@@ -5739,7 +5774,7 @@ class GpmlIrregularSampling(PropertyValue):
         :type time: float or GeoTimeInstant
         :param description: description of the time sample
         :type description: str or None
-        :param is_enabled: whether time sample is enabled
+        :param is_enabled: whether time sample is enabled (defaults to ``True``, as does ``None``)
         :type is_enabled: bool or None
         :returns: the time sample that is modified, or inserted into the time sequence
         :rtype: GpmlTimeSample
@@ -5753,6 +5788,13 @@ class GpmlIrregularSampling(PropertyValue):
         ordered by time from most recent to least recent.
 
         Note that *time* can be outside the time range of existing :meth:`time samples<get_time_samples>`.
+
+        .. note:: *is_enabled* set to ``None`` means enabled (the default), not disabled.
+           A disabled time sample is ignored when interpolating (eg, a disabled sample of a total reconstruction pole
+           is ignored when calculating rotations).
+
+        .. versionchanged:: 1.1
+           *is_enabled* set to ``None`` means enabled (previously it disabled the time sample).
         """
 
     def sort(self, key: Callable[[GpmlTimeSample], Any], reverse: bool = ...) -> None:
@@ -5804,11 +5846,11 @@ class GpmlKeyValueDictionary(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, key_value_mapping: dict[str, int | float | str] | Sequence[tuple[Any, Any]] | None = ...) -> None:
+    def __init__(self, key_value_mapping: Mapping[str, int | float | str] | Sequence[tuple[str, int | float | str]] | None = ...) -> None:
         """Create a dictionary containing zero or more key/value pairs.
 
         :param key_value_mapping: optional mapping of keys to values
-        :type key_value_mapping: dict mapping each key (str) to a value (int, float or str), or a sequence of (key, value) tuples, or None
+        :type key_value_mapping: dict[str, int | float | str], or sequence of tuple[str, int | float | str], or None
 
         To create an empty dictionary:
         ::
@@ -5834,13 +5876,13 @@ class GpmlKeyValueDictionary(PropertyValue):
 
     def __setstate__(self, state: Any) -> None: ...
 
-    def get(self, key: str, default_value: int | float | str | None = ...) -> int | float | str | Any | None:
+    def get(self, key: str, default_value: Any = ...) -> int | float | str | Any | None:
         """Returns the value of the dictionary element associated with a key.
 
         :param key: the key of the dictionary element
         :type key: str
         :param default_value: the default value to return if the key does not exist in the dictionary (if not specified then it defaults to None)
-        :type default_value: int or float or str or None
+        :type default_value: any
         :returns: the value associated with *key*, otherwise *default_value* if *key* does not exist
         :rtype: int or float or str or type(default_value) or None
 
@@ -5894,7 +5936,7 @@ class GpmlOldPlatesHeader(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, region_number: int, reference_number: int, string_number: int, geographic_description: str, plate_id_number: float, age_of_appearance: float, age_of_disappearance: int, data_type_code: str, data_type_code_number: int, data_type_code_number_additional: str, conjugate_plate_id_number: int, colour_code: int, number_of_points: int) -> None:
+    def __init__(self, region_number: int, reference_number: int, string_number: int, geographic_description: str, plate_id_number: int, age_of_appearance: float, age_of_disappearance: float, data_type_code: str, data_type_code_number: int, data_type_code_number_additional: str, conjugate_plate_id_number: int, colour_code: int, number_of_points: int) -> None:
         """Create a property value containing PLATES metadata.
 
         :param region_number: region number
@@ -5906,11 +5948,11 @@ class GpmlOldPlatesHeader(PropertyValue):
         :param geographic_description: geographic description
         :type geographic_description: str
         :param plate_id_number: plate id number
-        :type plate_id_number: float
+        :type plate_id_number: int
         :param age_of_appearance: age of appearance
         :type age_of_appearance: float
         :param age_of_disappearance: age of disappearance
-        :type age_of_disappearance: int
+        :type age_of_disappearance: float
         :param data_type_code: data type code
         :type data_type_code: str
         :param data_type_code_number: data type code number
@@ -6164,11 +6206,11 @@ class GpmlPiecewiseAggregation(PropertyValue):
 
     def __iadd__(self, other: Any) -> Any: ...
 
-    def __init__(self, time_windows: Sequence[Any]) -> None:
+    def __init__(self, time_windows: Iterable[GpmlTimeWindow]) -> None:
         """Create a piecewise-constant time-dependent property from a sequence of time windows.
 
         :param time_windows: A sequence of :class:`GpmlTimeWindow` elements.
-        :type time_windows: Any sequence such as a list or a tuple
+        :type time_windows: iterable of GpmlTimeWindow
         :raises RuntimeError: if time window sequence is empty
 
         .. note:: The sequence of time windows must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
@@ -6203,11 +6245,11 @@ class GpmlPiecewiseAggregation(PropertyValue):
         :rtype: int
         """
 
-    def extend(self, t: Sequence[GpmlTimeWindow]) -> None:
+    def extend(self, t: Iterable[GpmlTimeWindow]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`GpmlTimeWindow`
+        :type t: iterable of :class:`GpmlTimeWindow`
         """
 
     def get_time_window_containing_time(self, time: float | GeoTimeInstant) -> GpmlTimeWindow | None:
@@ -6276,6 +6318,8 @@ class GpmlPiecewiseAggregation(PropertyValue):
 
     def insert(self, i: int, x: GpmlTimeWindow) -> None:
         """Insert element *x* at index *i*.
+
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
 
         :param i: the index to insert at
         :type i: int
@@ -6401,15 +6445,15 @@ class GpmlPolarityChronId(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, era: str = ..., major_region: int = ..., minor_region: str = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> None:
+    def __init__(self, era: str | None = ..., major_region: int | None = ..., minor_region: str | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> None:
         """Create a polarity chron id property value.
 
         :param era: the era of the chron ('Cenozoic' or 'Mesozoic')
-        :type era: str
+        :type era: str, or None
         :param major_region: the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29
-        :type major_region: int
+        :type major_region: int, or None
         :param minor_region: the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended, and so on
-        :type minor_region: str
+        :type minor_region: str, or None
         :param verify_information_model: whether to check the information model for valid *era*
         :type verify_information_model: VerifyInformationModel
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *era* is not a recognised era value
@@ -6619,11 +6663,11 @@ class GpmlPropertyDelegateList:
         :rtype: int
         """
 
-    def extend(self, t: Sequence[GpmlPropertyDelegate]) -> None:
+    def extend(self, t: Iterable[GpmlPropertyDelegate]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`GpmlPropertyDelegate`
+        :type t: iterable of :class:`GpmlPropertyDelegate`
         """
 
     def index(self, x: GpmlPropertyDelegate, i: int = ..., j: int = ...) -> int:
@@ -6640,6 +6684,8 @@ class GpmlPropertyDelegateList:
 
     def insert(self, i: int, x: GpmlPropertyDelegate) -> None:
         """Insert element *x* at index *i*.
+
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
 
         :param i: the index to insert at
         :type i: int
@@ -6800,8 +6846,9 @@ class GpmlTimeSample:
     def set_value(self, property_value: PropertyValue) -> None:
         """Sets the property value associated with this time sample.
 
-        :param property_value: arbitrary property value
+        :param property_value: property value of the same type as :meth:`get_value_type`
         :type property_value: PropertyValue
+        :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
         """
@@ -6903,11 +6950,11 @@ class GpmlTimeSampleList:
         :rtype: int
         """
 
-    def extend(self, t: Sequence[GpmlTimeSample]) -> None:
+    def extend(self, t: Iterable[GpmlTimeSample]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`GpmlTimeSample`
+        :type t: iterable of :class:`GpmlTimeSample`
         """
 
     def index(self, x: GpmlTimeSample, i: int = ..., j: int = ...) -> int:
@@ -6924,6 +6971,8 @@ class GpmlTimeSampleList:
 
     def insert(self, i: int, x: GpmlTimeSample) -> None:
         """Insert element *x* at index *i*.
+
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
 
         :param i: the index to insert at
         :type i: int
@@ -7059,8 +7108,9 @@ class GpmlTimeWindow:
     def set_value(self, property_value: PropertyValue) -> None:
         """Sets the property value associated with this time window.
 
-        :param property_value: arbitrary property value
+        :param property_value: property value of the same type as :meth:`get_value_type`
         :type property_value: PropertyValue
+        :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
         """
@@ -7162,11 +7212,11 @@ class GpmlTimeWindowList:
         :rtype: int
         """
 
-    def extend(self, t: Sequence[GpmlTimeWindow]) -> None:
+    def extend(self, t: Iterable[GpmlTimeWindow]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`GpmlTimeWindow`
+        :type t: iterable of :class:`GpmlTimeWindow`
         """
 
     def index(self, x: GpmlTimeWindow, i: int = ..., j: int = ...) -> int:
@@ -7183,6 +7233,8 @@ class GpmlTimeWindowList:
 
     def insert(self, i: int, x: GpmlTimeWindow) -> None:
         """Insert element *x* at index *i*.
+
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
 
         :param i: the index to insert at
         :type i: int
@@ -7233,11 +7285,11 @@ class GpmlTopologicalLine(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, sections: Sequence[Any]) -> None:
+    def __init__(self, sections: Iterable[GpmlTopologicalSection]) -> None:
         """Create a topological line made from topological sections.
 
         :param sections: A sequence of :class:`GpmlTopologicalSection` elements
-        :type sections: Any sequence such as a list or a tuple
+        :type sections: iterable of GpmlTopologicalSection
 
         ::
 
@@ -7333,13 +7385,13 @@ class GpmlTopologicalNetwork(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, boundary_sections: Sequence[Any], interiors: Sequence[Any] | None = None) -> None:
+    def __init__(self, boundary_sections: Iterable[GpmlTopologicalSection], interiors: Iterable[GpmlPropertyDelegate] | None = None) -> None:
         """Create a topological network made from boundary topological sections and interior geometries.
 
         :param boundary_sections: A sequence of :class:`GpmlTopologicalSection` elements
-        :type boundary_sections: Any sequence such as a list or a tuple
+        :type boundary_sections: iterable of GpmlTopologicalSection
         :param interiors: A sequence of :class:`GpmlPropertyDelegate` elements
-        :type interiors: Any sequence such as a list or a tuple
+        :type interiors: iterable of GpmlPropertyDelegate
 
         ::
 
@@ -7432,11 +7484,11 @@ class GpmlTopologicalPolygon(PropertyValue):
 
     __getstate_manages_dict__: ClassVar[bool]
 
-    def __init__(self, exterior_sections: Sequence[Any]) -> None:
+    def __init__(self, exterior_sections: Iterable[GpmlTopologicalSection]) -> None:
         """Create a topological polygon made from topological sections.
 
         :param exterior_sections: A sequence of :class:`GpmlTopologicalSection` elements
-        :type exterior_sections: Any sequence such as a list or a tuple
+        :type exterior_sections: iterable of GpmlTopologicalSection
 
         ::
 
@@ -7482,7 +7534,7 @@ class GpmlTopologicalSection(PropertyValue):
         """
 
     @staticmethod
-    def create(feature: Feature, geometry_property_name: PropertyName | None = ..., reverse_order: bool = ..., topological_geometry_type: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | None = ...) -> GpmlTopologicalSection | None:
+    def create(feature: Feature, geometry_property_name: PropertyName | None = ..., reverse_order: bool = ..., topological_geometry_type: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlTopologicalSection | None:
         """Create a topological section referencing a feature geometry.
 
         :param feature: the feature referenced by the returned topological section
@@ -7493,20 +7545,25 @@ class GpmlTopologicalSection(PropertyValue):
         :type reverse_order: bool
         :param topological_geometry_type: optional type of topological geometry that the returned section will be used for (if specified, then used to determine what type of feature geometry can be used as a section)
         :type topological_geometry_type: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or None
+        :param property_return: whether *feature* must have exactly one geometry property named *geometry_property_name* (or default), or whether the first one found is used - ``PropertyReturn.all`` is not supported (see note below)
+        :type property_return: PropertyReturn
         :rtype: GpmlTopologicalSection (GpmlTopologicalLineSection or GpmlTopologicalPoint), or None
-        :raises ValueError: if *topological_geometry_type* is specified but is not one of the accepted types (:class:`GpmlTopologicalLine` or :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`)
+        :raises ValueError: if *topological_geometry_type* is specified but is not one of the accepted types (:class:`GpmlTopologicalLine` or :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`), or if *property_return* is ``PropertyReturn.all``
 
         If *geometry_property_name* is not specified then the default geometry property name is determined from the feature's :class:`type<FeatureType>` - see :meth:`Feature.get_geometry` for more details.
 
-        A regular polyline or point can be referenced by any topological geometry (topological line, polygon or network). However a topological *line* can only be referenced by a topological polygon or network.
+        A regular point, polyline or polygon can be referenced by any topological geometry (topological line, polygon or network). However a topological *line* can only be referenced by a topological polygon or network. A regular polygon is referenced as a *line* section (a :class:`GpmlTopologicalLineSection`), as it is by the topology building tools in GPlates.
+
+        .. note:: A topological section refers to its geometry only by the feature ID and *geometry_property_name*, so if *feature* has more than one geometry property with that name then the section cannot say which one it means, and resolving the topology uses the first one found. For this reason *property_return* defaults to ``PropertyReturn.exactly_one``, and ``PropertyReturn.first`` has to be asked for. ``PropertyReturn.first`` also uses the first geometry found to decide the type of section returned (line or point), and so it may not match the geometry used when resolving if the geometries differ in type. It looks at regular geometries before topological ones (a topological line is used only if no regular geometry has the name), so for a feature with both under that name this is not necessarily the first in the feature. ``PropertyReturn.all`` is not supported since each section returned would be the same reference.
 
         .. note:: It's fine to ignore *reverse_order* (leave it as the default) since it is not used when resolving the topological geometry provided it intersects both its neighbouring topological sections (in the topological geometry) - which applies only to line sections (not points). When a line section does not intersect both neighbouring sections then its reverse flag determines its orientation when rubber-banding the topology geometry.
 
         Returns ``None`` if:
 
-        * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature*, or
-        * it's a regular geometry but it's not a point or polyline, or
-        * it's a regular point/polyline and *topological_geometry_type* is a topological network but *feature* is not reconstructable by plate ID or half-stage rotation (the only supported reconstructable types inside the deforming network Delaunay triangulation), or
+        * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` has no default geometry property name, or
+        * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature* (or, if *property_return* is ``PropertyReturn.first``, there is none), or
+        * it's a regular geometry but it's not a point, polyline or polygon, or
+        * it's a regular point, polyline or polygon and *topological_geometry_type* is a topological network but *feature* is not reconstructable by plate ID or half-stage rotation (the only supported reconstructable types inside the deforming network Delaunay triangulation), or
         * it's a topological polygon or network, or
         * it's a topological line but *topological_geometry_type* is also a topological line (or not specified)
 
@@ -7529,17 +7586,23 @@ class GpmlTopologicalSection(PropertyValue):
         .. seealso:: :meth:`GpmlTopologicalLine.get_sections`, :meth:`GpmlTopologicalPolygon.get_boundary_sections` and :meth:`GpmlTopologicalNetwork.get_boundary_sections`
 
         .. versionadded:: 0.24
+
+        .. versionchanged:: 1.1
+           A regular polygon can be referenced (as a line section), and added the *property_return* argument.
         """
 
     @staticmethod
-    def create_network_interior(feature: Feature, geometry_property_name: PropertyName | None = ...) -> GpmlPropertyDelegate | None:
+    def create_network_interior(feature: Feature, geometry_property_name: PropertyName | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlPropertyDelegate | None:
         """Create a topological network interior referencing a feature geometry.
 
         :param feature: the feature referenced by the returned network interior
         :type feature: Feature
         :param geometry_property_name: the optional geometry property name used to find the geometry (topological or non-topological), if not specified then the default geometry property name associated with the feature's :class:`type<FeatureType>` is used instead
         :type geometry_property_name: PropertyName, or None
+        :param property_return: whether *feature* must have exactly one geometry property named *geometry_property_name* (or default), or whether the first one found is used - ``PropertyReturn.all`` is not supported (see the note in :meth:`create`)
+        :type property_return: PropertyReturn
         :rtype: GpmlPropertyDelegate, or None
+        :raises ValueError: if *property_return* is ``PropertyReturn.all``
 
         If *geometry_property_name* is not specified then the default geometry property name is determined from the feature's :class:`type<FeatureType>` - see :meth:`Feature.get_geometry` for more details.
 
@@ -7549,7 +7612,8 @@ class GpmlTopologicalSection(PropertyValue):
 
         Returns ``None`` if:
 
-        * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature*, or
+        * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` has no default geometry property name, or
+        * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature* (or, if *property_return* is ``PropertyReturn.first``, there is none), or
         * it's a regular geometry but *feature* is not reconstructable by plate ID or half-stage rotation (the only supported reconstructable types inside the deforming network Delaunay triangulation), or
         * it's a topological polygon or network
 
@@ -7579,6 +7643,9 @@ class GpmlTopologicalSection(PropertyValue):
         .. seealso:: :meth:`GpmlTopologicalNetwork.get_interiors`
 
         .. versionadded:: 0.24
+
+        .. versionchanged:: 1.1
+           Added the *property_return* argument.
         """
 
     def get_property_delegate(self) -> GpmlPropertyDelegate:
@@ -7692,11 +7759,11 @@ class GpmlTopologicalSectionList:
         :rtype: int
         """
 
-    def extend(self, t: Sequence[GpmlTopologicalSection]) -> None:
+    def extend(self, t: Iterable[GpmlTopologicalSection]) -> None:
         """Add the elements in sequence *t* to the end.
 
         :param t: the elements to add
-        :type t: sequence of :class:`GpmlTopologicalSection`
+        :type t: iterable of :class:`GpmlTopologicalSection`
         """
 
     def index(self, x: GpmlTopologicalSection, i: int = ..., j: int = ...) -> int:
@@ -7713,6 +7780,8 @@ class GpmlTopologicalSectionList:
 
     def insert(self, i: int, x: GpmlTopologicalSection) -> None:
         """Insert element *x* at index *i*.
+
+        Like ``list.insert()``, an index *i* past either end of the sequence inserts at that end (rather than raising ``IndexError``).
 
         :param i: the index to insert at
         :type i: int
@@ -7771,13 +7840,13 @@ class GreatCircleArc:
 
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
-    def __init__(self, start_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], end_point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> None:
+    def __init__(self, start_point: PointOnSphere | LatLonPoint | Sequence[float], end_point: PointOnSphere | LatLonPoint | Sequence[float]) -> None:
         """Create a great circle arc from two points.
 
         :param start_point: the start point of the arc.
-        :type start_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type start_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param end_point: the end point of the arc.
-        :type end_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type end_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises IndeterminateResultError: if points are antipodal (opposite each other)
 
         | An arc is specified by a start-point and an end-point:
@@ -7863,7 +7932,7 @@ class GreatCircleArc:
 
         .. note:: The normal to the great circle can be considered to be the tangential direction (to the Earth's surface) at any point along the great circle arc that is most pointing away from (perpendicular to) the direction of the arc (from start point to end point - see :meth:`get_arc_direction`).
 
-        The normal vector is the same direction as the :meth:`cross product<Vector3D.cross>` of the start point and the end point. In fact it is equivalent to ``pygplates.Vector3D.cross(arc.start_point().to_xyz(), arc.end_point().to_xyz()).to_normalised()``.
+        The normal vector is the same direction as the :meth:`cross product<Vector3D.cross>` of the start point and the end point. In fact it is equivalent to ``pygplates.Vector3D(arc.get_start_point().to_xyz()).cross(arc.get_end_point().to_xyz()).to_normalised()``.
 
         If the arc start and end points are the same (if :meth:`is_zero_length` is ``True``) then *IndeterminateGreatCircleArcNormalError* is raised.
 
@@ -7932,7 +8001,7 @@ class GreatCircleArc:
         :param tessellate_radians: maximum tessellation angle (in radians)
         :type tessellate_radians: float
         :rtype: list of PointOnSphere
-        :raises ValueError: if *tessellate_radians* is negative or zero
+        :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)
 
         .. note:: If this great circle arc subtends an angle less than *tessellate_radians* then only its :meth:`start point <get_start_point>` and :meth:`end point <get_end_point>` are returned. For example, this applies to a :meth:`zero length <is_zero_length>` arc. Otherwise tessellated points *within* this arc are *also* returned.
 
@@ -7957,7 +8026,7 @@ class GreatCircleArc:
         :type return_segment_interpolations: bool
         :returns: list of points, or (if *return_segment_interpolations* is ``True``) a 2-tuple containing a list of points and a list of segment interpolations (where each uniform point is located, *on* this great circle arc, in the range [0,1])
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[float]]
-        :raises ValueError: if *point_spacing_radians* is negative or zero
+        :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
         .. note:: The distance (along the arc) between the last uniform point and the arc's end point can be less than *point_spacing_radians* (since the length of the arc minus *first_point_spacing_radians* might not be an integer multiple of *point_spacing_radians*).
 
@@ -8053,10 +8122,7 @@ class LatLonPoint:
 
     LatLonPoints are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` when compared) and are not hashable (cannot be used as a key in a ``dict``).
 
-    As a convenience the North and South poles are available as class attributes:
-
-    * ``pygplates.LatLonPoint.north_pole``
-    * ``pygplates.LatLonPoint.south_pole``
+    The North and South poles are available as class attributes, :attr:`north_pole` and :attr:`south_pole`.
 
     A *LatLonPoint* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -8187,6 +8253,19 @@ class LocalCartesian:
     * *azimuth* is the angle (in radians) clockwise (East-wise) from North (in the range :math:`[0, 2\pi]`),
     * *inclination* is the angle (in radians) in the downward direction (eg, :math:`\frac{\pi}{2}` if vector aligned with Down axis, :math:`-\frac{\pi}{2}` if aligned with up direction and :math:`0` if vector in tangent plane).
 
+    There are two ways to convert:
+
+    * To convert at one location, create a *LocalCartesian* there and use its ``from_...`` methods (such as :meth:`from_geocentric_to_north_east_down`), for as many vectors as needed.
+    * To convert vectors that are each at a different location, use the ``convert_...`` functions (such as :meth:`convert_from_geocentric_to_north_east_down`) with a sequence of locations and a sequence of vectors. This is faster than creating a *LocalCartesian* at each location.
+
+    ::
+
+      local_cartesian = pygplates.LocalCartesian(local_origin)
+      local_vector = local_cartesian.from_geocentric_to_north_east_down(geocentric_vector)
+
+      local_vectors = pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down(
+          local_origins, geocentric_vectors)
+
     Local cartesians are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
     .. seealso:: :ref:`pygplates_primer_local_cartesian` in the *Primer* documentation.
@@ -8200,11 +8279,11 @@ class LocalCartesian:
 
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
-    def __init__(self, local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> None:
+    def __init__(self, local_origin: PointOnSphere | LatLonPoint | Sequence[float]) -> None:
         """Create a local cartesian coordinate system at a point on the sphere.
 
         :param local_origin: the origin of the local coordinate system
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type local_origin: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
 
         ::
 
@@ -8219,278 +8298,174 @@ class LocalCartesian:
 
     @overload
     @staticmethod
-    def convert_from_geocentric_to_magnitude_azimuth_inclination(local_origins: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], vectors: Sequence[Vector3D | tuple[float, float, float]]) -> list[tuple[float, float, float]]:
-        """Converts a geocentric vector (or vectors) to spherical coordinates in a local North/East/Down coordinate system (or systems).
+    def convert_from_geocentric_to_magnitude_azimuth_inclination(local_origins: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, vectors: Iterable[Vector3D | Sequence[float]]) -> list[tuple[float, float, float]]:
+        """Converts geocentric vectors to spherical coordinates in local North/East/Down coordinate systems, each at its own origin.
 
-        This function can be called in more than one way...
-
-        Converts geocentric *vectors* to spherical coordinates in local North/East/Down coordinate systems located at *local_origins*.
-
-        :param local_origins: sequence of origins (points) of local cartesian systems.
-        :type local_origins: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :param local_origins: the origins (points) of the local cartesian systems, one for each vector
+        :type local_origins: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param vectors: the geocentric vectors
-        :type vectors: Any sequence of Vector3D or tuple (x,y,z)
+        :type vectors: iterable of Vector3D or sequence (x,y,z)
         :returns: list of (magnitude, azimuth, inclination)
         :rtype: list[tuple[float, float, float]]
         :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths
 
-        Convert geocentric vectors to local spherical coordinates:
+        Each of the *vectors* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
 
-          local_origins = [...]
-          geocentric_vectors = [...]
           local_coords = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
               local_origins, geocentric_vectors)
-        """
 
-    @overload
-    @staticmethod
-    def convert_from_geocentric_to_magnitude_azimuth_inclination(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], vector: Vector3D | Sequence[tuple[float, float, float]]) -> tuple[float, float, float]:
-        """Converts a geocentric *vector* to a tuple of spherical coordinates in the local North/East/Down coordinate system located at *local_origin*.
-
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param vector: the geocentric vector
-        :type vector: Vector3D, or sequence (such as list or tuple) of (float,float,float)
-        :returns: tuple of (magnitude, azimuth, inclination)
-        :rtype: tuple[float, float, float]
-
-        Convert a geocentric vector to the local North/East/Down spherical coordinate system located at latitude/longitude (0, 0) on the globe:
+        This gives the same result as the following, but is faster since it does not create a :class:`LocalCartesian` for each origin:
         ::
 
-          magnitude, azimuth, inclination = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
-              (0, 0), geocentric_vector)
+          local_coords = [
+              pygplates.LocalCartesian(local_origin).from_geocentric_to_magnitude_azimuth_inclination(geocentric_vector)
+              for local_origin, geocentric_vector in zip(local_origins, geocentric_vectors)]
+
+        To convert at a single origin, use :meth:`from_geocentric_to_magnitude_azimuth_inclination` on a :class:`LocalCartesian` created at that origin.
+
+        .. versionchanged:: 1.1
+           Deprecated converting at a single origin with ``convert_from_geocentric_to_magnitude_azimuth_inclination(local_origin, vector)`` and ``convert_from_geocentric_to_magnitude_azimuth_inclination(local_origin, x, y, z)``. They still work, but use ``pygplates.LocalCartesian(local_origin).from_geocentric_to_magnitude_azimuth_inclination(vector)`` instead.
         """
 
     @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_geocentric_to_magnitude_azimuth_inclination(vector)')
     @staticmethod
-    def convert_from_geocentric_to_magnitude_azimuth_inclination(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], x: float, y: float, z: float) -> tuple[float, float, float]:
-        """Converts the geocentric vector (x, y, z) to a tuple of spherical coordinates in the local North/East/Down coordinate system located at *local_origin*.
+    def convert_from_geocentric_to_magnitude_azimuth_inclination(local_origin: PointOnSphere | LatLonPoint | Sequence[float], vector: Vector3D | Sequence[float]) -> tuple[float, float, float]: ...
 
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param x: the *x* component of the geocentric vector
-        :type x: float
-        :param y: the *y* component of the geocentric vector
-        :type y: float
-        :param z: the *z* component of the geocentric vector
-        :type z: float
-        :returns: tuple of (magnitude, azimuth, inclination)
-        :rtype: tuple[float, float, float]
-
-        Convert the geocentric vector (2, 1, 0) to the local North/East/Down spherical coordinate system located at latitude/longitude (0, 0) on the globe:
-        ::
-
-          magnitude, azimuth, inclination = pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination(
-              (0,0), 2, 1, 0)
-        """
+    @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_geocentric_to_magnitude_azimuth_inclination(vector)')
+    @staticmethod
+    def convert_from_geocentric_to_magnitude_azimuth_inclination(local_origin: PointOnSphere | LatLonPoint | Sequence[float], x: float, y: float, z: float) -> tuple[float, float, float]: ...
 
     @overload
     @staticmethod
-    def convert_from_geocentric_to_north_east_down(local_origins: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], vectors: Sequence[Vector3D | tuple[float, float, float]]) -> list[Vector3D]:
-        """Converts a geocentric vector (or vectors) to a cartesian vector (or vectors) in a local North/East/Down coordinate system (or systems).
+    def convert_from_geocentric_to_north_east_down(local_origins: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, vectors: Iterable[Vector3D | Sequence[float]]) -> list[Vector3D]:
+        """Converts geocentric vectors to cartesian vectors in local North/East/Down coordinate systems, each at its own origin.
 
-        This function can be called in more than one way...
-
-        Converts a sequence of geocentric *vectors* to a sequence of cartesian vectors in local North/East/Down coordinate systems located at *local_origins*.
-
-        :param local_origins: sequence of origins (points) of local cartesian systems.
-        :type local_origins: Any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :param local_origins: the origins (points) of the local cartesian systems, one for each vector
+        :type local_origins: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param vectors: the geocentric vectors
-        :type vectors: Any sequence of Vector3D or tuple (x,y,z)
+        :type vectors: iterable of Vector3D or sequence (x,y,z)
         :returns: list of local cartesian North/East/Down vectors
         :rtype: list of Vector3D
         :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths
 
-        Convert geocentric vectors to local cartesian vectors:
+        Each of the *vectors* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
 
-          local_origins = [...]
-          geocentric_vectors = [...]
           local_vectors = pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down(
               local_origins, geocentric_vectors)
-        """
 
-    @overload
-    @staticmethod
-    def convert_from_geocentric_to_north_east_down(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], vector: Vector3D | Sequence[tuple[float, float, float]]) -> Vector3D:
-        """Converts a geocentric *vector* to a cartesian vector in the local North/East/Down coordinate system located at *local_origin*.
-
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param vector: the geocentric vector
-        :type vector: Vector3D, or sequence (such as list or tuple) of (float,float,float)
-        :returns: local cartesian North/East/Down vector
-        :rtype: Vector3D
-
-        Convert a geocentric vector to the local North/East/Down coordinate system located at latitude/longitude (0, 0) on the globe:
+        This gives the same result as the following, but is faster since it does not create a :class:`LocalCartesian` for each origin:
         ::
 
-          local_vector = pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down(
-              (0, 0), geocentric_vector)
+          local_vectors = [
+              pygplates.LocalCartesian(local_origin).from_geocentric_to_north_east_down(geocentric_vector)
+              for local_origin, geocentric_vector in zip(local_origins, geocentric_vectors)]
+
+        To convert at a single origin, use :meth:`from_geocentric_to_north_east_down` on a :class:`LocalCartesian` created at that origin.
+
+        .. versionchanged:: 1.1
+           Deprecated converting at a single origin with ``convert_from_geocentric_to_north_east_down(local_origin, vector)`` and ``convert_from_geocentric_to_north_east_down(local_origin, x, y, z)``. They still work, but use ``pygplates.LocalCartesian(local_origin).from_geocentric_to_north_east_down(vector)`` instead.
         """
 
     @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_geocentric_to_north_east_down(vector)')
     @staticmethod
-    def convert_from_geocentric_to_north_east_down(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], x: float, y: float, z: float) -> Vector3D:
-        """Converts the geocentric vector (x, y, z) to a cartesian vector in the local North/East/Down coordinate system located at *local_origin*.
+    def convert_from_geocentric_to_north_east_down(local_origin: PointOnSphere | LatLonPoint | Sequence[float], vector: Vector3D | Sequence[float]) -> Vector3D: ...
 
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param x: the *x* component of the geocentric vector
-        :type x: float
-        :param y: the *y* component of the geocentric vector
-        :type y: float
-        :param z: the *z* component of the geocentric vector
-        :type z: float
-        :returns: local cartesian North/East/Down vector
-        :rtype: Vector3D
-
-        Convert the geocentric vector (2, 1, 0) to the local North/East/Down coordinate system located at latitude/longitude (0, 0) on the globe:
-        ::
-
-          local_vector = pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down(
-              (0,0), 2, 1, 0)
-        """
+    @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_geocentric_to_north_east_down(vector)')
+    @staticmethod
+    def convert_from_geocentric_to_north_east_down(local_origin: PointOnSphere | LatLonPoint | Sequence[float], x: float, y: float, z: float) -> Vector3D: ...
 
     @overload
     @staticmethod
-    def convert_from_magnitude_azimuth_inclination_to_geocentric(local_origins: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], local_coordinates: Sequence[tuple[float, float, float]]) -> list[Vector3D]:
-        """Converts a local North/East/Down tuple (or tuples) of spherical coordinates to a cartesian geocentric vector (or vectors).
+    def convert_from_magnitude_azimuth_inclination_to_geocentric(local_origins: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | MultiPointOnSphere | PolylineOnSphere | PolygonOnSphere, local_coordinates: Iterable[Sequence[float]]) -> list[Vector3D]:
+        """Converts spherical coordinates in local North/East/Down coordinate systems, each at its own origin, to geocentric vectors.
 
-        This function can be called in more than one way...
-
-        Converts a sequence of local North/East/Down tuples of spherical coordinates located at *local_origins* to a sequence of geocentric vectors.
-
-        :param local_origins: sequence of origins (points) of local cartesian systems.
-        :type local_origins: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param local_coordinates: sequence of local spherical coordinates (magnitude, azimuth, inclination)
-        :type local_coordinates: Any sequence of (float, float, float) tuples
+        :param local_origins: the origins (points) of the local cartesian systems, one for each local coordinate
+        :type local_origins: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or MultiPointOnSphere, or PolylineOnSphere, or PolygonOnSphere
+        :param local_coordinates: the local spherical coordinates (magnitude, azimuth, inclination)
+        :type local_coordinates: iterable of sequence (magnitude, azimuth, inclination)
         :returns: list of geocentric vectors
         :rtype: list of Vector3D
         :raises ValueError: if the sequences *local_origins* and *local_coordinates* have different lengths
 
-        Convert local spherical coordinates to geocentric vectors:
+        Each of the *local_coordinates* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
 
-          local_origins = [...]
-          local_coords = [...]
           geocentric_vectors = pygplates.LocalCartesian.convert_from_magnitude_azimuth_inclination_to_geocentric(
               local_origins, local_coords)
-        """
 
-    @overload
-    @staticmethod
-    def convert_from_magnitude_azimuth_inclination_to_geocentric(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], local_coordinate: Sequence[tuple[float, float, float]]) -> Vector3D:
-        """Converts a local North/East/Down tuple of spherical coordinates located at *local_origin* to a geocentric vector.
-
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param local_coordinate: the local spherical coordinates (magnitude, azimuth, inclination)
-        :type local_coordinate: sequence (such as list or tuple) of (float,float,float)
-        :returns: geocentric vector
-        :rtype: Vector3D
-
-        Convert a local vector of unit magnitude aligned with the local East axis to a geocentric vector:
+        This gives the same result as the following, but is faster since it does not create a :class:`LocalCartesian` for each origin:
         ::
 
-          geocentric_vector = pygplates.LocalCartesian.convert_from_magnitude_azimuth_inclination_to_geocentric(
-              (0, 0), (1, 0.5 * math.pi, 0))
+          geocentric_vectors = [
+              pygplates.LocalCartesian(local_origin).from_magnitude_azimuth_inclination_to_geocentric(local_coord)
+              for local_origin, local_coord in zip(local_origins, local_coords)]
+
+        To convert at a single origin, use :meth:`from_magnitude_azimuth_inclination_to_geocentric` on a :class:`LocalCartesian` created at that origin.
+
+        .. versionchanged:: 1.1
+           Deprecated converting at a single origin with ``convert_from_magnitude_azimuth_inclination_to_geocentric(local_origin, local_coordinate)`` and ``convert_from_magnitude_azimuth_inclination_to_geocentric(local_origin, magnitude, azimuth, inclination)``. They still work, but use ``pygplates.LocalCartesian(local_origin).from_magnitude_azimuth_inclination_to_geocentric(local_coordinate)`` instead.
         """
 
     @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_magnitude_azimuth_inclination_to_geocentric(local_coordinate)')
     @staticmethod
-    def convert_from_magnitude_azimuth_inclination_to_geocentric(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], magnitude: float, azimuth: float, inclination: float) -> Vector3D:
-        r"""Converts local North/East/Down spherical coordinates located at *local_origin* to a geocentric vector.
+    def convert_from_magnitude_azimuth_inclination_to_geocentric(local_origin: PointOnSphere | LatLonPoint | Sequence[float], local_coordinate: Sequence[float]) -> Vector3D: ...
 
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param magnitude: the length of the local cartesian vector
-        :type magnitude: float
-        :param azimuth: the angle (in radians) clockwise (East-wise) from North (in the range :math:`[0, 2\pi]`)
-        :type azimuth: float
-        :param inclination: the angle (in radians) in the downward direction (eg, :math:`\frac{\pi}{2}` if vector aligned with Down axis, :math:`-\frac{\pi}{2}` if aligned with up direction and :math:`0` if vector in tangent plane)
-        :type inclination: float
-        :returns: geocentric vector
-        :rtype: Vector3D
-
-        Convert a local vector of unit magnitude aligned with the local East axis to a geocentric vector:
-        ::
-
-          geocentric_vector = pygplates.LocalCartesian.convert_from_magnitude_azimuth_inclination_to_geocentric(
-              (0,0), 1, 0.5 * math.pi, 0)
-        """
+    @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_magnitude_azimuth_inclination_to_geocentric(local_coordinate)')
+    @staticmethod
+    def convert_from_magnitude_azimuth_inclination_to_geocentric(local_origin: PointOnSphere | LatLonPoint | Sequence[float], magnitude: float, azimuth: float, inclination: float) -> Vector3D: ...
 
     @overload
     @staticmethod
-    def convert_from_north_east_down_to_geocentric(local_origins: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], vectors: Sequence[Vector3D | tuple[float, float, float]]) -> list[Vector3D]:
-        """Converts a cartesian vector (or vectors) in a local North/East/Down coordinate system (or systems) to a geocentric vector (or vectors).
+    def convert_from_north_east_down_to_geocentric(local_origins: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, vectors: Iterable[Vector3D | Sequence[float]]) -> list[Vector3D]:
+        """Converts cartesian vectors in local North/East/Down coordinate systems, each at its own origin, to geocentric vectors.
 
-        This function can be called in more than one way...
-
-        Converts a cartesian *vector* in the local North/East/Down coordinate system located at *local_origin* to a geocentric vector.
-
-        :param local_origins: sequence of origins (points) of local cartesian systems.
-        :type local_origins: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param vectors: the local cartesian vectors
-        :type vectors: Any sequence of Vector3D or tuple (x,y,z)
+        :param local_origins: the origins (points) of the local cartesian systems, one for each vector
+        :type local_origins: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
+        :param vectors: the local cartesian North/East/Down vectors
+        :type vectors: iterable of Vector3D or sequence (x,y,z)
         :returns: list of geocentric vectors
         :rtype: list of Vector3D
         :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths
 
-        Convert local cartesian vectors to geocentric vectors:
+        Each of the *vectors* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
 
-          local_origins = [...]
-          local_vectors = [...]
           geocentric_vectors = pygplates.LocalCartesian.convert_from_north_east_down_to_geocentric(
               local_origins, local_vectors)
-        """
 
-    @overload
-    @staticmethod
-    def convert_from_north_east_down_to_geocentric(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], vector: Vector3D | Sequence[tuple[float, float, float]]) -> Vector3D:
-        """Converts a cartesian vector in the local North/East/Down coordinate system located at *local_origin* to a geocentric vector.
-
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param vector: the local cartesian vector
-        :type vector: Vector3D, or sequence (such as list or tuple) of (float,float,float)
-        :returns: geocentric vector
-        :rtype: Vector3D
-
-        Convert a local cartesian vector in a local North/East/Down coordinate system located at latitude/longitude (0, 0) on the globe to a geocentric vector:
+        This gives the same result as the following, but is faster since it does not create a :class:`LocalCartesian` for each origin:
         ::
 
-          geocentric_vector = pygplates.LocalCartesian.convert_from_north_east_down_to_geocentric(
-              (0, 0), geocentric_vector)
+          geocentric_vectors = [
+              pygplates.LocalCartesian(local_origin).from_north_east_down_to_geocentric(local_vector)
+              for local_origin, local_vector in zip(local_origins, local_vectors)]
+
+        To convert at a single origin, use :meth:`from_north_east_down_to_geocentric` on a :class:`LocalCartesian` created at that origin.
+
+        .. versionchanged:: 1.1
+           Deprecated converting at a single origin with ``convert_from_north_east_down_to_geocentric(local_origin, vector)`` and ``convert_from_north_east_down_to_geocentric(local_origin, x, y, z)``. They still work, but use ``pygplates.LocalCartesian(local_origin).from_north_east_down_to_geocentric(vector)`` instead.
         """
 
     @overload
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_north_east_down_to_geocentric(vector)')
     @staticmethod
-    def convert_from_north_east_down_to_geocentric(local_origin: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], x: float, y: float, z: float) -> Vector3D:
-        """Converts a cartesian vector (x, y, z) in the local North/East/Down coordinate system located at *local_origin* to a geocentric vector.
-
-        :param local_origin: origin of local cartesian system.
-        :type local_origin: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :param x: the *x* component of the local cartesian vector
-        :type x: float
-        :param y: the *y* component of the local cartesian vector
-        :type y: float
-        :param z: the *z* component of the local cartesian vector
-        :type z: float
-        :returns: geocentric vector
-        :rtype: Vector3D
-
-        Convert the local cartesian vector (2, 1, 0) in the local North/East/Down coordinate system located at latitude/longitude (0, 0) on the globe to a geocentric vector:
-        ::
-
-          geocentric_vector = pygplates.LocalCartesian.convert_from_north_east_down_to_geocentric(
-              (0,0), 2, 1, 0)
-        """
+    def convert_from_north_east_down_to_geocentric(local_origin: PointOnSphere | LatLonPoint | Sequence[float], vector: Vector3D | Sequence[float]) -> Vector3D: ...
 
     @overload
-    def from_geocentric_to_magnitude_azimuth_inclination(self, vector: Vector3D | Sequence[tuple[float, float, float]]) -> tuple[float, float, float]:
+    @deprecated('Converting at a single origin is deprecated: use the matching method of a LocalCartesian at that origin, eg LocalCartesian(local_origin).from_north_east_down_to_geocentric(vector)')
+    @staticmethod
+    def convert_from_north_east_down_to_geocentric(local_origin: PointOnSphere | LatLonPoint | Sequence[float], x: float, y: float, z: float) -> Vector3D: ...
+
+    @overload
+    def from_geocentric_to_magnitude_azimuth_inclination(self, vector: Vector3D | Sequence[float]) -> tuple[float, float, float]:
         """Converts a geocentric vector to a tuple of spherical coordinates in the local North/East/Down coordinate system.
 
         This method can be called in more than one way...
@@ -8498,7 +8473,7 @@ class LocalCartesian:
         Converts the geocentric *vector* to a local North/East/Down tuple of spherical coordinates.
 
         :param vector: the geocentric vector
-        :type vector: Vector3D, or sequence (such as list or tuple) of (float,float,float)
+        :type vector: Vector3D, or sequence (such as list or tuple) of float
         :returns: tuple of (magnitude, azimuth, inclination)
         :rtype: tuple[float, float, float]
 
@@ -8530,7 +8505,7 @@ class LocalCartesian:
         """
 
     @overload
-    def from_geocentric_to_north_east_down(self, vector: Vector3D | Sequence[tuple[float, float, float]]) -> Vector3D:
+    def from_geocentric_to_north_east_down(self, vector: Vector3D | Sequence[float]) -> Vector3D:
         """Converts a geocentric vector to a local North/East/Down cartesian vector.
 
         This method can be called in more than one way...
@@ -8538,7 +8513,7 @@ class LocalCartesian:
         Converts the geocentric *vector* to a local North/East/Down cartesian vector.
 
         :param vector: the geocentric vector
-        :type vector: Vector3D, or sequence (such as list or tuple) of (float,float,float)
+        :type vector: Vector3D, or sequence (such as list or tuple) of float
         :returns: local cartesian North/East/Down vector
         :rtype: Vector3D
 
@@ -8570,7 +8545,7 @@ class LocalCartesian:
         """
 
     @overload
-    def from_magnitude_azimuth_inclination_to_geocentric(self, local_coordinate: Sequence[tuple[float, float, float]]) -> Vector3D:
+    def from_magnitude_azimuth_inclination_to_geocentric(self, local_coordinate: Sequence[float]) -> Vector3D:
         """Converts local spherical coordinates to a geocentric vector.
 
         This method can be called in more than one way...
@@ -8578,7 +8553,7 @@ class LocalCartesian:
         Converts a local North/East/Down tuple of spherical coordinates to a geocentric vector.
 
         :param local_coordinate: the local spherical coordinates (magnitude, azimuth, inclination)
-        :type local_coordinate: sequence (such as list or tuple) of (float,float,float)
+        :type local_coordinate: sequence (magnitude, azimuth, inclination)
         :returns: geocentric vector
         :rtype: Vector3D
 
@@ -8612,7 +8587,7 @@ class LocalCartesian:
         """
 
     @overload
-    def from_north_east_down_to_geocentric(self, vector: Vector3D | Sequence[tuple[float, float, float]]) -> Vector3D:
+    def from_north_east_down_to_geocentric(self, vector: Vector3D | Sequence[float]) -> Vector3D:
         """Converts a local North/East/Down cartesian vector to a geocentric vector.
 
         This method can be called in more than one way...
@@ -8620,7 +8595,7 @@ class LocalCartesian:
         Converts the local North/East/Down cartesian *vector* to a geocentric vector.
 
         :param vector: the local cartesian vector
-        :type vector: Vector3D, or sequence (such as list or tuple) of (float,float,float)
+        :type vector: Vector3D, or sequence (such as list or tuple) of float
         :returns: geocentric vector
         :rtype: Vector3D
 
@@ -8748,13 +8723,13 @@ class MultiPointOnSphere(GeometryOnSphere):
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
     @overload
-    def __init__(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float, float] | tuple[float, float]]) -> None:
+    def __init__(self, points: Iterable[PointOnSphere | LatLonPoint | Sequence[float]]) -> None:
         """A *MultiPointOnSphere* object can be constructed in more than one way...
 
         Create a multi-point from a sequence of (x,y,z) or (latitude,longitude) points.
 
         :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (float,float,float) or tuple (float,float)
+        :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude
         :raises InsufficientPointsForMultiPointConstructionError: if point sequence is empty
@@ -8888,6 +8863,7 @@ class NetRotation:
         :type finite_rotation: FiniteRotation
         :param time_interval: The time interval of the specified finite rotation (defaults to 1Myr).
         :type time_interval: float
+        :raises ValueError: if *time_interval* is not positive and finite
         :rtype: Vector3D
 
         To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):  ::
@@ -8903,6 +8879,7 @@ class NetRotation:
         :type rotation_rate_vector: Vector3D
         :param time_interval: The time interval of the returned finite rotation (defaults to 1Myr).
         :type time_interval: float
+        :raises ValueError: if *time_interval* is not positive and finite
         :rtype: FiniteRotation
 
         To convert a rotation rate vector (in radians per Myr) to a finite rotation over 10Myr (ie, having the same pole but with an angle multiplied by 10):  ::
@@ -8911,17 +8888,18 @@ class NetRotation:
         """
 
     @staticmethod
-    def create_sample_from_finite_rotation(point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], sample_area: float, finite_rotation: FiniteRotation, time_interval: float = 1.0) -> NetRotation:
+    def create_sample_from_finite_rotation(point: PointOnSphere | LatLonPoint | Sequence[float], sample_area: float, finite_rotation: FiniteRotation, time_interval: float = 1.0) -> NetRotation:
         """Creates a net rotation contribution from a finite rotation at a point sample.
 
         :param point: The point that contributes to net rotation.
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param sample_area: The surface area around the point in steradians (square radians).
         :type sample_area: float
         :param finite_rotation: The finite rotation over the specified time interval.
         :type finite_rotation: FiniteRotation
         :param time_interval: The time interval of the specified finite rotation (defaults to 1Myr).
         :type time_interval: float
+        :raises ValueError: if *time_interval* is not positive and finite
         :rtype: NetRotation
 
         In this contrived example we calculate the net rotation of a single plate. This is just for demonstration purposes in case you wanted to do your own intersections of point samples with plates (otherwise it's easier to just use :class:`NetRotationSnapshot` which does all this for you).
@@ -8948,11 +8926,11 @@ class NetRotation:
         """
 
     @staticmethod
-    def create_sample_from_rotation_rate(point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], sample_area: float, rotation_rate_vector: Vector3D) -> NetRotation:
+    def create_sample_from_rotation_rate(point: PointOnSphere | LatLonPoint | Sequence[float], sample_area: float, rotation_rate_vector: Vector3D) -> NetRotation:
         """Creates a net rotation contribution from a rotation rate vector at a point sample.
 
         :param point: The point that contributes to net rotation.
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param sample_area: The surface area around the point in steradians (square radians).
         :type sample_area: float
         :param rotation_rate_vector: The rotation rate vector (with magnitude in radians per Myr).
@@ -9013,7 +8991,7 @@ class NetRotationModel:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, topological_model: TopologicalModel, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution: int | Sequence[tuple[PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], float]] = ...) -> None:
+    def __init__(self, topological_model: TopologicalModel, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution: int | Iterable[tuple[PointOnSphere | LatLonPoint | Sequence[float], float]] = ...) -> None:
         r"""Net rotation snapshots will be calculated from the specified topological model, and using the requested parameters.
 
         :param topological_model: The topological model to calculate net rotations with.
@@ -9023,8 +9001,8 @@ class NetRotationModel:
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
         :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
-        :type point_distribution: int, or sequence of tuple (point, float) where point is a PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
 
         Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
@@ -9084,7 +9062,7 @@ class NetRotationSnapshot:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, topological_snapshot: TopologicalSnapshot, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution: int | Sequence[tuple[PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], float]] = ...) -> None:
+    def __init__(self, topological_snapshot: TopologicalSnapshot, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution: int | Iterable[tuple[PointOnSphere | LatLonPoint | Sequence[float], float]] = ...) -> None:
         r"""Create a net rotation snapshot from the specified topological snapshot, and using the requested parameters.
 
         :param topological_snapshot: The topological snapshot to calculate net rotation with.
@@ -9094,8 +9072,8 @@ class NetRotationSnapshot:
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
         :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
-        :type point_distribution: int, or sequence of tuple (point, float) where point is a PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
 
         Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
@@ -9120,11 +9098,11 @@ class NetRotationSnapshot:
 
     def __setstate__(self, state: Any) -> None: ...
 
-    def get_net_rotation(self, resolved_topology: ResolvedTopologicalBoundary | ResolvedTopologicalNetwork = ...) -> NetRotation | dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation] | None:
+    def get_net_rotation(self, resolved_topology: ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None = ...) -> NetRotation | dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation] | None:
         """Return the net rotation of the specified resolved topology (or a net rotation for each topology as a ``dict``).
 
         :param resolved_topology: Optional resolved topology to retrieve net rotation for. If not specified then net rotations for all resolved boundaries and networks that **contribute net rotation** are returned (returned as a ``dict``).
-        :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork
+        :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork, or None
         :returns: If *resolved_topology* is specified then returns the :class:`NetRotation` of that resolved topology boundary or network (or ``None`` if *resolved_topology* does **not contribute net rotation**). Otherwise returns a ``dict`` mapping each :class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` that **contributes net rotation** to its :class:`NetRotation`.
         :rtype: NetRotation, or dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation], or None
         :raises ValueError: if *resolved_topology* is specified but is neither a :class:`ResolvedTopologicalBoundary` nor a :class:`ResolvedTopologicalNetwork`.
@@ -9151,7 +9129,12 @@ class NetRotationSnapshot:
               if net_rotation:
                   print('Topology {} has net rotation {}'.format(resolved_topology.get_feature().get_name(), net_rotation.get_finite_rotation()))
 
+        The ``dict`` is in the same order as that loop: the resolved boundaries, and then the resolved networks, of the :meth:`topological snapshot<get_topological_snapshot>`.
+
         .. seealso:: :meth:`get_total_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.
+
+        .. versionchanged:: 1.1
+           The ``dict`` is in the order of the resolved topologies (previously the order could change from one run to the next).
         """
 
     def get_topological_snapshot(self) -> TopologicalSnapshot:
@@ -9412,6 +9395,16 @@ class OpenFileForWritingError(GPlatesError):
     """A file could not be opened for writing (for example, its directory does not exist or is not writable).
     """
 
+class PartitionError(MathematicalError):
+    """A geometry could not be partitioned consistently by a partitioning polygon, or two polygons could not be overlaid.
+
+      Raised by :meth:`PolygonOnSphere.partition`, :meth:`PlatePartitioner.partition_geometry`, :meth:`PlatePartitioner.partition_features` and :func:`partition_into_plates` when cutting a geometry by a partitioning polygon finds no consistent arrangement of the pieces where their outlines meet, and likewise by :meth:`PolygonOnSphere.intersection`, :meth:`PolygonOnSphere.union`, :meth:`PolygonOnSphere.difference` and :meth:`PolygonOnSphere.symmetric_difference`. This is rare: two kinds of input are known to raise it. One is two polygons that each have an interior ring crossing their exterior ring, with outlines running within about 1.4e-6 radians (9 metres on the Earth) of each other along many closely spaced vertices. The other is two polygons with an edge of each running within that distance of the other's, where a vertex of an interior ring of one is within that distance of the other polygon's edge and slightly further (9 to 12 metres) from its own polygon's. Nothing is partitioned or returned when it is raised.
+
+      :meth:`PolygonOnSphere.union` and :meth:`PolygonOnSphere.symmetric_difference` also raise it when an outer ring of the result would enclose more than a hemisphere, which a polygon's ring cannot (each ring bounds its smaller side).
+
+      .. versionadded:: 1.1
+    """
+
 class PartitionMethod(int):
     """How a feature is partitioned when it overlaps one or more partitioning plates.
 
@@ -9421,7 +9414,7 @@ class PartitionMethod(int):
       Value                                  Description
       ====================================== ==============
       PartitionMethod.split_into_plates      Split each feature into the partitioning plates, and into unpartitioned parts that are outside all partitioning plates (if the plates do not have global coverage). For example, a feature that overlaps two plates is cloned twice, each clone getting the part of the original geometry inside its plate, and any part outside all plates becomes a third clone containing the unpartitioned geometry. The partitioned clones have properties copied from their partitioning plate features (as determined by *properties_to_copy*); the unpartitioned clone has none copied.
-      PartitionMethod.most_overlapping_plate Do not split the feature; instead assign it to the single partitioning plate that most overlaps its geometry. A feature that overlaps two plates is cloned once with its geometry unmodified. Overlap is measured by the length of polyline or polygon geometry inside each plate (or the number of points for a multi-point or point), and multiple geometries in one feature are treated as one composite geometry. The clone has properties copied from the most overlapping plate feature (as determined by *properties_to_copy*) if it overlaps any plate, otherwise none.
+      PartitionMethod.most_overlapping_plate Do not split the feature; instead assign it to the single partitioning plate that most overlaps its geometry. A feature that overlaps two plates is cloned once with its geometry unmodified. Overlap is measured by the area of polygon geometry inside each plate, then by the length of polyline geometry, then by the number of points (for a multi-point or point), and multiple geometries in one feature are treated as one composite geometry. (Before pyGPlates 1.1 a polygon was measured by its outline's length.) The clone has properties copied from the most overlapping plate feature (as determined by *properties_to_copy*) if it overlaps any plate, otherwise none.
       ====================================== ==============
 
       .. seealso:: :ref:`pygplates_primer_partition_methods` in the *Primer* documentation.
@@ -10185,12 +10178,17 @@ class PlatePartitioner:
     def __hash__(self) -> int: ...
 
     @overload
-    def __init__(self, partitioning_plates: Sequence[ReconstructionGeometry], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], sort_partitioning_plates: SortPartitioningPlates | None = SortPartitioningPlates.by_partition_type_then_plate_id) -> None:
+    def __init__(self, partitioning_plates: Sequence[ReconstructionGeometry], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, sort_partitioning_plates: SortPartitioningPlates | None = SortPartitioningPlates.by_partition_type_then_plate_id, anchor_plate_id: int | None = ..., sliver_width_threshold_radians: float | None = ...) -> None:
         """A *PlatePartitioner* object can be constructed in more than one way. The following applies to both ways...
 
         The *sort_partitioning_plates* parameter determines the order in which the partitioning plates are searched. See :class:`SortPartitioningPlates` for the sorting criteria of each value, and why the order matters when plates overlap.
 
         .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them) then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter (eg, ``pygplates.PlatePartitioner(..., sort_partitioning_plates=None)``). This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id* (since this always gives deterministic partitioning results).
+
+        A cut can leave slivers: pieces of a polygon only metres wide, where its outline was digitised along a plate boundary. A piece narrower than *sliver_width_threshold_radians* (twice its area over its perimeter, on a sphere of unit radius) is dropped, so that it is not assigned the neighbouring plate. The default, ten times the distance within which two outlines count as touching, is ``1.4142e-5`` radians (about 90 metres on the Earth); zero turns this off, so that the pieces cover the polygon exactly:
+        ::
+
+          plate_partitioner = pygplates.PlatePartitioner(..., sliver_width_threshold_radians=0)
 
         .. note:: Only those reconstructed/resolved geometries that contain a *polygon* boundary are actually used for partitioning. For :func:`resolved topologies<resolve_topologies>` this includes :class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`. For :func:`reconstructed geometries<reconstruct>`, a :class:`ReconstructedFeatureGeometry` is only included if its reconstructed geometry is a :class:`PolygonOnSphere`.
 
@@ -10201,10 +10199,15 @@ class PlatePartitioner:
         :param partitioning_plates: A sequence of reconstructed/resolved plates to partition with.
         :type partitioning_plates: Any sequence of ReconstructionGeometry
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-        :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+        :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param sort_partitioning_plates: optional sort order of partitioning plates (defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*)
         :type sort_partitioning_plates: SortPartitioningPlates, or None
+        :param anchor_plate_id: The anchored plate id that *partitioning_plates* were reconstructed/resolved with (and that is used to reverse reconstruct in :meth:`partition_features`). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
+        :type anchor_plate_id: int, or None
+        :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped (see above); defaults to about 90 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
         :raises DifferentTimesInPartitioningPlatesError: if all partitioning plates do not have the same :meth:`reconstruction times<ReconstructionGeometry.get_reconstruction_time>`
+        :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
 
         The *partitioning_plates* sequence can be generated by :func:`reconstructing regular geological features<reconstruct>` and/or :func:`resolving topological features<resolve_topologies>`.
         ::
@@ -10218,25 +10221,32 @@ class PlatePartitioner:
 
         .. note:: All partitioning plates should have been generated for the same reconstruction time otherwise *DifferentTimesInPartitioningPlatesError* is raised.
 
-        .. note:: *rotation_model* should be the same rotation model used to reconstruct/resolve the partitioning plates. This enables partitioned feature geometries to be reverse-reconstructed correctly in :meth:`partition_features` for non-zero reconstruction times.
+        .. note:: *rotation_model* should be the same rotation model used to reconstruct/resolve the partitioning plates. This enables partitioned feature geometries to be reverse-reconstructed correctly in :meth:`partition_features` for non-zero reconstruction times. For the same reason, *anchor_plate_id* should be the anchor plate used to reconstruct/resolve the partitioning plates (for example, the *anchor_plate_id* of the :class:`TopologicalSnapshot` that resolved them).
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+        .. versionchanged:: 1.1
+           Added the *anchor_plate_id* and *sliver_width_threshold_radians* arguments.
         """
 
     @overload
-    def __init__(self, partitioning_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], reconstruction_time: float | GeoTimeInstant = 0, sort_partitioning_plates: SortPartitioningPlates | None = SortPartitioningPlates.by_partition_type_then_plate_id) -> None:
+    def __init__(self, partitioning_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstruction_time: float | GeoTimeInstant = 0, sort_partitioning_plates: SortPartitioningPlates | None = SortPartitioningPlates.by_partition_type_then_plate_id, anchor_plate_id: int | None = ..., sliver_width_threshold_radians: float | None = ...) -> None:
         """Create a partitioner by reconstructing/resolving plates from a sequence of plate features.
 
         :param partitioning_features: A sequence of plate features to partition with.
         :type partitioning_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-        :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+        :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param reconstruction_time: the specific geological time to reconstruct/resolve the *partitioning_features* to (defaults to zero)
         :type reconstruction_time: float or GeoTimeInstant
         :param sort_partitioning_plates: optional sort order of partitioning plates (defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*)
         :type sort_partitioning_plates: SortPartitioningPlates, or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features* (and that is used to reverse reconstruct in :meth:`partition_features`). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
+        :type anchor_plate_id: int, or None
+        :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped (see above); defaults to about 90 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or *sliver_width_threshold_radians* is negative or NaN
 
         The partitioning plates are generated internally by :func:`reconstructing the regular geological features<reconstruct>` and :func:`resolving the topological features<resolve_topologies>` in *partitioning_features* using the rotation model and optional reconstruction time.
 
@@ -10247,6 +10257,9 @@ class PlatePartitioner:
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+        .. versionchanged:: 1.1
+           Added the *anchor_plate_id* and *sliver_width_threshold_radians* arguments.
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -10262,7 +10275,7 @@ class PlatePartitioner:
         :type features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
         :param properties_to_copy: the properties to copy from partitioning plate features to the partitioned features         (defaults to just the reconstruction plate ID)
-        :type properties_to_copy: sequence of any combination of PropertyName and PartitionProperty enumeration values,         or callable (accepting Feature and Feature arguments)
+        :type properties_to_copy: sequence of PropertyName or PartitionProperty, or callable (accepting a partitioning Feature and a partitioned Feature)
 
         :param partition_method: how the features are to be partitioned by the partitioning plates (defaults to *PartitionMethod.split_into_plates*)
         :type partition_method: PartitionMethod
@@ -10272,26 +10285,39 @@ class PlatePartitioner:
 
         :returns: the partitioned and unpartitioned features, in the format specified by *partition_return*         (see :class:`PartitionReturn`)         (**note:** new features are always returned, never the originals passed in via *features*)
         :rtype: list[Feature], or tuple[list[Feature], list[Feature]], or         tuple[list[tuple[ReconstructionGeometry, list[Feature]]], list[Feature]]
+        :raises PartitionError: if cutting a feature's geometry by a partitioning plate finds no consistent result
+        :raises TypeError: if *properties_to_copy* is an iterator (rather than a sequence such as a list)
 
         The features in *features* are tested for overlap/intersection with the partitioning plates using the partition method
-        specified by *partition_method* (see :class:`PartitionMethod`). Properties are copied from the partitioning plate features to the
-        features partitioned by them as specified by *properties_to_copy* (by default this is only the reconstruction plate ID).
-        Nothing is copied to the unpartitioned features (those outside all partitioning plates).
+        specified by *partition_method* (see :class:`PartitionMethod`). With *PartitionMethod.split_into_plates*, a
+        geometry's scalar coverage is carried to its pieces (each piece with a coverage in a feature of its own). Properties
+        are copied from the partitioning plate features to the features partitioned by them as specified by *properties_to_copy*
+        (by default this is only the reconstruction plate ID). Nothing is copied to the unpartitioned features (those outside
+        all partitioning plates).
+
+        A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
+        that contains the reconstruction time, and is then partitioned like a constant geometry. Any other time-dependent
+        geometry is kept unchanged on every feature returned (with *PartitionMethod.most_overlapping_plate*, only the
+        geometries partitioned decide the plate). A feature with nothing to partition (such as no geometry) is returned
+        unpartitioned.
 
         .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
 
         *properties_to_copy* is either a sequence whose entries are any of the :class:`PartitionProperty` values, or a :class:`PropertyName`
         (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
         :class:`feature type<FeatureType>` supports it), or it is a single callable (function) that copies the properties itself.
-        The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned.
+        The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned. A property is copied
+        whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
 
         .. note:: If a property in the sequence cannot be copied into a feature (eg, because the property is not supported by the feature's type)
            then that copy is silently ignored.
 
-        The geometries in *features* are assumed to be at the reconstruction time of this plate partitioner (rather than at present day).
-        So they are *not* reconstructed before testing for overlap/intersection with the partitioning plates (even if their features already have
-        a reconstruction plate ID). After properties are copied, each partitioned feature is reverse reconstructed to present day
-        (using the rotation model of this plate partitioner), which also sets its geometry import time to that reconstruction time
+        The geometries in *features* are assumed to be at the reconstruction time of this plate partitioner (rather than at present day),
+        and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with), since that is the frame of the
+        partitioning plates. So they are *not* reconstructed before testing for overlap/intersection with the partitioning plates (even if
+        their features already have a reconstruction plate ID). After properties are copied, each partitioned feature is reverse reconstructed
+        to present day (using the rotation model and anchor plate of this plate partitioner), which also sets its geometry import time to
+        that reconstruction time
         (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
 
         .. note:: VirtualGeomagneticPole features (of :class:`type<FeatureType>` ``FeatureType.gpml_virtual_geomagnetic_pole``) ignore *partition_method*
@@ -10320,24 +10346,37 @@ class PlatePartitioner:
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_     (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+        .. versionchanged:: 1.1
+           A polygon is partitioned into polygons (previously polylines). With *PartitionMethod.split_into_plates* a
+           geometry's scalar coverage is carried to its pieces, a time-dependent geometry is partitioned only if it has a
+           single time window containing the reconstruction time, and a feature with no geometry is returned unpartitioned.
+           *PartitionMethod.most_overlapping_plate* measures polygons by area. :class:`PartitionError` is raised if a cut
+           is inconsistent.
         """
 
-    def partition_geometry(self, geometry: GeometryOnSphere | Sequence[GeometryOnSphere], partitioned_inside_geometries: list[tuple[ReconstructionGeometry, list[GeometryOnSphere]]] | None = ..., partitioned_outside_geometries: list[GeometryOnSphere] | None = ...) -> bool:
+    def partition_geometry(self, geometry: GeometryOnSphere | Iterable[GeometryOnSphere], partitioned_inside_geometries: list[tuple[ReconstructionGeometry, list[GeometryOnSphere]]] | None = ..., partitioned_outside_geometries: list[GeometryOnSphere] | None = ...) -> bool:
         """Partitions one or more geometries into partitioning plates.
 
         :param geometry: the geometry, or geometries, to partition
-        :type geometry: GeometryOnSphere, or sequence (eg, list or tuple) of GeometryOnSphere
+        :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere
         :param partitioned_inside_geometries: optional list of geometries partitioned *inside* the partitioning plates (note that the list is *not* cleared first)
         :type partitioned_inside_geometries: list of 2-tuple (ReconstructionGeometry, list of GeometryOnSphere), or None
         :param partitioned_outside_geometries: optional list of geometries partitioned *outside* all partitioning plates (note that the list is *not* cleared first)
         :type partitioned_outside_geometries: list of GeometryOnSphere, or None
         :rtype: bool
+        :raises PartitionError: if cutting *geometry* by a partitioning plate finds no consistent result
 
         If *geometry* is inside any partitioning plates (even partially) then ``True`` is returned and the inside parts of *geometry* are appended to *partitioned_inside_geometries* (if specified) and the outside parts appended to *partitioned_outside_geometries* (if specified). Otherwise ``False`` is returned and *geometry* is appended to *partitioned_outside_geometries* (if specified).
 
+        *geometry* is assumed to be at the reconstruction time of this plate partitioner (the time of the partitioning plates), and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with). It is *not* reconstructed before testing for overlap/intersection with the partitioning plates.
+
         .. note:: Each element in *partitioned_inside_geometries* is a 2-tuple consisting of a partitioning :class:`ReconstructionGeometry` and a list of the :class:`geometry<GeometryOnSphere>` pieces partitioned into it (note that these pieces can come from multiple input geometries if *geometry* is a sequence). In contrast, *partitioned_outside_geometries* is simply a list of :class:`geometries<GeometryOnSphere>` outside all partitioning plates.
 
-        .. warning:: Support for partitioning a :class:`polygon<PolygonOnSphere>` geometry is partial. See :meth:`PolygonOnSphere.partition` for more details.
+        A polygon geometry that intersects a partitioning plate is cut into polygons (with interior rings where needed), and the pieces outside one plate are cut by the next. A geometry that only touches a plate is not cut there. See :meth:`PolygonOnSphere.partition` for more details.
+
+        .. versionchanged:: 1.1
+           A polygon geometry is partitioned into polygons (previously polylines), and a geometry that only touches a plate is no longer split there.
 
         To find the length of a polyline partitioned inside all reconstructed static polygons:
         ::
@@ -10359,14 +10398,16 @@ class PlatePartitioner:
         .. seealso:: :ref:`pygplates_primer_partition_geometry` in the *Primer* documentation.
         """
 
-    def partition_point(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> ReconstructionGeometry | None:
+    def partition_point(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> ReconstructionGeometry | None:
         """A convenient alternative to :meth:`partition_geometry`, for a point, that finds the first partitioning plate (if any) containing the point.
 
         :param point: the point to partition
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: ReconstructionGeometry or None
 
         .. note:: ``None`` is returned if *point* is not contained by any partitioning plates.
+
+        *point* is assumed to be at the reconstruction time of this plate partitioner (the time of the partitioning plates), and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with). It is *not* reconstructed before testing whether the partitioning plates contain it.
 
         To find the plate ID of the reconstructed static polygon containing latitude/longitude (0,0):
         ::
@@ -10388,10 +10429,7 @@ class PointOnSphere(GeometryOnSphere):
 
     .. note:: Since a *PointOnSphere* is **immutable** it contains no operations or methods that modify its state.
 
-    Convenience class static data are available for the North and South poles:
-
-    * ``pygplates.PointOnSphere.north_pole``
-    * ``pygplates.PointOnSphere.south_pole``
+    The North and South poles are available as class attributes, :attr:`north_pole` and :attr:`south_pole`.
 
     A *PointOnSphere* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -10412,13 +10450,13 @@ class PointOnSphere(GeometryOnSphere):
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
     @overload
-    def __init__(self, point: PointOnSphere | LatLonPoint | tuple[float, float, float] | tuple[float, float]) -> None:
+    def __init__(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> None:
         """A *PointOnSphere* object can be constructed in more than one way...
 
         Create a *PointOnSphere* instance from a (x,y,z) or (latitude,longitude) point.
 
         :param point: (x,y,z) point, or (latitude,longitude) point (in degrees)
-        :type point: PointOnSphere or LatLonPoint or tuple (float,float,float) or tuple (float,float)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
 
@@ -10549,8 +10587,8 @@ class PointOnSphere(GeometryOnSphere):
         This is also useful for performing vector dot and cross products:
         ::
 
-          dot_product = pygplates.Vector3D.dot(point1.to_xyz(), point2.to_xyz())
-          cross_product = pygplates.Vector3D.cross(point1.to_xyz(), point2.to_xyz())
+          dot_product = pygplates.Vector3D(point1.to_xyz()).dot(point2.to_xyz())
+          cross_product = pygplates.Vector3D(point1.to_xyz()).cross(point2.to_xyz())
         """
 
 class PolygonOnSphere(GeometryOnSphere):
@@ -10676,15 +10714,15 @@ class PolygonOnSphere(GeometryOnSphere):
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
     @overload
-    def __init__(self, exterior_ring: Sequence[PointOnSphere | LatLonPoint | tuple[float, float, float] | tuple[float, float]], interior_rings: Sequence[Sequence[PointOnSphere | LatLonPoint | tuple[float, float, float] | tuple[float, float]]] | None = ...) -> None:
+    def __init__(self, exterior_ring: Iterable[PointOnSphere | LatLonPoint | Sequence[float]], interior_rings: Iterable[Iterable[PointOnSphere | LatLonPoint | Sequence[float]]] | None = ...) -> None:
         """A *PolygonOnSphere* object can be constructed in more than one way...
 
         Create a polygon from an exterior ring and optional interior rings, where each ring is a sequence of (x,y,z) or (latitude,longitude) points.
 
         :param exterior_ring: Exterior ring sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
-        :type exterior_ring: any sequence of PointOnSphere or LatLonPoint or tuple (float,float,float) or tuple (float,float).
+        :type exterior_ring: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z).
         :param interior_rings: Optional sequence of interior rings where each ring is a sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
-        :type interior_rings: Any sequence of rings (where ring is any sequence of PointOnSphere or LatLonPoint or tuple (float,float,float) or tuple (float,float)), or None.
+        :type interior_rings: iterable of rings (where ring is iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)), or None
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude
         :raises InvalidPointsForPolygonConstructionError: if any ring has less than three points or if any two points (adjacent in a ring) are antipodal to each other (on opposite sides of the globe)
@@ -10790,6 +10828,10 @@ class PolygonOnSphere(GeometryOnSphere):
         .. note:: The created polygon will have no interior rings unless *geometry* is also a :class:`PolygonOnSphere` and has interior rings.
         """
 
+    @overload
+    @deprecated('The points argument is renamed exterior_ring')
+    def __init__(self, *, points: Iterable[PointOnSphere | LatLonPoint | Sequence[float]]) -> None: ...
+
     def __iter__(self) -> Any: ...
 
     def __le__(self, other: Any) -> bool: ...
@@ -10801,6 +10843,25 @@ class PolygonOnSphere(GeometryOnSphere):
     def __ne__(self, other: object) -> bool: ...
 
     def __setstate__(self, state: Any) -> None: ...
+
+    def difference(self, other_polygon: PolygonOnSphere, sliver_width_threshold_radians: float | None = ...) -> list[PolygonOnSphere]:
+        """Return the region inside this polygon but outside *other_polygon*, as polygons.
+
+        :param other_polygon: the polygon to remove from this polygon
+        :type other_polygon: PolygonOnSphere
+        :param sliver_width_threshold_radians: pieces narrower than this are dropped; defaults to about 9 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
+        :returns: the polygons covering the region inside this polygon and outside *other_polygon*, or an empty list if there is none
+        :rtype: list of PolygonOnSphere
+        :raises PartitionError: if overlaying the two polygons finds no consistent result
+        :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
+
+        Together with :meth:`intersection`, this partitions this polygon by *other_polygon*: ``other_polygon.partition(polygon, inside, outside)`` adds the polygons returned by ``polygon.difference(other_polygon)`` to *outside*. So if the two polygons are apart, or only touch, this polygon itself is returned. Where *other_polygon* lies inside this polygon, the difference has a hole.
+
+        See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
+
+        .. versionadded:: 1.1
+        """
 
     def get_arc_length(self) -> float:
         """Returns the total arc length of this polygon (in radians) including the exterior ring and all interiors rings (if any).
@@ -10816,14 +10877,17 @@ class PolygonOnSphere(GeometryOnSphere):
 
         :rtype: float
 
-        The area is essentially the absolute value of the :meth:`signed area<get_signed_area>`.
+        The area is essentially the absolute value of the :meth:`signed area<get_signed_area>`. It is the area of the polygon's interior, the same interior as :meth:`is_point_in_polygon` (each ring's smaller side), so a polygon whose rings don't cross themselves has an area of at most half the sphere (2*pi steradians).
 
         To convert the area from steradians (square radians) to square kms, multiply by the square of the :class:`Earth's radius<Earth>`:
         ::
 
           area_in_square_kms = polygon.get_area() * pygplates.Earth.mean_radius_in_kms**2
 
-        .. note:: The interior rings reduce the absolute area of the exterior ring (regardless of their orientation) because they are holes in the polygon.
+        .. note:: The interior rings reduce the absolute area of the exterior ring (regardless of their orientation) because they are holes in the polygon. That is exact when the interior rings are inside the exterior ring and don't overlap each other. Otherwise the area differs from the region :meth:`is_point_in_polygon` counts as inside, which includes the part of an interior ring outside the exterior ring, and the overlap of two interior rings.
+
+        .. versionchanged:: 1.1
+           The area of the polygon's smaller side, even if it wraps round the globe (see :meth:`is_point_in_polygon`).
         """
 
     def get_boundary_centroid(self) -> PointOnSphere:
@@ -10922,9 +10986,12 @@ class PolygonOnSphere(GeometryOnSphere):
 
         :rtype: PointOnSphere
 
-        The *interior* centroid is calculated as a weighted average of the centroids of spherical triangles formed by all :class:`great circle arcs<GreatCircleArc>` of this polygon with weighting proportional to the signed area of each individual spherical triangle. The interior rings change the spherical area weighting because they are holes in the polygon and essentially cut out the internal area of the exterior ring.
+        The *interior* centroid is the centre of mass of the polygon's interior (the same interior as :meth:`is_point_in_polygon`), projected onto the sphere. The interior rings change it because they are holes in the polygon and essentially cut out the internal area of the exterior ring. It is exact for a polygon wider than about 0.01 radians. For a smaller polygon it is a weighted average of the centroids of the spherical triangles formed by the polygon's :class:`great circle arcs<GreatCircleArc>` and :meth:`get_boundary_centroid`.
 
-        This centroid is useful when the centre-of-mass of the polygon interior is desired. For example, the *interior* centroid of a bottom-heavy, pear-shaped polygon will be closer to the bottom of the polygon. This centroid is not exactly at the centre-of-mass, but it will be a lot closer to the real centre-of-mass than :meth:`get_boundary_centroid`.
+        This centroid is useful when the centre-of-mass of the polygon interior is desired. For example, the *interior* centroid of a bottom-heavy, pear-shaped polygon will be closer to the bottom of the polygon than :meth:`get_boundary_centroid`.
+
+        .. versionchanged:: 1.1
+           Exact for a polygon wider than about 0.01 radians (previously it used the triangle approximation for every polygon, which is off by up to about 0.3 degrees for a polygon one radian across), and of the polygon's smaller side, even if it wraps round the globe.
         """
 
     def get_interior_ring_points(self, interior_ring_index: int) -> Sequence[PointOnSphere]:
@@ -11028,7 +11095,12 @@ class PolygonOnSphere(GeometryOnSphere):
           else:
             print('Orientation is counter-clockwise')
 
+        Clockwise means that the exterior ring goes clockwise round the polygon's interior, which is the ring's smaller side (see :meth:`is_point_in_polygon`).
+
         .. note:: The orientation is determined by the sign of the :meth:`signed area<get_signed_area>` (with an optimization to make it more efficient in most cases).
+
+        .. versionchanged:: 1.1
+           The orientation round the polygon's smaller side, even if it wraps round the globe (see :meth:`is_point_in_polygon`).
         """
 
     def get_segments(self) -> Sequence[GreatCircleArc]:
@@ -11075,20 +11147,55 @@ class PolygonOnSphere(GeometryOnSphere):
 
         :rtype: float
 
-        If this polygon is clockwise (when viewed from above the surface of the sphere) then the returned area will be negative, otherwise it will be positive. However if you only want to determine the orientation of this polygon then :meth:`get_orientation` is more efficient than comparing the sign of the area.
+        If this polygon is clockwise (when viewed from above the surface of the sphere) then the returned area will be negative, otherwise it will be positive. Clockwise means that the exterior ring goes clockwise round the polygon's interior, which is the ring's smaller side (see :meth:`is_point_in_polygon`). However if you only want to determine the orientation of this polygon then :meth:`get_orientation` is more efficient than comparing the sign of the area.
 
         To convert to *signed* area on the Earth's surface, multiply the result by the Earth radius squared (see :class:`Earth`).
 
-        .. note:: The interior rings reduce the absolute area of the exterior ring (regardless of their orientation) because they are holes in the polygon. So if the signed area of exterior ring is positive then any interior rings will reduce that, and if it's negative then any interior rings will make it less negative.
+        .. note:: The interior rings reduce the absolute area of the exterior ring (regardless of their orientation) because they are holes in the polygon. So if the signed area of exterior ring is positive then any interior rings will reduce that, and if it's negative then any interior rings will make it less negative. That is exact only when the interior rings are inside the exterior ring and don't overlap each other (see :meth:`get_area`).
 
         .. seealso:: :meth:`get_area`
+
+        .. versionchanged:: 1.1
+           The signed area of the polygon's smaller side, even if it wraps round the globe (see :meth:`is_point_in_polygon`).
         """
 
-    def is_point_in_polygon(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> bool:
+    def intersection(self, other_polygon: PolygonOnSphere, sliver_width_threshold_radians: float | None = ...) -> list[PolygonOnSphere]:
+        """Return the region inside both this polygon and *other_polygon*, as polygons.
+
+        :param other_polygon: the polygon to intersect with this polygon
+        :type other_polygon: PolygonOnSphere
+        :param sliver_width_threshold_radians: pieces narrower than this are dropped (see below); defaults to about 9 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
+        :returns: the polygons covering the region inside both polygons, or an empty list if there is none
+        :rtype: list of PolygonOnSphere
+        :raises PartitionError: if overlaying the two polygons finds no consistent result
+        :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
+
+        The polygons returned have interior rings where the region needs them, and do not overlap each other (they can touch at points). Where both polygons are valid, each is valid by the OGC simple features rules (as shapely expects): no ring passes through a point twice, and each polygon's interior is one connected piece, so a region that a hole would divide (touching the outer ring at two points) is returned as separate polygons. (Outlines nearer than about 9 metres to each other without touching can still give a ring that touches itself.) The interior rings of both polygons take part: for example, the intersection of a polygon with a hole and a smaller polygon inside it that covers the hole is the smaller polygon with the same hole.
+
+        This is partitioning: ``other_polygon.partition(polygon, inside, outside)`` adds the polygons returned by ``polygon.intersection(other_polygon)`` to *inside*, and those returned by ``polygon.difference(other_polygon)`` to *outside* (see :meth:`partition` and :meth:`difference`). So two polygons that only touch (along an edge, or at points) do not intersect, and if this polygon lies entirely inside *other_polygon* (or only touches its outline from inside) then this polygon itself is returned.
+
+        Where either polygon's rings cross each other or themselves (an invalid polygon, which :meth:`is_point_in_polygon` reads by parity), the polygons returned follow that reading, as in :meth:`partition`: rings of a returned polygon can then cross each other, and its :meth:`get_area` is not the area :meth:`is_point_in_polygon` covers.
+
+        Pieces narrower than *sliver_width_threshold_radians* are dropped, as in :meth:`partition`: a piece's width is twice its area over its perimeter (on a sphere of unit radius), and a sliver hole is dropped and its polygon fills it. The default is ``1.4142e-6`` radians (about 9 metres on the Earth), the distance within which two outlines count as touching.
+
+        Print the area of a continental polygon on each plate it overlaps:
+
+        ::
+
+          for plate_polygon in plate_polygons:
+              area = sum(piece.get_area() for piece in continental_polygon.intersection(plate_polygon))
+              if area > 0:
+                  print(area * pygplates.Earth.mean_radius_in_kms**2)
+
+        .. versionadded:: 1.1
+        """
+
+    def is_point_in_polygon(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> bool:
         """Determines whether the specified point lies within the interior of this polygon.
 
         :param point: the point to be tested
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: bool
 
         Test if a (latitude, longitude) point is inside a polygon:
@@ -11099,9 +11206,18 @@ class PolygonOnSphere(GeometryOnSphere):
             ...
 
         .. note:: If a polygon has one or more non-intersecting interior rings contained fully within its exterior ring and the test point is inside any interior ring then the test point is considered to be *outside* the polygon. This is because the interior rings subtract area from the exterior ring.
+
+        A point on the polygon's outline, or within about 9 metres (1.4e-6 radians) of it, is *inside*. So a point on a boundary shared by two adjacent polygons (eg, two topological plates) is inside both.
+
+        A point is inside the polygon if it is inside an odd number of the polygon's rings (exterior and interior alike). So the order (clockwise or counter-clockwise) of a ring's points does not matter, and in a polygon whose interior ring crosses its exterior ring, the part of the interior ring outside the exterior ring is inside the polygon.
+
+        The inside of a ring is its smaller side, the side with less than half the area of the sphere, even if the ring wraps round the globe. So a polygon cannot cover more than half the sphere: a ring round a larger region means the region outside it. A ring that halves the sphere (to within about 1e-8 steradians, as four points on the equator do) has its inside to its left, so reversing its points swaps its inside and outside. In a ring that crosses itself, a region is inside if the number of times the ring winds round it differs by an odd number from the ring's average winding number, rounded to the nearest whole number. So in a ring that crosses itself only slightly (with a small twist or loop), every lobe is inside, whichever way it is wound.
+
+        .. versionchanged:: 1.1
+           The inside of each ring is its smaller side. Previously it was the side away from the antipode of :meth:`get_boundary_centroid`, so a ring that wraps round the globe could be inside out.
         """
 
-    def partition(self, geometry: GeometryOnSphere, partitioned_geometries_inside: list[GeometryOnSphere] | None = ..., partitioned_geometries_outside: list[GeometryOnSphere] | None = ...) -> PolygonOnSpherePartitionResult:
+    def partition(self, geometry: GeometryOnSphere, partitioned_geometries_inside: list[GeometryOnSphere] | None = ..., partitioned_geometries_outside: list[GeometryOnSphere] | None = ..., sliver_width_threshold_radians: float | None = ...) -> PolygonOnSpherePartitionResult:
         """Partition a geometry into optional inside/outside lists of partitioned geometry pieces.
 
         :param geometry: the geometry to be partitioned
@@ -11110,7 +11226,11 @@ class PolygonOnSphere(GeometryOnSphere):
         :type partitioned_geometries_inside: list of GeometryOnSphere, or None
         :param partitioned_geometries_outside: optional list of geometries partitioned *outside* this polygon (note that the list is *not* cleared first)
         :type partitioned_geometries_outside: list of GeometryOnSphere, or None
+        :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped (see below); defaults to about 9 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
         :rtype: PolygonOnSphere.PartitionResult
+        :raises PartitionError: if cutting *geometry* by this polygon finds no consistent result (whether or not the lists are specified)
+        :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
 
         The returned result is:
 
@@ -11126,11 +11246,19 @@ class PolygonOnSphere(GeometryOnSphere):
 
         If a partitioned :class:`multi-point<MultiPointOnSphere>` contains points both inside and outside this polygon then *PolygonOnSphere.PartitionResult.intersecting* is returned. In this case the points *inside* are added as a single :class:`MultiPointOnSphere` to *partitioned_geometries_inside* (if specified) and the points *outside* are added as a single :class:`MultiPointOnSphere` to *partitioned_geometries_outside* (if specified).
 
-        .. warning:: | Support for partitioning a :class:`polygon<PolygonOnSphere>` geometry is partial.
-                     | If a polygon geometry is entirely inside or entirely outside this polygon then it will get added as a **polygon** as expected (to *partitioned_geometries_inside* or *partitioned_geometries_outside* respectively if specified).
-                     | But if a polygon geometry intersects this polygon, then partitioned **polylines** (not polygons) are added (to the optional inside/outside lists).
-                     | This is also how it is in the Assign Plate IDs dialog in `GPlates <http://www.gplates.org>`_.
-                     | *In a future release this will be fixed to always return polygons.*
+        A :class:`polygon<PolygonOnSphere>` geometry that intersects this polygon is cut into polygons, with interior rings where the pieces need them. The interior rings of both polygons take part in the cut: for example, a polygon geometry surrounding this polygon is partitioned into this polygon's region *inside* and, *outside*, the polygon geometry with a hole where this polygon is. For a polygon *geometry*, ``geometry.intersection(polygon)`` and ``geometry.difference(polygon)`` return the polygons this adds *inside* and *outside* (see :meth:`intersection` and :meth:`difference`).
+
+        Where either polygon's rings cross each other or themselves (an invalid polygon, which :meth:`is_point_in_polygon` reads by parity), the pieces follow that reading: rings of a piece that cross each other are kept in one polygon, so no two pieces overlap (but, rarely, within a few hundred metres of where the rings meet). An interior ring of such a piece can then lie partly or wholly outside its exterior ring, its :meth:`get_area` is its exterior ring's area less its interior rings' (not the area :meth:`is_point_in_polygon` covers; for a ring that crosses itself, a bow-tie say, the lobes' areas cancel), and it is not dropped as a sliver (below).
+
+        A cut polygon's pieces narrower than *sliver_width_threshold_radians* are dropped, as a :meth:`PlatePartitioner<PlatePartitioner.__init__>` drops them: a piece's width is twice its area over its perimeter (on a sphere of unit radius), a sliver hole is dropped and its piece fills it, and if this leaves nothing on one side then *geometry* is entirely on the other (and *geometry* itself is added to that list). The default is ``1.4142e-6`` radians (about 9 metres on the Earth), the distance within which two outlines count as touching, so that only pieces thinner than the cut can resolve are dropped; :class:`PlatePartitioner`'s default is ten times that. Zero keeps every piece, so that the pieces cover the polygon exactly however thin some are:
+        ::
+
+          result = polygon.partition(geometry, inside, outside, sliver_width_threshold_radians=0)
+
+        A geometry that only touches this polygon (from inside or outside), runs along its outline, or is identical to it, is not cut: it is entirely *inside* or *outside*, and *geometry* itself is added to the corresponding list. A :class:`polyline<PolylineOnSphere>` running along this polygon's outline is *inside*.
+
+        .. versionchanged:: 1.1
+           A polygon geometry that intersects this polygon is partitioned into polygons (previously polylines), and the interior rings of both polygons take part. A geometry that only touches this polygon, or runs along its outline, is no longer split there. :class:`PartitionError` is raised if the cut is inconsistent. Added the *sliver_width_threshold_radians* argument.
 
         Test if a polyline is entirely inside a polygon:
 
@@ -11159,13 +11287,32 @@ class PolygonOnSphere(GeometryOnSphere):
         .. seealso:: :ref:`pygplates_primer_polygon_partitioning` in the *Primer* documentation.
         """
 
+    def symmetric_difference(self, other_polygon: PolygonOnSphere, sliver_width_threshold_radians: float | None = ...) -> list[PolygonOnSphere]:
+        """Return the region inside exactly one of this polygon and *other_polygon*, as polygons.
+
+        :param other_polygon: the other polygon
+        :type other_polygon: PolygonOnSphere
+        :param sliver_width_threshold_radians: pieces and holes narrower than this are dropped; defaults to about 9 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
+        :returns: the polygons covering the region inside one polygon and outside the other, or an empty list if there is none
+        :rtype: list of PolygonOnSphere
+        :raises PartitionError: if an outer ring of the result would enclose more than a hemisphere, or if overlaying the two polygons finds no consistent result
+        :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
+
+        The region is the two differences, ``polygon.difference(other_polygon)`` and ``other_polygon.difference(polygon)``, merged where they share an edge: two polygons that share an edge without overlapping give one polygon, their union. As for :meth:`union`, a result whose outer ring would enclose more than a hemisphere raises :class:`PartitionError`.
+
+        See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
+
+        .. versionadded:: 1.1
+        """
+
     def to_tessellated(self, tessellate_radians: float) -> PolygonOnSphere:
         """Returns a new polygon that is a tessellated version of this polygon.
 
         :param tessellate_radians: maximum tessellation angle (in radians)
         :type tessellate_radians: float
         :rtype: PolygonOnSphere
-        :raises ValueError: if *tessellate_radians* is negative or zero
+        :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)
 
         Adjacent points (in the returned tessellated polygon) are separated by no more than *tessellate_radians* on the globe.
 
@@ -11192,7 +11339,7 @@ class PolygonOnSphere(GeometryOnSphere):
         :type return_segment_informations: bool
         :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1])
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]
-        :raises ValueError: if *point_spacing_radians* is negative or zero
+        :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
         .. note:: | The distance (along a polygon ring) between the last uniform point of a ring and the last vertex of the ring (also its first vertex) can be less than *point_spacing_radians* (since the length of the ring minus *first_point_spacing_radians* might not be an integer multiple of *point_spacing_radians*).
                   | And if the first uniform point of a ring was added at the ring's first vertex location (ie, *first_point_spacing_radians* is zero) and the last uniform point of the ring is at the same location (ie, the ring's first/last vertex location), due to the ring's length being an integer multiple of *point_spacing_radians*, then the last uniform point is not added.
@@ -11224,6 +11371,31 @@ class PolygonOnSphere(GeometryOnSphere):
         .. seealso:: :meth:`to_tessellated`
 
         .. versionadded:: 0.47
+        """
+
+    def union(self, other_polygon: PolygonOnSphere, sliver_width_threshold_radians: float | None = ...) -> list[PolygonOnSphere]:
+        """Return the region inside this polygon or *other_polygon* (or both), as polygons.
+
+        :param other_polygon: the polygon to unite with this polygon
+        :type other_polygon: PolygonOnSphere
+        :param sliver_width_threshold_radians: pieces and holes narrower than this are dropped (see below); defaults to about 9 metres on the Earth, and zero keeps every piece
+        :type sliver_width_threshold_radians: float, or None
+        :returns: the polygons covering the region inside either polygon
+        :rtype: list of PolygonOnSphere
+        :raises PartitionError: if an outer ring of the union would enclose more than a hemisphere, or if overlaying the two polygons finds no consistent result
+        :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
+
+        Polygons that overlap, or share an edge, are merged into one polygon; polygons apart from each other, or touching only at points, are returned separately. Where the merged polygon encloses a gap between the two (a hole) narrower than *sliver_width_threshold_radians*, that sliver hole is dropped and the polygon fills it; a gap that is not enclosed is never closed.
+
+        Each ring of a polygon bounds its smaller side (see :meth:`is_point_in_polygon`), so a ring cannot enclose more than a hemisphere. A union whose outer ring would (two large polygons that overlap, say) raises :class:`PartitionError`.
+
+        See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
+
+        ::
+
+          merged_polygons = polygon.union(other_polygon)
+
+        .. versionadded:: 1.1
         """
 
 class PolygonOnSphereOrientation(int):
@@ -11348,13 +11520,13 @@ class PolylineOnSphere(GeometryOnSphere):
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
     @overload
-    def __init__(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float, float] | tuple[float, float]]) -> None:
+    def __init__(self, points: Iterable[PointOnSphere | LatLonPoint | Sequence[float]]) -> None:
         """A *PolylineOnSphere* object can be constructed in more than one way...
 
         Create a polyline from a sequence of (x,y,z) or (latitude,longitude) points.
 
         :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (float,float,float) or tuple (float,float)
+        :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude
         :raises InvalidPointsForPolylineConstructionError: if sequence has less than two points or if any two points (adjacent in the *points* sequence) are antipodal to each other (on opposite sides of the globe)
@@ -11508,11 +11680,11 @@ class PolylineOnSphere(GeometryOnSphere):
         """
 
     @staticmethod
-    def join(geometries: Sequence[GeometryOnSphere], distance_threshold_radians: float | None = None, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere]:
+    def join(geometries: Iterable[GeometryOnSphere], distance_threshold_radians: float | None = None, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere]:
         """Joins geometries that have end points closer than a distance threshold.
 
         :param geometries: the geometries to join
-        :type geometries: sequence (eg, list or tuple) of GeometryOnSphere
+        :type geometries: iterable of GeometryOnSphere
         :param distance_threshold_radians: optional closeness distance threshold in radians for joining to occur     (if not specified then end point *equality* is used)
         :type distance_threshold_radians: float
         :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore     those geometries in *geometries* that are not :class:`PolylineOnSphere` - defaults to     *PolylineConversion.ignore_non_polyline*
@@ -11561,7 +11733,7 @@ class PolylineOnSphere(GeometryOnSphere):
         """
 
     @staticmethod
-    def rotation_interpolate(from_polyline: GeometryOnSphere, to_polyline: GeometryOnSphere, rotation_pole: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], interpolate: float | list[float], minimum_latitude_overlap_radians: float = 0, maximum_latitude_non_overlap_radians: float = 0, maximum_distance_threshold_radians: float = ..., flatten_longitude_overlaps: FlattenLongitudeOverlaps = FlattenLongitudeOverlaps.no, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere | None]:
+    def rotation_interpolate(from_polyline: GeometryOnSphere, to_polyline: GeometryOnSphere, rotation_pole: PointOnSphere | LatLonPoint | Sequence[float], interpolate: float | Iterable[float], minimum_latitude_overlap_radians: float = 0, maximum_latitude_non_overlap_radians: float = 0, maximum_distance_threshold_radians: float | None = ..., flatten_longitude_overlaps: FlattenLongitudeOverlaps = FlattenLongitudeOverlaps.no, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere] | None:
         """Interpolates between two polylines about a rotation pole.
 
         :param from_polyline: the polyline to interpolate *from*
@@ -11569,22 +11741,23 @@ class PolylineOnSphere(GeometryOnSphere):
         :param to_polyline: the polyline to interpolate *to*
         :type to_polyline: GeometryOnSphere
         :param rotation_pole: the rotation axis to interpolate around
-        :type rotation_pole: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param interpolate: if a single number then *interpolate* is the interval spacing, in radians, between *from_polyline* and *to_polyline* at which to generate interpolated polylines - otherwise if a sequence of numbers (eg, list or tuple) then *interpolate* is the sequence of interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning *from_polyline* and 1 meaning *to_polyline*)
-        :type interpolate: float, or list of float
+        :type interpolate: float, or iterable of float
         :param minimum_latitude_overlap_radians: required amount of latitude overlap of polylines
         :type minimum_latitude_overlap_radians: float - defaults to zero
         :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region
         :type maximum_latitude_non_overlap_radians: float - defaults to zero
         :param maximum_distance_threshold_radians: maximum distance (in radians) between *from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned
-        :type maximum_distance_threshold_radians: float - default is no threshold detection
+        :type maximum_distance_threshold_radians: float, or None
         :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to correct the overlap (defaults to *FlattenLongitudeOverlaps.no*)
         :type flatten_longitude_overlaps: FlattenLongitudeOverlaps
         :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore *from_polyline* and *to_polyline* if they are not :class:`PolylineOnSphere` (ignoring equates to returning ``None``) - defaults to *PolylineConversion.ignore_non_polyline*
         :type polyline_conversion: PolylineConversion
         :returns: list of interpolated polylines - or ``None`` if polylines do not have overlapping latitude ranges or if maximum distance threshold exceeded or if either polyline is not a :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*)
-        :rtype: list of PolylineOnSphere or None
+        :rtype: list of PolylineOnSphere, or None
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
+        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1]
 
         If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
 
@@ -11630,7 +11803,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :param tessellate_radians: maximum tessellation angle (in radians)
         :type tessellate_radians: float
         :rtype: PolylineOnSphere
-        :raises ValueError: if *tessellate_radians* is negative or zero
+        :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)
 
         Adjacent points (in the returned tessellated polyline) are separated by no more than *tessellate_radians* on the globe.
 
@@ -11657,7 +11830,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :type return_segment_informations: bool
         :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1])
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]
-        :raises ValueError: if *point_spacing_radians* is negative or zero
+        :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
         .. note:: The distance (along the polyline) between the last uniform point and the last vertex of the polyline can be less than *point_spacing_radians* (since the length of the polyline minus *first_point_spacing_radians* might not be an integer multiple of *point_spacing_radians*).
 
@@ -11839,66 +12012,7 @@ class PropertyName:
 
     All comparison operators (==, !=, <, <=, >, >=) are supported. PropertyName is hashable (can be used as a key in a ``dict``).
 
-    As a convenience the following common property names are available as class attributes:
-
-    * `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_
-    * `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_
-    * `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_
-    * `pygplates.PropertyName.gpml_average_age <http://www.gplates.org/docs/gpgim/#gpml:averageAge>`_
-    * `pygplates.PropertyName.gpml_average_declination <http://www.gplates.org/docs/gpgim/#gpml:averageDeclination>`_
-    * `pygplates.PropertyName.gpml_average_inclination <http://www.gplates.org/docs/gpgim/#gpml:averageInclination>`_
-    * `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_
-    * `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_
-    * `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_
-    * `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_
-    * `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_
-    * `pygplates.PropertyName.gpml_polarity_chron_id <http://www.gplates.org/docs/gpgim/#gpml:polarityChronId>`_
-    * `pygplates.PropertyName.gpml_polarity_chron_offset <http://www.gplates.org/docs/gpgim/#gpml:polarityChronOffset>`_
-    * `pygplates.PropertyName.gpml_pole_a95 <http://www.gplates.org/docs/gpgim/#gpml:poleA95>`_
-    * `pygplates.PropertyName.gpml_pole_dm <http://www.gplates.org/docs/gpgim/#gpml:poleDm>`_
-    * `pygplates.PropertyName.gpml_pole_dp <http://www.gplates.org/docs/gpgim/#gpml:poleDp>`_
-    * `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_
-    * `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_
-    * `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_
-    * `pygplates.PropertyName.gpml_rift_edgeLength_threshold_degrees <http://www.gplates.org/docs/gpgim/#gpml:rift_edgeLength_threshold_degrees>`_
-    * `pygplates.PropertyName.gpml_rift_exponential_stretching_constant <http://www.gplates.org/docs/gpgim/#gpml:rift_exponential_stretching_constant>`_
-    * `pygplates.PropertyName.gpml_rift_left_plate <http://www.gplates.org/docs/gpgim/#gpml:rift_left_plate>`_
-    * `pygplates.PropertyName.gpml_rift_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rift_right_plate>`_
-    * `pygplates.PropertyName.gpml_rift_strain_rate_resolution_log10 <http://www.gplates.org/docs/gpgim/#gpml:rift_strain_rate_resolution_log10>`_
-    * `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_
-    * `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_
-    * `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_
-    * `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_
-
-    As a convenience the following common :class:`enumeration<Enumeration>` property names are available as class attributes:
-
-    * `pygplates.PropertyName.gpml_absolute_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:absoluteReferenceFrame>`_
-    * `pygplates.PropertyName.gpml_crust <http://www.gplates.org/docs/gpgim/#gpml:crust>`_
-    * `pygplates.PropertyName.gpml_dip_side <http://www.gplates.org/docs/gpgim/#gpml:dipSide>`_
-    * `pygplates.PropertyName.gpml_dip_slip <http://www.gplates.org/docs/gpgim/#gpml:dipSlip>`_
-    * `pygplates.PropertyName.gpml_edge <http://www.gplates.org/docs/gpgim/#gpml:edge>`_
-    * `pygplates.PropertyName.gpml_fold_annotation <http://www.gplates.org/docs/gpgim/#gpml:foldAnnotation>`_
-    * `pygplates.PropertyName.gpml_motion <http://www.gplates.org/docs/gpgim/#gpml:motion>`_
-    * `pygplates.PropertyName.gpml_polarity_chron_orientation <http://www.gplates.org/docs/gpgim/#gpml:polarityChronOrientation>`_
-    * `pygplates.PropertyName.gpml_primary_slip_component <http://www.gplates.org/docs/gpgim/#gpml:primarySlipComponent>`_
-    * `pygplates.PropertyName.gpml_quality <http://www.gplates.org/docs/gpgim/#gpml:quality>`_
-    * `pygplates.PropertyName.gpml_side <http://www.gplates.org/docs/gpgim/#gpml:side>`_
-    * `pygplates.PropertyName.gpml_strike_slip <http://www.gplates.org/docs/gpgim/#gpml:strikeSlip>`_
-    * `pygplates.PropertyName.gpml_subduction_polarity <http://www.gplates.org/docs/gpgim/#gpml:subductionPolarity>`_
-
-    As a convenience the following common *geometry* property names are available as class attributes:
-
-    * `pygplates.PropertyName.gpml_average_sample_site_position <http://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition>`_
-    * `pygplates.PropertyName.gpml_boundary <http://www.gplates.org/docs/gpgim/#gpml:boundary>`_
-    * `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_
-    * `pygplates.PropertyName.gpml_error_bounds <http://www.gplates.org/docs/gpgim/#gpml:errorBounds>`_
-    * `pygplates.PropertyName.gpml_multi_position <http://www.gplates.org/docs/gpgim/#gpml:multiPosition>`_
-    * `pygplates.PropertyName.gpml_network <http://www.gplates.org/docs/gpgim/#gpml:network>`_
-    * `pygplates.PropertyName.gpml_outline_of <http://www.gplates.org/docs/gpgim/#gpml:outlineOf>`_
-    * `pygplates.PropertyName.gpml_pole_position <http://www.gplates.org/docs/gpgim/#gpml:polePosition>`_
-    * `pygplates.PropertyName.gpml_position <http://www.gplates.org/docs/gpgim/#gpml:position>`_
-    * `pygplates.PropertyName.gpml_seed_points <http://www.gplates.org/docs/gpgim/#gpml:seedPoints>`_
-    * `pygplates.PropertyName.gpml_unclassified_geometry <http://www.gplates.org/docs/gpgim/#gpml:unclassifiedGeometry>`_
+    Common property names are available as class attributes, listed under *Attributes* below, including the names of some :class:`enumeration<Enumeration>` and geometry properties.
 
     A *PropertyName* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -11907,6 +12021,9 @@ class PropertyName:
 
     .. versionchanged:: 0.49
        Added attributes *gpml_rift_edgeLength_threshold_degrees*, *gpml_rift_exponential_stretching_constant*, *gpml_rift_left_plate*, *gpml_rift_right_plate* and *gpml_rift_strain_rate_resolution_log10*.
+
+    .. versionchanged:: 1.1
+       Added attribute *gpml_rift_edge_length_threshold_degrees*. The old name *gpml_rift_edgeLength_threshold_degrees* still works, but is deprecated.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -11947,7 +12064,7 @@ class PropertyName:
 
         The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:reconstructionPlateId``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
 
-        An over-qualified name string (eg, containing two or more ``:`` characters) will result in ``None`` being returned.
+        An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
 
           property_name = pygplates.PropertyName.create_from_qualified_string('gpml:reconstructionPlateId')
@@ -11959,6 +12076,7 @@ class PropertyName:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: PropertyName
 
         ::
@@ -11972,6 +12090,7 @@ class PropertyName:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: PropertyName
 
         ::
@@ -11985,6 +12104,7 @@ class PropertyName:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: PropertyName
 
         ::
@@ -12095,6 +12215,8 @@ class PropertyName:
     gpml_relative_plate: ClassVar[PropertyName]
 
     gpml_rift_edgeLength_threshold_degrees: ClassVar[PropertyName]
+
+    gpml_rift_edge_length_threshold_degrees: ClassVar[PropertyName]
 
     gpml_rift_exponential_stretching_constant: ClassVar[PropertyName]
 
@@ -12342,7 +12464,7 @@ class PropertyValueVisitor:
 
         # If we found a 'GpmlPlateId' then print its plate id.
         if plate_id is not None:
-            print 'plate id: %d' % plate_id
+            print('plate id:', plate_id)
 
     .. warning:: You must call the base class *__init__* method otherwise you will get a *Boost.Python.ArgumentError* exception. Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* (so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.
     """
@@ -12428,11 +12550,11 @@ class PropertyValueVisitor:
         :type gpml_constant_value: GpmlConstantValue
         """
 
-    def visit_gpml_finite_rotation(self, ppml_finite_rotation: GpmlFiniteRotation) -> None:
+    def visit_gpml_finite_rotation(self, gpml_finite_rotation: GpmlFiniteRotation) -> None:
         """Visits a :class:`GpmlFiniteRotation` property value.
 
-        :param ppml_finite_rotation: the property value being visited
-        :type ppml_finite_rotation: GpmlFiniteRotation
+        :param gpml_finite_rotation: the property value being visited
+        :type gpml_finite_rotation: GpmlFiniteRotation
         """
 
     def visit_gpml_irregular_sampling(self, gpml_irregular_sampling: GpmlIrregularSampling) -> None:
@@ -12569,17 +12691,18 @@ class ReconstructModel:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], anchor_plate_id: int = ..., reconstruct_snapshot_cache_size: int = ...) -> None:
+    def __init__(self, reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, anchor_plate_id: int | None = ..., reconstruct_snapshot_cache_size: int | None = ...) -> None:
         """Create from reconstructable features and a rotation model.
 
         :param reconstructable_features: The features to reconstruct as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
         :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-        :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+        :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param anchor_plate_id: The anchored plate id used for reconstructions. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-        :type anchor_plate_id: int
+        :type anchor_plate_id: int, or None
         :param reconstruct_snapshot_cache_size: Number of reconstruct snapshots to cache internally. Defaults to unlimited.
-        :type reconstruct_snapshot_cache_size: int
+        :type reconstruct_snapshot_cache_size: int, or None
+        :raises ValueError: if *reconstruct_snapshot_cache_size* is zero
 
         Load a reconstruct model (and its associated rotation model):
         ::
@@ -12653,17 +12776,17 @@ class ReconstructSnapshot:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ...) -> None:
+    def __init__(self, reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int | None = ...) -> None:
         """Create from reconstructable features and a rotation model at a specific reconstruction time.
 
         :param reconstructable_features: The reconstructable features as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
         :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-        :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+        :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param reconstruction_time: the specific geological time to reconstruct to
         :type reconstruction_time: float or GeoTimeInstant
         :param anchor_plate_id: The anchored plate id used for all reconstructions. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-        :type anchor_plate_id: int
+        :type anchor_plate_id: int, or None
 
         Create a reconstruct snapshot by reconstructing features at a specific reconstruction time:
         ::
@@ -12721,11 +12844,11 @@ class ReconstructSnapshot:
         .. note:: This is the same as the :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` of :meth:`get_rotation_model`.
         """
 
-    def get_point_locations(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], sort_reconstructed_static_polygons: SortReconstructedStaticPolygons | None = SortReconstructedStaticPolygons.by_plate_id) -> list[ReconstructedFeatureGeometry | None]:
+    def get_point_locations(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, sort_reconstructed_static_polygons: SortReconstructedStaticPolygons | None = SortReconstructedStaticPolygons.by_plate_id) -> list[ReconstructedFeatureGeometry | None]:
         """Returns the reconstructed static polygons that contain the specified points.
 
         :param points: sequence of points at which to find containing reconstructed static polygons
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param sort_reconstructed_static_polygons: optional sort order of reconstructed static polygons (defaults to ``pygplates.SortReconstructedStaticPolygons.by_plate_id``)
         :type sort_reconstructed_static_polygons: SortReconstructedStaticPolygons, or None
         :returns: the reconstructed static polygon containing each point (``None`` for each point *outside* all reconstructed static polygons)
@@ -12752,11 +12875,11 @@ class ReconstructSnapshot:
         .. versionadded:: 0.50
         """
 
-    def get_point_velocities(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, sort_reconstructed_static_polygons: SortReconstructedStaticPolygons | None = SortReconstructedStaticPolygons.by_plate_id, return_point_locations: bool = False) -> list[Vector3D | None] | tuple[list[Vector3D | None], list[ReconstructedFeatureGeometry | None]]:
+    def get_point_velocities(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, sort_reconstructed_static_polygons: SortReconstructedStaticPolygons | None = SortReconstructedStaticPolygons.by_plate_id, return_point_locations: bool = False) -> list[Vector3D | None] | tuple[list[Vector3D | None], list[ReconstructedFeatureGeometry | None]]:
         """Returns the velocities of the specified points (as determined by the reconstructed static polygons that contain them).
 
         :param points: sequence of points at which to calculate velocities
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
@@ -12771,6 +12894,7 @@ class ReconstructSnapshot:
         :type return_point_locations: bool
         :returns: the velocity of each point (``None`` for each point *outside* all reconstructed static polygons), and (if *return_point_locations* is ``True``) also the reconstructed static polygon containing each point (``None`` for points outside)
         :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[ReconstructedFeatureGeometry | None]]
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         Reconstructed static polygons are :class:`reconstructed feature geometries <ReconstructedFeatureGeometry>` that have :class:`polygon <PolygonOnSphere>` geometries (other geometry types are ignored since only polygons can contain points). The reconstructed feature geometries are obtained from :meth:`get_reconstructed_geometries` with ``reconstruct_types=pygplates.ReconstructType.feature_geometry`` and ``same_order_as_reconstructable_features=True``.
 
@@ -12946,6 +13070,7 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         To associate each velocity with its point (in a reconstructed feature geometry):
         ::
@@ -13045,6 +13170,8 @@ class ReconstructedFlowline(ReconstructionGeometry):
 
         The first point in the returned :class:`PolylineOnSphere` is the :meth:`reconstructed seed point<get_reconstructed_seed_point>` and subsequent points are progressively further in the geological past.
 
+        .. note:: At a reconstruction time younger than the youngest of the feature's times (see :meth:`Feature.get_times`), the first point is instead the point at that youngest time, and the :meth:`reconstructed seed point<get_reconstructed_seed_point>` is not in the flowline.
+
         .. note:: This is just one of the *left* flowlines associated with this :meth:`feature's<get_feature>` seed geometry if that seed geometry is a :class:`MultiPointOnSphere`.
 
         Iterate over the left flowline points:
@@ -13090,6 +13217,7 @@ class ReconstructedFlowline(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.
 
@@ -13106,6 +13234,8 @@ class ReconstructedFlowline(ReconstructionGeometry):
         The returned points are on the *right* plate associated with ``get_feature().get_right_plate()``
 
         The first point in the returned :class:`PolylineOnSphere` is the :meth:`reconstructed seed point<get_reconstructed_seed_point>` and subsequent points are progressively further in the geological past.
+
+        .. note:: At a reconstruction time younger than the youngest of the feature's times (see :meth:`Feature.get_times`), the first point is instead the point at that youngest time, and the :meth:`reconstructed seed point<get_reconstructed_seed_point>` is not in the flowline.
 
         .. note:: This is just one of the *right* flowlines associated with this :meth:`feature's<get_feature>` seed geometry if that seed geometry is a :class:`MultiPointOnSphere`.
 
@@ -13155,20 +13285,20 @@ class ReconstructedGeometryTimeSpan:
 
         def __init__(self, *args: Any, **kwargs: Any) -> None: ...
 
-        def deactivate(self, prev_point: PointOnSphere, prev_location: TopologyPointLocation, prev_time: float | GeoTimeInstant, current_point: PointOnSphere, current_location: TopologyPointLocation, current_time: float | GeoTimeInstant) -> bool:
+        def deactivate(self, prev_point: PointOnSphere, prev_location: TopologyPointLocation, prev_time: float, current_point: PointOnSphere, current_location: TopologyPointLocation, current_time: float) -> bool:
             """Return true if the point should be deactivated.
 
             * **prev_point** (:class:`PointOnSphere`): the previous position of the point
 
             * **prev_location** (:class:`TopologyPointLocation`): the previous location of the point in the topologies
 
-            * **prev_time** (float or :class:`GeoTimeInstant`): the time associated with the previous position of the point
+            * **prev_time** (float): the time associated with the previous position of the point
 
             * **current_point** (:class:`PointOnSphere`): the current position of the point
 
             * **current_location** (:class:`TopologyPointLocation`): the current location of the point in the topologies
 
-            * **current_time** (float or :class:`GeoTimeInstant`): the time associated with the current position of the point
+            * **current_time** (float): the time associated with the current position of the point
 
             * **Return type**: bool
 
@@ -13223,7 +13353,7 @@ class ReconstructedGeometryTimeSpan:
 
     def __ne__(self, other: object) -> bool: ...
 
-    def get_crustal_stretching_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float] | None:
+    def get_crustal_stretching_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal stretching factors at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract reconstructed crustal stretching factors. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13231,7 +13361,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return crustal stretching factors associated with inactive points. If ``True`` then each crustal stretching factor corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal stretching factors for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[float], or None
+        :rtype: list[float | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors` in the *Primer* documentation.
@@ -13239,7 +13369,7 @@ class ReconstructedGeometryTimeSpan:
         .. versionadded:: 0.50
         """
 
-    def get_crustal_thicknesses(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float] | None:
+    def get_crustal_thicknesses(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal thicknesses (in kms) at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract reconstructed crustal thicknesses. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13247,7 +13377,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return crustal thicknesses associated with inactive points. If ``True`` then each crustal thickness corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thicknesses for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[float], or None
+        :rtype: list[float | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors` in the *Primer* documentation.
@@ -13255,7 +13385,7 @@ class ReconstructedGeometryTimeSpan:
         .. versionadded:: 0.50
         """
 
-    def get_crustal_thinning_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float] | None:
+    def get_crustal_thinning_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal thinning factors at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract reconstructed crustal thinning factors. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13263,7 +13393,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return crustal thinning factors associated with inactive points. If ``True`` then each crustal thinning factor corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thinning factors for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[float], or None
+        :rtype: list[float | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors` in the *Primer* documentation.
@@ -13271,7 +13401,7 @@ class ReconstructedGeometryTimeSpan:
         .. versionadded:: 0.50
         """
 
-    def get_geometry_points(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[PointOnSphere] | None:
+    def get_geometry_points(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[PointOnSphere | None] | None:
         """Returns geometry points at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract reconstructed geometry points. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13279,29 +13409,29 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return inactive geometry points. If ``True`` then each inactive point stores ``None`` instead of a point and hence the size of the ``list`` of points is equal to the number of points in the initial geometry (which are all initially active). By default only active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`PointOnSphere`, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[PointOnSphere], or None
+        :rtype: list[PointOnSphere | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points` in the *Primer* documentation.
         """
 
-    def get_scalar_values(self, reconstruction_time: float | GeoTimeInstant, scalar_type: ScalarType = ..., return_inactive_points: bool = False) -> list[float] | dict[ScalarType, list[float]] | None:
+    def get_scalar_values(self, reconstruction_time: float | GeoTimeInstant, scalar_type: ScalarType | None = ..., return_inactive_points: bool = False) -> list[float | None] | dict[ScalarType, list[float | None]] | None:
         """Returns scalar values at a specific reconstruction time either for a single scalar type (as a ``list``) or for all scalar types (as a ``dict``).
 
         :param reconstruction_time: Time to extract reconstructed scalar values. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
         :type reconstruction_time: float or GeoTimeInstant
         :param scalar_type: Optional scalar type to retrieve scalar values for (returned as a ``list``). If not specified then all scalar values for all scalar types are returned (returned as a ``dict``).
-        :type scalar_type: ScalarType
+        :type scalar_type: ScalarType, or None
         :param return_inactive_points: Whether to return scalars associated with inactive points. If ``True`` then each scalar corresponding to an inactive point stores ``None`` instead of a scalar and hence the size of each ``list`` of scalars is equal to the number of points (and scalars) in the initial geometry (which are all initially active). By default only scalars for active points are returned.
         :type return_inactive_points: bool
         :returns: If *scalar_type* is specified then a ``list`` of scalar values associated with *scalar_type* at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping available scalar types with their associated scalar values ``list`` at *reconstruction_time* (or ``None`` if no scalar types are available). Returns ``None`` if no points are active at *reconstruction_time*.
-        :rtype: list[float], or dict[ScalarType, list[float]], or None
+        :rtype: list[float | None], or dict[ScalarType, list[float | None]], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_scalar_values` in the *Primer* documentation.
         """
 
-    def get_strain_rates(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[StrainRate] | None:
+    def get_strain_rates(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[StrainRate | None] | None:
         """Returns the strain rates at geometry points in resolved topologies at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract strain rates. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13309,7 +13439,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return strain rates associated with inactive points. If ``True`` then each strain rate corresponding to an inactive point stores ``None`` instead of a strain rate and hence the size of the ``list`` of strain rates is equal to the number of points in the initial geometry (which are all initially active). By default only strain rates for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`StrainRate`, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[StrainRate], or None
+        :rtype: list[StrainRate | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates` in the *Primer* documentation.
@@ -13319,7 +13449,7 @@ class ReconstructedGeometryTimeSpan:
         .. versionadded:: 0.46
         """
 
-    def get_strains(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[Strain] | None:
+    def get_strains(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[Strain | None] | None:
         """Returns the strains accumulated at geometry points in resolved topologies at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract accumulated strains. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13327,7 +13457,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return strains associated with inactive points. If ``True`` then each strain corresponding to an inactive point stores ``None`` instead of a strain and hence the size of the ``list`` of strains is equal to the number of points in the initial geometry (which are all initially active). By default only strains for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`Strain`, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[Strain], or None
+        :rtype: list[Strain | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_strains` in the *Primer* documentation.
@@ -13335,7 +13465,7 @@ class ReconstructedGeometryTimeSpan:
         .. versionadded:: 0.46
         """
 
-    def get_tectonic_subsidences(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float] | None:
+    def get_tectonic_subsidences(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns tectonic subsidence values (in kms) at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract reconstructed tectonic subsidence values. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13343,7 +13473,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return tectonic subsidence values associated with inactive points. If ``True`` then each tectonic subsidence value corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only tectonic subsidence values for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[float], or None
+        :rtype: list[float | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence` in the *Primer* documentation.
@@ -13357,14 +13487,14 @@ class ReconstructedGeometryTimeSpan:
         :returns: the 4-tuple of (oldest time, youngest time, time increment, number of time slots)
         :rtype: tuple[float, float, float, int]
 
-        The oldest time, youngest time and time increment are the same as were specified in :meth:`TopologicalModel.reconstruct_geometry`. And the number of time slots is :math:`\frac{(oldest\_time - youngest\_time)}{time\_increment}` which is an integer value (since :meth:`TopologicalModel.reconstruct_geometry` requires the oldest to youngest time period to be an integer multiple of the time increment).
+        The oldest time, youngest time and time increment are the same as were specified in :meth:`TopologicalModel.reconstruct_geometry`. And the number of time slots is :math:`\frac{(oldest\_time - youngest\_time)}{time\_increment} + 1` which is an integer value (since :meth:`TopologicalModel.reconstruct_geometry` requires the oldest to youngest time period to be an integer multiple of the time increment).
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
 
-    def get_topology_point_locations(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[TopologyPointLocation] | None:
+    def get_topology_point_locations(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[TopologyPointLocation | None] | None:
         """Returns the locations of geometry points in resolved topologies at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract topology point locations. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13372,13 +13502,13 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return topology locations associated with inactive points. If ``True`` then each topology location corresponding to an inactive point stores ``None`` instead of a topology location and hence the size of the ``list`` of topology locations is equal to the number of points in the initial geometry (which are all initially active). By default only topology locations for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`TopologyPointLocation`, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[TopologyPointLocation], or None
+        :rtype: list[TopologyPointLocation | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_topology_locations` in the *Primer* documentation.
         """
 
-    def get_velocities(self, reconstruction_time: float | GeoTimeInstant, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, return_inactive_points: bool = False) -> list[Vector3D] | None:
+    def get_velocities(self, reconstruction_time: float | GeoTimeInstant, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, return_inactive_points: bool = False) -> list[Vector3D | None] | None:
         """Returns the velocities at geometry points in resolved topologies at a specific reconstruction time.
 
         :param reconstruction_time: Time to extract velocities. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
@@ -13394,7 +13524,7 @@ class ReconstructedGeometryTimeSpan:
         :param return_inactive_points: Whether to return velocities associated with inactive points. If ``True`` then each velocity corresponding to an inactive point stores ``None`` instead of a velocity and hence the size of the ``list`` of velocities is equal to the number of points in the initial geometry (which are all initially active). By default only velocities for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`Vector3D`, or ``None`` if no points are active at *reconstruction_time*
-        :rtype: list[Vector3D], or None
+        :rtype: list[Vector3D | None], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
@@ -13496,6 +13626,7 @@ class ReconstructedMotionPath(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).
 
@@ -13596,7 +13727,7 @@ class ReconstructionTree:
         ::
 
           def traverse_sub_tree(edge):
-              print 'Parent plate: %d, child plate:%d' % (edge.get_fixed_plate_id(), edge.get_moving_plate_id())
+              print('Parent plate: %d, child plate: %d' % (edge.get_fixed_plate_id(), edge.get_moving_plate_id()))
               # Recurse into the children sub-trees.
               for child_edge in edge.get_child_edges():
                   traverse_sub_tree(child_edge)
@@ -13879,7 +14010,7 @@ class ReconstructionTreeEdge:
         ::
 
           def traverse_sub_tree(edge):
-              print 'Parent plate: %d, child plate:%d' % (edge.get_fixed_plate_id(), edge.get_moving_plate_id())
+              print('Parent plate: %d, child plate: %d' % (edge.get_fixed_plate_id(), edge.get_moving_plate_id()))
               # Recurse into the children sub-trees.
               for child_edge in edge.get_child_edges():
                   traverse_sub_tree(child_edge)
@@ -13933,9 +14064,9 @@ class ReconstructionTreeEdge:
         ::
 
           while True:
-              print 'Plate: %d' % edge.get_moving_plate_id()
+              print('Plate:', edge.get_moving_plate_id())
               if not edge.get_parent_edge():
-                  print 'Anchored plate: %d' % edge.get_fixed_plate_id()
+                  print('Anchored plate:', edge.get_fixed_plate_id())
                   break
               edge = edge.get_parent_edge()
         """
@@ -14001,16 +14132,17 @@ class ResolveTopologyParameters:
 
         :param enable_strain_rate_clamping: Whether to enable clamping of strain rate. Defaults to ``False``. See :attr:`enable_strain_rate_clamping`.
         :type enable_strain_rate_clamping: bool
-        :param max_clamped_strain_rate: Maximum :meth:`total strain rate <StrainRate.get_total_strain_rate>` (in units of :math:`second^{-1}`). This is only used if *enable_strain_rate_clamping* is true. Default value is ``5e-15`` :math:`second^{-1}`. See :attr:`max_clamped_strain_rate`.
+        :param max_clamped_strain_rate: Maximum :meth:`total strain rate <StrainRate.get_total_strain_rate>` (in units of :math:`second^{-1}`). This is only used if *enable_strain_rate_clamping* is true. Default value is ``5e-15`` :math:`second^{-1}`. Must be positive (even if clamping is disabled). See :attr:`max_clamped_strain_rate`.
         :type max_clamped_strain_rate: float
         :param strain_rate_smoothing: How deformation strain rates are smoothed (if at all). This can be no smoothing, barycentric smoothing or natural neighbour smoothing. Default value is ``pygplates.StrainRateSmoothing.natural_neighbour``. See :attr:`strain_rate_smoothing`.
         :type strain_rate_smoothing: StrainRateSmoothing
-        :param rift_exponential_stretching_constant: Controls the curvature of the exponential variation of stretching across a rift profile in a network triangulation. Default value is ``1``. See :attr:`rift_exponential_stretching_constant`.
+        :param rift_exponential_stretching_constant: Controls the curvature of the exponential variation of stretching across a rift profile in a network triangulation. Default value is ``1``. Must be positive, and at most ``100``: larger values concentrate the stretching towards the rift axis, and values approaching zero approach a uniform strain rate across the rift. See :attr:`rift_exponential_stretching_constant`.
         :type rift_exponential_stretching_constant: float
-        :param rift_strain_rate_resolution: Controls how accurately the strain rate curve (across rift profile) matches exponential curve (in units of :math:`second^{-1}`). Default value is ``5e-17``. See :attr:`rift_strain_rate_resolution`.
+        :param rift_strain_rate_resolution: Controls how accurately the strain rate curve (across rift profile) matches exponential curve (in units of :math:`second^{-1}`). Default value is ``5e-17``. Must be positive (and finite). See :attr:`rift_strain_rate_resolution`.
         :type rift_strain_rate_resolution: float
-        :param rift_edge_length_threshold_degrees: Rift edges in network triangulation shorter than this length (in degrees) will not be further sub-divided. Default value is ``0.1``. See :attr:`rift_edge_length_threshold_degrees`.
+        :param rift_edge_length_threshold_degrees: Rift edges in network triangulation shorter than this length (in degrees) will not be further sub-divided. Default value is ``0.1``. Must be in the range [0.001, 180]. Smaller values give finer rift profiles but take longer: each halving can subdivide rift edges one level deeper (doubling their vertices). See :attr:`rift_edge_length_threshold_degrees`.
         :type rift_edge_length_threshold_degrees: float
+        :raises ValueError: if *max_clamped_strain_rate* is not positive (including NaN), or *rift_exponential_stretching_constant*, *rift_strain_rate_resolution* or *rift_edge_length_threshold_degrees* is outside its range (including NaN)
 
         .. seealso:: :ref:`pygplates_primer_strain_rate_clamping`, :ref:`pygplates_primer_strain_rate_smoothing` and :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation.
 
@@ -14207,11 +14339,11 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         """Same as :meth:`get_boundary_sub_segments`.
         """
 
-    def get_point_location(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> TopologyPointLocation:
+    def get_point_location(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> TopologyPointLocation:
         """Determines whether the specified point lies within this resolved topological boundary.
 
         :param point: the point to be tested
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: TopologyPointLocation
 
         If the point lies within this resolved topological boundary then :meth:`TopologyPointLocation.located_in_resolved_boundary` will return this resolved topological boundary, otherwise it will return ``None`` (in addition to :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``).
@@ -14238,11 +14370,11 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         .. versionadded:: 0.49
         """
 
-    def get_point_strain_rate(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> StrainRate | None:
+    def get_point_strain_rate(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> StrainRate | None:
         """Returns zero strain rate (if the specified point lies within this resolved topological boundary).
 
         :param point: the point to calculate strain rate at
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: StrainRate or None
 
         If the point lies within this resolved topological boundary then ``pygplates.StrainRate.zero`` will be returned (since this is a *rigid* plate), otherwise ``None`` will be returned (to indicate the *point* is outside this resolved topological boundary).
@@ -14263,11 +14395,11 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         .. versionadded:: 0.49
         """
 
-    def get_point_velocity(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms) -> Vector3D | None:
+    def get_point_velocity(self, point: PointOnSphere | LatLonPoint | Sequence[float], velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms) -> Vector3D | None:
         """Returns the velocity of the specified point (if it lies within this resolved topological boundary).
 
         :param point: the point to calculate velocity at
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param velocity_delta_time: The time delta used to calculate velocity (defaults to 1 Myr).
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
@@ -14277,6 +14409,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D or None
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         If the point lies within this resolved topological boundary then a velocity vector will be returned, otherwise ``None`` will be returned.
 
@@ -14377,6 +14510,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -14412,11 +14546,11 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         .. versionadded:: 0.50
         """
 
-    def reconstruct_point(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], reconstruction_time: float | GeoTimeInstant) -> PointOnSphere | None:
+    def reconstruct_point(self, point: PointOnSphere | LatLonPoint | Sequence[float], reconstruction_time: float | GeoTimeInstant) -> PointOnSphere | None:
         """Incrementally reconstruct the specified point (if it lies within this resolved topological boundary) to the specified reconstruction time.
 
         :param point: The point to reconstruct. It is the position at the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`.
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
         :rtype: PointOnSphere or None
@@ -14599,6 +14733,7 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -14716,6 +14851,14 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         .. seealso:: :meth:`get_resolved_feature`
         """
 
+    def get_geometry_sub_segments(self) -> list[ResolvedTopologicalSubSegment]:
+        """Same as :meth:`get_boundary_sub_segments`.
+
+        These are the sub-segments of the network's boundary, which is its :meth:`resolved geometry <get_resolved_geometry>`. The network's interior geometries and :meth:`rigid blocks <get_rigid_blocks>` have no sub-segments.
+
+        .. versionadded:: 1.1
+        """
+
     def get_network_triangulation(self) -> NetworkTriangulation:
         """Returns the triangulation of this resolved topological network.
 
@@ -14725,11 +14868,11 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         .. versionadded:: 0.50
         """
 
-    def get_point_location(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> TopologyPointLocation:
+    def get_point_location(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> TopologyPointLocation:
         """Determines whether the specified point lies within this resolved topological network.
 
         :param point: the point to be tested
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: TopologyPointLocation
 
         If the point lies within this resolved topological network then :meth:`TopologyPointLocation.located_in_resolved_network` will return this resolved topological network, otherwise it will return ``None`` (in addition to :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``).
@@ -14775,11 +14918,11 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         .. versionadded:: 0.49
         """
 
-    def get_point_strain_rate(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float]) -> StrainRate | None:
+    def get_point_strain_rate(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> StrainRate | None:
         """Returns the strain rate of the specified point (if it lies within this resolved topological network).
 
         :param point: the point to calculate strain rate at
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :rtype: StrainRate or None
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then a strain rate will be returned, otherwise ``None`` will be returned.
@@ -14817,11 +14960,11 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         .. versionadded:: 0.49
         """
 
-    def get_point_velocity(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms) -> Vector3D | None:
+    def get_point_velocity(self, point: PointOnSphere | LatLonPoint | Sequence[float], velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms) -> Vector3D | None:
         """Returns the velocity of the specified point (if it lies within this resolved topological network).
 
         :param point: the point to calculate velocity at
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param velocity_delta_time: The time delta used to calculate velocity (defaults to 1 Myr).
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
@@ -14831,6 +14974,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D or None
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then a velocity vector will be returned, otherwise ``None`` will be returned.
 
@@ -14951,6 +15095,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -15005,11 +15150,11 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         .. versionadded:: 0.49
         """
 
-    def reconstruct_point(self, point: PointOnSphere | LatLonPoint | tuple[float, float] | tuple[float, float, float], reconstruction_time: float | GeoTimeInstant, use_natural_neighbour_interpolation: bool = True) -> PointOnSphere | None:
+    def reconstruct_point(self, point: PointOnSphere | LatLonPoint | Sequence[float], reconstruction_time: float | GeoTimeInstant, use_natural_neighbour_interpolation: bool = True) -> PointOnSphere | None:
         """Incrementally reconstruct the specified point (if it lies within this resolved topological network) to the specified reconstruction time.
 
         :param point: The point to reconstruct. It is the position at the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>`.
-        :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
         :param use_natural_neighbour_interpolation: If ``True`` and *point* lies within the deforming region, then the reconstructed point is the interpolation of the natural neighbour deformed triangulation vertex positions (otherwise barycentric interpolation is used). Defaults to ``True``.
@@ -15197,7 +15342,7 @@ class ResolvedTopologicalSharedSubSegment:
         """Same as :meth:`get_resolved_geometry`.
         """
 
-    def get_overriding_and_subducting_plates(self, return_subduction_polarity: bool = False, enforce_single_plates: bool = True) -> tuple[ReconstructionGeometry | None, ReconstructionGeometry | None] | tuple[ReconstructionGeometry | None, ReconstructionGeometry | None, str] | None:
+    def get_overriding_and_subducting_plates(self, return_subduction_polarity: bool = False, enforce_single_plates: bool = True) -> tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None] | tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str] | None:
         """Returns the overriding and subducting plates at this subduction zone.
 
         :param return_subduction_polarity: whether to also return the subduction polarity (defaults to ``False``)
@@ -15212,7 +15357,7 @@ class ResolvedTopologicalSharedSubSegment:
                   one overriding network or one overriding plate and network attached to this sub-segment, or ``None`` if
                   *enforce_single_plates* is ``True`` and there is not exactly one subducting plate or one subducting network or one
                   subducting plate and network attached to this sub-segment
-        :rtype: tuple[ReconstructionGeometry | None, ReconstructionGeometry | None], or         tuple[ReconstructionGeometry | None, ReconstructionGeometry | None, str], or None
+        :rtype: tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None], or         tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str], or None
 
         .. note:: If there is an overriding plate and an overriding network attached to this sub-segment then the
            overriding network is returned (since networks overlay plates). The same applies to *subducting* plates and networks.
@@ -15265,7 +15410,7 @@ class ResolvedTopologicalSharedSubSegment:
            * Added *enforce_single_plates* argument.
         """
 
-    def get_overriding_plate(self, return_subduction_polarity: bool = False, enforce_single_plate: bool = True) -> ReconstructionGeometry | tuple[ReconstructionGeometry | None, str] | None:
+    def get_overriding_plate(self, return_subduction_polarity: bool = False, enforce_single_plate: bool = True) -> ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str] | None:
         """Returns the overriding plate (or network) at this subduction zone.
 
         :param return_subduction_polarity: whether to also return the subduction polarity
@@ -15277,7 +15422,7 @@ class ResolvedTopologicalSharedSubSegment:
                   is ``True``, or ``None`` if the subduction polarity is not 'Left' or 'Right' (or doesn't exist), or ``None`` if
                   *enforce_single_plate* is ``True`` and there is not exactly one overriding plate or one overriding network or
                   one overriding plate and network attached to this sub-segment
-        :rtype: ReconstructionGeometry, or tuple[ReconstructionGeometry | None, str], or None
+        :rtype: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str], or None
 
         .. note:: If there is an overriding plate and an overriding network attached to this sub-segment then the
            overriding network is returned (since networks overlay plates).
@@ -15386,6 +15531,7 @@ class ResolvedTopologicalSharedSubSegment:
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -15421,10 +15567,10 @@ class ResolvedTopologicalSharedSubSegment:
         .. versionadded:: 0.50
         """
 
-    def get_sharing_resolved_topologies(self) -> list[ReconstructionGeometry]:
+    def get_sharing_resolved_topologies(self) -> list[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]:
         """Returns a list of resolved topologies sharing this sub-segment.
 
-        :rtype: list of ReconstructionGeometry
+        :rtype: list[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]
 
         .. note:: | The resolved topologies (that share this sub-segment) can be :class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`.
                   | :class:`ResolvedTopologicalLine` is excluded since it does not have a *boundary*.
@@ -15500,7 +15646,7 @@ class ResolvedTopologicalSharedSubSegment:
         .. versionadded:: 0.22
         """
 
-    def get_subducting_plate(self, return_subduction_polarity: bool = False, enforce_single_plate: bool = True) -> ReconstructionGeometry | tuple[ReconstructionGeometry | None, str] | None:
+    def get_subducting_plate(self, return_subduction_polarity: bool = False, enforce_single_plate: bool = True) -> ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str] | None:
         """Returns the subducting plate (or network) at this subduction zone.
 
         :param return_subduction_polarity: whether to also return the subduction polarity
@@ -15512,7 +15658,7 @@ class ResolvedTopologicalSharedSubSegment:
                   is ``True``, or ``None`` if the subduction polarity is not 'Left' or 'Right' (or doesn't exist), or ``None`` if
                   *enforce_single_plate* is ``True`` and there is not exactly one subducting plate or one subducting network or
                   one subducting plate and network attached to this sub-segment
-        :rtype: ReconstructionGeometry, or tuple[ReconstructionGeometry | None, str], or None
+        :rtype: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str], or None
 
         .. note:: If there is a subducting plate and a subducting network attached to this sub-segment then the
            subducting network is returned (since networks overlay plates).
@@ -15701,6 +15847,7 @@ class ResolvedTopologicalSubSegment:
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -15839,6 +15986,7 @@ class RotationModel:
         :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param reconstruction_tree_cache_size: Number of reconstruction trees to cache internally. Defaults to 150.
         :type reconstruction_tree_cache_size: int
+        :raises ValueError: if *reconstruction_tree_cache_size* is zero
         :param extend_total_reconstruction_poles_to_distant_past: extend each moving plate sequence back infinitely far into the distant past such that reconstructed geometries will not snap back to their present day positions when the reconstruction time is older than the oldest times specified in the rotation features (defaults to ``False``)
         :type extend_total_reconstruction_poles_to_distant_past: bool
         :param default_anchor_plate_id: The default anchored plate id to use when :meth:`get_rotation` and :meth:`get_reconstruction_tree` are called without specifying their *anchor_plate_id* parameter. Defaults to 0.
@@ -15886,15 +16034,16 @@ class RotationModel:
         """
 
     @overload
-    def __init__(self, rotation_model: RotationModel, reconstruction_tree_cache_size: int = 2, default_anchor_plate_id: int = ...) -> None:
+    def __init__(self, rotation_model: RotationModel, reconstruction_tree_cache_size: int = 2, default_anchor_plate_id: int | None = ...) -> None:
         """Use an existing rotation model but adapt it with a potentially different cache size and/or default anchor plate ID.
 
         :param rotation_model: an existing rotation model
         :type rotation_model: RotationModel
         :param reconstruction_tree_cache_size: Number of reconstruction trees to cache internally. Defaults to 2 - this is much lower than the usual default cache size since the existing rotation model likely already has a sizeable cache anyway - and if you are leaving this at its default value then you are presumably only interested in changing the default anchor plate ID (not increasing the cache size).
         :type reconstruction_tree_cache_size: int
+        :raises ValueError: if *reconstruction_tree_cache_size* is zero
         :param default_anchor_plate_id: The default anchored plate id to use when :meth:`get_rotation` and :meth:`get_reconstruction_tree` are called without specifying their *anchor_plate_id* parameter. Defaults to the default anchor plate of *rotation_model*.
-        :type default_anchor_plate_id: int
+        :type default_anchor_plate_id: int, or None
 
         This is useful if you want to use an existing rotation model but with a larger cache size or a different default anchor plate ID:
         ::
@@ -15912,6 +16061,10 @@ class RotationModel:
         .. versionadded:: 0.29
         """
 
+    @overload
+    @deprecated('The clone_rotation_features argument is ignored, and can be removed')
+    def __init__(self, rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], reconstruction_tree_cache_size: int = 150, *, clone_rotation_features: bool) -> None: ...
+
     def __le__(self, other: Any) -> bool: ...
 
     def __lt__(self, other: Any) -> bool: ...
@@ -15928,13 +16081,13 @@ class RotationModel:
         .. versionadded:: 0.29
         """
 
-    def get_reconstruction_tree(self, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ...) -> ReconstructionTree:
+    def get_reconstruction_tree(self, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int | None = ...) -> ReconstructionTree:
         """Return the reconstruction tree associated with the specified instant of geological time and anchored plate id.
 
         :param reconstruction_time: time at which to create a reconstruction tree (in Ma)
         :type reconstruction_time: float or GeoTimeInstant
         :param anchor_plate_id: The id of the anchored plate that *equivalent* rotations are calculated with respect to. If not specified then the *default* anchor plate id (specified in :meth:`constructor<__init__>`) is used.
-        :type anchor_plate_id: int
+        :type anchor_plate_id: int, or None
         :rtype: ReconstructionTree
         :raises InterpolationError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
@@ -15946,7 +16099,7 @@ class RotationModel:
            *anchor_plate_id* no longer defaults to zero (see *default_anchor_plate_id* in :meth:`constructor<__init__>`).
         """
 
-    def get_rotation(self, to_time: float | GeoTimeInstant, moving_plate_id: int, from_time: float | GeoTimeInstant = ..., fixed_plate_id: int = ..., anchor_plate_id: int = ..., use_identity_for_missing_plate_ids: bool = True) -> FiniteRotation | None:
+    def get_rotation(self, to_time: float | GeoTimeInstant, moving_plate_id: int, from_time: float | GeoTimeInstant | None = ..., fixed_plate_id: int | None = ..., anchor_plate_id: int | None = ..., use_identity_for_missing_plate_ids: bool = True) -> FiniteRotation | None:
         """Return the finite rotation that rotates from the *fixed_plate_id* plate to the *moving_plate_id* plate and from the time *from_time* to the time *to_time*.
 
         :param to_time: time at which the moving plate is being rotated *to* (in Ma)
@@ -15954,11 +16107,11 @@ class RotationModel:
         :param moving_plate_id: the plate id of the moving plate
         :type moving_plate_id: int
         :param from_time: time at which the moving plate is being rotated *from* (in Ma)
-        :type from_time: float or GeoTimeInstant
+        :type from_time: float or GeoTimeInstant, or None
         :param fixed_plate_id: the plate id of the fixed plate (defaults to *anchor_plate_id* if not specified)
-        :type fixed_plate_id: int
+        :type fixed_plate_id: int, or None
         :param anchor_plate_id: The id of the anchored plate. If not specified then the *default* anchor plate id (specified in :meth:`constructor<__init__>`) is used.
-        :type anchor_plate_id: int
+        :type anchor_plate_id: int, or None
         :param use_identity_for_missing_plate_ids: whether to return an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` or return ``None`` for missing plate ids (default is to use identity rotation)
         :type use_identity_for_missing_plate_ids: bool
         :rtype: FiniteRotation, or None
@@ -16012,12 +16165,7 @@ class ScalarType:
 
     All comparison operators (==, !=, <, <=, >, >=) are supported. ScalarType is hashable (can be used as a key in a ``dict``).
 
-    As a convenience the following common property names are available as class attributes:
-
-    * pygplates.ScalarType.gpml_crustal_thickness
-    * pygplates.ScalarType.gpml_crustal_stretching_factor
-    * pygplates.ScalarType.gpml_crustal_thinning_factor
-    * pygplates.ScalarType.gpml_tectonic_subsidence
+    Common scalar types are available as class attributes, listed under *Attributes* below.
 
     A *ScalarType* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -16063,7 +16211,7 @@ class ScalarType:
 
         The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:VelocityColat``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
 
-        An over-qualified name string (eg, containing two or more ``:`` characters) will result in ``None`` being returned.
+        An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
 
           gpml_velocity_colat_scalar_type = pygplates.ScalarType.create_from_qualified_string('gpml:VelocityColat')
@@ -16075,6 +16223,7 @@ class ScalarType:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: ScalarType
         """
 
@@ -16084,6 +16233,7 @@ class ScalarType:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: ScalarType
 
         ::
@@ -16097,6 +16247,7 @@ class ScalarType:
 
         :param name: unqualified name
         :type name: str
+        :raises ValueError: if *name* is empty
         :rtype: ScalarType
         """
 
@@ -16201,9 +16352,7 @@ class Strain:
 
     Strains are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
-    Convenience class static data is available for the identity strain:
-
-    * ``pygplates.Strain.identity``
+    The identity strain is available as a class attribute, :attr:`identity`.
 
     A *Strain* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -16251,10 +16400,14 @@ class Strain:
         :type deformation_gradient_phi_theta: float
         :param deformation_gradient_phi_phi: :math:`F_{\phi\phi}`
         :type deformation_gradient_phi_phi: float
+        :raises ValueError: if :math:`\det \boldsymbol F` is not positive (it is the ratio of deformed to original area, so it is always positive physically)
 
         .. seealso:: :meth:`get_deformation_gradient`
 
         .. note:: Typically you wouldn't need this since you can start with no deformation (``pygplates.Strain.identity``) at the initial time and use :meth:`accumulate` to incrementally update strain over time using your own calculations of :class:`strain rate <StrainRate>`.
+
+        .. versionchanged:: 1.1
+           Raises ``ValueError`` if :math:`\det \boldsymbol F` is not positive.
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -16269,7 +16422,7 @@ class Strain:
 
     @staticmethod
     def accumulate(previous_strain: Strain, previous_strain_rate: StrainRate, current_strain_rate: StrainRate, time_increment: float) -> Strain:
-        """Accumulate previous strain using both previous and current strain rates (in units of :math:`second^{-1}`) over a time increment (in units of :math:`second`).
+        r"""Accumulate previous strain using both previous and current strain rates (in units of :math:`second^{-1}`) over a time increment (in units of :math:`second`).
 
         :param previous_strain: the *previous* strain
         :type previous_strain: Strain
@@ -16298,6 +16451,8 @@ class Strain:
               previous_strain_rate = current_strain_rate
 
         Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. *time_increment* is positive going forward in time, from the previous strain to the current strain.
+
+        .. note:: The strain rates multiplied by *time_increment* must stay small (well below one). Once a strain rate times half of *time_increment* passes about one, the scheme gives a non-physical strain (with :math:`\det \boldsymbol F` not positive).
 
         .. seealso:: :ref:`pygplates_primer_strain_accumulation` in the *Primer* documentation.
         """
@@ -16328,6 +16483,8 @@ class Strain:
 
            \frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1
 
+        .. note:: The absolute value makes no difference in practice, since :math:`\det \boldsymbol F` is positive physically (and always is for a strain :meth:`created <__init__>`, or :meth:`accumulated <accumulate>` with a small enough strain rate and time increment).
+
         .. seealso:: :ref:`pygplates_primer_strain_mathematics` in the *Primer* documentation.
         """
 
@@ -16342,6 +16499,8 @@ class Strain:
         See :class:`PrincipalAngleType` for how each value defines the angle (and the direction of the *minimum* principal axis).
 
         The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the *current* location. A principal *stretch* is a principal strain plus one.
+
+        .. note:: If :math:`\det \boldsymbol F` is not positive (which can only happen if strain was :meth:`accumulated <accumulate>` with too large a strain rate and time increment) then ``(0, 0, 0)`` is returned.
 
         To get the principal *stretches* (ie, *strains* plus one) with the angle (in degrees) of the major principal axis clockwise relative to North (ie, azimuth):
         ::
@@ -16371,9 +16530,7 @@ class StrainRate:
 
     Strain rates are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
-    Convenience class static data is available for the zero strain rate:
-
-    * ``pygplates.StrainRate.zero``
+    The zero strain rate is available as a class attribute, :attr:`zero`.
 
     A *StrainRate* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -16564,19 +16721,20 @@ class TopologicalModel:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], anchor_plate_id: int = ..., default_resolve_topology_parameters: ResolveTopologyParameters = ..., topological_snapshot_cache_size: int = ...) -> None:
+    def __init__(self, topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, anchor_plate_id: int | None = ..., default_resolve_topology_parameters: ResolveTopologyParameters | None = ..., topological_snapshot_cache_size: int | None = ...) -> None:
         """Create from topological features and a rotation model.
 
         :param topological_features: The topological boundary and/or network features and the topological section features they reference (regular and topological lines) as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types. **Note**: Each entry can optionally be a 2-tuple (entry, :class:`ResolveTopologyParameters`) to override *default_resolve_topology_parameters* for that entry.
         :type topological_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-        :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+        :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param anchor_plate_id: The anchored plate id used for all reconstructions (resolving topologies, and reconstructing regular features and :meth:`geometries<reconstruct_geometry>`). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-        :type anchor_plate_id: int
+        :type anchor_plate_id: int, or None
         :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).
-        :type default_resolve_topology_parameters: ResolveTopologyParameters
+        :type default_resolve_topology_parameters: ResolveTopologyParameters, or None
         :param topological_snapshot_cache_size: Number of topological snapshots to cache internally. Defaults to unlimited.
-        :type topological_snapshot_cache_size: int
+        :type topological_snapshot_cache_size: int, or None
+        :raises ValueError: if *topological_snapshot_cache_size* is zero
 
         .. seealso:: :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
 
@@ -16620,23 +16778,23 @@ class TopologicalModel:
         .. note:: The reconstruction tree cache size of the returned rotation model is equal to the *topological_snapshot_cache_size* argument specified in the :meth:`constructor<__init__>` plus one (or unlimited if not specified).
         """
 
-    def reconstruct_geometry(self, geometry: MultiPointOnSphere | PointOnSphere | Sequence[PointOnSphere | tuple[float, float, float] | tuple[float, float]], initial_time: float | GeoTimeInstant, oldest_time: float | GeoTimeInstant = ..., youngest_time: float | GeoTimeInstant = 0, time_increment: float = 1, reconstruction_plate_id: int = ..., initial_scalars: dict[ScalarType, Sequence[float]] | Sequence[tuple[ScalarType, Sequence[float]]] = ..., deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints | None = ..., deformation_uses_natural_neighbour_interpolation: bool = True) -> ReconstructedGeometryTimeSpan:
+    def reconstruct_geometry(self, geometry: MultiPointOnSphere | PointOnSphere | PolylineOnSphere | PolygonOnSphere | Iterable[PointOnSphere | LatLonPoint | Sequence[float]], initial_time: float | GeoTimeInstant, oldest_time: float | GeoTimeInstant | None = ..., youngest_time: float | GeoTimeInstant = 0, time_increment: float = 1, reconstruction_plate_id: int | None = ..., initial_scalars: Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]] | None = ..., deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints | None = ..., deformation_uses_natural_neighbour_interpolation: bool = True) -> ReconstructedGeometryTimeSpan:
         """Reconstruct a geometry (and optional scalars) over a time span.
 
-        :param geometry: The geometry to reconstruct (using topologies). Currently limited to a multipoint, or a point or sequence of points. Polylines and polygons to be introduced in future.
-        :type geometry: MultiPointOnSphere, or PointOnSphere, or sequence of points (where a point can be PointOnSphere or (x,y,z) tuple or (latitude,longitude) tuple in degrees)
-        :param initial_time: The time that reconstruction by topologies starts at.
+        :param geometry: The geometry to reconstruct (using topologies). Currently limited to a multipoint, or a point or sequence of points. A polyline or polygon is accepted as a sequence of its points (all the points of a polygon, including those of its interior rings), which are reconstructed as independent points. Reconstructing polylines and polygons as such is to be introduced in future.
+        :type geometry: MultiPointOnSphere, or PointOnSphere, or PolylineOnSphere, or PolygonOnSphere, or iterable of points (where a point can be PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z))
+        :param initial_time: The time that reconstruction by topologies starts at. If it's not one of the time slots (from *oldest_time* to *youngest_time* in steps of *time_increment*) then it's snapped to the nearest one, at a cost in accuracy: if *reconstruction_plate_id* is specified then the present-day *geometry* is rigidly rotated to that time slot's time (so it's correct for that time slot), otherwise *geometry* is treated as being at that time slot's time.
         :type initial_time: float or GeoTimeInstant
         :param oldest_time: Oldest time in the history of topologies. Defaults to *initial_time*.
-        :type oldest_time: float or GeoTimeInstant
+        :type oldest_time: float or GeoTimeInstant, or None
         :param youngest_time: Youngest time in the history of topologies. Defaults to present day.
         :type youngest_time: float or GeoTimeInstant
-        :param time_increment: Time step in the history of topologies (``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``). Defaults to 1My.
+        :param time_increment: Time step in the history of topologies (``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``). Defaults to 1My. There can be at most 100,000 time slots (``(oldest_time - youngest_time) / time_increment + 1``). Note that the run time grows with the square of the number of time slots (and memory linearly), so a small increment over a long time span is expensive.
         :type time_increment: float
         :param reconstruction_plate_id: If specified then *geometry* is assumed to be a snapshot at present day, and this will rotate it to *initial_time*. If not specified then *geometry* is assumed to already be a snapshot at *initial_time* - this is the default.
-        :type reconstruction_plate_id: int
+        :type reconstruction_plate_id: int, or None
         :param initial_scalars: optional mapping of scalar types to sequences of initial scalar values
-        :type initial_scalars: dict mapping each ScalarType to a sequence of float, or a sequence of (ScalarType, sequence of float) tuples
+        :type initial_scalars: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples, or None
         :param deactivate_points: Specify how points are deactivated when reconstructed forward and/or backward in time, or specify ``None`` to disable deactivation of points (which is useful if you know your points are on continental crust where they're typically always active, as opposed to oceanic crust that is produced at mid-ocean ridges and consumed at subduction zones). Note that you can use your own class derived from :class:`ReconstructedGeometryTimeSpan.DeactivatePoints` or use the provided class :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`. Defaults to a default-constructed :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`.
         :type deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints or None
         :param deformation_uses_natural_neighbour_interpolation: If ``True`` then any point that lies (at any time) within a deforming region of a resolved topological network will be reconstructed using natural neighbour interpolation (otherwise barycentric interpolation will be used) - see :meth:`ResolvedTopologicalNetwork.reconstruct_point`. Defaults to ``True``.
@@ -16644,7 +16802,8 @@ class TopologicalModel:
         :rtype: ReconstructedGeometryTimeSpan
         :raises ValueError: if initial time, oldest time or youngest time is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
         :raises ValueError: if oldest time is later than (or same as) youngest time.
-        :raises ValueError: if time increment is negative or zero.
+        :raises ValueError: if time increment is negative or zero (or NaN).
+        :raises ValueError: if there would be more than 100,000 time slots.
         :raises ValueError: if oldest to youngest time period is not an integer multiple of the time increment.
         :raises ValueError: if *initial_scalars* is specified but: is empty, or each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values, or the number of scalars is not equal to the number of points in *geometry*
 
@@ -16699,19 +16858,19 @@ class TopologicalSnapshot:
 
     def __hash__(self) -> int: ...
 
-    def __init__(self, topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ..., default_resolve_topology_parameters: ResolveTopologyParameters = ...) -> None:
+    def __init__(self, topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int | None = ..., default_resolve_topology_parameters: ResolveTopologyParameters | None = ...) -> None:
         """Create from topological features and a rotation model at a specific reconstruction time.
 
         :param topological_features: The topological boundary and/or network features and the topological section features they reference (regular and topological lines) as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types. **Note**: Each entry can optionally be a 2-tuple (entry, :class:`ResolveTopologyParameters`) to override *default_resolve_topology_parameters* for that entry.
         :type topological_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-        :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+        :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param reconstruction_time: the specific geological time to resolve to
         :type reconstruction_time: float or GeoTimeInstant
         :param anchor_plate_id: The anchored plate id used for all reconstructions (resolving topologies, and reconstructing regular features). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-        :type anchor_plate_id: int
+        :type anchor_plate_id: int, or None
         :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).
-        :type default_resolve_topology_parameters: ResolveTopologyParameters
+        :type default_resolve_topology_parameters: ResolveTopologyParameters, or None
 
         .. seealso:: :ref:`pygplates_primer_topological_snapshot` in the *Primer* documentation.
 
@@ -16730,13 +16889,13 @@ class TopologicalSnapshot:
 
     def __setstate__(self, state: Any) -> None: ...
 
-    def calculate_plate_boundary_statistics(self, uniform_point_spacing_radians: float, first_uniform_point_spacing_radians: float = ..., velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, include_network_boundaries: bool = False, boundary_section_filter: FeatureType | list[FeatureType] | Callable[[ResolvedTopologicalSection], Any] = ..., return_shared_sub_segment_dict: bool = False) -> list[PlateBoundaryStatistic] | dict[ResolvedTopologicalSharedSubSegment, list[PlateBoundaryStatistic]]:
+    def calculate_plate_boundary_statistics(self, uniform_point_spacing_radians: float, first_uniform_point_spacing_radians: float | None = ..., velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, include_network_boundaries: bool = False, boundary_section_filter: FeatureType | Sequence[FeatureType] | Callable[[ResolvedTopologicalSection], Any] | None = ..., return_shared_sub_segment_dict: bool = False) -> list[PlateBoundaryStatistic] | dict[ResolvedTopologicalSharedSubSegment, list[PlateBoundaryStatistic]]:
         """Calculate statistics at uniformly spaced points along plate boundaries.
 
         :param uniform_point_spacing_radians: Spacing between uniform points along plate boundaries (in radians). See :meth:`PolylineOnSphere.to_uniform_points`.
         :type uniform_point_spacing_radians: float
         :param first_uniform_point_spacing_radians: Spacing of first uniform point in each :class:`resolved topological section <ResolvedTopologicalSection>` (in radians). Each resolved topological section is associated with a specific boundary :class:`Feature` and represents the :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>` that are the parts of it that actually contribute to plate boundaries. So, this parameter is the distance from the *first* vertex of the *first* shared sub-segment (*along* the sub-segment). And note that the uniform spacing is continuous across adjacent shared sub-segments, unless there's a gap between them (eg, that no plate uses as part of its boundary), in which case the spacing is reset to *first_uniform_point_spacing_radians* for the next shared sub-segment (after the gap). See :meth:`PolylineOnSphere.to_uniform_points`. Defaults to half of *uniform_point_spacing_radians*.
-        :type first_uniform_point_spacing_radians: float
+        :type first_uniform_point_spacing_radians: float, or None
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
@@ -16748,12 +16907,12 @@ class TopologicalSnapshot:
         :param include_network_boundaries: Whether to calculate statistics along *network* boundaries that are **not** also plate boundaries (defaults to ``False``). If a deforming network shares a boundary with a plate then it'll get included regardless of this option.
         :type include_network_boundaries: bool
         :param boundary_section_filter: Optionally restrict boundary sections to those that match a feature type, or match one of several feature types, or match a filter function. Defaults to ``None`` (meaning accept all boundary sections).
-        :type boundary_section_filter: FeatureType, or list of FeatureType, or callable (accepting a single ResolvedTopologicalSection)
+        :type boundary_section_filter: FeatureType, or sequence of FeatureType, or callable (accepting a single ResolvedTopologicalSection), or None
         :param return_shared_sub_segment_dict: Whether to return a ``dict`` mapping each :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` (ie, a boundary section shared by one or more plates) to a ``list`` of :class:`PlateBoundaryStatistic` associated with it. If ``False`` then just returns one large ``list`` of :class:`PlateBoundaryStatistic` for all plate boundaries. Defaults to ``False``.
         :type return_shared_sub_segment_dict: bool
         :returns: list of :class:`PlateBoundaryStatistic` for all uniform points, or (if *return_shared_sub_segment_dict* is ``True``) a ``dict`` mapping each :class:`ResolvedTopologicalSharedSubSegment` to a list of :class:`PlateBoundaryStatistic`
         :rtype: list[PlateBoundaryStatistic], or dict[ResolvedTopologicalSharedSubSegment, list[PlateBoundaryStatistic]]
-        :raises ValueError: if *uniform_point_spacing_radians* is negative or zero
+        :raises ValueError: if *uniform_point_spacing_radians* is negative or zero (or NaN), or *first_uniform_point_spacing_radians* is negative (or NaN)
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.
@@ -16762,11 +16921,16 @@ class TopologicalSnapshot:
 
         Each :class:`resolved topological section <ResolvedTopologicalSection>` is associated with a specific boundary :class:`Feature` and represents the :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>` that are the parts of it that actually contribute to plate boundaries. Along each shared sub-segment, uniform points are ordered from its start to its end.
 
+        The statistics (or the ``dict`` entries) are returned in the order of the topological sections' features (see :meth:`constructor<__init__>`), including the order across any topological feature collections/files. Within each section they are in the order of its shared sub-segments, from the start of the section to its end.
+
         Uniform points are **not** generated along *network* boundaries by default (unless they happen to also be a plate boundary) since not all parts of a network's boundary are necessarily along plate boundaries. But you can optionally generate points along them by setting *include_network_boundaries* to ``True``. Note that, regardless of this option, networks are always used when *calculating* plate statistics. This is because networks typically *overlay* rigid plates, and so need to be queried (at uniform points along plate boundaries) with a higher priority than the *underlying* rigid plate.
 
         .. note:: The plate boundaries, *along* which uniform points are generated, can be further restricted using *boundary_section_filter*.
 
         .. versionadded:: 0.47
+
+        .. versionchanged:: 1.1
+           The statistics are returned in the order of the topological features (previously the order could change from one run to the next).
         """
 
     def export_resolved_topological_sections(self, export_filename: str | os.PathLike, resolve_topological_section_types: ResolveTopologyType | int = ..., export_topological_line_sub_segments: bool = True, wrap_to_dateline: bool = True) -> None:
@@ -16846,11 +17010,11 @@ class TopologicalSnapshot:
         .. note:: This is the same as the :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` of :meth:`get_rotation_model`.
         """
 
-    def get_point_locations(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], resolve_topology_types: ResolveTopologyType | int = ...) -> list[TopologyPointLocation]:
+    def get_point_locations(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, resolve_topology_types: ResolveTopologyType | int = ...) -> list[TopologyPointLocation]:
         """Returns the resolved topological boundaries/networks that contain the specified points.
 
         :param points: sequence of points at which to find containing topologies
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param resolve_topology_types: specifies the resolved topology types to search - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
         :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
         :rtype: list of TopologyPointLocation
@@ -16879,11 +17043,11 @@ class TopologicalSnapshot:
         .. versionadded:: 0.50
         """
 
-    def get_point_strain_rates(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], resolve_topology_types: ResolveTopologyType | int = ..., return_point_locations: bool = False) -> list[StrainRate | None] | tuple[list[StrainRate | None], list[TopologyPointLocation]]:
+    def get_point_strain_rates(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, resolve_topology_types: ResolveTopologyType | int = ..., return_point_locations: bool = False) -> list[StrainRate | None] | tuple[list[StrainRate | None], list[TopologyPointLocation]]:
         """Returns the strain rates of the specified points (as determined by the resolved topological boundaries/networks that contain them).
 
         :param points: sequence of points at which to calculate strain rates
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param resolve_topology_types: specifies the resolved topology types to use for strain rates - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
         :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
         :param return_point_locations: whether to also return the resolved topological boundary/network that contains each point - defaults to ``False``
@@ -16920,11 +17084,11 @@ class TopologicalSnapshot:
         .. versionadded:: 0.50
         """
 
-    def get_point_velocities(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], resolve_topology_types: ResolveTopologyType | int = ..., velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, return_point_locations: bool = False) -> list[Vector3D | None] | tuple[list[Vector3D | None], list[TopologyPointLocation]]:
+    def get_point_velocities(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, resolve_topology_types: ResolveTopologyType | int = ..., velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, return_point_locations: bool = False) -> list[Vector3D | None] | tuple[list[Vector3D | None], list[TopologyPointLocation]]:
         """Returns the velocities of the specified points (as determined by the resolved topological boundaries/networks that contain them).
 
         :param points: sequence of points at which to calculate velocities
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param resolve_topology_types: specifies the resolved topology types to use for calculating velocities - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
         :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
@@ -16940,6 +17104,7 @@ class TopologicalSnapshot:
         :returns: the velocity of each point (``None`` for each point *outside* all resolved topologies searched), and (if *return_point_locations* is ``True``) also the :class:`location <TopologyPointLocation>` of each point
         :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[TopologyPointLocation]]
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
+        :raises ValueError: if *velocity_delta_time* is negative or zero.
 
         :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So if a point is inside both a boundary and a network then the velocity of the network is returned.
 
@@ -16985,9 +17150,12 @@ class TopologicalSnapshot:
         :rtype: list of ResolvedTopologicalSection
         :raises ValueError: if *resolve_topological_section_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topological sections are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.
+        .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topological sections are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. Otherwise they are in the order they are first found along the boundaries of the resolved topologies (resolved boundaries first, then networks).
 
         .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
+
+        .. versionchanged:: 1.1
+           Without sorting, the order no longer changes from one run to the next.
         """
 
     def get_resolved_topologies(self, resolve_topology_types: ResolveTopologyType | int = ..., same_order_as_topological_features: bool = False) -> list[ResolvedTopologicalLine | ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]:
@@ -17001,7 +17169,7 @@ class TopologicalSnapshot:
         :rtype: list[ResolvedTopologicalLine | ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.
+        .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. Otherwise they are grouped by type (lines, then boundaries, then networks), and each type is in the order of its topological features.
 
         .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
         """
@@ -17014,11 +17182,11 @@ class TopologicalSnapshot:
         .. note:: The :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` of the returned rotation model may be different to that of the rotation model passed into the :meth:`constructor<__init__>` if an anchor plate ID was specified in the :meth:`constructor<__init__>`.
         """
 
-    def reconstruct_points(self, points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], reconstruction_time: float | GeoTimeInstant, resolve_topology_types: ResolveTopologyType | int = ..., use_natural_neighbour_interpolation: bool = True, return_input_if_not_intersect: bool = False) -> list[PointOnSphere | None]:
+    def reconstruct_points(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, reconstruction_time: float | GeoTimeInstant, resolve_topology_types: ResolveTopologyType | int = ..., use_natural_neighbour_interpolation: bool = True, return_input_if_not_intersect: bool = False) -> list[PointOnSphere | None]:
         """Incrementally reconstruct the specified points (that lie within resolved topological boundaries/networks searched in this snapshot) to the specified reconstruction time.
 
         :param points: sequence of points to reconstruct
-        :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+        :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this snapshot <get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
         :param resolve_topology_types: specifies the resolved topology types to search - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
@@ -17168,12 +17336,7 @@ class Vector3D:
       vector2 = pygplates.Vector3D(...)
       vector_interp = t * vector1 + (1-t) * vector2
 
-    Convenience class static data are available for the zero vector (all zero components) and the x, y and z axes (unit vectors in the respective directions):
-
-    * ``pygplates.Vector3D.zero``
-    * ``pygplates.Vector3D.x_axis``
-    * ``pygplates.Vector3D.y_axis``
-    * ``pygplates.Vector3D.z_axis``
+    The zero vector and the unit vectors along the x, y and z axes are available as class attributes, :attr:`zero`, :attr:`x_axis`, :attr:`y_axis` and :attr:`z_axis`.
 
     For example, to create a vector from a triplet of axis basis weights (triplet of scalars):
     ::
@@ -17222,11 +17385,11 @@ class Vector3D:
         """
 
     @overload
-    def __init__(self, vector: Sequence[tuple[float, float, float]] | Vector3D) -> None:
+    def __init__(self, vector: Sequence[float] | Vector3D) -> None:
         """Create a *Vector3D* instance from an (x,y,z) sequence (or *Vector3D*).
 
         :param vector: (x,y,z) vector
-        :type vector: sequence (such as list or tuple) of (float,float,float), or Vector3D
+        :type vector: sequence (such as list or tuple) of float, or Vector3D
 
         The following example shows a few different ways to use this method:
         ::
@@ -17268,45 +17431,51 @@ class Vector3D:
 
     def __sub__(self, other: Any) -> Any: ...
 
-    @staticmethod
-    def angle_between(vector1: Vector3D | Sequence[tuple[float, float, float]], vector2: Vector3D | Sequence[tuple[float, float, float]]) -> float:
-        """Returns the angle between two vectors (in radians).
+    @overload
+    def angle_between(self, other_vector: Vector3D | Sequence[float]) -> float:
+        """Returns the angle between this vector and another vector (in radians).
 
-        :param vector1: the first vector
-        :type vector1: Vector3D, or sequence (such as list or tuple) of (float,float,float)
-        :param vector2: the second vector
-        :type vector2: Vector3D, or sequence (such as list or tuple) of (float,float,float)
+        :param other_vector: the other vector
+        :type other_vector: Vector3D, or sequence (such as list or tuple) of float
         :rtype: float
-        :raises UnableToNormaliseZeroVectorError: if either *vector1* or *vector2* is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
+        :raises UnableToNormaliseZeroVectorError: if either this vector or *other_vector* is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
 
         Note that the angle between a vector (``vec``) and its opposite (``-vec``) is ``math.pi`` (and not zero) even though both vectors are parallel. This is because they point in opposite directions.
 
-        The following example shows a few different ways to use this function:
+        The following example shows a few different ways to use this method:
         ::
 
           vec1 = pygplates.Vector3D(1.1, 2.2, 3.3)
           vec2 = pygplates.Vector3D(-1.1, -2.2, -3.3)
-          angle = pygplates.Vector3D.angle_between(vec1, vec2)
+          angle = vec1.angle_between(vec2)
 
-          angle = pygplates.Vector3D.angle_between((1.1, 2.2, 3.3), (-1.1, -2.2, -3.3))
+          angle = vec1.angle_between((-1.1, -2.2, -3.3))
 
-          angle = pygplates.Vector3D.angle_between(vec1, (-1.1, -2.2, -3.3))
-
-          angle = pygplates.Vector3D.angle_between((1.1, 2.2, 3.3), vec2)
-
-        This function is the equivalent of:
+        This method can also be called on the :class:`Vector3D` class, passing this vector as the first argument:
         ::
 
-          if not vector1.is_zero_magnitude() and not vector2.is_zero_magnitude():
+          angle = pygplates.Vector3D.angle_between(vec1, vec2)
+
+        This method is the equivalent of:
+        ::
+
+          if not vector.is_zero_magnitude() and not other_vector.is_zero_magnitude():
               angle_between = math.acos(
-                  pygplates.Vector3D.dot(vector1.to_normalised(), vector2.to_normalised()))
+                  vector.to_normalised().dot(other_vector.to_normalised()))
           else:
               raise pygplates.UnableToNormaliseZeroVectorError
+
+        .. versionchanged:: 1.1
+           Can be called on a vector (``vector.angle_between(other_vector)``), as well as on the :class:`Vector3D` class (it was a static method). Renamed the argument *vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, but cannot be mixed with the new name in the same call).
         """
 
     @overload
+    @deprecated('Call angle_between() on a Vector3D, eg vector.angle_between(other_vector): vector2 is renamed other_vector, and the vector it is called on must be a Vector3D')
+    def angle_between(vector1: Vector3D | Sequence[float], vector2: Vector3D | Sequence[float]) -> float: ...  # pyright: ignore[reportSelfClsParameterName]
+
+    @overload
     @staticmethod
-    def create_normalised(xyz: Sequence[tuple[float, float, float]] | Vector3D) -> Vector3D:
+    def create_normalised(xyz: Sequence[float] | Vector3D) -> Vector3D:
         """Returns a new vector that is a normalised (unit length) version of another.
 
         This function can be called in more than one way...
@@ -17314,7 +17483,7 @@ class Vector3D:
         Returns a new vector that is a normalised (unit length) version of *vector*.
 
         :param xyz: the vector (x,y,z) components
-        :type xyz: sequence (such as list or tuple) of (float,float,float), or Vector3D
+        :type xyz: sequence (such as list or tuple) of float, or Vector3D
         :rtype: Vector3D
         :raises UnableToNormaliseZeroVectorError: if *xyz* is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
 
@@ -17348,7 +17517,7 @@ class Vector3D:
 
     @overload
     @staticmethod
-    def create_normalized(xyz: Sequence[tuple[float, float, float]] | Vector3D) -> Vector3D:
+    def create_normalized(xyz: Sequence[float] | Vector3D) -> Vector3D:
         """See :meth:`create_normalised`.
         """
 
@@ -17358,69 +17527,83 @@ class Vector3D:
         """See :meth:`create_normalised`.
         """
 
-    @staticmethod
-    def cross(vector1: Vector3D | Sequence[tuple[float, float, float]], vector2: Vector3D | Sequence[tuple[float, float, float]]) -> Vector3D:
-        """Returns the cross product of two vectors.
+    @overload
+    def cross(self, other_vector: Vector3D | Sequence[float]) -> Vector3D:
+        """Returns the cross product of this vector and another vector.
 
-        :param vector1: the first vector
-        :type vector1: Vector3D, or sequence (such as list or tuple) of (float,float,float)
-        :param vector2: the second vector
-        :type vector2: Vector3D, or sequence (such as list or tuple) of (float,float,float)
+        :param other_vector: the other vector
+        :type other_vector: Vector3D, or sequence (such as list or tuple) of float
         :rtype: Vector3D
 
-        The following example shows a few different ways to use this function:
+        The cross product is a new vector (this vector is not modified, since a :class:`Vector3D` is immutable). The order matters: ``vec1.cross(vec2)`` is the opposite of ``vec2.cross(vec1)``.
+
+        The following example shows a few different ways to use this method:
         ::
 
           vec1 = pygplates.Vector3D(1.1, 2.2, 3.3)
           vec2 = pygplates.Vector3D(-1.1, -2.2, -3.3)
+          cross_product = vec1.cross(vec2)
+
+          cross_product = vec1.cross((-1.1, -2.2, -3.3))
+
+        This method can also be called on the :class:`Vector3D` class, passing this vector as the first argument:
+        ::
+
           cross_product = pygplates.Vector3D.cross(vec1, vec2)
-
-          cross_product = pygplates.Vector3D.cross((1.1, 2.2, 3.3), (-1.1, -2.2, -3.3))
-
-          cross_product = pygplates.Vector3D.cross(vec1, (-1.1, -2.2, -3.3))
-
-          cross_product = pygplates.Vector3D.cross((1.1, 2.2, 3.3), vec2)
 
         The cross product is the equivalent of:
         ::
 
           cross_product = pygplates.Vector3D(
-              vector1.get_y() * vector2.get_z() - vector1.get_z() * vector2.get_y(),
-              vector1.get_z() * vector2.get_x() - vector1.get_x() * vector2.get_z(),
-              vector1.get_x() * vector2.get_y() - vector1.get_y() * vector2.get_x())
+              vector.get_y() * other_vector.get_z() - vector.get_z() * other_vector.get_y(),
+              vector.get_z() * other_vector.get_x() - vector.get_x() * other_vector.get_z(),
+              vector.get_x() * other_vector.get_y() - vector.get_y() * other_vector.get_x())
+
+        .. versionchanged:: 1.1
+           Can be called on a vector (``vector.cross(other_vector)``), as well as on the :class:`Vector3D` class (it was a static method). Renamed the argument *vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, but cannot be mixed with the new name in the same call).
         """
 
-    @staticmethod
-    def dot(vector1: Vector3D | Sequence[tuple[float, float, float]], vector2: Vector3D | Sequence[tuple[float, float, float]]) -> float:
-        """Returns the dot product of two vectors.
+    @overload
+    @deprecated('Call cross() on a Vector3D, eg vector.cross(other_vector): vector2 is renamed other_vector, and the vector it is called on must be a Vector3D')
+    def cross(vector1: Vector3D | Sequence[float], vector2: Vector3D | Sequence[float]) -> Vector3D: ...  # pyright: ignore[reportSelfClsParameterName]
 
-        :param vector1: the first vector
-        :type vector1: Vector3D, or sequence (such as list or tuple) of (float,float,float)
-        :param vector2: the second vector
-        :type vector2: Vector3D, or sequence (such as list or tuple) of (float,float,float)
+    @overload
+    def dot(self, other_vector: Vector3D | Sequence[float]) -> float:
+        """Returns the dot product of this vector and another vector.
+
+        :param other_vector: the other vector
+        :type other_vector: Vector3D, or sequence (such as list or tuple) of float
         :rtype: float
 
-        The following example shows a few different ways to use this function:
+        The following example shows a few different ways to use this method:
         ::
 
           vec1 = pygplates.Vector3D(1.1, 2.2, 3.3)
           vec2 = pygplates.Vector3D(-1.1, -2.2, -3.3)
+          dot_product = vec1.dot(vec2)
+
+          dot_product = vec1.dot((-1.1, -2.2, -3.3))
+
+        This method can also be called on the :class:`Vector3D` class, passing this vector as the first argument:
+        ::
+
           dot_product = pygplates.Vector3D.dot(vec1, vec2)
-
-          dot_product = pygplates.Vector3D.dot((1.1, 2.2, 3.3), (-1.1, -2.2, -3.3))
-
-          dot_product = pygplates.Vector3D.dot(vec1, (-1.1, -2.2, -3.3))
-
-          dot_product = pygplates.Vector3D.dot((1.1, 2.2, 3.3), vec2)
 
         The dot product is the equivalent of:
         ::
 
           dot_product = (
-              vector1.get_x() * vector2.get_x() +
-              vector1.get_y() * vector2.get_y() +
-              vector1.get_z() * vector2.get_z())
+              vector.get_x() * other_vector.get_x() +
+              vector.get_y() * other_vector.get_y() +
+              vector.get_z() * other_vector.get_z())
+
+        .. versionchanged:: 1.1
+           Can be called on a vector (``vector.dot(other_vector)``), as well as on the :class:`Vector3D` class (it was a static method). Renamed the argument *vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, but cannot be mixed with the new name in the same call).
         """
+
+    @overload
+    @deprecated('Call dot() on a Vector3D, eg vector.dot(other_vector): vector2 is renamed other_vector, and the vector it is called on must be a Vector3D')
+    def dot(vector1: Vector3D | Sequence[float], vector2: Vector3D | Sequence[float]) -> float: ...  # pyright: ignore[reportSelfClsParameterName]
 
     def get_magnitude(self) -> float:
         """Returns the magnitude, or length, of the vector.
@@ -17675,6 +17858,10 @@ class Version:
         .. deprecated:: 0.34
         """
 
+    @overload
+    @deprecated('The prerelease_suffix argument is renamed release_suffix')
+    def __init__(self, major: int, minor: int, patch: int = 0, *, prerelease_suffix: str | None) -> None: ...
+
     def __le__(self, other: Any) -> bool: ...
 
     def __lt__(self, other: Any) -> bool: ...
@@ -17910,11 +18097,11 @@ class XsString(PropertyValue):
         :type string: str
         """
 
-def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | tuple[float, float]] | tuple[float, float, float], finite_rotation: FiniteRotation, time_interval_in_my: float, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms) -> list[Vector3D]:
+def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, finite_rotation: FiniteRotation, time_interval_in_my: float, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms) -> list[Vector3D]:
     """Calculate velocities at a sequence of points assuming movement due to a finite rotation over a time interval.
 
     :param domain_points: sequence of points at which to calculate velocities
-    :type domain_points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)
+    :type domain_points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
     :param finite_rotation: the rotation pole and angle
     :type finite_rotation: FiniteRotation
     :param time_interval_in_my: the time interval (in millions of years) that the rotation angle encompasses
@@ -17924,6 +18111,7 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | t
     :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
     :type earth_radius_in_kms: float
     :rtype: list of Vector3D
+    :raises ValueError: if *time_interval_in_my* is negative or zero.
 
     The *domain_points* should be the positions of the points at the time that *finite_rotation* rotates to (such as reconstructed positions, rather than present day positions).
 
@@ -17956,7 +18144,7 @@ def convert_lat_lon_point_to_point_on_sphere(*args: Any, **kwargs: Any) -> Any: 
 
 def convert_point_on_sphere_to_lat_lon_point(*args: Any, **kwargs: Any) -> Any: ...
 
-def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], crossover_filter: Callable[[Crossover], Any] | None = None, crossover_type_function: Callable[..., Any] | CrossoverType = ...) -> list[Crossover]:
+def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], crossover_filter: Callable[[Crossover], Any] | None = None, crossover_type_function: Callable[..., Any] | int = ...) -> list[Crossover]:
     """Find crossovers in rotation features.
 
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types
@@ -17966,7 +18154,7 @@ def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | F
     :type crossover_filter: callable (accepting single Crossover argument), or None
 
     :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type - a function accepts the arguments         (crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id,         young_crossover_rotation_sequence, old_crossover_rotation_sequence) and returns a :class:`CrossoverType` value -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment`
-    :type crossover_type_function: a callable, or a CrossoverType enumerated value
+    :type crossover_type_function: callable, or int (a CrossoverType value)
 
     :returns: A list of crossovers sorted by time, from most recent (youngest) to least recent (oldest)
     :rtype: list[Crossover]
@@ -18022,20 +18210,20 @@ def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | F
        (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
     """
 
-def partition_into_plates(partitioning_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], features_to_partition: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], properties_to_copy: Sequence[PropertyName | PartitionProperty] | Callable[[Feature, Feature], Any] = ..., reconstruction_time: float | GeoTimeInstant = 0, partition_method: PartitionMethod = PartitionMethod.split_into_plates, partition_return: PartitionReturn = PartitionReturn.combined_partitioned_and_unpartitioned, sort_partitioning_plates: SortPartitioningPlates | None = SortPartitioningPlates.by_partition_type_then_plate_id) -> list[Feature] | tuple[list[Feature], list[Feature]] | tuple[list[tuple[ReconstructionGeometry, list[Feature]]], list[Feature]]:
+def partition_into_plates(partitioning_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, features_to_partition: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], properties_to_copy: Sequence[PropertyName | PartitionProperty] | Callable[[Feature, Feature], Any] = ..., reconstruction_time: float | GeoTimeInstant = 0, partition_method: PartitionMethod = PartitionMethod.split_into_plates, partition_return: PartitionReturn = PartitionReturn.combined_partitioned_and_unpartitioned, sort_partitioning_plates: SortPartitioningPlates | None = SortPartitioningPlates.by_partition_type_then_plate_id, anchor_plate_id: int | None = None, sliver_width_threshold_radians: float | None = None) -> list[Feature] | tuple[list[Feature], list[Feature]] | tuple[list[tuple[ReconstructionGeometry, list[Feature]]], list[Feature]]:
     """Partition features into plates.
 
     :param partitioning_features: the partitioning features
     :type partitioning_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename,         or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-    :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike,         or Feature, or sequence of Feature, or sequence of any combination of those four types
+    :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature,         or sequence of any combination of those four types, or RotationModel
 
     :param features_to_partition: the features to be partitioned
     :type features_to_partition: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
     :param properties_to_copy: the properties to copy from partitioning plate features to the partitioned features         (defaults to just the reconstruction plate ID)
-    :type properties_to_copy: sequence of any combination of PropertyName and PartitionProperty enumeration values,         or callable (accepting Feature and Feature arguments)
+    :type properties_to_copy: sequence of PropertyName or PartitionProperty, or callable (accepting a partitioning Feature and a partitioned Feature)
 
     :param reconstruction_time: the specific geological time to reconstruct/resolve the         *partitioning_features* to (defaults to zero)
     :type reconstruction_time: float or GeoTimeInstant
@@ -18049,8 +18237,16 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
     :param sort_partitioning_plates: optional sort order of partitioning plates         (defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*)
     :type sort_partitioning_plates: SortPartitioningPlates, or None
 
+    :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features*         (and to reverse reconstruct the partitioned features).         Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
+    :type anchor_plate_id: int
+
+    :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped         (see :meth:`PlatePartitioner.__init__`); defaults to about 90 metres on the Earth, and zero keeps every piece
+    :type sliver_width_threshold_radians: float, or None
+
     :returns: the partitioned and unpartitioned features, in the format specified by *partition_return*         (see :class:`PartitionReturn`)         (**note:** new features are always returned, never the originals passed in via *features_to_partition*)
     :rtype: list[Feature], or tuple[list[Feature], list[Feature]], or         tuple[list[tuple[ReconstructionGeometry, list[Feature]]], list[Feature]]
+    :raises PartitionError: if cutting a feature's geometry by a partitioning plate finds no consistent result
+    :raises TypeError: if *properties_to_copy* is an iterator (rather than a sequence such as a list)
 
     The features in *features_to_partition* are tested for overlap/intersection with the partitioning plates, and properties are
     copied from the partitioning plate features to the features partitioned by them.
@@ -18067,9 +18263,13 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
                 reconstruction_time = 0,
                 partition_method = PartitionMethod.split_into_plates,
                 partition_return = PartitionReturn.combined_partitioned_and_unpartitioned,
-                sort_partitioning_plates = pygplates.SortPartitioningPlates.by_partition_type_then_plate_id):
+                sort_partitioning_plates = pygplates.SortPartitioningPlates.by_partition_type_then_plate_id,
+                anchor_plate_id = None,
+                sliver_width_threshold_radians = None):
 
-            plate_partitioner = pygplates.PlatePartitioner(partitioning_features, rotation_model, reconstruction_time, sort_partitioning_plates)
+            plate_partitioner = pygplates.PlatePartitioner(
+                    partitioning_features, rotation_model, reconstruction_time, sort_partitioning_plates, anchor_plate_id,
+                    sliver_width_threshold_radians)
 
             return plate_partitioner.partition_features(features_to_partition, properties_to_copy, partition_method, partition_return)
 
@@ -18098,15 +18298,21 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_     (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+    .. versionchanged:: 1.1
+       Added the *anchor_plate_id* and *sliver_width_threshold_radians* arguments. Partitions as
+       :meth:`PlatePartitioner.partition_features` now does: a polygon into polygons (previously polylines), with
+       scalar coverages carried to the pieces, and so on.
     """
 
-def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], reconstructed_geometries: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ..., **output_parameters: Any) -> None:
+@overload
+def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstructed_geometries: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ..., **output_parameters: Any) -> None:
     """Reconstruct regular geological features (including motion paths and flowlines) to a specific geological time.
 
     :param reconstructable_features: the features to reconstruct as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types
     :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-    :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+    :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
     :param reconstructed_geometries: the :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>` (depending on the optional keyword argument *reconstruct_type* - see *output_parameters* table) are either exported to a file (with specified filename) or *appended* to a Python ``list`` (note that the list is *not* cleared first and note that the list contents are affected by *group_with_feature* - see *output_parameters* table)
     :type reconstructed_geometries: str, or os.PathLike or list
     :param reconstruction_time: the specific geological time to reconstruct to
@@ -18247,13 +18453,17 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
        * Changed underlying bit values for *ReconstructType.feature_geometry*, *ReconstructType.motion_path* and *ReconstructType.flowline*.
     """
 
-def resolve_topologies(topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], resolved_topologies: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, resolved_topological_sections: str | os.PathLike | list = ..., anchor_plate_id: int = ..., default_resolve_topology_parameters: ResolveTopologyParameters = ..., **output_parameters: Any) -> None:
+@overload
+@deprecated('The recon_files, rot_files, time, anchor_plate_id, export_file_name form is deprecated: use reconstruct(reconstructable_features, rotation_model, reconstructed_geometries, reconstruction_time, anchor_plate_id)')
+def reconstruct(recon_files: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rot_files: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], time: float, anchor_plate_id: int | None, export_file_name: str | os.PathLike) -> None: ...
+
+def resolve_topologies(topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, resolved_topologies: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, resolved_topological_sections: str | os.PathLike | list = ..., anchor_plate_id: int = ..., default_resolve_topology_parameters: ResolveTopologyParameters = ..., **output_parameters: Any) -> None:
     """Resolve topological features (lines, boundaries and networks) to a specific geological time.
 
     :param topological_features: The topological boundary and network features and the topological section features they reference (regular and topological lines) as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types. **Note**: Each entry can optionally be a 2-tuple (entry, :class:`ResolveTopologyParameters`) to override *default_resolve_topology_parameters* for that entry.
     :type topological_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-    :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+    :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
     :param resolved_topologies: the :class:`resolved topological lines<ResolvedTopologicalLine>`, :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (depending on the optional keyword argument *resolve_topology_types* - see *output_parameters* table) are either exported to a file (with specified filename) or *appended* to a python ``list`` (note that the list is *not* cleared first)
     :type resolved_topologies: str, or os.PathLike or list
     :param reconstruction_time: the specific geological time to resolve to
@@ -18421,20 +18631,21 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
     """
 
-def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ...) -> None:
+def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int | None = ...) -> None:
     """Reverse reconstruct geological features from a specific geological time.
 
     :param reconstructable_features: A reconstructable feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types - all features used as input and output
     :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-    :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
+    :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
     :param reconstruction_time: the specific geological time to reverse reconstruct from (note that this also :meth:`sets the geometry import time<Feature.set_geometry_import_time>`).
     :type reconstruction_time: float or GeoTimeInstant
     :param anchor_plate_id: The anchored plate id used during reverse reconstruction. Defaults to the default anchor plate of *rotation_model*.
-    :type anchor_plate_id: int
+    :type anchor_plate_id: int, or None
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
     :raises OpenFileForWritingError: if *reconstructable_features* specifies any filename that is not writeable (if any filenames are specified)
-    :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified)
+    :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading, or any reconstructable file format does not support writing (when filenames specified)
+    :raises GPlatesError: if a reconstructable file can't be written back in its format (for example, a Shapefile with no features)
     :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
     The effect of this function is to replace the present day geometries in each feature in *reconstructable_features* with reverse reconstructed versions of those geometries. This assumes that the original geometries, stored in *reconstructable_features*, are not in fact present day geometries (as they normally should be) but instead the already-reconstructed geometries corresponding to geological time *reconstruction_time*. This function reverses that reconstruction process to ensure present day geometries are stored in the features.
@@ -18472,27 +18683,30 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+    .. versionchanged:: 1.1
+       Raises :class:`FileFormatNotSupportedError` for a reconstructable file that can't be written back (such as ``.vgp``), which was left unchanged, or can't be read (such as ``.xy``), which was read as empty and written back empty.
     """
 
-def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], crossover_filter: Callable[[Crossover], Any] | Sequence[Crossover] | None = None, crossover_threshold_degrees: float | None = None, crossover_type_function: Callable[..., Any] | CrossoverType | None = ..., crossover_results: list[tuple[Crossover, int]] | None = None) -> bool:
+def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], crossover_filter: Callable[[Crossover], Any] | Iterable[Crossover] | None = None, crossover_threshold_degrees: float | None = None, crossover_type_function: Callable[..., Any] | int | None = ..., crossover_results: list[tuple[Crossover, int]] | None = None) -> bool:
     """Synchronise crossovers in rotation features.
 
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types - all features are used as input and output
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
     :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
-    :type crossover_filter: callable (accepting single Crossover argument), or         sequence of Crossover, or None
+    :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude,         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by         more than this amount
     :type crossover_threshold_degrees: float or None
 
     :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` -         can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
-    :type crossover_type_function: a callable, or a CrossoverType enumerated value, or None
+    :type crossover_type_function: callable, or int (a CrossoverType value), or None
 
     :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value)         is appended for each filtered crossover - the appended tuples are sorted by crossover time - default is None
     :type crossover_results: list[tuple[Crossover, int]], or None
 
-    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown`` (which         generates a ``CrossoverResult.error`` in *crossover_results*, if specified, due to inability to         process crossover). Also returns False if unable to synchronise all crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
+    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
@@ -18506,8 +18720,8 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     Synchronising crossovers results in modifications to *rotation_features*.
     The modified rotation features can then be used to create a new :class:`RotationModel` with updated rotations.
     If any filenames are specified in *rotation_features* then the modified feature collection(s) (containing synchronised crossovers)
-    that are associated with those files are written back out to those same files
-    (even if no crossover needed synchronising, and even if ``False`` is returned).
+    that are associated with those files are written back out to those same files. They are written only if at least one
+    crossover was synchronised (otherwise the files are left untouched).
     :class:`FeatureCollection` is used internally to read/write feature collections from/to those files.
 
     *crossover_filter* can optionally be used to limit (or specify) the crossovers to synchronise. It can either be a predicate function

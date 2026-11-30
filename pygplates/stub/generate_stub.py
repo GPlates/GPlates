@@ -77,6 +77,16 @@ import sys
 # interpreter (which registers 'pygplates' via 'PyImport_AppendInittab').
 _PYGPLATES_MODULES = ('pygplates', 'pygplates.pygplates')
 
+# The one public pygplates class from another module: Boost.Python's argument error class, which
+# 'src/qt-resources/python/api/ArgumentErrors.py' names 'pygplates.ArgumentError' (its module is
+# 'Boost.Python', which is not a module that can be imported).
+_FOREIGN_CLASSES = {('Boost.Python', 'ArgumentError')}
+
+
+def _is_foreign_class(obj):
+    """Whether 'obj' is one of '_FOREIGN_CLASSES' (whatever name it has in pygplates)."""
+    return isinstance(obj, type) and (obj.__module__, obj.__name__) in _FOREIGN_CLASSES
+
 # Class attributes that are implementation machinery, not API.
 #
 # '__firstlineno__' and '__static_attributes__' are set on every class defined in Python
@@ -88,7 +98,8 @@ _SKIP_CLASS_ATTRS = frozenset([
     '__reduce__', '__firstlineno__', '__static_attributes__',
 ])
 
-# A column-0 docstring signature line: 'name(args)'.
+# A column-0 docstring signature line: 'name(args)'. (The 'ArgumentError' messages read it, and
+# the type fields below, too: see 'src/qt-resources/python/api/ArgumentErrors.py'.)
 _SIG_LINE_RE = re.compile(r'^(\w+)\((.*)\)\s*$')
 
 # Sphinx info fields (one per line in the pygplates docstrings).
@@ -170,10 +181,116 @@ _DUNDER_FALLBACK_SIGNATURES = {
 MANUAL_OVERRIDES = {
     # An alias of 'create_normalised' - its docstring is just 'See create_normalised'.
     'Vector3D.create_normalized': {
-        0: 'def create_normalized(xyz: Sequence[tuple[float, float, float]] | Vector3D)'
+        0: 'def create_normalized(xyz: Sequence[float] | Vector3D)'
            ' -> Vector3D',
         1: 'def create_normalized(x: float, y: float, z: float) -> Vector3D',
     },
+}
+
+# Forms that still work, for compatibility, but are deprecated, and so have no docstring (one
+# would repeat in 'help()' and Sphinx): the docstrings cannot supply them. Each is emitted as an
+# '@overload' marked '@deprecated' (PEP 702), after the documented overloads, so that a type
+# checker reports a deprecation rather than an error. A call that a documented overload also
+# accepts (eg, 'Vector3D.dot(vector, other_vector)' positionally) matches that one first, and is
+# not reported. The types are copies of the documented overloads' (a deprecated form takes what
+# its replacement takes), so change them with those.
+#
+# Applied to a Boost.Python function with a signature line in its docstring (a pure-Python
+# function, or one emitted from MANUAL_OVERRIDES alone, would need support adding), and the stub
+# generation fails on an entry that is never applied.
+#
+# An instance method's form that names its first argument (the old name of the argument that is
+# now the receiver, as in 'Vector3D.dot(vector1=..., vector2=...)') has no 'self', which pyright
+# warns about, so the generator silences that warning on its line.
+#
+# Key: fully qualified name. Value: list of ('def name(...) -> T' line, as for MANUAL_OVERRIDES,
+# deprecation message).
+_POINT = 'PointOnSphere | LatLonPoint | Sequence[float]'
+_VECTOR = 'Vector3D | Sequence[float]'
+_FEATURES = ('FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | '
+             'Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]]')
+_ROTATION_MODEL = ('RotationModel | FeatureCollection | str | os.PathLike | Feature | '
+                   'Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | '
+                   'os.PathLike | Feature | Sequence[Feature]]')
+_SINGLE_ORIGIN_MESSAGE = ('Converting at a single origin is deprecated: use the matching method of '
+                          'a LocalCartesian at that origin, eg '
+                          'LocalCartesian(local_origin).%(method)s(%(argument)s)')
+_VECTOR3D_MESSAGE = ('Call %(method)s() on a Vector3D, eg vector.%(method)s(other_vector): '
+                     'vector2 is renamed other_vector, and the vector it is called on must be a '
+                     'Vector3D')
+
+
+def _single_origin_forms(method, *arguments):
+    """The two deprecated single-origin forms of 'LocalCartesian.convert_<method>()'.
+
+    'arguments' are (vector argument, its type, [three scalar argument names], return type).
+    """
+    vector_argument, vector_type, scalar_arguments, return_type = arguments
+    message = _SINGLE_ORIGIN_MESSAGE % {'method': method, 'argument': vector_argument}
+    return [
+        ('def convert_%s(local_origin: %s, %s: %s) -> %s'
+         % (method, _POINT, vector_argument, vector_type, return_type), message),
+        ('def convert_%s(local_origin: %s, %s) -> %s'
+         % (method, _POINT, ', '.join('%s: float' % name for name in scalar_arguments),
+            return_type), message),
+    ]
+
+
+DEPRECATED_OVERLOADS = {
+    'GeometryOnSphere.distance': [
+        ('def distance(geometry1: GeometryOnSphere, geometry2: GeometryOnSphere, '
+         'distance_threshold_radians: float | None = ..., return_closest_positions: bool = False, '
+         'return_closest_indices: bool = False, geometry1_is_solid: bool = False, '
+         'geometry2_is_solid: bool = False) -> float | tuple[float, PointOnSphere, PointOnSphere]'
+         ' | tuple[float, int, int] | tuple[float, PointOnSphere, PointOnSphere, int, int] | None',
+         'Call distance() on a geometry, eg geometry.distance(other_geometry): geometry2, '
+         'geometry1_is_solid and geometry2_is_solid are renamed other_geometry, '
+         'geometry_is_solid and other_geometry_is_solid'),
+    ],
+    'LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination': _single_origin_forms(
+        'from_geocentric_to_magnitude_azimuth_inclination',
+        'vector', _VECTOR, ('x', 'y', 'z'), 'tuple[float, float, float]'),
+    'LocalCartesian.convert_from_geocentric_to_north_east_down': _single_origin_forms(
+        'from_geocentric_to_north_east_down', 'vector', _VECTOR, ('x', 'y', 'z'), 'Vector3D'),
+    'LocalCartesian.convert_from_magnitude_azimuth_inclination_to_geocentric': _single_origin_forms(
+        'from_magnitude_azimuth_inclination_to_geocentric',
+        'local_coordinate', 'Sequence[float]', ('magnitude', 'azimuth', 'inclination'), 'Vector3D'),
+    'LocalCartesian.convert_from_north_east_down_to_geocentric': _single_origin_forms(
+        'from_north_east_down_to_geocentric', 'vector', _VECTOR, ('x', 'y', 'z'), 'Vector3D'),
+    'PolygonOnSphere.__init__': [
+        ('def __init__(self, *, points: Iterable[%s]) -> None' % _POINT,
+         'The points argument is renamed exterior_ring'),
+    ],
+    'RotationModel.__init__': [
+        ('def __init__(self, rotation_features: %s, reconstruction_tree_cache_size: int = 150, *, '
+         'clone_rotation_features: bool) -> None' % _FEATURES,
+         'The clone_rotation_features argument is ignored, and can be removed'),
+    ],
+    # Also covers the class form with a tuple as the first argument ('Vector3D.dot((x, y, z), v)').
+    'Vector3D.angle_between': [
+        ('def angle_between(vector1: %s, vector2: %s) -> float' % (_VECTOR, _VECTOR),
+         _VECTOR3D_MESSAGE % {'method': 'angle_between'}),
+    ],
+    'Vector3D.cross': [
+        ('def cross(vector1: %s, vector2: %s) -> Vector3D' % (_VECTOR, _VECTOR),
+         _VECTOR3D_MESSAGE % {'method': 'cross'}),
+    ],
+    'Vector3D.dot': [
+        ('def dot(vector1: %s, vector2: %s) -> float' % (_VECTOR, _VECTOR),
+         _VECTOR3D_MESSAGE % {'method': 'dot'}),
+    ],
+    'Version.__init__': [
+        ('def __init__(self, major: int, minor: int, patch: int = 0, *, '
+         'prerelease_suffix: str | None) -> None',
+         'The prerelease_suffix argument is renamed release_suffix'),
+    ],
+    'reconstruct': [
+        ('def reconstruct(recon_files: %s, rot_files: %s, time: float, anchor_plate_id: int | None, '
+         'export_file_name: str | os.PathLike) -> None' % (_FEATURES, _ROTATION_MODEL),
+         'The recon_files, rot_files, time, anchor_plate_id, export_file_name form is deprecated: '
+         'use reconstruct(reconstructable_features, rotation_model, reconstructed_geometries, '
+         'reconstruction_time, anchor_plate_id)'),
+    ],
 }
 
 # Word spellings of primitive types found in the ':type:' fields.
@@ -191,6 +308,10 @@ _WORD_TYPES = {
     # '(key, value) tuples' - untyped in that spelling.
     'key': 'Any', 'value': 'Any',
 }
+
+# Coordinate names, which make 'sequence (latitude,longitude)' a sequence of float.
+_COORDINATE_WORDS = {'latitude', 'longitude', 'x', 'y', 'z', 'magnitude', 'azimuth',
+                     'inclination'}
 
 # Words that spell out a tuple arity ('tuple of three Property').
 _COUNT_WORDS = {'two': 2, 'three': 3, 'four': 4, 'five': 5}
@@ -460,14 +581,17 @@ class TypeExpressionParser(object):
         if structural == 'any':
             if self._peek_structural(stream, 1) == 'combination':
                 return self._parse_any_combination(stream, prior)
-            if self._peek_structural(stream, 1) in ('sequence', 'sequences', 'list',
-                                                    'lists', 'tuple', 'tuples', 'dict'):
+            if self._peek_structural(stream, 1) in ('sequence', 'sequences', 'iterable',
+                                                    'iterables', 'list', 'lists', 'tuple',
+                                                    'tuples', 'dict'):
                 stream.next()  # 'any sequence of X' is just a sequence of X
                 self._skip_articles(stream)
                 structural = self._peek_structural(stream)
 
         if structural in ('sequence', 'sequences'):
             return self._parse_sequence(stream, prior)
+        if structural in ('iterable', 'iterables'):
+            return self._parse_iterable(stream, prior)
         if structural in ('list', 'lists'):
             return self._parse_list(stream, prior)
         if structural in ('tuple', 'tuples'):
@@ -598,6 +722,17 @@ class TypeExpressionParser(object):
 
     def _parse_sequence(self, stream, prior):
         stream.next()  # 'sequence'
+        if self._is_coordinate_group(stream):
+            # 'sequence (latitude,longitude) in degrees or (x,y,z)': a point (or vector) given
+            # by its coordinates in any sequence, such as a list or a tuple (the converters
+            # take any non-iterator sequence of the right length, which the stub can't say).
+            # ('in degrees' was dropped with the other unit words before tokenizing.)
+            self._collect_paren_group(stream)
+            while stream.peek_word() == 'or' and self._is_coordinate_group(stream, 1):
+                stream.next()
+                self._collect_paren_group(stream)
+            self.generator.uses_sequence = True
+            return 'Sequence[float]'
         # Skip qualifiers: '(eg, ``list`` or ``tuple``)', 'such as a ``list`` or a
         # ``tuple``'.
         while True:
@@ -616,6 +751,22 @@ class TypeExpressionParser(object):
         # 'Any sequence such as a ``list`` or a ``tuple``' - element type unspecified.
         self.generator.uses_any = True
         return 'Sequence[Any]'
+
+    def _parse_iterable(self, stream, prior):
+        # 'iterable of X': something iterated once (eg, a list, or a generator), unlike a
+        # 'sequence of X', which can be iterated more than once.
+        stream.next()  # 'iterable'
+        while True:
+            if self._peek_punct(stream, '('):
+                self._collect_paren_group(stream)
+                continue
+            break
+        self.generator.uses_iterable = True
+        if stream.peek_word() == 'of':
+            stream.next()
+            return 'Iterable[%s]' % self._parse_of_target(stream, prior)
+        self.generator.uses_any = True
+        return 'Iterable[Any]'
 
     def _parse_list(self, stream, prior):
         stream.next()  # 'list'
@@ -725,6 +876,9 @@ class TypeExpressionParser(object):
         while stream.peek_word(offset) in ('a', 'an', 'the'):
             offset += 1
         follower = stream.peek_word(offset)
+        if follower in ('sequence', 'sequences') and \
+                self._is_coordinate_group(stream, offset + 1):
+            return  # 'or sequence (x,y,z)' is a coordinate form, not a container
         if follower in ('list', 'lists', 'sequence', 'sequences') or \
                 (follower in ('tuple', 'tuples', 'dict') and
                  stream.peek_word(offset + 1) in ('of', 'mapping')):
@@ -917,6 +1071,26 @@ class TypeExpressionParser(object):
             return text
         raise TypeParseError('unresolvable class reference %r' % role_text)
 
+    def _is_coordinate_group(self, stream, offset=0):
+        # Whether the stream (at 'offset') is at a '(...)' group of coordinate names only:
+        # '(latitude,longitude)', '(x,y,z)', '(magnitude, azimuth, inclination)'.
+        if not self._peek_punct(stream, '(', offset):
+            return False
+        names = 0
+        offset += 1
+        while True:
+            token = stream.peek(offset)
+            if token is None:
+                return False
+            kind, value = token
+            if kind == 'punct' and value == ')':
+                return names > 0
+            if kind == 'word' and value.lower() in _COORDINATE_WORDS:
+                names += 1
+            elif not (kind == 'punct' and value == ','):
+                return False
+            offset += 1
+
     def _peek_punct(self, stream, value, offset=0):
         token = stream.peek(offset)
         return token is not None and token[0] == 'punct' and token[1] == value
@@ -987,11 +1161,6 @@ def _split_docstring_blocks(name, doc):
         match = _SIG_LINE_RE.match(line)
         if match and match.group(1) == name:
             blocks.append(OverloadBlock(match.group(2), []))
-        elif not blocks and line.strip() == name and \
-                all(not previous.strip() for previous in preamble):
-            # Docstring quirk: a leading signature missing its parentheses
-            # (eg, 'NetworkTriangulation.get_triangles').
-            blocks.append(OverloadBlock('', []))
         elif blocks:
             blocks[-1].body_lines.append(line)
         else:
@@ -1180,11 +1349,19 @@ class StubGenerator(object):
         self.uses_any = False
         self.uses_callable = False
         self.uses_classvar = False
+        self.uses_iterable = False
         self.uses_named_tuple = False
         self.uses_numpy = False
         self.uses_overload = False
         self.uses_sequence = False
+        self.uses_mapping = False
         self.uses_os = False
+        self.uses_deprecated = False
+        # The MANUAL_OVERRIDES signatures ((name, overload index)) and DEPRECATED_OVERLOADS
+        # entries applied, so that 'generate()' can refuse one that never is (a rename, or a
+        # lost overload, would otherwise drop it silently).
+        self.overrides_used = set()
+        self.deprecated_used = set()
         # Dotted paths (from the module) at which each pygplates class is reachable - see
         # 'qualified_name()'.
         self._class_paths = None
@@ -1239,6 +1416,18 @@ class StubGenerator(object):
         return (isinstance(obj, type) and issubclass(obj, int) and
                 isinstance(getattr(obj, 'names', None), dict) and
                 isinstance(getattr(obj, 'values', None), dict))
+
+    def _parse_parameter_type_text(self, raw_text, qualified):
+        # An argument documented as a 'dict' is annotated 'Mapping', which (unlike 'dict') is
+        # covariant in its value type: a 'dict[ScalarType, list[float]]' that pyGPlates itself
+        # returns can then be passed back where 'dict[ScalarType, Iterable[float]]' is documented.
+        # It also admits a mapping that isn't a 'dict', which the bindings read as a sequence of
+        # pairs (and reject), but that is rare. A returned 'dict' stays a 'dict'.
+        annotation = self._parse_type_text(raw_text, qualified)
+        mapping_annotation = re.sub(r'\bdict\[', 'Mapping[', annotation)
+        if mapping_annotation != annotation:
+            self.uses_mapping = True
+        return mapping_annotation
 
     def _parse_type_text(self, raw_text, qualified):
         if not raw_text:
@@ -1348,6 +1537,8 @@ class StubGenerator(object):
             self.uses_numpy = True
         if 'Sequence[' in signature_text:
             self.uses_sequence = True
+        if 'Iterable[' in signature_text:
+            self.uses_iterable = True
         if 'os.PathLike' in signature_text:
             self.uses_os = True
 
@@ -1377,10 +1568,21 @@ class StubGenerator(object):
             if inspect.ismodule(obj):
                 continue
             module_name = getattr(obj, '__module__', None)
-            if module_name is not None and not self._is_pygplates_module(module_name):
+            if module_name is not None and not self._is_pygplates_module(module_name) and \
+                    not _is_foreign_class(obj):
                 continue  # leaked import (eg, 'namedtuple', 'partial')
             body.append('')
             body.extend(self._emit_module_member(name, obj))
+
+        unused = ['MANUAL_OVERRIDES[%r][%d]' % key for key in sorted(
+            set((name, index) for name, signatures in MANUAL_OVERRIDES.items()
+                for index in signatures) - self.overrides_used)]
+        unused += ['DEPRECATED_OVERLOADS[%r]' % name
+                   for name in sorted(set(DEPRECATED_OVERLOADS) - self.deprecated_used)]
+        if unused:
+            raise RuntimeError(
+                'Never applied (no such member, overload or signature line): %s'
+                % ', '.join(unused))
 
         text = '\n'.join(body) + '\n'
         return _HEADER + text.replace('IMPORTS_PLACEHOLDER', self._imports_block(), 1)
@@ -1398,8 +1600,12 @@ class StubGenerator(object):
             typing_names.append('Callable')
         if self.uses_classvar:
             typing_names.append('ClassVar')
+        if self.uses_iterable:
+            typing_names.append('Iterable')
         if self.uses_named_tuple:
             typing_names.append('NamedTuple')
+        if self.uses_mapping:
+            typing_names.append('Mapping')
         if self.uses_sequence:
             typing_names.append('Sequence')
         if self.uses_overload:
@@ -1408,6 +1614,10 @@ class StubGenerator(object):
             if lines:
                 lines.append('')
             lines.append('from typing import %s' % ', '.join(typing_names))
+        if self.uses_deprecated:
+            # Type checkers ship stubs for 'typing_extensions', so a stub can import from it
+            # whichever Python it is checked for ('warnings.deprecated' is new in 3.13).
+            lines.append('from typing_extensions import deprecated')
         return '\n'.join(lines)
 
     def _emit_module_member(self, name, obj):
@@ -1445,7 +1655,9 @@ class StubGenerator(object):
         body = _format_docstring(doc_text, member_indent)
 
         qualified_prefix = self.qualified_name(cls)
-        for member_name in sorted(vars(cls)):
+        # A foreign class's members are its own module's (pygplates' '__str__' and '__reduce__' on
+        # 'ArgumentError' only patch it), so only its docstring is pygplates'.
+        for member_name in ([] if _is_foreign_class(cls) else sorted(vars(cls))):
             if member_name in _SKIP_CLASS_ATTRS:
                 continue
             if member_name.startswith('_') and not member_name.startswith('__'):
@@ -1624,6 +1836,7 @@ class StubGenerator(object):
             if overrides:
                 # Manual replacement signature(s) for a member whose docstring has no
                 # signature line ('Vector3D.create_normalized').
+                self.overrides_used.update((qualified, index) for index in overrides)
                 signatures = [overrides[index] for index in sorted(overrides)]
                 for signature in signatures:
                     self._note_annotation_usage(signature)
@@ -1673,6 +1886,7 @@ class StubGenerator(object):
                 signature = self._build_signature(name, block, qualified, in_class,
                                                   is_static, owner)
             else:
+                self.overrides_used.add((qualified, index))
                 self._note_annotation_usage(signature)
             doc_text = _clean_docstring_text(block.body_lines)
             duplicate = next((entry for entry in rendered if entry[0] == signature), None)
@@ -1692,8 +1906,12 @@ class StubGenerator(object):
         if prose_text:
             rendered[0][1] = prose_text + \
                 ('\n\n' + rendered[0][1] if rendered[0][1] else '')
+        deprecated = DEPRECATED_OVERLOADS.get(qualified, [])
+        if deprecated:
+            self.deprecated_used.add(qualified)
+            self.uses_deprecated = True
         lines = []
-        emit_overloads = len(rendered) > 1
+        emit_overloads = len(rendered) + len(deprecated) > 1
         if emit_overloads:
             self.uses_overload = True
         for signature, doc_text in rendered:
@@ -1702,6 +1920,17 @@ class StubGenerator(object):
                 lines.append('')
             lines.extend(self._emit_def(signature, doc_text, is_static, indent,
                                         decorators))
+        # After the documented overloads, so that a call they accept is not reported.
+        for signature, message in deprecated:
+            self._note_annotation_usage(signature)
+            first_parameter = re.match(r'def \w+\((\w*)', signature).group(1)
+            comment = None
+            if in_class and not is_static and first_parameter not in ('self', 'cls'):
+                comment = 'pyright: ignore[reportSelfClsParameterName]'
+            lines.append('')
+            lines.extend(self._emit_def(signature, '', is_static, indent,
+                                        ['@overload', '@deprecated(%r)' % message],
+                                        comment=comment))
         return lines
 
     def _build_signature(self, name, block, qualified, in_class, is_static, owner=None):
@@ -1744,8 +1973,8 @@ class StubGenerator(object):
                 pieces.append('*%s: Any' % parameter.name)
                 seen_default = False  # keyword-only params after '*args' need no default
                 continue
-            annotation = self._parse_type_text(type_map.get(parameter.name),
-                                               '%s(%s)' % (qualified, parameter.name))
+            annotation = self._parse_parameter_type_text(type_map.get(parameter.name),
+                                                         '%s(%s)' % (qualified, parameter.name))
             default = self._render_default(parameter)
             if default is None and seen_default:
                 # A required parameter after an optional one is not valid Python - keep
@@ -1783,7 +2012,7 @@ class StubGenerator(object):
             return '...'
         return None
 
-    def _emit_def(self, signature, doc_text, is_static, indent, decorators):
+    def _emit_def(self, signature, doc_text, is_static, indent, decorators, comment=None):
         lines = []
         for decorator in decorators:
             lines.append(indent + decorator)
@@ -1794,7 +2023,8 @@ class StubGenerator(object):
             lines.append(indent + signature + ':')
             lines.extend(doc_lines)
         else:
-            lines.append(indent + signature + ': ...')
+            lines.append(indent + signature + ': ...' +
+                         ('  # ' + comment if comment else ''))
         return lines
 
     # -- Pure-Python functions (injected from qt-resources) ----------------
@@ -1820,6 +2050,7 @@ class StubGenerator(object):
         overrides = MANUAL_OVERRIDES.get(qualified, {})
         signature = overrides.get(0)
         if signature is not None:
+            self.overrides_used.add((qualified, 0))
             self._note_annotation_usage(signature)
         else:
             try:
@@ -1847,7 +2078,7 @@ class StubGenerator(object):
                         annotation = getattr(parameter.annotation, '__qualname__',
                                              str(parameter.annotation))
                     else:
-                        annotation = self._parse_type_text(
+                        annotation = self._parse_parameter_type_text(
                             type_map.get(parameter.name),
                             '%s(%s)' % (qualified, parameter.name))
                     default = None

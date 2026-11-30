@@ -83,9 +83,9 @@ endif()
 #       (CMake 4.1) makes requesting 'Interpreter' (or 'Compiler') together with any 'Development' component
 #       a hard error while cross-compiling, unless CMAKE_CROSSCOMPILING_EMULATOR is set:
 #         https://github.com/Kitware/CMake/blob/bda0b36155a63134811c8ec754fba4fa85dfcd65/Modules/FindPython/Support.cmake#L1601
-#       And conda-forge's cross builds ('linux-aarch64', 'linux-ppc64le' and 'osx-arm64') are exactly that
-#       situation: the compiler activation passes '-DCMAKE_SYSTEM_NAME' (so CMAKE_CROSSCOMPILING is TRUE) and
-#       sets no emulator anywhere, while the policy range in the top-level
+#       And a conda-forge cross build (as pyGPlates 1.0's 'linux-aarch64', 'linux-ppc64le' and 'osx-arm64'
+#       were) is exactly that situation: the compiler activation passes '-DCMAKE_SYSTEM_NAME' (so
+#       CMAKE_CROSSCOMPILING is TRUE) and sets no emulator anywhere, while the policy range in the top-level
 #       'cmake_minimum_required(VERSION 3.22...4.4)' opts us into CMP0190. So a combined call fails to
 #       *configure* there. pyGPlates 1.0.0 escaped this only because its policy range stopped at 3.31, before
 #       CMP0190 existed.
@@ -591,8 +591,28 @@ else()  # pygplates ...
 	# (which diffs it against the include closure of the pyGPlates API - the module must compile
 	# exactly that closure; see 'cmake/pygplates_source_closure.py').
 	#
-	file(GENERATE OUTPUT "${PROJECT_BINARY_DIR}/pygplates_sources.txt"
+	# Note: a multi-config generator (eg, Visual Studio) evaluates 'file(GENERATE)' once per
+	#       configuration, and the lists differ (AUTOMOC/AUTORCC name their generated sources
+	#       after the configuration, eg 'mocs_compilation_Release.cpp'), so writing them all to
+	#       one file is an error. So write one file per configuration. They differ only in
+	#       generated sources, which the test ignores.
+	#
+	# The test ('pygplates/test/CMakeLists.txt') reads the file name from the global property
+	# GPLATES_PYGPLATES_SOURCES_FILE, so that it is decided only here. For a multi-config
+	# generator, it contains '$<CONFIG>' (which 'add_test()' evaluates for the configuration
+	# being tested).
+	#
+	get_property(_generator_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+	if (_generator_is_multi_config)  # multi-config generator (eg, Visual Studio, Xcode) ...
+		set(_pygplates_sources_file "${PROJECT_BINARY_DIR}/pygplates_sources_$<CONFIG>.txt")
+	else()  # single-config generator (eg, Ninja, Unix Makefiles) ...
+		set(_pygplates_sources_file "${PROJECT_BINARY_DIR}/pygplates_sources.txt")
+	endif()
+	file(GENERATE OUTPUT "${_pygplates_sources_file}"
 		CONTENT "$<JOIN:$<TARGET_PROPERTY:pygplates,SOURCES>,\n>")
+	set_property(GLOBAL PROPERTY GPLATES_PYGPLATES_SOURCES_FILE "${_pygplates_sources_file}")
+	unset(_pygplates_sources_file)
+	unset(_generator_is_multi_config)
 
 endif()
 
@@ -850,6 +870,16 @@ if (CMAKE_CXX_COMPILER_ID MATCHES GNU OR
 		target_compile_options(${SOURCE_TARGET} PUBLIC ${_DISABLE_WARNINGS})
 		unset(_DISABLE_WARNINGS)
 	endif()
+
+	#
+	# No floating-point contraction (fusing 'a * b + c' into one FMA instruction, rounded once).
+	# Clang contracts by default wherever the target has FMA, which is every arm64 target (Apple
+	# Silicon, Linux aarch64), and GCC does too when the target has it. The geometry code's exact
+	# sign tests and tie orders assume each operation is rounded on its own, as on x86-64 and with
+	# MSVC (whose default /fp:precise does not contract), so the results would differ by platform:
+	# on arm64 the polygon overlay's comparisons against its prototype fail.
+	#
+	target_compile_options(${SOURCE_TARGET} PUBLIC -ffp-contract=off)
 endif()
 
 #

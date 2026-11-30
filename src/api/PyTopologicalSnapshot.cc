@@ -241,14 +241,24 @@ namespace GPlatesApi
 			bp::object boundary_section_filter_object,
 			bool return_shared_sub_segment_dict)
 	{
-		if (uniform_point_spacing_radians <= 0)
+		// Note: '!(x > 0)' also rejects NaN.
+		if (!(uniform_point_spacing_radians > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "'uniform_point_spacing_radians' should be positive");
 			bp::throw_error_already_set();
 		}
 
+		// Zero is fine (a point at the start of each section), but a negative spacing would extrapolate
+		// the first point off the boundary (giving a negative boundary length).
+		if (first_uniform_point_spacing_radians &&
+			!(first_uniform_point_spacing_radians.get() >= 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "'first_uniform_point_spacing_radians' should not be negative");
+			bp::throw_error_already_set();
+		}
+
 		// Velocity delta time must be positive.
-		if (velocity_delta_time <= 0)
+		if (!(velocity_delta_time > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
 			bp::throw_error_already_set();
@@ -260,9 +270,13 @@ namespace GPlatesApi
 		//       *include_network_boundaries* because we still need to discover the left/right networks
 		//       sharing a plate boundary (and our first attempt at doing this is via the resolved topologies
 		//       sharing the resolved topological section).
+		//
+		// The sections are sorted in the order of the topological features, since that is the order
+		// in which the statistics are returned.
 		std::vector<GPlatesAppLogic::ResolvedTopologicalSection::non_null_ptr_type> resolved_topological_sections =
 				topological_snapshot->get_resolved_topological_sections(
-						ResolveTopologyType::BOUNDARY_AND_NETWORK_RESOLVE_TOPOLOGY_TYPES);
+						ResolveTopologyType::BOUNDARY_AND_NETWORK_RESOLVE_TOPOLOGY_TYPES,
+						true/*same_order_as_topological_features*/);
 
 		// If a boundary section filter object was specified then filter the resolved topological sections,
 		// otherwise accept them all.
@@ -323,7 +337,7 @@ namespace GPlatesApi
 				for (const auto &resolved_topological_section : resolved_topological_sections)
 				{
 					// Pass the resolved topological section to the callable predicate.
-					if (bp::extract<bool>(boundary_section_filter_object(resolved_topological_section)))
+					if (PythonExtractUtils::is_true(boundary_section_filter_object(resolved_topological_section)))
 					{
 						filtered_resolved_topological_sections.push_back(resolved_topological_section);
 					}
@@ -365,35 +379,46 @@ namespace GPlatesApi
 				earth_radius_in_kms,
 				include_network_boundaries);
 		
-		// If we should group plate boundary stats (dict value) by their shared sub-segments (dict key).
-		if (return_shared_sub_segment_dict)
+		// Return the stats in the order of the sections, and of the shared sub-segments along each
+		// section (the stats of a shared sub-segment are already in order along it). Iterating over the
+		// map instead would order them by shared sub-segment address, which changes from run to run.
+		//
+		// If we should group plate boundary stats (dict value) by their shared sub-segments (dict key),
+		// the dict keeps that order too (a Python dict iterates in insertion order). Otherwise return
+		// one big list of plate boundary stats (not grouped by shared sub-segment).
+		bp::dict shared_sub_segment_dict;
+		bp::list plate_boundary_stats_list;
+		for (const auto &resolved_topological_section : resolved_topological_sections)
 		{
-			bp::dict shared_sub_segment_dict;
-
-			// Add a list of plate boundary stats for each shared sub-segment to the dict.
-			for (const auto &shared_sub_segment_plate_boundary_stats : plate_boundary_stats)
+			for (const auto &shared_sub_segment : resolved_topological_section->get_shared_sub_segments())
 			{
+				const auto shared_sub_segment_plate_boundary_stats =
+						plate_boundary_stats.find(shared_sub_segment);
+				if (shared_sub_segment_plate_boundary_stats == plate_boundary_stats.end())
+				{
+					continue;
+				}
+
 				bp::list shared_sub_segment_plate_boundary_stats_list;
-				for (const auto &plate_boundary_stat : shared_sub_segment_plate_boundary_stats.second)
+				for (const auto &plate_boundary_stat : shared_sub_segment_plate_boundary_stats->second)
 				{
 					shared_sub_segment_plate_boundary_stats_list.append(plate_boundary_stat);
 				}
 
-				shared_sub_segment_dict[shared_sub_segment_plate_boundary_stats.first] =
-						shared_sub_segment_plate_boundary_stats_list;
+				if (return_shared_sub_segment_dict)
+				{
+					shared_sub_segment_dict[shared_sub_segment] = shared_sub_segment_plate_boundary_stats_list;
+				}
+				else
+				{
+					plate_boundary_stats_list.extend(shared_sub_segment_plate_boundary_stats_list);
+				}
 			}
-
-			return shared_sub_segment_dict;
 		}
 
-		// One big list of plate boundary stats (not grouped by shared sub-segment).
-		bp::list plate_boundary_stats_list;
-		for (const auto &shared_sub_segment_plate_boundary_stats : plate_boundary_stats)
+		if (return_shared_sub_segment_dict)
 		{
-			for (const auto &plate_boundary_stat : shared_sub_segment_plate_boundary_stats.second)
-			{
-				plate_boundary_stats_list.append(plate_boundary_stat);
-			}
+			return shared_sub_segment_dict;
 		}
 
 		return plate_boundary_stats_list;
@@ -653,6 +678,13 @@ namespace GPlatesApi
 			const double &earth_radius_in_kms,
 			bool return_point_locations)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list point_velocities_list;
 
 		boost::optional<bp::list> point_locations_list;
@@ -2789,18 +2821,17 @@ export_topological_snapshot()
 			"or sequence of Feature, or sequence of any combination of those four types\n"
 			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, "
 			"or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.\n"
-			"  :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, "
-			"or Feature, or sequence of Feature, or sequence of any combination of those four types\n"
+			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel\n"
 			"  :param reconstruction_time: the specific geological time to resolve to\n"
 			"  :type reconstruction_time: float or GeoTimeInstant\n"
 			"  :param anchor_plate_id: The anchored plate id used for all reconstructions "
 			"(resolving topologies, and reconstructing regular features). "
 			"Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).\n"
-			"  :type anchor_plate_id: int\n"
+			"  :type anchor_plate_id: int, or None\n"
 			"  :param default_resolve_topology_parameters: Default parameters used to resolve topologies. "
 			"Note that these can optionally be overridden in *topological_features*. "
 			"Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).\n"
-			"  :type default_resolve_topology_parameters: ResolveTopologyParameters\n"
+			"  :type default_resolve_topology_parameters: ResolveTopologyParameters, or None\n"
 			"\n"
 			"  .. seealso:: :ref:`pygplates_primer_topological_snapshot` in the *Primer* documentation.\n"
 			"\n"
@@ -2843,7 +2874,8 @@ export_topological_snapshot()
 				"``pygplates.ResolveTopologyType.network``\n"
 				"\n"
 				"  .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their "
-				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.\n"
+				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. "
+				"Otherwise they are grouped by type (lines, then boundaries, then networks), and each type is in the order of its topological features.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.\n")
 		.def("export_resolved_topologies",
@@ -2919,9 +2951,13 @@ export_topological_snapshot()
 				"is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``\n"
 				"\n"
 				"  .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topological sections are sorted in the order of their "
-				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files.\n"
+				"respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. "
+				"Otherwise they are in the order they are first found along the boundaries of the resolved topologies (resolved boundaries first, then networks).\n"
 				"\n"
-				"  .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n")
+				"  .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     Without sorting, the order no longer changes from one run to the next.\n")
 		.def("export_resolved_topological_sections",
 				&GPlatesApi::topological_snapshot_export_resolved_topological_sections,
 				(bp::arg("export_filename"),
@@ -3009,7 +3045,7 @@ export_topological_snapshot()
 				"gap between them (eg, that no plate uses as part of its boundary), in which case the spacing is reset to *first_uniform_point_spacing_radians* "
 				"for the next shared sub-segment (after the gap). "
 				"See :meth:`PolylineOnSphere.to_uniform_points`. Defaults to half of *uniform_point_spacing_radians*.\n"
-				"  :type first_uniform_point_spacing_radians: float\n"
+				"  :type first_uniform_point_spacing_radians: float, or None\n"
 				"  :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).\n"
 				"  :type velocity_delta_time: float\n"
 				"  :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. "
@@ -3027,8 +3063,8 @@ export_topological_snapshot()
 				"  :type include_network_boundaries: bool\n"
 				"  :param boundary_section_filter: Optionally restrict boundary sections to those that match a feature type, "
 				"or match one of several feature types, or match a filter function. Defaults to ``None`` (meaning accept all boundary sections).\n"
-				"  :type boundary_section_filter: FeatureType, or list of FeatureType, or callable "
-				"(accepting a single ResolvedTopologicalSection)\n"
+				"  :type boundary_section_filter: FeatureType, or sequence of FeatureType, or callable "
+				"(accepting a single ResolvedTopologicalSection), or None\n"
 				"  :param return_shared_sub_segment_dict: Whether to return a ``dict`` mapping each :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` "
 				"(ie, a boundary section shared by one or more plates) to a ``list`` of :class:`PlateBoundaryStatistic` associated with it. "
 				"If ``False`` then just returns one large ``list`` of :class:`PlateBoundaryStatistic` for all plate boundaries. Defaults to ``False``.\n"
@@ -3036,7 +3072,8 @@ export_topological_snapshot()
 				"  :returns: list of :class:`PlateBoundaryStatistic` for all uniform points, or (if *return_shared_sub_segment_dict* is ``True``) a "
 				"``dict`` mapping each :class:`ResolvedTopologicalSharedSubSegment` to a list of :class:`PlateBoundaryStatistic`\n"
 				"  :rtype: list[PlateBoundaryStatistic], or dict[ResolvedTopologicalSharedSubSegment, list[PlateBoundaryStatistic]]\n"
-				"  :raises ValueError: if *uniform_point_spacing_radians* is negative or zero\n"
+				"  :raises ValueError: if *uniform_point_spacing_radians* is negative or zero (or NaN), or "
+				"*first_uniform_point_spacing_radians* is negative (or NaN)\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.\n"
@@ -3048,6 +3085,10 @@ export_topological_snapshot()
 				":meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>` that are the parts of it that actually contribute to plate boundaries. "
 				"Along each shared sub-segment, uniform points are ordered from its start to its end.\n"
 				"\n"
+				"  The statistics (or the ``dict`` entries) are returned in the order of the topological sections' features "
+				"(see :meth:`constructor<__init__>`), including the order across any topological feature collections/files. "
+				"Within each section they are in the order of its shared sub-segments, from the start of the section to its end.\n"
+				"\n"
 				"  Uniform points are **not** generated along *network* boundaries by default (unless they happen to also be a plate boundary) since "
 				"not all parts of a network's boundary are necessarily along plate boundaries. But you can optionally generate points along them by setting "
 				"*include_network_boundaries* to ``True``. Note that, regardless of this option, networks are always used when *calculating* plate statistics. "
@@ -3056,7 +3097,10 @@ export_topological_snapshot()
 				"\n"
 				"  .. note:: The plate boundaries, *along* which uniform points are generated, can be further restricted using *boundary_section_filter*.\n"
 				"\n"
-				"  .. versionadded:: 0.47\n")
+				"  .. versionadded:: 0.47\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     The statistics are returned in the order of the topological features (previously the order could change from one run to the next).\n")
 		.def("get_point_locations",
 				&GPlatesApi::topological_snapshot_get_point_locations,
 				(bp::arg("points"),
@@ -3065,7 +3109,7 @@ export_topological_snapshot()
 				"  Returns the resolved topological boundaries/networks that contain the specified points.\n"
 				"\n"
 				"  :param points: sequence of points at which to find containing topologies\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 				"  :param resolve_topology_types: specifies the resolved topology types to search - defaults "
 				"to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and "
 				":class:`resolved topological networks<ResolvedTopologicalNetwork>` "
@@ -3115,7 +3159,7 @@ export_topological_snapshot()
 				"  Returns the velocities of the specified points (as determined by the resolved topological boundaries/networks that contain them).\n"
 				"\n"
 				"  :param points: sequence of points at which to calculate velocities\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 				"  :param resolve_topology_types: specifies the resolved topology types to use for calculating velocities - defaults "
 				"to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and "
 				":class:`resolved topological networks<ResolvedTopologicalNetwork>` "
@@ -3138,6 +3182,7 @@ export_topological_snapshot()
 				"  :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[TopologyPointLocation]]\n"
 				"  :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that "
 				"is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than "
 				":class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. "
@@ -3177,7 +3222,7 @@ export_topological_snapshot()
 				"  Returns the strain rates of the specified points (as determined by the resolved topological boundaries/networks that contain them).\n"
 				"\n"
 				"  :param points: sequence of points at which to calculate strain rates\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 				"  :param resolve_topology_types: specifies the resolved topology types to use for strain rates - defaults "
 				"to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and "
 				":class:`resolved topological networks<ResolvedTopologicalNetwork>` "
@@ -3237,7 +3282,7 @@ export_topological_snapshot()
 				"  Incrementally reconstruct the specified points (that lie within resolved topological boundaries/networks searched in this snapshot) to the specified reconstruction time.\n"
 				"\n"
 				"  :param points: sequence of points to reconstruct\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 				"  :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the "
 				":meth:`reconstruction time of this snapshot <get_reconstruction_time>`.\n"
 				"  :type reconstruction_time: float or GeoTimeInstant\n"

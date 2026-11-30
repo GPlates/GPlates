@@ -237,7 +237,9 @@ namespace GPlatesApi
 		const GPlatesMaths::real_t small_circle_radius =
 				cross(rotation_params.axis, from_point.position_vector()).magnitude();
 
-		return small_circle_radius * rotation_params.angle;
+		// The angle's sign only records which way the (axis-hinted) axis points, which doesn't
+		// change the distance (eg, a negative angle, or the result of 'get_inverse()' or 'interpolate()').
+		return small_circle_radius * std::fabs(rotation_params.angle.dval());
 	}
 
 	bool
@@ -308,8 +310,15 @@ namespace GPlatesApi
 			// rotations because doing that results in the exact same rotation (quaternion).
 			// Also note that we return the original UnitQuaternion3D::get_rotation_params() above
 			// by not specifying an axis hint (and hence avoids returning flipped angle/axis version.
+			//
+			// The longitude difference wraps around the dateline (eg, 180 and -180 are the same longitude).
+			double lon_difference = std::fabs(rotation2_lon - rotation1_lon);
+			if (lon_difference > 180)
+			{
+				lon_difference = 360 - lon_difference;
+			}
 			return std::fabs(rotation2_lat - rotation1_lat) <= threshold_degrees.get() &&
-					std::fabs(rotation2_lon - rotation1_lon) <= threshold_degrees.get() &&
+					lon_difference <= threshold_degrees.get() &&
 					std::fabs(rotation2_angle - rotation1_angle) <= threshold_degrees.get();
 		}
 
@@ -478,8 +487,7 @@ export_finite_rotation()
 				"  Create a finite rotation from an Euler pole and a rotation angle (in *radians*).\n"
 				"\n"
 				"  :param pole: the Euler pole.\n"
-				"  :type pole: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param angle_radians: the rotation angle (in *radians*).\n"
 				"  :type angle_radians: float\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
@@ -507,11 +515,9 @@ export_finite_rotation()
 				"great circle arc connecting them.\n"
 				"\n"
 				"  :param from_point: the point to rotate *from*\n"
-				"  :type from_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type from_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param to_point: the point to rotate *to*\n"
-				"  :type to_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type to_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude\n"
 				"\n"
@@ -567,16 +573,15 @@ export_finite_rotation()
 		.staticmethod("create_identity_rotation")
 		.def("create_great_circle_point_rotation",
 				&GPlatesApi::finite_rotation_create_great_circle_point_rotation,
+				(bp::arg("from_point"), bp::arg("to_point")),
 				"create_great_circle_point_rotation(from_point, to_point)\n"
 				"  Create a finite rotation that rotates one point to another along the "
 				"great circle arc connecting them.\n"
 				"\n"
 				"  :param from_point: the point to rotate *from*\n"
-				"  :type from_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type from_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param to_point: the point to rotate *to*\n"
-				"  :type to_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type to_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: FiniteRotation\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude\n"
@@ -593,19 +598,17 @@ export_finite_rotation()
 		.staticmethod("create_great_circle_point_rotation")
 		.def("create_small_circle_point_rotation",
 				&GPlatesApi::finite_rotation_create_small_circle_point_rotation,
+				(bp::arg("rotation_pole"), bp::arg("from_point"), bp::arg("to_point")),
 				"create_small_circle_point_rotation(rotation_pole, from_point, to_point)\n"
 				"  Create a finite rotation, using the specified rotation pole, that rotates "
 				"*from_point* to *to_point*.\n"
 				"\n"
 				"  :param rotation_pole: the rotation pole to rotate around\n"
-				"  :type rotation_pole: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param from_point: the point to rotate *from*\n"
-				"  :type from_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type from_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param to_point: the point to rotate *to*\n"
-				"  :type to_point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type to_point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: FiniteRotation\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude\n"
@@ -624,21 +627,19 @@ export_finite_rotation()
 		.staticmethod("create_small_circle_point_rotation")
 		.def("create_segment_rotation",
 				&GPlatesApi::finite_rotation_create_segment_rotation,
+				(bp::arg("from_segment_start"), bp::arg("from_segment_end"),
+						bp::arg("to_segment_start"), bp::arg("to_segment_end")),
 				"create_segment_rotation(from_segment_start, from_segment_end, to_segment_start, to_segment_end)\n"
 				"  Create a finite rotation that rotates the *from* line segment to the *to* line segment.\n"
 				"\n"
 				"  :param from_segment_start: the start point of the segment to rotate *from*\n"
-				"  :type from_segment_start: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type from_segment_start: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param from_segment_end: the end point of the segment to rotate *from*\n"
-				"  :type from_segment_end: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type from_segment_end: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param to_segment_start: the start point of the segment to rotate *to*\n"
-				"  :type to_segment_start: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type to_segment_start: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param to_segment_end: the end point of the segment to rotate *to*\n"
-				"  :type to_segment_end: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type to_segment_end: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: FiniteRotation\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude\n"
@@ -720,7 +721,7 @@ export_finite_rotation()
 				"  :param finite_rotation2: the second finite rotation\n"
 				"  :type finite_rotation2: FiniteRotation\n"
 				"  :param threshold_degrees: optional closeness threshold in degrees\n"
-				"  :type threshold_degrees: float\n"
+				"  :type threshold_degrees: float, or None\n"
 				"  :rtype: bool\n"
 				"\n"
 				"  If *threshold_degrees* is *not* specified then this function is the same as equality "
@@ -900,8 +901,7 @@ export_finite_rotation()
 				"  Return the distance that a point rotates along its small circle rotation arc (in radians).\n"
 				"\n"
 				"  :param point: the point being rotated (the start point of the rotation arc)\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: float\n"
 				"\n"
 				"  Returns the distance along the (small circle) rotation arc from the start point "

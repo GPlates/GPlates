@@ -24,7 +24,9 @@
  */
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
+#include <sstream>
 #include <utility>
 #include <vector>
 #include <boost/cast.hpp>
@@ -35,6 +37,7 @@
 #include <boost/tuple/tuple.hpp>
 
 #include "PyGeometriesOnSphere.h"
+#include "PyGreatCircleArc.h"
 
 #include "PythonConverterUtils.h"
 #include "PythonExtractUtils.h"
@@ -54,6 +57,7 @@
 #include "maths/AngularDistance.h"
 #include "maths/AngularExtent.h"
 #include "maths/GeometryDistance.h"
+#include "maths/GeometryIntersect.h"
 #include "maths/GeometryInterpolation.h"
 #include "maths/GeometryOnSphere.h"
 #include "maths/LatLonPoint.h"
@@ -253,6 +257,14 @@ namespace GPlatesApi
 		GPlatesMaths::AngularExtent threshold_storage = GPlatesMaths::AngularExtent::PI/*dummy value*/;
 		if (distance_threshold_radians)
 		{
+			// A NaN threshold would otherwise be silently ignored (it compares as within any range,
+			// and nothing compares as exceeding its NaN cosine).
+			if (distance_threshold_radians->is_nan())
+			{
+				PyErr_SetString(PyExc_ValueError, "Distance threshold must not be NaN.");
+				bp::throw_error_already_set();
+			}
+
 			// Clamp to the range [0, PI].
 			if (distance_threshold_radians->is_precisely_less_than(0))
 			{
@@ -263,7 +275,20 @@ namespace GPlatesApi
 				distance_threshold_radians.get() = GPlatesMaths::PI;
 			}
 
-			threshold_storage = GPlatesMaths::AngularExtent::create_from_angle(distance_threshold_radians.get());
+			// The threshold given to GPlatesMaths::minimum_distance() is slightly larger than the
+			// caller's, and the caller's threshold is applied exactly to the returned distance
+			// (below).
+			//
+			// minimum_distance() compares cosines exactly, but the caller sees the distance in
+			// radians: the cosine of a threshold in radians can differ from the cosine of the same
+			// distance by a few ULPs, so a distance passed back as a threshold could be excluded by
+			// itself. Also, a distance within epsilon of zero is returned as exactly 0.0 (below),
+			// and must not exceed a threshold of 0.0.
+			// The margin covers both (epsilon is 1e-12 on the cosine).
+			const double generous_threshold_cosine =
+					std::cos(distance_threshold_radians->dval()) - 2 * GPlatesMaths::EPSILON;
+			threshold_storage = GPlatesMaths::AngularExtent::create_from_cosine(
+					(generous_threshold_cosine < -1.0) ? -1.0 : generous_threshold_cosine);
 			minimum_distance_threshold = threshold_storage;
 		}
 
@@ -282,14 +307,14 @@ namespace GPlatesApi
 
 		// Reference closest point or segment indices on each geometry if requested.
 		boost::optional< boost::tuple<unsigned int &/*geometry1*/, unsigned int &/*geometry2*/> > closest_indices;
-		unsigned int closest_index1;
-		unsigned int closest_index2;
+		unsigned int closest_index1 = 0/*dummy value*/;
+		unsigned int closest_index2 = 0/*dummy value*/;
 		if (return_closest_indices)
 		{
 			closest_indices = boost::make_tuple(boost::ref(closest_index1), boost::ref(closest_index2));
 		}
 
-		const GPlatesMaths::AngularDistance angular_distance =
+		const boost::optional<GPlatesMaths::AngularDistance> angular_distance =
 				GPlatesMaths::minimum_distance(
 						geometry1,
 						geometry2,
@@ -300,26 +325,31 @@ namespace GPlatesApi
 						closest_indices);
 
 		// If a threshold was requested and was exceeded then return Py_None.
-		if (minimum_distance_threshold &&
-			angular_distance == GPlatesMaths::AngularDistance::PI)
+		if (!angular_distance)
 		{
 			return bp::object()/*Py_None*/;
 		}
 
 		// The distance (in radians).
 		//
-		// NOTE: We clamp to zero if the angular distance is equal to zero within epsilon.
-		// This is done because the same epsilon comparison tests are done in GPlatesMaths::minimum_distance()
-		// and so it's possible that 'angular_distance' is very small (but non-zero) and yet still compares
-		// equal to AngularDistance::ZERO. An example is polygon-to-polygon distance with solid set to true -
-		// in this case if the polygon outlines are close enough then it will avoid doing the solid tests and
-		// just return the non-zero result (even though the solid tests would have returned AngularDistance::ZERO,
-		// ie, exactly 0.0). Client C++ code will be fine here because it (epsilon) tests against AngularDistance::ZERO,
-		// but Python code typically tests exactly for 0.0 and so we need to set anything to 0.0 that (epsilon) compares
-		// equal to AngularDistance::ZERO.
-		const GPlatesMaths::real_t distance = (angular_distance != GPlatesMaths::AngularDistance::ZERO /*epsilon comparison*/)
-				? angular_distance.calculate_angle()
+		// NOTE: We clamp to zero if the angular distance is equal to zero within epsilon (a cosine
+		// within 1e-12 of 1, about 1.4e-6 radians). Python code typically tests exactly for 0.0,
+		// but geometries that touch (eg, share a vertex) can come out a tiny non-zero distance when
+		// rounding hides the contact (the smallest non-zero distance from a cosine is about 1.5e-8
+		// radians). Intersections, and geometries inside a solid polygon, are exactly zero already.
+		// The clamp is user-visible (pyGPlates 1.0 had it).
+		const GPlatesMaths::real_t distance =
+				(angular_distance.get() != GPlatesMaths::AngularDistance::ZERO /*epsilon test*/)
+				? angular_distance->calculate_angle()
 				: 0.0;
+
+		// Apply the caller's threshold exactly, to the distance the caller sees
+		// (minimum_distance() was given a slightly larger threshold, above).
+		if (distance_threshold_radians &&
+			distance.is_precisely_greater_than(distance_threshold_radians->dval()))
+		{
+			return bp::object()/*Py_None*/;
+		}
 
 		//
 		// If returning closest positions and/or closest indices then return a python tuple.
@@ -397,6 +427,11 @@ export_geometry_on_sphere()
 				"\n"
 				"  .. deprecated:: 0.30\n"
 				"     Geometry is immutable so there's no need to clone (instead you can just share the geometry).\n")
+		// Define the deprecated 'distance' overload first since we want it to have lowest priority
+		// (later definitions get higher priority). It differs from the overload below only in its
+		// argument names (the names it had as a static method), so it's chosen only when called
+		// with those old keyword names.
+		// Also exclude a docstring for it, since we don't want it documented anymore...
 		.def("distance",
 				&GPlatesApi::geometry_on_sphere_distance,
 				(bp::arg("geometry1"), bp::arg("geometry2"),
@@ -404,19 +439,35 @@ export_geometry_on_sphere()
 						bp::arg("return_closest_positions") = false,
 						bp::arg("return_closest_indices") = false,
 						bp::arg("geometry1_is_solid") = false,
-						bp::arg("geometry2_is_solid") = false),
-				"distance(geometry1, geometry2, [distance_threshold_radians], "
+						bp::arg("geometry2_is_solid") = false))
+		// Not a static method, so it can be called on a geometry
+		// ('geometry.distance(other_geometry)') and also, as before, on the class
+		// ('GeometryOnSphere.distance(geometry, other_geometry)').
+		//
+		// The geometry it's called on is named ('geometry'), although that name is undocumented.
+		// That once also kept a call with the old keyword names, which reaches this overload first,
+		// from crashing Boost.Python; 'UnnamedArgumentPatcher' (PyGPlatesModule.cc) now prevents
+		// that crash for every function.
+		.def("distance",
+				&GPlatesApi::geometry_on_sphere_distance,
+				(bp::arg("geometry"), bp::arg("other_geometry"),
+						bp::arg("distance_threshold_radians") =
+								boost::optional<GPlatesMaths::real_t>(),
+						bp::arg("return_closest_positions") = false,
+						bp::arg("return_closest_indices") = false,
+						bp::arg("geometry_is_solid") = false,
+						bp::arg("other_geometry_is_solid") = false),
+				"distance(other_geometry, [distance_threshold_radians], "
 				"[return_closest_positions=False], [return_closest_indices=False], "
-				"[geometry1_is_solid=False], [geometry2_is_solid=False])\n"
-				"  Returns the (minimum) distance between two geometries (in radians).\n"
+				"[geometry_is_solid=False], [other_geometry_is_solid=False])\n"
+				"  Returns the (minimum) distance between this geometry and another geometry "
+				"(in radians).\n"
 				"\n"
-				"  :param geometry1: the first geometry\n"
-				"  :type geometry1: GeometryOnSphere\n"
-				"  :param geometry2: the second geometry\n"
-				"  :type geometry2: GeometryOnSphere\n"
+				"  :param other_geometry: the other geometry\n"
+				"  :type other_geometry: GeometryOnSphere\n"
 				"  :param distance_threshold_radians: optional distance threshold in radians - "
 				"threshold is clamped to the range [0, PI] if specified\n"
-				"  :type distance_threshold_radians: float or None\n"
+				"  :type distance_threshold_radians: float, or None\n"
 				"  :param return_closest_positions: whether to also return the closest point on each "
 				"geometry - default is ``False``\n"
 				"  :type return_closest_positions: bool\n"
@@ -424,55 +475,52 @@ export_geometry_on_sphere()
 				":class:`point<PointOnSphere>` (for multi-points) or the index of the closest "
 				":class:`segment<GreatCircleArc>` (for polylines and polygons) - default is ``False``\n"
 				"  :type return_closest_indices: bool\n"
-				"  :param geometry1_is_solid: whether the interior of *geometry1* is solid "
-				"or not - this parameter is ignored if *geometry1* is not a :class:`PolygonOnSphere` "
-				"- default is ``False``\n"
-				"  :type geometry1_is_solid: bool\n"
-				"  :param geometry2_is_solid: whether the interior of *geometry2* is solid "
-				"or not - this parameter is ignored if *geometry2* is not a :class:`PolygonOnSphere` "
-				"- default is ``False``\n"
-				"  :type geometry2_is_solid: bool\n"
-				"  :returns: distance (in radians), or a tuple containing distance and the "
-				"closest point on each geometry if *return_closest_positions* is ``True``, or a tuple "
-				"containing distance and the indices of the closest :class:`point<PointOnSphere>` "
-				"(for multi-points) or :class:`segment<GreatCircleArc>` (for polylines and polygons) "
-				"on each geometry if *return_closest_indices* is ``True``, or a tuple containing distance "
-				"and the closest point on each geometry and the indices of the closest :class:`point<PointOnSphere>` "
-				"(for multi-points) or :class:`segment<GreatCircleArc>` (for polylines and polygons) "
-				"on each geometry if both *return_closest_positions* and *return_closest_indices* are ``True``, "
-				"or ``None`` if *distance_threshold_radians* is specified and exceeded\n"
+				"  :param geometry_is_solid: whether the interior of this geometry is solid or not "
+				"- this parameter is ignored if this geometry is not a :class:`PolygonOnSphere` - "
+				"default is ``False``\n"
+				"  :type geometry_is_solid: bool\n"
+				"  :param other_geometry_is_solid: whether the interior of *other_geometry* is "
+				"solid or not - this parameter is ignored if *other_geometry* is not a "
+				":class:`PolygonOnSphere` - default is ``False``\n"
+				"  :type other_geometry_is_solid: bool\n"
+				"  :returns: distance (in radians), or a tuple containing distance and the closest "
+				"point on this geometry and on *other_geometry* if *return_closest_positions* is "
+				"``True``, or a tuple containing distance and the indices of the closest "
+				":class:`point<PointOnSphere>` (for multi-points) or "
+				":class:`segment<GreatCircleArc>` (for polylines and polygons) on this geometry "
+				"and on *other_geometry* if *return_closest_indices* is ``True``, or a tuple "
+				"containing distance and the closest point on each geometry and the indices of the "
+				"closest :class:`point<PointOnSphere>` (for multi-points) or "
+				":class:`segment<GreatCircleArc>` (for polylines and polygons) on each geometry if "
+				"both *return_closest_positions* and *return_closest_indices* are ``True``, or "
+				"``None`` if *distance_threshold_radians* is specified and exceeded\n"
 				"  :rtype: float, or tuple[float, PointOnSphere, PointOnSphere], or tuple[float, int, int], "
 				"or tuple[float, PointOnSphere, PointOnSphere, int, int], or None\n"
+				"  :raises ValueError: if *distance_threshold_radians* is NaN\n"
 				"\n"
-				"  The returned distance is the shortest path between *geometry1* and *geometry2* along the "
-				"surface of the sphere (great circle arc path). To convert the distance from radians "
-				"(distance on a unit radius sphere) to real distance you will need to multiply it by "
-				"the Earth's radius (see :class:`Earth`).\n"
+				"  The returned distance is the shortest path between this geometry and "
+				"*other_geometry* along the surface of the sphere (great circle arc path). To "
+				"convert the distance from radians (distance on a unit radius sphere) to real "
+				"distance you will need to multiply it by the Earth's radius (see "
+				":class:`Earth`).\n"
 				"\n"
-				"  Each geometry (*geometry1* and *geometry2*) can be any of the four geometry types "
+				"  This geometry and *other_geometry* can each be any of the four geometry types "
 				"(:class:`PointOnSphere`, :class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and "
-				":class:`PolygonOnSphere`) allowing all combinations of distance calculations:\n"
+				":class:`PolygonOnSphere`) allowing all combinations of distance calculations. "
+				"For example:\n"
 				"  ::\n"
 				"\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(point1, point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(point1, multi_point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(point1, polyline2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(point1, polygon2)\n"
+				"    distance_radians = point.distance(other_point)\n"
+				"    distance_radians = point.distance(polygon)\n"
+				"    distance_radians = multi_point.distance(polyline)\n"
+				"    distance_radians = polygon.distance(other_polygon)\n"
 				"\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, multi_point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, polyline2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(multi_point1, polygon2)\n"
+				"  This method can also be called on the :class:`GeometryOnSphere` class, passing "
+				"this geometry as the first argument. So the following two calls are equivalent:\n"
+				"  ::\n"
 				"\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polyline1, point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polyline1, multi_point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polyline1, polyline2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polyline1, polygon2)\n"
-				"\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polygon1, point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polygon1, multi_point2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polygon1, polyline2)\n"
-				"    distance_radians = pygplates.GeometryOnSphere.distance(polygon1, polygon2)\n"
+				"    distance_radians = polyline.distance(polygon)\n"
+				"    distance_radians = pygplates.GeometryOnSphere.distance(polyline, polygon)\n"
 				"\n"
 				"  If *distance_threshold_radians* is specified and the (minimum) distance between the "
 				"two geometries exceeds this threshold then ``None`` is returned.\n"
@@ -481,8 +529,9 @@ export_geometry_on_sphere()
 				"    # Perform a region-of-interest query between two geometries to see if\n"
 				"    # they are within 1 degree of each other.\n"
 				"    #\n"
-				"    # Note that we explicitly test against None because a distance of zero is equilavent to False.\n"
-				"    if pygplates.GeometryOnSphere.distance(geometry1, geometry2, math.radians(1)) is not None:\n"
+				"    # Note that we explicitly test against None because a distance of zero is "
+				"equivalent to False.\n"
+				"    if geometry.distance(other_geometry, math.radians(1)) is not None:\n"
 				"        ...\n"
 				"\n"
 				"  Note that it is more efficient to specify a distance threshold parameter (as shown "
@@ -494,30 +543,34 @@ export_geometry_on_sphere()
 				"distance threshold) **if**:\n"
 				"\n"
 				"  * both geometries are a polyline/polygon and they intersect each other, or\n"
-				"  * *geometry1_is_solid* is ``True`` and *geometry1* is a :class:`PolygonOnSphere` "
-				"and *geometry2* overlaps the interior of the polygon (even if it doesn't intersect the "
-				"polygon boundary) - similarly for *geometry2_is_solid*. However note that "
-				"*geometry1_is_solid* is ignored if *geometry1* is not a :class:`PolygonOnSphere` - "
-				"similarly for *geometry2_is_solid*.\n"
+				"  * *geometry_is_solid* is ``True`` and this geometry is a "
+				":class:`PolygonOnSphere` and *other_geometry* overlaps the interior of the "
+				"polygon (even if it doesn't intersect the polygon boundary) - similarly for "
+				"*other_geometry_is_solid*. However note that *geometry_is_solid* is ignored if "
+				"this geometry is not a :class:`PolygonOnSphere` - similarly for "
+				"*other_geometry_is_solid*.\n"
 				"\n"
-				"  If *return_closest_positions* is ``True`` then the closest point on each geometry "
-				"is returned (unless the distance threshold is exceeded, if specified). "
-				"Note that for polygons the closest point is always on the polygon boundary regardless "
-				"of whether the polygon is solid or not (see *geometry1_is_solid* and *geometry2_is_solid*). "
-				"Also note that the closest position on a polyline/polygon can be anywhere along any of its "
-				":class:`segments<GreatCircleArc>`. In other words it's not the nearest vertex of the "
-				"polyline/polygon - it's the nearest point *on* the polyline/polygon itself. "
-				"If both geometries are polyline/polygon and they intersect then the intersection point "
-				"is returned (same point for both geometries). If both geometries are polyline/polygon and "
-				"they intersect more than once then any intersection point can be returned (but the same "
-				"point is returned for both geometries). If one geometry is a solid :class:`PolygonOnSphere` "
-				"and the other geometry is a :class:`MultiPointOnSphere` with more than one of its points "
-				"inside the interior of the polygon then the closest point in the multi-point could be any "
-				"of those inside points.\n"
+				"  If *return_closest_positions* is ``True`` then the closest point on each "
+				"geometry is returned (unless the distance threshold is exceeded, if specified). "
+				"Note that for polygons the closest point is always on the polygon boundary "
+				"regardless of whether the polygon is solid or not (see *geometry_is_solid* and "
+				"*other_geometry_is_solid*). Also note that the closest position on a "
+				"polyline/polygon can be anywhere along any of its "
+				":class:`segments<GreatCircleArc>`. In other words it's not the nearest vertex of "
+				"the polyline/polygon - it's the nearest point *on* the polyline/polygon itself. "
+				"If both geometries are polyline/polygon and they intersect then the intersection "
+				"point is returned (same point for both geometries). If both geometries are "
+				"polyline/polygon and they intersect more than once then any intersection point "
+				"can be returned (but the same point is returned for both geometries). If one "
+				"geometry is a solid :class:`PolygonOnSphere` and the other geometry is a "
+				":class:`MultiPointOnSphere` with more than one of its points inside the interior "
+				"of the polygon then the closest point in the multi-point could be any of those "
+				"inside points.\n"
 				"  ::\n"
 				"\n"
-				"    distance_radians, closest_point_on_geometry1, closest_point_on_geometry2 = \\\n"
-				"        pygplates.GeometryOnSphere.distance(geometry1, geometry2, return_closest_positions=True)\n"
+				"    distance_radians, closest_point_on_geometry, closest_point_on_other_geometry "
+				"= \\\n"
+				"        geometry.distance(other_geometry, return_closest_positions=True)\n"
 				"\n"
 				"  If *return_closest_indices* is ``True`` then the index of the closest :class:`point<PointOnSphere>` "
 				"(for multi-points) or the index of the closest :class:`segment<GreatCircleArc>` "
@@ -529,7 +582,7 @@ export_geometry_on_sphere()
 				"  ::\n"
 				"\n"
 				"    distance_radians, closest_point_index_on_multipoint, closest_segment_index_on_polyline = \\\n"
-				"        pygplates.GeometryOnSphere.distance(multipoint, polyline, return_closest_indices=True)\n"
+				"        multipoint.distance(polyline, return_closest_indices=True)\n"
 				"\n"
 				"    closest_point_on_multipoint = multipoint[closest_point_index_on_multipoint]\n"
 				"    closest_segment_on_polyline = polyline.get_segments()[closest_segment_index_on_polyline]\n"
@@ -540,18 +593,32 @@ export_geometry_on_sphere()
 				"\n"
 				"    # Distance between a polyline and a solid polygon.\n"
 				"    distance_radians, polyline_point, polygon_point, polyline_segment_index, polygon_segment_index = \\\n"
-				"        pygplates.GeometryOnSphere.distance(\n"
-				"            polyline,\n"
+				"        polyline.distance(\n"
 				"            polygon,\n"
 				"            return_closest_positions=True,\n"
 				"            return_closest_indices=True,\n"
-				"            geometry2_is_solid=True)\n"
+				"            other_geometry_is_solid=True)\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_distances` in the *Primer* documentation.\n"
 				"\n"
 				".. versionchanged:: 0.41\n"
-				"   distance threshold is clamped to the range [0, PI] to avoid an exception.\n")
-		.staticmethod("distance")
+				"   distance threshold is clamped to the range [0, PI] to avoid an exception.\n"
+				"\n"
+				".. versionchanged:: 1.1\n"
+				"   ``None`` is returned only if the distance that would be returned is greater "
+				"than *distance_threshold_radians*, so a distance equal to the threshold is "
+				"returned (eg, PI for antipodal points with a threshold of PI, or zero for "
+				"intersecting polylines and polygons with a threshold of zero). A NaN threshold "
+				"raises ``ValueError`` (it was ignored). The closest positions and indices always "
+				"belong to the same closest pair.\n"
+				"\n"
+				".. versionchanged:: 1.1\n"
+				"   Can be called on a geometry (``geometry.distance(other_geometry)``), as well "
+				"as on the :class:`GeometryOnSphere` class (it was a static method). Renamed the "
+				"arguments *geometry2*, *geometry1_is_solid* and *geometry2_is_solid* to "
+				"*other_geometry*, *geometry_is_solid* and *other_geometry_is_solid* (the old "
+				"names, including *geometry1*, still work, but cannot be mixed with the new names "
+				"in the same call).\n")
 	;
 
 	// Register to/from Python conversions of non_null_intrusive_ptr<> including const/non-const and boost::optional.
@@ -736,7 +803,12 @@ namespace GPlatesApi
 			bp::object py_obj = bp::object(bp::handle<>(bp::borrowed(obj)));
 
 			// Is a sequence containing floats ?
-			boost::optional<unsigned int> sequence_size = PythonExtractUtils::check_sequence<double>(py_obj);
+			//
+			// An iterator gives "not convertible" rather than raising, since a raise here would stop
+			// Boost.Python's overload resolution (rather than trying the next overload).
+			boost::optional<unsigned int> sequence_size = PythonExtractUtils::check_sequence<double>(
+					py_obj,
+					PythonExtractUtils::NOT_A_SEQUENCE_IF_ITERATOR);
 			if (!sequence_size)
 			{
 				return NULL;
@@ -959,10 +1031,7 @@ export_point_on_sphere()
 					".. note:: Since a *PointOnSphere* is **immutable** it contains no operations or "
 					"methods that modify its state.\n"
 					"\n"
-					"Convenience class static data are available for the North and South poles:\n"
-					"\n"
-					"* ``pygplates.PointOnSphere.north_pole``\n"
-					"* ``pygplates.PointOnSphere.south_pole``\n"
+					"The North and South poles are available as class attributes, :attr:`north_pole` and :attr:`south_pole`.\n"
 					"\n"
 					"A *PointOnSphere* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -985,8 +1054,7 @@ export_point_on_sphere()
 				"  Create a *PointOnSphere* instance from a (x,y,z) or (latitude,longitude) point.\n"
 				"\n"
 				"  :param point: (x,y,z) point, or (latitude,longitude) point (in degrees)\n"
-				"  :type point: PointOnSphere or LatLonPoint or "
-				"tuple (float,float,float) or tuple (float,float)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude\n"
 				"\n"
@@ -1064,6 +1132,7 @@ export_point_on_sphere()
 		//       So we define this *after* (higher priority) the other __init__ methods in case one of them accepts a single argument
 		//       of type bp::object (which, being more general, would otherwise obscure the __init__ that supports pickling).
 		.def(GPlatesApi::PythonPickle::PickleDefVisitor<GPlatesUtils::non_null_intrusive_ptr<GPlatesMaths::PointGeometryOnSphere>>())
+		// Boost.Python can't document these (see *Class attributes* in docs/pygplates/README.md).
 		// Static property 'pygplates.PointOnSphere.north_pole'...
 		.def_readonly("north_pole", GPlatesApi::point_on_sphere_north_pole.get())
 		// Static property 'pygplates.PointOnSphere.south_pole'...
@@ -1100,8 +1169,8 @@ export_point_on_sphere()
 				"  This is also useful for performing vector dot and cross products:\n"
 				"  ::\n"
 				"\n"
-				"    dot_product = pygplates.Vector3D.dot(point1.to_xyz(), point2.to_xyz())\n"
-				"    cross_product = pygplates.Vector3D.cross(point1.to_xyz(), point2.to_xyz())\n")
+				"    dot_product = pygplates.Vector3D(point1.to_xyz()).dot(point2.to_xyz())\n"
+				"    cross_product = pygplates.Vector3D(point1.to_xyz()).cross(point2.to_xyz())\n")
 		.def("to_lat_lon_point",
 				&GPlatesApi::point_on_sphere_to_lat_lon_point,
 				"to_lat_lon_point()\n"
@@ -1373,8 +1442,7 @@ export_multi_point_on_sphere()
 				"  Create a multi-point from a sequence of (x,y,z) or (latitude,longitude) points.\n"
 				"\n"
 				"  :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or "
-				"tuple (float,float,float) or tuple (float,float)\n"
+				"  :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude\n"
 				"  :raises InsufficientPointsForMultiPointConstructionError: if point sequence is empty\n"
@@ -1932,11 +2000,7 @@ namespace GPlatesApi
 			const GPlatesMaths::PolylineOnSphere &polyline_on_sphere,
 			const double &tessellate_radians)
 	{
-		if (tessellate_radians <= 0)
-		{
-			PyErr_SetString(PyExc_ValueError, "'tessellate_radians' should be positive");
-			bp::throw_error_already_set();
-		}
+		raise_value_error_if_invalid_tessellate_radians(tessellate_radians);
 
 		// With boost 1.42 we get the following compile error...
 		//   pointer_holder.hpp:145:66: error: invalid conversion from 'const void*' to 'void*'
@@ -1957,9 +2021,18 @@ namespace GPlatesApi
 			const double &first_point_spacing_radians,
 			bool return_segment_informations)
 	{
-		if (point_spacing_radians <= 0)
+		// Written '!(x > 0)' so that NaN is rejected too.
+		if (!(point_spacing_radians > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "'point_spacing_radians' should be positive");
+			bp::throw_error_already_set();
+		}
+		// Minus infinity would never advance to the first point (plus infinity just gives no points).
+		if (std::isnan(first_point_spacing_radians) ||
+			(std::isinf(first_point_spacing_radians) && first_point_spacing_radians < 0))
+		{
+			PyErr_SetString(PyExc_ValueError,
+					"'first_point_spacing_radians' cannot be NaN or negative infinity");
 			bp::throw_error_already_set();
 		}
 
@@ -2065,6 +2138,13 @@ namespace GPlatesApi
 			const double interpolate_resolution_radians =
 					extract_interpolate_resolution_radians();
 
+			// Note: '!(x > 0)' also catches NaN.
+			if (!(interpolate_resolution_radians > 0))
+			{
+				PyErr_SetString(PyExc_ValueError, "Interpolate resolution must be positive");
+				bp::throw_error_already_set();
+			}
+
 			if (!GPlatesMaths::interpolate(
 					interpolated_polylines,
 					from_polyline_on_sphere.get(),
@@ -2088,6 +2168,18 @@ namespace GPlatesApi
 					interpolate_object,
 					"Expected an interpolate resolution (float) or "
 					"a sequence of interpolate ratios (eg, list or tuple of float)");
+
+			// Each ratio must be in the range [0, 1] (which also rejects NaN).
+			for (const double &interpolate_ratio : interpolate_ratios)
+			{
+				if (!(interpolate_ratio >= 0 && interpolate_ratio <= 1))
+				{
+					std::ostringstream error_message;
+					error_message << "Interpolate ratio " << interpolate_ratio << " is not in the range [0, 1]";
+					PyErr_SetString(PyExc_ValueError, error_message.str().c_str());
+					bp::throw_error_already_set();
+				}
+			}
 
 			if (!GPlatesMaths::interpolate(
 					interpolated_polylines,
@@ -2298,8 +2390,7 @@ export_polyline_on_sphere()
 				"  Create a polyline from a sequence of (x,y,z) or (latitude,longitude) points.\n"
 				"\n"
 				"  :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or "
-				"tuple (float,float,float) or tuple (float,float)\n"
+				"  :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude\n"
 				"  :raises InvalidPointsForPolylineConstructionError: if sequence has less than two points "
@@ -2447,21 +2538,20 @@ export_polyline_on_sphere()
 				"  :param to_polyline: the polyline to interpolate *to*\n"
 				"  :type to_polyline: GeometryOnSphere\n"
 				"  :param rotation_pole: the rotation axis to interpolate around\n"
-				"  :type rotation_pole: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param interpolate: if a single number then *interpolate* is the interval spacing, in radians, "
 				"between *from_polyline* and *to_polyline* at which to generate interpolated polylines - "
 				"otherwise if a sequence of numbers (eg, list or tuple) then *interpolate* is the sequence of "
 				"interpolate ratios, in the range [0,1], at which to generate interpolated polylines "
 				"(with 0 meaning *from_polyline* and 1 meaning *to_polyline*)\n"
-				"  :type interpolate: float, or list of float\n"
+				"  :type interpolate: float, or iterable of float\n"
 				"  :param minimum_latitude_overlap_radians: required amount of latitude overlap of polylines\n"
 				"  :type minimum_latitude_overlap_radians: float - defaults to zero\n"
 				"  :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region\n"
 				"  :type maximum_latitude_non_overlap_radians: float - defaults to zero\n"
 				"  :param maximum_distance_threshold_radians: maximum distance (in radians) between "
 				"*from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned\n"
-				"  :type maximum_distance_threshold_radians: float - default is no threshold detection\n"
+				"  :type maximum_distance_threshold_radians: float, or None\n"
 				"  :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* "
 				"do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to "
 				"correct the overlap (defaults to *FlattenLongitudeOverlaps.no*)\n"
@@ -2473,9 +2563,12 @@ export_polyline_on_sphere()
 				"  :returns: list of interpolated polylines - or ``None`` if polylines do not have overlapping "
 				"latitude ranges or if maximum distance threshold exceeded or if either polyline is not a "
 				":class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*)\n"
-				"  :rtype: list of PolylineOnSphere or None\n"
+				"  :rtype: list of PolylineOnSphere, or None\n"
 				"  :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type "
 				":class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)\n"
+				"  :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that "
+				"the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence "
+				"containing a ratio outside the range [0,1]\n"
 				"\n"
 				"  If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* "
 				"are returned along with the interpolated polylines between them.\n"
@@ -2605,7 +2698,7 @@ export_polyline_on_sphere()
 				"  :param tessellate_radians: maximum tessellation angle (in radians)\n"
 				"  :type tessellate_radians: float\n"
 				"  :rtype: PolylineOnSphere\n"
-				"  :raises ValueError: if *tessellate_radians* is negative or zero\n"
+				"  :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)\n"
 				"\n"
 				"  Adjacent points (in the returned tessellated polyline) are separated by no more than "
 				"*tessellate_radians* on the globe.\n"
@@ -2645,7 +2738,7 @@ export_polyline_on_sphere()
 				"a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, "
 				"and where the point is located *on* that segment in the range [0,1])\n"
 				"  :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]\n"
-				"  :raises ValueError: if *point_spacing_radians* is negative or zero\n"
+				"  :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity\n"
 				"\n"
 				"  .. note:: The distance (along the polyline) between the last uniform point and the last vertex "
 				"of the polyline can be less than *point_spacing_radians* (since the length of the polyline "
@@ -2717,7 +2810,8 @@ namespace GPlatesApi
 				exterior_ring_points, exterior_ring, "Expected a sequence of exterior ring points");
 
 		// Read the interior rings (if any).
-		if (interior_rings != bp::object()/*Py_None*/)
+		// Compare the pointer: '!=' would call Python, which a numpy array answers element-wise.
+		if (interior_rings.ptr() != Py_None)
 		{
 			// Extract the interior rings.
 			std::vector<bp::object/*ring*/> interior_rings_seq;
@@ -3380,11 +3474,7 @@ namespace GPlatesApi
 			const GPlatesMaths::PolygonOnSphere &polygon_on_sphere,
 			const double &tessellate_radians)
 	{
-		if (tessellate_radians <= 0)
-		{
-			PyErr_SetString(PyExc_ValueError, "'tessellate_radians' should be positive");
-			bp::throw_error_already_set();
-		}
+		raise_value_error_if_invalid_tessellate_radians(tessellate_radians);
 
 		// With boost 1.42 we get the following compile error...
 		//   pointer_holder.hpp:145:66: error: invalid conversion from 'const void*' to 'void*'
@@ -3405,9 +3495,18 @@ namespace GPlatesApi
 			const double &first_point_spacing_radians,
 			bool return_segment_informations)
 	{
-		if (point_spacing_radians <= 0)
+		// Written '!(x > 0)' so that NaN is rejected too.
+		if (!(point_spacing_radians > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "'point_spacing_radians' should be positive");
+			bp::throw_error_already_set();
+		}
+		// Minus infinity would never advance to the first point (plus infinity just gives no points).
+		if (std::isnan(first_point_spacing_radians) ||
+			(std::isinf(first_point_spacing_radians) && first_point_spacing_radians < 0))
+		{
+			PyErr_SetString(PyExc_ValueError,
+					"'first_point_spacing_radians' cannot be NaN or negative infinity");
 			bp::throw_error_already_set();
 		}
 
@@ -3452,13 +3551,46 @@ namespace GPlatesApi
 		return uniform_points_list;
 	}
 
+	/**
+	 * The sliver filter's width (spherical-geometry.md section 5.5) from the
+	 * *sliver_width_threshold_radians* argument of PolygonOnSphere's partition and Boolean
+	 * methods: none if the filter is off (zero keeps every piece).
+	 *
+	 * @throws ValueError (to Python) if the argument is negative or NaN.
+	 */
+	boost::optional<double>
+	get_sliver_min_width(
+			boost::optional<double> sliver_width_threshold_radians_argument)
+	{
+		// None: the default width, the overlay's thickness h (about 9 metres on the Earth), under
+		// which two outlines count as touching, so that a ring narrower than it on average has
+		// collapsed by the overlay's own rule (spherical-geometry.md section 5.5: a ring of an
+		// input that overlaps itself along a stretch has no area at all). Zero keeps every piece.
+		const double sliver_width_threshold_radians = sliver_width_threshold_radians_argument
+				? *sliver_width_threshold_radians_argument
+				: GPlatesMaths::GeometryIntersect::Intersection::get_on_segment_start_threshold_sine();
+		if (!(sliver_width_threshold_radians >= 0))  // negative, or NaN
+		{
+			PyErr_SetString(PyExc_ValueError, "The sliver width threshold cannot be negative or NaN.");
+			bp::throw_error_already_set();
+		}
+
+		return (sliver_width_threshold_radians > 0)
+				? boost::optional<double>(sliver_width_threshold_radians)
+				: boost::none;
+	}
+
 	GPlatesMaths::PolygonPartitioner::Result
 	polygon_on_sphere_partition(
 			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type polygon_on_sphere,
 			GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type geometry,
 			bp::object partitioned_geometries_inside_object,
-			bp::object partitioned_geometries_outside_object)
+			bp::object partitioned_geometries_outside_object,
+			boost::optional<double> sliver_width_threshold_radians_argument)
 	{
+		const boost::optional<double> sliver_min_width =
+				get_sliver_min_width(sliver_width_threshold_radians_argument);
+
 		// Partitioned inside/outside lists may or may not get used.
 		boost::optional<GPlatesMaths::PolygonPartitioner::partitioned_geometry_seq_type> partitioned_geometries_inside_storage;
 		boost::optional<GPlatesMaths::PolygonPartitioner::partitioned_geometry_seq_type> partitioned_geometries_outside_storage;
@@ -3498,7 +3630,10 @@ namespace GPlatesApi
 		//
 
 		GPlatesMaths::PolygonPartitioner::non_null_ptr_type polygon_partitioner =
-				GPlatesMaths::PolygonPartitioner::create(polygon_on_sphere);
+				GPlatesMaths::PolygonPartitioner::create(
+						polygon_on_sphere,
+						GPlatesMaths::PolygonOnSphere::ADAPTIVE,
+						sliver_min_width);
 		const GPlatesMaths::PolygonPartitioner::Result partition_result =
 				polygon_partitioner->partition_geometry(
 						geometry,
@@ -3512,24 +3647,121 @@ namespace GPlatesApi
 		if (partitioned_geometries_inside)
 		{
 			BOOST_FOREACH(
-					GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type partitioned_geometry,
+					const GPlatesMaths::PolygonPartitioner::PartitionedGeometry &partitioned_geometry,
 					partitioned_geometries_inside.get())
 			{
-				partitioned_geometries_inside_list->append(partitioned_geometry);
+				partitioned_geometries_inside_list->append(partitioned_geometry.geometry);
 			}
 		}
 
 		if (partitioned_geometries_outside)
 		{
 			BOOST_FOREACH(
-					GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type partitioned_geometry,
+					const GPlatesMaths::PolygonPartitioner::PartitionedGeometry &partitioned_geometry,
 					partitioned_geometries_outside.get())
 			{
-				partitioned_geometries_outside_list->append(partitioned_geometry);
+				partitioned_geometries_outside_list->append(partitioned_geometry.geometry);
 			}
 		}
 
 		return partition_result;
+	}
+
+	//! A Python list of polygons.
+	template <class PolygonSequence>
+	bp::list
+	to_polygon_list(
+			const PolygonSequence &polygons)
+	{
+		bp::list polygon_list;
+		for (const GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type &polygon : polygons)
+		{
+			polygon_list.append(polygon);
+		}
+		return polygon_list;
+	}
+
+	/**
+	 * PolygonOnSphere.intersection: partitioning's inside, this polygon cut by @a other_polygon,
+	 * so that it is exactly what 'other_polygon.partition(polygon, inside)' adds (this polygon
+	 * itself where it lies whole inside).
+	 */
+	bp::list
+	polygon_on_sphere_intersection(
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type polygon_on_sphere,
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type other_polygon,
+			boost::optional<double> sliver_width_threshold_radians_argument)
+	{
+		GPlatesMaths::PolygonPartitioner::partitioned_polygon_seq_type inside;
+		GPlatesMaths::PolygonPartitioner::create(
+				other_polygon,
+				GPlatesMaths::PolygonOnSphere::ADAPTIVE,
+				get_sliver_min_width(sliver_width_threshold_radians_argument))
+						->partition_polygon(polygon_on_sphere, inside);
+		return to_polygon_list(inside);
+	}
+
+	//! PolygonOnSphere.difference: partitioning's outside, as @a polygon_on_sphere_intersection.
+	bp::list
+	polygon_on_sphere_difference(
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type polygon_on_sphere,
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type other_polygon,
+			boost::optional<double> sliver_width_threshold_radians_argument)
+	{
+		GPlatesMaths::PolygonPartitioner::partitioned_polygon_seq_type outside;
+		GPlatesMaths::PolygonPartitioner::create(
+				other_polygon,
+				GPlatesMaths::PolygonOnSphere::ADAPTIVE,
+				get_sliver_min_width(sliver_width_threshold_radians_argument))
+						->partition_polygon(polygon_on_sphere, boost::none, outside);
+		return to_polygon_list(outside);
+	}
+
+	/**
+	 * PolygonOnSphere.union and symmetric_difference: the overlay's own operation, which merges
+	 * the two polygons across the edges they share (spherical-geometry.md section 5.2).
+	 */
+	bp::list
+	polygon_on_sphere_overlay(
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type polygon_on_sphere,
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type other_polygon,
+			boost::optional<double> sliver_width_threshold_radians_argument,
+			GPlatesMaths::PolygonOverlay::Operation operation)
+	{
+		GPlatesMaths::PolygonOverlay::Options options;
+		options.sliver_min_width = get_sliver_min_width(sliver_width_threshold_radians_argument);
+		return to_polygon_list(
+				GPlatesMaths::PolygonOverlay::extract_polygons(
+						*polygon_on_sphere,
+						*other_polygon,
+						operation,
+						options));
+	}
+
+	bp::list
+	polygon_on_sphere_union(
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type polygon_on_sphere,
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type other_polygon,
+			boost::optional<double> sliver_width_threshold_radians_argument)
+	{
+		return polygon_on_sphere_overlay(
+				polygon_on_sphere,
+				other_polygon,
+				sliver_width_threshold_radians_argument,
+				GPlatesMaths::PolygonOverlay::UNION);
+	}
+
+	bp::list
+	polygon_on_sphere_symmetric_difference(
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type polygon_on_sphere,
+			GPlatesMaths::PolygonOnSphere::non_null_ptr_to_const_type other_polygon,
+			boost::optional<double> sliver_width_threshold_radians_argument)
+	{
+		return polygon_on_sphere_overlay(
+				polygon_on_sphere,
+				other_polygon,
+				sliver_width_threshold_radians_argument,
+				GPlatesMaths::PolygonOverlay::SYMMETRIC_DIFFERENCE);
 	}
 }
 
@@ -3764,12 +3996,11 @@ export_polygon_on_sphere()
 				"is a sequence of (x,y,z) or (latitude,longitude) points.\n"
 				"\n"
 				"  :param exterior_ring: Exterior ring sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
-				"  :type exterior_ring: any sequence of PointOnSphere or LatLonPoint or "
-				"tuple (float,float,float) or tuple (float,float).\n"
+				"  :type exterior_ring: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z).\n"
 				"  :param interior_rings: Optional sequence of interior rings where each ring is a sequence of "
 				"(x,y,z) points, or (latitude,longitude) points (in degrees).\n"
-				"  :type interior_rings: Any sequence of rings (where ring is any sequence of PointOnSphere "
-				"or LatLonPoint or tuple (float,float,float) or tuple (float,float)), or None.\n"
+				"  :type interior_rings: iterable of rings (where ring is iterable of PointOnSphere or "
+				"LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)), or None\n"
 				"  :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude\n"
 				"  :raises InvalidPointsForPolygonConstructionError: if any ring has less than three points "
@@ -4140,7 +4371,10 @@ export_polygon_on_sphere()
 				"\n"
 				"  :rtype: float\n"
 				"\n"
-				"  The area is essentially the absolute value of the :meth:`signed area<get_signed_area>`.\n"
+				"  The area is essentially the absolute value of the :meth:`signed area<get_signed_area>`. "
+				"It is the area of the polygon's interior, the same interior as :meth:`is_point_in_polygon` "
+				"(each ring's smaller side), so a polygon whose rings don't cross themselves has an area of at "
+				"most half the sphere (2*pi steradians).\n"
 				"\n"
 				"  To convert the area from steradians (square radians) to square kms, multiply by the square of the :class:`Earth's radius<Earth>`:\n"
 				"  ::\n"
@@ -4148,7 +4382,15 @@ export_polygon_on_sphere()
 				"    area_in_square_kms = polygon.get_area() * pygplates.Earth.mean_radius_in_kms**2\n"
 				"\n"
 				"  .. note:: The interior rings reduce the absolute area of the exterior ring "
-				"(regardless of their orientation) because they are holes in the polygon.\n")
+				"(regardless of their orientation) because they are holes in the polygon. "
+				"That is exact when the interior rings are inside the exterior ring and don't overlap each other. "
+				"Otherwise the area differs from the region :meth:`is_point_in_polygon` counts as inside, "
+				"which includes the part of an interior ring outside the exterior ring, and the overlap of two "
+				"interior rings.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     The area of the polygon's smaller side, even if it wraps round the globe "
+				"(see :meth:`is_point_in_polygon`).\n")
 		.def("get_signed_area",
 				&GPlatesMaths::PolygonOnSphere::get_signed_area,
 				bp::return_value_policy<bp::copy_const_reference>(),
@@ -4159,6 +4401,8 @@ export_polygon_on_sphere()
 				"\n"
 				"  If this polygon is clockwise (when viewed from above the surface of the sphere) "
 				"then the returned area will be negative, otherwise it will be positive. "
+				"Clockwise means that the exterior ring goes clockwise round the polygon's interior, which is "
+				"the ring's smaller side (see :meth:`is_point_in_polygon`). "
 				"However if you only want to determine the orientation of this polygon then "
 				":meth:`get_orientation` is more efficient than comparing the sign of the area.\n"
 				"\n"
@@ -4168,9 +4412,15 @@ export_polygon_on_sphere()
 				"  .. note:: The interior rings reduce the absolute area of the exterior ring "
 				"(regardless of their orientation) because they are holes in the polygon. "
 				"So if the signed area of exterior ring is positive then any interior rings will reduce that, "
-				"and if it's negative then any interior rings will make it less negative.\n"
+				"and if it's negative then any interior rings will make it less negative. "
+				"That is exact only when the interior rings are inside the exterior ring and don't overlap each other "
+				"(see :meth:`get_area`).\n"
 				"\n"
-				"  .. seealso:: :meth:`get_area`\n")
+				"  .. seealso:: :meth:`get_area`\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     The signed area of the polygon's smaller side, even if it wraps round the globe "
+				"(see :meth:`is_point_in_polygon`).\n")
 		.def("get_orientation",
 				&GPlatesMaths::PolygonOnSphere::get_orientation,
 				"get_orientation()\n"
@@ -4189,8 +4439,15 @@ export_polygon_on_sphere()
 				"    else:\n"
 				"      print('Orientation is counter-clockwise')\n"
 				"\n"
+				"  Clockwise means that the exterior ring goes clockwise round the polygon's interior, which is the "
+				"ring's smaller side (see :meth:`is_point_in_polygon`).\n"
+				"\n"
 				"  .. note:: The orientation is determined by the sign of the :meth:`signed area<get_signed_area>` "
-				"(with an optimization to make it more efficient in most cases).\n")
+				"(with an optimization to make it more efficient in most cases).\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     The orientation round the polygon's smaller side, even if it wraps round the globe "
+				"(see :meth:`is_point_in_polygon`).\n")
 		.def("is_point_in_polygon",
 				&GPlatesApi::polygon_on_sphere_is_point_in_polygon,
 				(bp::arg("point")),
@@ -4198,8 +4455,7 @@ export_polygon_on_sphere()
 				"  Determines whether the specified point lies within the interior of this polygon.\n"
 				"\n"
 				"  :param point: the point to be tested\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude)"
-				", in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: bool\n"
 				"\n"
 				"  Test if a (latitude, longitude) point is inside a polygon:\n"
@@ -4211,13 +4467,36 @@ export_polygon_on_sphere()
 				"\n"
 				"  .. note:: If a polygon has one or more non-intersecting interior rings contained fully within its "
 				"exterior ring and the test point is inside any interior ring then the test point is considered to be "
-				"*outside* the polygon. This is because the interior rings subtract area from the exterior ring.\n")
+				"*outside* the polygon. This is because the interior rings subtract area from the exterior ring.\n"
+				"\n"
+				"  A point on the polygon's outline, or within about 9 metres (1.4e-6 radians) of it, is *inside*. "
+				"So a point on a boundary shared by two adjacent polygons (eg, two topological plates) is inside both.\n"
+				"\n"
+				"  A point is inside the polygon if it is inside an odd number of the polygon's rings (exterior and "
+				"interior alike). So the order (clockwise or counter-clockwise) of a ring's points does not matter, and in "
+				"a polygon whose interior ring crosses its exterior ring, the part of the interior ring outside the "
+				"exterior ring is inside the polygon.\n"
+				"\n"
+				"  The inside of a ring is its smaller side, the side with less than half the area of the sphere, even if "
+				"the ring wraps round the globe. So a polygon cannot cover more than half the sphere: a ring round a larger "
+				"region means the region outside it. A ring that halves the sphere (to within about 1e-8 steradians, as "
+				"four points on the equator do) has its inside to its left, so reversing its points swaps its inside and "
+				"outside. In a ring that crosses itself, a region is inside if the number of times the ring winds round it "
+				"differs by an odd number from the ring's average winding number, rounded to the nearest whole number. "
+				"So in a ring that crosses itself only slightly (with a small twist or loop), every lobe is inside, "
+				"whichever way it is wound.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     The inside of each ring is its smaller side. Previously it was the side away from the antipode of "
+				":meth:`get_boundary_centroid`, so a ring that wraps round the globe could be inside out.\n")
 		.def("partition",
 				&GPlatesApi::polygon_on_sphere_partition,
 				(bp::arg("geometry"),
 						bp::arg("partitioned_geometries_inside") = bp::object()/*Py_None*/,
-						bp::arg("partitioned_geometries_outside") = bp::object()/*Py_None*/),
-				"partition(geometry, [partitioned_geometries_inside], [partitioned_geometries_outside])\n"
+						bp::arg("partitioned_geometries_outside") = bp::object()/*Py_None*/,
+						bp::arg("sliver_width_threshold_radians") = boost::optional<double>()),
+				"partition(geometry, [partitioned_geometries_inside], [partitioned_geometries_outside], "
+				"[sliver_width_threshold_radians])\n"
 				"  Partition a geometry into optional inside/outside lists of partitioned geometry pieces.\n"
 				"\n"
 				"  :param geometry: the geometry to be partitioned\n"
@@ -4228,7 +4507,13 @@ export_polygon_on_sphere()
 				"  :param partitioned_geometries_outside: optional list of geometries partitioned *outside* this polygon "
 				"(note that the list is *not* cleared first)\n"
 				"  :type partitioned_geometries_outside: list of GeometryOnSphere, or None\n"
+				"  :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are "
+				"dropped (see below); defaults to about 9 metres on the Earth, and zero keeps every piece\n"
+				"  :type sliver_width_threshold_radians: float, or None\n"
 				"  :rtype: PolygonOnSphere.PartitionResult\n"
+				"  :raises PartitionError: if cutting *geometry* by this polygon finds no consistent result "
+				"(whether or not the lists are specified)\n"
+				"  :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN\n"
 				"\n"
 				"  The returned result is:\n"
 				"\n"
@@ -4254,13 +4539,44 @@ export_polygon_on_sphere()
 				"are added as a single :class:`MultiPointOnSphere` to *partitioned_geometries_inside* (if specified) and the "
 				"points *outside* are added as a single :class:`MultiPointOnSphere` to *partitioned_geometries_outside* (if specified).\n"
 				"\n"
-				"  .. warning:: | Support for partitioning a :class:`polygon<PolygonOnSphere>` geometry is partial.\n"
-				"               | If a polygon geometry is entirely inside or entirely outside this polygon then it will get added as a "
-				"**polygon** as expected (to *partitioned_geometries_inside* or *partitioned_geometries_outside* respectively if specified).\n"
-				"               | But if a polygon geometry intersects this polygon, then partitioned **polylines** (not polygons) "
-				"are added (to the optional inside/outside lists).\n"
-				"               | This is also how it is in the Assign Plate IDs dialog in `GPlates <http://www.gplates.org>`_.\n"
-				"               | *In a future release this will be fixed to always return polygons.*\n"
+				"  A :class:`polygon<PolygonOnSphere>` geometry that intersects this polygon is cut into polygons, "
+				"with interior rings where the pieces need them. The interior rings of both polygons take part in the "
+				"cut: for example, a polygon geometry surrounding this polygon is partitioned into this polygon's region "
+				"*inside* and, *outside*, the polygon geometry with a hole where this polygon is. For a polygon "
+				"*geometry*, ``geometry.intersection(polygon)`` and ``geometry.difference(polygon)`` return the "
+				"polygons this adds *inside* and *outside* (see :meth:`intersection` and :meth:`difference`).\n"
+				"\n"
+				"  Where either polygon's rings cross each other or themselves (an invalid polygon, which "
+				":meth:`is_point_in_polygon` reads by parity), the pieces follow that reading: rings of a piece "
+				"that cross each other are kept in one polygon, so no two pieces overlap (but, rarely, within a few "
+				"hundred metres of where the rings meet). An interior ring of such a piece can then lie partly or "
+				"wholly outside its exterior ring, its :meth:`get_area` is its exterior ring's area less its "
+				"interior rings' (not the area :meth:`is_point_in_polygon` covers; for a ring that crosses "
+				"itself, a bow-tie say, the lobes' areas cancel), and it is not dropped as a sliver (below).\n"
+				"\n"
+				"  A cut polygon's pieces narrower than *sliver_width_threshold_radians* are dropped, as a "
+				":meth:`PlatePartitioner<PlatePartitioner.__init__>` drops them: a piece's width is twice its "
+				"area over its perimeter (on a sphere of unit radius), a sliver hole is dropped and its piece "
+				"fills it, and if this leaves nothing on one side then *geometry* is entirely on the other (and "
+				"*geometry* itself is added to that list). The default is ``1.4142e-6`` radians (about 9 metres "
+				"on the Earth), the distance within which two outlines count as touching, so that only pieces "
+				"thinner than the cut can resolve are dropped; :class:`PlatePartitioner`'s default is ten times "
+				"that. Zero keeps every piece, so that the pieces cover the polygon exactly however thin some "
+				"are:\n"
+				"  ::\n"
+				"\n"
+				"    result = polygon.partition(geometry, inside, outside, sliver_width_threshold_radians=0)\n"
+				"\n"
+				"  A geometry that only touches this polygon (from inside or outside), runs along its outline, or is "
+				"identical to it, is not cut: it is entirely *inside* or *outside*, and *geometry* itself is added to "
+				"the corresponding list. A :class:`polyline<PolylineOnSphere>` running along this polygon's outline is "
+				"*inside*.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     A polygon geometry that intersects this polygon is partitioned into polygons (previously "
+				"polylines), and the interior rings of both polygons take part. A geometry that only touches this "
+				"polygon, or runs along its outline, is no longer split there. :class:`PartitionError` is raised "
+				"if the cut is inconsistent. Added the *sliver_width_threshold_radians* argument.\n"
 				"\n"
 				"  Test if a polyline is entirely inside a polygon:\n"
 				"\n"
@@ -4287,6 +4603,152 @@ export_polygon_on_sphere()
 				"    # The final result is in 'oceanic_polylines'.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_polygon_partitioning` in the *Primer* documentation.\n")
+		.def("intersection",
+				&GPlatesApi::polygon_on_sphere_intersection,
+				(bp::arg("other_polygon"),
+						bp::arg("sliver_width_threshold_radians") = boost::optional<double>()),
+				"intersection(other_polygon, [sliver_width_threshold_radians])\n"
+				"  Return the region inside both this polygon and *other_polygon*, as polygons.\n"
+				"\n"
+				"  :param other_polygon: the polygon to intersect with this polygon\n"
+				"  :type other_polygon: PolygonOnSphere\n"
+				"  :param sliver_width_threshold_radians: pieces narrower than this are dropped (see below); "
+				"defaults to about 9 metres on the Earth, and zero keeps every piece\n"
+				"  :type sliver_width_threshold_radians: float, or None\n"
+				"  :returns: the polygons covering the region inside both polygons, or an empty list if there is "
+				"none\n"
+				"  :rtype: list of PolygonOnSphere\n"
+				"  :raises PartitionError: if overlaying the two polygons finds no consistent result\n"
+				"  :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN\n"
+				"\n"
+				"  The polygons returned have interior rings where the region needs them, and do not overlap each "
+				"other (they can touch at points). Where both polygons are valid, each is valid by the OGC simple "
+				"features rules (as shapely expects): no ring passes through a point twice, and each polygon's "
+				"interior is one connected piece, so a region that a hole would divide (touching the outer ring "
+				"at two points) is returned as separate polygons. (Outlines nearer than about 9 metres to each "
+				"other without touching can still give a ring that touches itself.) The interior rings of both "
+				"polygons take part: for example, the "
+				"intersection of a polygon with a hole and a smaller polygon inside it that covers the hole is the "
+				"smaller polygon with the same hole.\n"
+				"\n"
+				"  This is partitioning: ``other_polygon.partition(polygon, inside, outside)`` adds the polygons "
+				"returned by ``polygon.intersection(other_polygon)`` to *inside*, and those returned by "
+				"``polygon.difference(other_polygon)`` to *outside* (see :meth:`partition` and :meth:`difference`). So "
+				"two polygons that only touch (along an edge, or at points) do not intersect, and if this polygon "
+				"lies entirely inside *other_polygon* (or only touches its outline from inside) then this polygon "
+				"itself is returned.\n"
+				"\n"
+				"  Where either polygon's rings cross each other or themselves (an invalid polygon, which "
+				":meth:`is_point_in_polygon` reads by parity), the polygons returned follow that reading, as in "
+				":meth:`partition`: rings of a returned polygon can then cross each other, and its :meth:`get_area` "
+				"is not the area :meth:`is_point_in_polygon` covers.\n"
+				"\n"
+				"  Pieces narrower than *sliver_width_threshold_radians* are dropped, as in :meth:`partition`: a "
+				"piece's width is twice its area over its perimeter (on a sphere of unit radius), and a sliver hole "
+				"is dropped and its polygon fills it. The default is ``1.4142e-6`` radians (about 9 metres on the "
+				"Earth), the distance within which two outlines count as touching.\n"
+				"\n"
+				"  Print the area of a continental polygon on each plate it overlaps:\n"
+				"\n"
+				"  ::\n"
+				"\n"
+				"    for plate_polygon in plate_polygons:\n"
+				"        area = sum(piece.get_area() for piece in continental_polygon.intersection(plate_polygon))\n"
+				"        if area > 0:\n"
+				"            print(area * pygplates.Earth.mean_radius_in_kms**2)\n"
+				"\n"
+				"  .. versionadded:: 1.1\n")
+		.def("union",
+				&GPlatesApi::polygon_on_sphere_union,
+				(bp::arg("other_polygon"),
+						bp::arg("sliver_width_threshold_radians") = boost::optional<double>()),
+				"union(other_polygon, [sliver_width_threshold_radians])\n"
+				"  Return the region inside this polygon or *other_polygon* (or both), as polygons.\n"
+				"\n"
+				"  :param other_polygon: the polygon to unite with this polygon\n"
+				"  :type other_polygon: PolygonOnSphere\n"
+				"  :param sliver_width_threshold_radians: pieces and holes narrower than this are dropped (see "
+				"below); defaults to about 9 metres on the Earth, and zero keeps every piece\n"
+				"  :type sliver_width_threshold_radians: float, or None\n"
+				"  :returns: the polygons covering the region inside either polygon\n"
+				"  :rtype: list of PolygonOnSphere\n"
+				"  :raises PartitionError: if an outer ring of the union would enclose more than a hemisphere, or "
+				"if overlaying the two polygons finds no consistent result\n"
+				"  :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN\n"
+				"\n"
+				"  Polygons that overlap, or share an edge, are merged into one polygon; polygons apart from each "
+				"other, or touching only at points, are returned separately. Where the merged polygon encloses a "
+				"gap between the two (a hole) narrower than *sliver_width_threshold_radians*, that sliver hole is "
+				"dropped and the polygon fills it; a gap that is not enclosed is never closed.\n"
+				"\n"
+				"  Each ring of a polygon bounds its smaller side (see :meth:`is_point_in_polygon`), so a ring "
+				"cannot enclose more than a hemisphere. A union whose outer ring would (two large polygons that "
+				"overlap, say) raises :class:`PartitionError`.\n"
+				"\n"
+				"  See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for "
+				"slivers.\n"
+				"\n"
+				"  ::\n"
+				"\n"
+				"    merged_polygons = polygon.union(other_polygon)\n"
+				"\n"
+				"  .. versionadded:: 1.1\n")
+		.def("difference",
+				&GPlatesApi::polygon_on_sphere_difference,
+				(bp::arg("other_polygon"),
+						bp::arg("sliver_width_threshold_radians") = boost::optional<double>()),
+				"difference(other_polygon, [sliver_width_threshold_radians])\n"
+				"  Return the region inside this polygon but outside *other_polygon*, as polygons.\n"
+				"\n"
+				"  :param other_polygon: the polygon to remove from this polygon\n"
+				"  :type other_polygon: PolygonOnSphere\n"
+				"  :param sliver_width_threshold_radians: pieces narrower than this are dropped; defaults to about 9 "
+				"metres on the Earth, and zero keeps every piece\n"
+				"  :type sliver_width_threshold_radians: float, or None\n"
+				"  :returns: the polygons covering the region inside this polygon and outside *other_polygon*, or "
+				"an empty list if there is none\n"
+				"  :rtype: list of PolygonOnSphere\n"
+				"  :raises PartitionError: if overlaying the two polygons finds no consistent result\n"
+				"  :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN\n"
+				"\n"
+				"  Together with :meth:`intersection`, this partitions this polygon by *other_polygon*: "
+				"``other_polygon.partition(polygon, inside, outside)`` adds the polygons returned by "
+				"``polygon.difference(other_polygon)`` to *outside*. So if the two polygons are apart, or only "
+				"touch, this polygon itself is returned. Where *other_polygon* lies inside this polygon, the "
+				"difference has a hole.\n"
+				"\n"
+				"  See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for "
+				"slivers.\n"
+				"\n"
+				"  .. versionadded:: 1.1\n")
+		.def("symmetric_difference",
+				&GPlatesApi::polygon_on_sphere_symmetric_difference,
+				(bp::arg("other_polygon"),
+						bp::arg("sliver_width_threshold_radians") = boost::optional<double>()),
+				"symmetric_difference(other_polygon, [sliver_width_threshold_radians])\n"
+				"  Return the region inside exactly one of this polygon and *other_polygon*, as polygons.\n"
+				"\n"
+				"  :param other_polygon: the other polygon\n"
+				"  :type other_polygon: PolygonOnSphere\n"
+				"  :param sliver_width_threshold_radians: pieces and holes narrower than this are dropped; "
+				"defaults to about 9 metres on the Earth, and zero keeps every piece\n"
+				"  :type sliver_width_threshold_radians: float, or None\n"
+				"  :returns: the polygons covering the region inside one polygon and outside the other, or an "
+				"empty list if there is none\n"
+				"  :rtype: list of PolygonOnSphere\n"
+				"  :raises PartitionError: if an outer ring of the result would enclose more than a hemisphere, or "
+				"if overlaying the two polygons finds no consistent result\n"
+				"  :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN\n"
+				"\n"
+				"  The region is the two differences, ``polygon.difference(other_polygon)`` and "
+				"``other_polygon.difference(polygon)``, merged where they share an edge: two polygons that share "
+				"an edge without overlapping give one polygon, their union. As for :meth:`union`, a result whose "
+				"outer ring would enclose more than a hemisphere raises :class:`PartitionError`.\n"
+				"\n"
+				"  See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for "
+				"slivers.\n"
+				"\n"
+				"  .. versionadded:: 1.1\n")
 		.def("get_boundary_centroid",
 				&GPlatesApi::polygon_on_sphere_get_boundary_centroid,
 				"get_boundary_centroid()\n"
@@ -4307,16 +4769,22 @@ export_polygon_on_sphere()
 				"\n"
 				"  :rtype: PointOnSphere\n"
 				"\n"
-				"  The *interior* centroid is calculated as a weighted average of the centroids of "
-				"spherical triangles formed by all :class:`great circle arcs<GreatCircleArc>` of this polygon "
-				"with weighting proportional to the signed area of each individual spherical triangle. "
-				"The interior rings change the spherical area weighting because they are holes in the polygon "
-				"and essentially cut out the internal area of the exterior ring.\n"
+				"  The *interior* centroid is the centre of mass of the polygon's interior (the same interior as "
+				":meth:`is_point_in_polygon`), projected onto the sphere. "
+				"The interior rings change it because they are holes in the polygon "
+				"and essentially cut out the internal area of the exterior ring. "
+				"It is exact for a polygon wider than about 0.01 radians. For a smaller polygon it is a weighted "
+				"average of the centroids of the spherical triangles formed by the polygon's "
+				":class:`great circle arcs<GreatCircleArc>` and :meth:`get_boundary_centroid`.\n"
 				"\n"
 				"  This centroid is useful when the centre-of-mass of the polygon interior is desired. "
 				"For example, the *interior* centroid of a bottom-heavy, pear-shaped polygon will be "
-				"closer to the bottom of the polygon. This centroid is not exactly at the centre-of-mass, "
-				"but it will be a lot closer to the real centre-of-mass than :meth:`get_boundary_centroid`.\n")
+				"closer to the bottom of the polygon than :meth:`get_boundary_centroid`.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     Exact for a polygon wider than about 0.01 radians (previously it used the triangle approximation for "
+				"every polygon, which is off by up to about 0.3 degrees for a polygon one radian across), and of the "
+				"polygon's smaller side, even if it wraps round the globe.\n")
 		.def("get_centroid",
 				&GPlatesApi::polygon_on_sphere_get_interior_centroid,
 				"get_centroid()\n"
@@ -4336,7 +4804,7 @@ export_polygon_on_sphere()
 				"  :param tessellate_radians: maximum tessellation angle (in radians)\n"
 				"  :type tessellate_radians: float\n"
 				"  :rtype: PolygonOnSphere\n"
-				"  :raises ValueError: if *tessellate_radians* is negative or zero\n"
+				"  :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)\n"
 				"\n"
 				"  Adjacent points (in the returned tessellated polygon) are separated by no more than "
 				"*tessellate_radians* on the globe.\n"
@@ -4376,7 +4844,7 @@ export_polygon_on_sphere()
 				"a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, "
 				"and where the point is located *on* that segment in the range [0,1])\n"
 				"  :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]\n"
-				"  :raises ValueError: if *point_spacing_radians* is negative or zero\n"
+				"  :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity\n"
 				"\n"
 				"  .. note:: | The distance (along a polygon ring) between the last uniform point of a ring and the last vertex "
 				"of the ring (also its first vertex) can be less than *point_spacing_radians* (since the length of the ring "

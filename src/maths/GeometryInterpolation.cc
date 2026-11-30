@@ -26,7 +26,11 @@
 #include <algorithm>
 #include <functional>
 #include <iterator>
+#include <cmath>
+#include <limits>
 #include <list>
+#include <sstream>
+#include <stdexcept>
 #include <vector>
 #include <boost/foreach.hpp>
 #include <boost/optional.hpp>
@@ -440,8 +444,8 @@ namespace GPlatesMaths
 			const real_t t2 = (-b + pm) / (2 * a);
 			const UnitVector3D intersect1 = (A + t1 * B).get_normalisation();
 			const UnitVector3D intersect2 = (A + t2 * B).get_normalisation();
-			const AngularDistance dist_intersect1 = minimum_distance(intersect1, gca);
-			const AngularDistance dist_intersect2 = minimum_distance(intersect2, gca);
+			const AngularDistance dist_intersect1 = minimum_distance(intersect1, gca).get();
+			const AngularDistance dist_intersect2 = minimum_distance(intersect2, gca).get();
 
 			return dist_intersect1.is_precisely_less_than(dist_intersect2)
 					? PointOnSphere(intersect1)
@@ -1097,7 +1101,7 @@ namespace GPlatesMaths
 
 			for ( ; from_points_iter != from_points_end; ++from_points_iter, ++to_points_iter)
 			{
-				const AngularDistance angular_distance = minimum_distance(*from_points_iter, *to_points_iter);
+				const AngularDistance angular_distance = minimum_distance(*from_points_iter, *to_points_iter).get();
 				if (angular_distance.is_precisely_greater_than(max_angular_distance_threshold.get()))
 				{
 					return false;
@@ -1140,7 +1144,7 @@ namespace GPlatesMaths
 			std::vector<AngularDistance> from_to_point_angular_distances;
 			for ( ; from_points_iter != from_points_end; ++from_points_iter, ++to_points_iter)
 			{
-				const AngularDistance angular_distance = minimum_distance(*from_points_iter, *to_points_iter);
+				const AngularDistance angular_distance = minimum_distance(*from_points_iter, *to_points_iter).get();
 				if (max_angular_distance_threshold &&
 					angular_distance.is_precisely_greater_than(max_angular_distance_threshold.get()))
 				{
@@ -1162,9 +1166,22 @@ namespace GPlatesMaths
 			const AngularDistance percentile_from_to_point_angular_distance =
 					from_to_point_angular_distances[percentile_index];
 
-			const unsigned int num_interpolate_intervals = 1 + static_cast<unsigned int>(
+			// Compute the number of intervals as a double first, since casting a value that doesn't
+			// fit an 'unsigned int' is undefined behaviour (eg, a tiny positive resolution).
+			const double num_interpolate_intervals_double = 1 + std::floor(
 					percentile_from_to_point_angular_distance.calculate_angle().dval() /
 							interpolate_resolution_radians);
+			if (!(num_interpolate_intervals_double <= (std::numeric_limits<unsigned int>::max)()))
+			{
+				std::ostringstream error_message;
+				error_message << "Interpolate resolution " << interpolate_resolution_radians
+						<< " radians is too small (it gives " << num_interpolate_intervals_double
+						<< " interpolation intervals)";
+				// Boost.Python raises this as Python 'ValueError'.
+				throw std::invalid_argument(error_message.str());
+			}
+			const unsigned int num_interpolate_intervals =
+					static_cast<unsigned int>(num_interpolate_intervals_double);
 			const double inv_num_interpolate_intervals = 1.0 / num_interpolate_intervals;
 
 			interpolate_ratios.push_back(0); // 'from' polyline

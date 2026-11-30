@@ -31,7 +31,10 @@
 # are not merged back: a fix wanted on both lines goes to the develop branch and is cherry-picked
 # to the series, and a merge would carry the series branch's release target with it. Were one
 # ever merged, it would have to be with '--no-ff' - a fast-forward puts the tags on the line and
-# hands the develop branch the series' target, with no guard firing.)
+# hands the develop branch the series' target, with no guard firing. A release tag put on the
+# develop branch by mistake does fire one, and a misleading one: git cannot tell the lines apart,
+# so a candidate there binds the develop branch as it would its series branch, and the next
+# target is refused as "not finished".)
 # 'rev-list --count --first-parent <tag>..HEAD' needs no such ancestry - it counts the
 # first-parent commits of HEAD that are not reachable from the tag - so the tags work unchanged.
 # Counting from a tag on a series branch gives the number of commits since that series was cut,
@@ -57,13 +60,19 @@
 # back through the 2013 'python-api' branch with no newer GPlates release tag on it - so without
 # the anchor the count ran from 2013 and gave 2.6.0-1206 instead of 2.6.0-47. 'GPlates-2.6.0-56'
 # is on the merge that unified the development branches: that merge was made on the old
-# pygplates line, which is the line gplates follows now, so the older anchor is off it and does
+# pygplates line, which is the line main follows now, so the older anchor is off it and does
 # not count for it - the merge's own number, re-anchored where the line is. Each is load-bearing
 # for its stretch: the older for the old gplates commits a 'git bisect' walks, the newer for
 # everything since. Once 'release/gplates-2.6' is cut and 'GPlates-2.6.0' tagged on it, the tip
 # counts from that tag instead - but every commit between the anchors and the branch point still
 # counts from the anchors (a release tag scores 0 there and is skipped, see below). Never delete
 # either.
+#
+# FROZEN VERSIONS: a release series branch releases one product, and the other product's version
+# is frozen there - set in 'VersionRelease.cmake' when the branch is cut, and used as it is, with
+# none of the above. Counted from git, it would be judged against the other product's releases,
+# and once one of those is made on a series branch cut later, every configure here would fail
+# (gplates_check_frozen_version says why).
 #
 
 if (CMAKE_SCRIPT_MODE_FILE)
@@ -327,6 +336,7 @@ endfunction()
 #   - On the line (a release series branch, or a patch branch off one): only the same numeric
 #     head may follow a candidate, so '1.1.0rc1' can be followed by '1.1.0rc2' or '1.1.0' but
 #     not by '1.1.1'. There is no such thing as skipping past a release that never happened.
+#     (And '1.1.0' only on the commit tagged as it - gplates_check_untagged_release.)
 #   - Off the line (the development branch, once the series branch cut from it has its first
 #     candidate; or a feature branch cut before then): the candidate's head counts as released
 #     for the no-skip rule, and *staying* on that head is refused. The 1.1.0 line has moved to
@@ -394,13 +404,17 @@ function(gplates_check_release_target product target reference reference_tag dis
 		# The reference is a candidate.
 		if (on_line)
 			if (_target_head VERSION_EQUAL _ref_head)
+				# Another candidate, or the release itself (gplates_check_untagged_release has
+				# more to say about the release).
 				return()
 			endif()
 			string(CONCAT _msg
 					"The ${product} release target is '${target}', but the release line it follows has "
 					"not been finished: '${reference_tag}' is a candidate for '${_ref_head}', "
 					"${distance} commit(s) back. Set the target in ${_where} to another candidate for "
-					"'${_ref_head}', or to '${_ref_head}' itself."
+					"'${_ref_head}', or to '${_ref_head}' itself. (Unless this is the development "
+					"branch, and the tag was put on it by mistake: release tags belong on release "
+					"series branches. Then delete the tag, locally and wherever it was pushed.)"
 			)
 			set(${error_var} "${_msg}" PARENT_SCOPE)
 			return()
@@ -452,6 +466,79 @@ function(gplates_check_release_target product target reference reference_tag dis
 		)
 		set(${error_var} "${_msg}" PARENT_SCOPE)
 	endif()
+endfunction()
+
+
+#
+# Check a release's target on a commit that is not tagged as that release, setting <error_var> to
+# a message to abort with, or to the empty string if the target is acceptable. The arguments are
+# gplates_check_release_target's, plus the product's tag prefix; the caller does not ask about a
+# commit standing on a release tag.
+#
+# After a candidate on this line, the target '1.1.0' would mint '1.1.0.devN', and a development
+# release of '1.1.0' sorts *below* its candidates under PEP 440 ('2.6.0-5' sorts below
+# '2.6.0-rc.1' under SemVer, likewise). Wheels built from such a commit - by a dispatch of
+# 'build-wheels.yml', say - lose to the candidate whenever pip chooses between them. So the
+# release's target belongs only on the commit tagged as it, and the commit after a candidate
+# either sets the next candidate or is the release, tagged as soon as it is made. This is a
+# correctness check, unlike the rule that the release is its last candidate unchanged, which the
+# publishing run checks instead ('pygplates/wheel/check_release_commit.py').
+#
+# The advice depends on where the commit is. Directly on the candidate, it may be the release
+# before its tag exists. Further on, it has something the candidate did not, and tagging it would
+# release that untested - the publishing run refuses it - so the way forward is the next candidate.
+#
+function(gplates_check_untagged_release product tag_prefix target reference reference_tag distance
+		on_line error_var)
+	set(${error_var} "" PARENT_SCOPE)
+
+	if (NOT on_line)
+		return()
+	endif()
+	gplates_split_version(${product} "${target}" _ok _target_base _target_dev)
+	if (NOT _ok)
+		return()
+	endif()
+	_gplates_version_base_rank(${product} "${_target_base}"
+			_ok_t _target_head _target_rank _t_n _t_post)
+	_gplates_version_base_rank(${product} "${reference}" _ok_r _ref_head _ref_rank _r_n _r_post)
+	if (NOT _ok_t OR NOT _ok_r)
+		return()
+	endif()
+	# Only a release (not another candidate) following a candidate for the same version.
+	if (_ref_rank EQUAL 4 OR _target_rank LESS 4 OR NOT _target_head VERSION_EQUAL _ref_head)
+		return()
+	endif()
+
+	# The next candidate is the reference with its candidate number incremented, which keeps
+	# each product's own spelling ('1.1.0rc2', '2.6.0-rc.2') without restating it here.
+	string(REGEX REPLACE "[0-9]+(\\.post[0-9]+)?$" "" _stem "${reference}")
+	math(EXPR _next_n "${_r_n} + 1")
+	set(_next_candidate "${_stem}${_next_n}")
+
+	set(_where "'cmake/modules/VersionRelease.cmake'")
+	string(CONCAT _msg
+			"The ${product} release target is '${target}', but this commit is not tagged "
+			"'${tag_prefix}${target}'. It follows the candidate '${reference_tag}' (${distance} "
+			"commit(s) back), so it would resolve to a development version of '${target}', which "
+			"sorts below that candidate. Only the commit released as '${target}' may carry that "
+			"target. "
+	)
+	if (distance EQUAL 1)
+		string(APPEND _msg
+				"If this commit is the release - the candidate plus only the change of target "
+				"and changelog heading - tag it '${tag_prefix}${target}' (a tag publishes "
+				"nothing until it is pushed). Otherwise set the target in ${_where} to the next "
+				"candidate, '${_next_candidate}'."
+		)
+	else()
+		string(APPEND _msg
+				"This commit is not directly on the candidate, so it has changes the candidate was "
+				"never tested with: set the target in ${_where} to the next candidate, "
+				"'${_next_candidate}'."
+		)
+	endif()
+	set(${error_var} "${_msg}" PARENT_SCOPE)
 endfunction()
 
 
@@ -516,6 +603,61 @@ function(gplates_check_anchor_tag product tag_prefix anchor_version release_file
 			"Or just delete it, if it was not meant as an anchor."
 	)
 	set(${error_var} "${_msg}" PARENT_SCOPE)
+endfunction()
+
+
+#
+# Check a frozen version (see 'VersionRelease.cmake'), setting <error_var> to a message to abort
+# with, or to the empty string if it is acceptable.
+#
+# A release series branch releases one product. The other product's version is frozen there, at
+# what it resolved to on the development branch when the series branch was cut. It is not counted
+# from git, and not checked against the tags, which is the point: a release of that product made
+# later, on its own series branch, is off this line, and seen from here it is indistinguishable
+# from a series branch cut from this one (both lines leave the same commit, and nothing in git
+# says which of them is the development branch). Counted as one, it made the target on this
+# branch look stale, and every configure here - this branch's own release tags included - failed
+# from the moment it was tagged.
+#
+# The frozen version is what the development branch resolved to, so it is a full development
+# version: 'X.Y.Z' spelt out (it is used as it is, and not normalised the way a tag is), with a
+# development number. The development branch never resolves to development number 0 - release
+# tags are never on it - and a frozen '2.6.0' would claim to be a release this branch does not
+# make.
+#
+# 'tags_at_head' lists the tags with this product's prefix on the commit being built. None of them
+# may be a release: a product whose version is frozen is not released from this branch.
+#
+function(gplates_check_frozen_version product tag_prefix frozen_version tags_at_head error_var)
+	set(${error_var} "" PARENT_SCOPE)
+
+	gplates_split_version(${product} "${frozen_version}" _ok _base _dev)
+	if (NOT _ok OR NOT frozen_version MATCHES [[^[0-9]+\.[0-9]+\.[0-9]+]] OR _dev EQUAL 0)
+		string(CONCAT _msg
+				"The frozen ${product} version '${frozen_version}' is not a development version "
+				"in full ('X.Y.Z' with a development number, such as '2.6.0-150' or "
+				"'1.2.0.dev30'). Set it to what 'cmake -P cmake/modules/VersionFromGit.cmake "
+				"${product}' gives on the development branch commit this branch was cut from."
+		)
+		set(${error_var} "${_msg}" PARENT_SCOPE)
+		return()
+	endif()
+
+	foreach (_tag IN LISTS tags_at_head)
+		string(REGEX REPLACE "^${tag_prefix}" "" _tag_version "${_tag}")
+		gplates_split_version(${product} "${_tag_version}" _ok _tag_base _tag_dev)
+		if (_ok AND _tag_dev EQUAL 0)
+			string(CONCAT _msg
+					"This commit is tagged '${_tag}', but the ${product} version is frozen on "
+					"this branch at '${frozen_version}' ('cmake/modules/VersionRelease.cmake'): "
+					"this is a release series branch of the other product, and ${product} is not "
+					"released from it. Delete the tag, and tag the release on a ${product} release "
+					"series branch."
+			)
+			set(${error_var} "${_msg}" PARENT_SCOPE)
+			return()
+		endif()
+	endforeach()
 endfunction()
 
 
@@ -599,11 +741,11 @@ endfunction()
 
 
 #
-# Derive the version from git, or leave <out_var> empty if this source tree has no usable
-# repository (an unpacked sdist, an exported tarball, or a build container without git).
+# Set <ok_var> TRUE if git can be run on this source tree's own repository, and FALSE if there is
+# no usable one (an unpacked sdist, an exported tarball, or a build container without git).
 #
-function(_gplates_version_from_git product tag_prefix target out_var)
-	set(${out_var} "" PARENT_SCOPE)
+function(_gplates_version_repository ok_var)
+	set(${ok_var} FALSE PARENT_SCOPE)
 
 	find_program(GPLATES_VERSION_GIT_EXECUTABLE NAMES git DOC "git, used to derive the version")
 	mark_as_advanced(GPLATES_VERSION_GIT_EXECUTABLE)
@@ -629,6 +771,50 @@ function(_gplates_version_from_git product tag_prefix target out_var)
 		endif()
 	endif()
 
+	set(${ok_var} TRUE PARENT_SCOPE)
+endfunction()
+
+
+#
+# Check a frozen version against the commit being built (gplates_check_frozen_version), aborting
+# the configure if it is unacceptable. The tags are consulted only if there is a usable
+# repository; without one, the version is still checked. HEAD is watched as on the counted path,
+# so that the check is made again when HEAD moves - onto a commit carrying a release tag, say.
+#
+function(_gplates_version_check_frozen product tag_prefix frozen_version)
+	set(_tags_at_head "")
+	_gplates_version_repository(_have_repository)
+	if (_have_repository)
+		_gplates_version_watch_head()
+		_gplates_version_git(_result _tags_at_head tag --points-at HEAD --list "${tag_prefix}*")
+		if (NOT _result EQUAL 0)
+			set(_tags_at_head "")
+		endif()
+		string(REGEX REPLACE "\r?\n" ";" _tags_at_head "${_tags_at_head}")
+	endif()
+	gplates_check_frozen_version(${product} "${tag_prefix}" "${frozen_version}"
+			"${_tags_at_head}" _error)
+	if (NOT _error STREQUAL "")
+		message(FATAL_ERROR "${_error}")
+	endif()
+endfunction()
+
+
+#
+# Derive the version from git, or leave <out_var> empty if this source tree has no usable
+# repository (an unpacked sdist, an exported tarball, or a build container without git).
+#
+function(_gplates_version_from_git product tag_prefix target out_var)
+	set(${out_var} "" PARENT_SCOPE)
+
+	_gplates_version_repository(_have_repository)
+	if (NOT _have_repository)
+		return()
+	endif()
+	# Watched from here rather than at the end, which a commit standing on a tag never reached:
+	# a tree configured on a tag did not reconfigure when HEAD moved off it.
+	_gplates_version_watch_head()
+
 	# A shallow clone truncates the history at its graft point, so 'rev-list --count' returns a
 	# smaller number that still looks perfectly plausible. Refuse rather than emit a wrong
 	# version - this is why the workflows check out with 'fetch-depth: 0'.
@@ -646,15 +832,16 @@ function(_gplates_version_from_git product tag_prefix target out_var)
 		return()
 	endif()
 	if (_tags STREQUAL "")
-		# A source tree that carries the sdist's PKG-INFO, or a recorded version, is an archive
-		# somebody has put under git - an sdist imported into a packaging repository, say - and
-		# those files answer for it (see gplates_resolve_version). Otherwise a working repository
-		# with none of the tags is almost always a fork: GitHub copies no tags into a fork, and
-		# fetching a single branch brings only the tags on it, while release tags live on the
-		# release series branches. Falling through to the file fallbacks would then end in a
-		# message blaming the missing repository, which is the wrong diagnosis.
-		if (EXISTS "${GPLATES_VERSION_SOURCE_DIR}/PKG-INFO"
-				OR EXISTS "${GPLATES_VERSION_SOURCE_DIR}/cmake/modules/VersionRecorded.cmake")
+		# A source tree that carries the sdist's PKG-INFO is an sdist somebody has put under git -
+		# imported into a packaging repository, say - and its recorded version answers for it
+		# (see gplates_resolve_version). Otherwise a working repository with none of the tags is
+		# almost always a fork: GitHub copies no tags into a fork, and fetching a single branch
+		# brings only the tags on it, while release tags live on the release series branches.
+		# Falling through to the file fallbacks would then end in a message blaming the missing
+		# repository, which is the wrong diagnosis - or, worse, in a stale recorded version.
+		# The recorded file itself is no sign of an sdist: it is gitignored, and every
+		# 'pip install .' writes one into the source tree.
+		if (EXISTS "${GPLATES_VERSION_SOURCE_DIR}/PKG-INFO")
 			return()
 		endif()
 		message(FATAL_ERROR
@@ -710,10 +897,14 @@ function(_gplates_version_from_git product tag_prefix target out_var)
 		endif()
 		if (_tag_commit STREQUAL _head_commit)
 			# More than one tag can name this commit (a release tag and an anchor tag, say). One
-			# matching the release target always wins; otherwise the first listed does, which keeps
-			# the choice deterministic ('git tag --list' sorts its output).
+			# matching the release target always wins. Otherwise the rule is the one below for
+			# tags at the same distance, so that the tag giving this commit its number is the tag
+			# the commits after it count from: a release beats an anchor, and among anchors the
+			# largest number wins.
 			gplates_join_version(${product} "${_base}" ${_dev} _this_tag_version)
-			if (_at_tag_base STREQUAL "" OR _this_tag_version STREQUAL target)
+			if (_at_tag_base STREQUAL "" OR _this_tag_version STREQUAL target
+					OR (NOT _at_tag_base STREQUAL target AND NOT _at_tag_dev EQUAL 0
+						AND (_dev EQUAL 0 OR _dev GREATER _at_tag_dev)))
 				set(_at_tag_base "${_this_tag_version}")
 				set(_at_tag_name "${_tag}")
 				set(_at_tag_dev ${_dev})
@@ -829,6 +1020,26 @@ function(_gplates_version_from_git product tag_prefix target out_var)
 		if (NOT _target_error STREQUAL "")
 			message(FATAL_ERROR "${_target_error}")
 		endif()
+
+		gplates_check_untagged_release(${product} "${tag_prefix}" "${target}" "${_ref_base}"
+				"${_ref_tag}" ${_ref_distance} ${_ref_on_line} _untagged_error)
+		if (NOT _untagged_error STREQUAL "")
+			# A commit already in the history of that release is history, not a build anyone
+			# will publish: the release commit of a patch branch whose merge was tagged, say, or
+			# one with a fix tagged on top of it under the publishing run's override. Refusing
+			# it would leave it unbuildable for good, 'git bisect' included, so it is only warned
+			# about.
+			_gplates_version_git(_result _later_release
+					tag --list "${tag_prefix}${target}" --contains HEAD)
+			if (_result EQUAL 0 AND NOT _later_release STREQUAL "")
+				message(WARNING
+						"${_untagged_error}\nAllowed, because this commit is already in the "
+						"history of '${_later_release}': building it is looking back, not "
+						"preparing a release.")
+			else()
+				message(FATAL_ERROR "${_untagged_error}")
+			endif()
+		endif()
 	endif()
 
 	# Standing on a tag.
@@ -848,6 +1059,31 @@ function(_gplates_version_from_git product tag_prefix target out_var)
 					"'${target}'. Set the target in 'cmake/modules/VersionRelease.cmake' to "
 					"'${_at_tag_base}', or tag the release to match the target.")
 		endif()
+		# A release is tagged on a release series branch of its product, which freezes the other
+		# product's version. Forgotten, nothing goes wrong until the other product is released on
+		# a series branch cut later, and from then on this commit stops configuring anyway
+		# (gplates_check_frozen_version says why) - by which time its tag cannot be repaired. So
+		# refusing it now loses nothing. The answer depends only on this commit and its own tag,
+		# so it can never change afterwards.
+		if (product STREQUAL "gplates")
+			set(_other pygplates)
+		else()
+			set(_other gplates)
+		endif()
+		string(TOUPPER "${_other}" _other_upper)
+		if (NOT DEFINED ${_other_upper}_FROZEN_VERSION)
+			message(FATAL_ERROR
+					"This commit is tagged '${_at_tag_name}', but 'cmake/modules/VersionRelease.cmake' "
+					"does not freeze the ${_other} version. A ${product} release is tagged on a "
+					"${product} release series branch, and the commit that cuts it replaces "
+					"'set(${_other_upper}_RELEASE_VERSION ...)' with "
+					"'set(${_other_upper}_FROZEN_VERSION <version>)', the version that "
+					"'cmake -P cmake/modules/VersionFromGit.cmake ${_other}' gives on the "
+					"development branch commit the series branch was cut from. Without it, the first "
+					"${_other} release made on a series branch cut later stops every configure here, "
+					"this tag included. Delete the tag, freeze ${_other} in a new commit, and tag "
+					"that.")
+		endif()
 		set(${out_var} "${target}" PARENT_SCOPE)
 		return()
 	endif()
@@ -855,7 +1091,6 @@ function(_gplates_version_from_git product tag_prefix target out_var)
 	math(EXPR _dev_number "${_best_offset} + ${_best_distance}")
 	gplates_join_version(${product} "${target}" ${_dev_number} _version)
 	set(${out_var} "${_version}" PARENT_SCOPE)
-	_gplates_version_watch_head()
 endfunction()
 
 
@@ -868,22 +1103,29 @@ endfunction()
 #   2. The environment variable of the same name. This is how the version reaches a build that
 #      cannot run git: cibuildwheel copies the project into a Linux container that has no git
 #      (and a shallow checkout anyway), and conda-build sets it from the recipe version.
-#   3. Derived from git, as described at the top of this file.
-#   4. 'Version:' from a PKG-INFO beside this source tree - an unpacked pyGPlates sdist, whose
-#      version was resolved when the sdist was built.
-#   5. 'cmake/modules/VersionRecorded.cmake', for a source archive made without a repository.
+#   3. The frozen version, on a release series branch of the other product (see
+#      'VersionRelease.cmake' and gplates_check_frozen_version).
+#   4. Derived from git, as described at the top of this file.
+#   5. 'cmake/modules/VersionRecorded.cmake', which 'cmake/version.py' writes into the pyGPlates
+#      sdist: an unpacked sdist, or the conda-forge feedstock building from one. (The sdist's
+#      PKG-INFO has only the pyGPlates version, and both are needed.)
 #
-# Git is tried ahead of the file fallbacks so that a stale recorded file can never win in a
-# working checkout.
+# Git is tried ahead of the recorded file, and a repository with none of the product's tags is
+# refused rather than passed on to it, so that a stale recorded file does not win in a working
+# checkout: the file is gitignored, but every 'pip install .' writes one into the source tree.
 #
 function(gplates_resolve_version product out_var)
 	if (product STREQUAL "gplates")
 		set(_variable_name GPLATES_SEMANTIC_VERSION)
 		set(_target "${GPLATES_RELEASE_VERSION}")
+		set(_frozen_name GPLATES_FROZEN_VERSION)
+		set(_other_frozen_name PYGPLATES_FROZEN_VERSION)
 		set(_tag_prefix "GPlates-")
 	elseif (product STREQUAL "pygplates")
 		set(_variable_name PYGPLATES_PEP440_VERSION)
 		set(_target "${PYGPLATES_RELEASE_VERSION}")
+		set(_frozen_name PYGPLATES_FROZEN_VERSION)
+		set(_other_frozen_name GPLATES_FROZEN_VERSION)
 		set(_tag_prefix "PyGPlates-")
 	else()
 		message(FATAL_ERROR "Unknown product '${product}' - expected 'gplates' or 'pygplates'.")
@@ -902,6 +1144,25 @@ function(gplates_resolve_version product out_var)
 		return()
 	endif()
 
+	# 3. Frozen.
+	if (DEFINED ${_frozen_name})
+		if (NOT _target STREQUAL "")
+			message(FATAL_ERROR
+					"'cmake/modules/VersionRelease.cmake' sets both a release target and a frozen "
+					"version for ${product}. A release series branch of the other product replaces "
+					"the ${product} target with the frozen version; set one or the other.")
+		endif()
+		if (DEFINED ${_other_frozen_name})
+			message(FATAL_ERROR
+					"'cmake/modules/VersionRelease.cmake' freezes the versions of both products, "
+					"so nothing could be released from this branch. A release series branch "
+					"freezes only the product it does not release.")
+		endif()
+		_gplates_version_check_frozen(${product} "${_tag_prefix}" "${${_frozen_name}}")
+		set(${out_var} "${${_frozen_name}}" PARENT_SCOPE)
+		return()
+	endif()
+
 	# The release target has to be a target, not a full version - the development number is what
 	# gets counted, so a target carrying one would be doubled.
 	if (_target STREQUAL "")
@@ -917,31 +1178,14 @@ function(gplates_resolve_version product out_var)
 				"is counted from git - set the target to '${_target_base}' instead.")
 	endif()
 
-	# 3. Git.
+	# 4. Git.
 	_gplates_version_from_git(${product} "${_tag_prefix}" "${_target}" _version)
 	if (NOT _version STREQUAL "")
 		set(${out_var} "${_version}" PARENT_SCOPE)
 		return()
 	endif()
 
-	# 4. An unpacked sdist (pyGPlates only - GPlates has no sdist, and a PKG-INFO found beside it
-	#    would be describing something else).
-	if (product STREQUAL "pygplates" AND EXISTS "${GPLATES_VERSION_SOURCE_DIR}/PKG-INFO")
-		file(READ "${GPLATES_VERSION_SOURCE_DIR}/PKG-INFO" _pkg_info)
-		# A leading newline, then required, so this matches the 'Version:' header rather than the
-		# tail of 'Metadata-Version:' - which is the first header in the file. CMake's regex engine
-		# has no multiline '^' to anchor with.
-		string(PREPEND _pkg_info "\n")
-		if (_pkg_info MATCHES "[\r\n]Version:[ \t]*([^\r\n]+)")
-			string(STRIP "${CMAKE_MATCH_1}" _version)
-			if (NOT _version STREQUAL "")
-				set(${out_var} "${_version}" PARENT_SCOPE)
-				return()
-			endif()
-		endif()
-	endif()
-
-	# 5. A recorded version, for a source archive made without a repository.
+	# 5. The recorded version, for an unpacked sdist.
 	if (EXISTS "${GPLATES_VERSION_SOURCE_DIR}/cmake/modules/VersionRecorded.cmake")
 		include("${GPLATES_VERSION_SOURCE_DIR}/cmake/modules/VersionRecorded.cmake")
 		if (DEFINED ${_variable_name})
@@ -950,15 +1194,25 @@ function(gplates_resolve_version product out_var)
 		endif()
 	endif()
 
+	# A development version of the target, spelt for the product, for the message.
+	if (product STREQUAL "pygplates")
+		set(_example "${_target}.dev<n>")
+	elseif (_target MATCHES [[^[0-9]+\.[0-9]+\.[0-9]+$]])
+		set(_example "${_target}-<n>")
+	else()
+		set(_example "${_target}.<n>")
+	endif()
 	message(FATAL_ERROR
 			"Cannot determine the ${product} version.\n"
 			"It is normally counted from this repository's git tags, but there is no usable git "
 			"repository here (no git executable, no '.git', or a source tree extracted from an "
 			"archive).\n"
 			"Set it explicitly, either as a CMake define:\n"
-			"    -D${_variable_name}=${_target}-<n>\n"
-			"or as an environment variable of the same name. A packager building from an archive "
-			"should use the version that archive was made from.")
+			"    -D${_variable_name}=${_example}\n"
+			"or as an environment variable of the same name - and likewise the other product's "
+			"version (GPLATES_SEMANTIC_VERSION or PYGPLATES_PEP440_VERSION), since a build of "
+			"either product resolves both. A packager building from an archive of a release "
+			"should use that release's version.")
 endfunction()
 
 

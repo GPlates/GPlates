@@ -2,11 +2,13 @@
 Unit tests for the pygplates application logic API.
 """
 
+import gc
 import math
 import os
 import sys
 import pickle
 import shutil
+import tempfile
 import unittest
 import pygplates
 
@@ -94,6 +96,82 @@ class CrossoverTestCase(unittest.TestCase):
             self.assertTrue(len(crossover_results) == 123)
         
         # TODO: Add more tests.
+
+    def test_synchronise_crossovers_without_plate_circuit(self):
+        # The preserved (young) crossover sequence has only one enabled time sample, which the rotation model
+        # ignores, so there's no plate circuit from the moving plate to the synchronised crossover's fixed plate
+        # at the crossover time. That's an error (previously an identity rotation was written as the crossover).
+        rotation_text = (
+            '701   0.0   90.0    0.0    0.0  501 !\n'
+            '701 100.0   10.0   20.0   30.0  501 !\n'
+            '802  50.0   20.0   30.0   10.0  701 ! young crossover sequence with one enabled sample\n'
+            '802  50.0   30.0   40.0   20.0  501 ! old crossover sequence\n'
+            '802 100.0   35.0   45.0   25.0  501 !\n')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'rotations.rot')
+            with open(filename, 'w') as rotation_file:
+                rotation_file.write(rotation_text)
+            crossover_results = []
+            self.assertFalse(pygplates.synchronise_crossovers(
+                    filename,
+                    crossover_type_function=pygplates.CrossoverType.synch_old_crossover_and_stages,
+                    crossover_results=crossover_results))
+            self.assertEqual([result for _, result in crossover_results], [pygplates.CrossoverResult.error])
+            # The file is unchanged.
+            with open(filename) as rotation_file:
+                self.assertEqual(rotation_file.read(), rotation_text)
+
+    def test_synchronise_crossovers_writes_only_if_synchronised(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_rot_filename = os.path.join(tmp_dir, 'rotations.rot')
+            shutil.copyfile(os.path.join(FIXTURES, 'rotations.rot'), tmp_rot_filename)
+            with open(tmp_rot_filename, 'rb') as tmp_rot_file:
+                original_contents = tmp_rot_file.read()
+            
+            # Record the files written (rather than relying on a read-only file failing to be written,
+            # which it does not when the tests run as root).
+            written_filenames = []
+            original_write = pygplates.FeatureCollection.write
+            def write(feature_collection, filename, *args, **kwargs):
+                written_filenames.append(filename)
+                return original_write(feature_collection, filename, *args, **kwargs)
+            
+            def synchronise_crossovers():
+                del written_filenames[:]
+                crossover_results = []
+                pygplates.FeatureCollection.write = write
+                try:
+                    pygplates.synchronise_crossovers(
+                            tmp_rot_filename,
+                            lambda crossover: crossover.time < 600,
+                            0.01,
+                            pygplates.CrossoverType.synch_old_crossover_and_stages,
+                            crossover_results)
+                finally:
+                    pygplates.FeatureCollection.write = original_write
+                self.assertTrue(len(crossover_results) == 123)
+                synchronised = any(result == pygplates.CrossoverResult.synchronised for _, result in crossover_results)
+                with open(tmp_rot_filename, 'rb') as tmp_rot_file:
+                    return (synchronised, list(written_filenames), tmp_rot_file.read())
+            
+            # Some crossovers need synchronising, so the file is written.
+            synchronised, written, contents = synchronise_crossovers()
+            self.assertTrue(synchronised)
+            self.assertTrue(len(written) == 1 and os.path.samefile(written[0], tmp_rot_filename))
+            self.assertTrue(contents != original_contents)
+            
+            # Writing rounds the rotations in the file, which can take a crossover out of synch again.
+            # So synchronise until no crossover needs it, and then the file is not written.
+            for _ in range(5):
+                previous_contents = contents
+                synchronised, written, contents = synchronise_crossovers()
+                if not synchronised:
+                    break
+                self.assertTrue(len(written) == 1 and os.path.samefile(written[0], tmp_rot_filename))
+            else:
+                self.fail('Crossovers did not stay synchronised')
+            self.assertFalse(written)
+            self.assertTrue(contents == previous_contents)
 
 
 class InterpolateTotalReconstructionSequenceTestCase(unittest.TestCase):
@@ -538,6 +616,18 @@ class ReconstructSnapshotTestCase(unittest.TestCase):
 
 
 class ReconstructTestCase(unittest.TestCase):
+    def test_reconstructed_geometries_keyword(self):
+        # The documented keyword 'reconstructed_geometries' works, as does 'reconstructed_feature_geometries'
+        # (the only one that worked from 2014), but not both together.
+        features = os.path.join(FIXTURES, 'volcanoes.gpml')
+        rotations = os.path.join(FIXTURES, 'rotations.rot')
+        for keyword in ('reconstructed_geometries', 'reconstructed_feature_geometries'):
+            reconstructed_geometries = []
+            pygplates.reconstruct(features, rotations, reconstruction_time=10, **{keyword: reconstructed_geometries})
+            self.assertTrue(reconstructed_geometries)
+        self.assertRaises(TypeError, pygplates.reconstruct, features, rotations,
+                          reconstructed_geometries=[], reconstructed_feature_geometries=[], reconstruction_time=10)
+
     def test_reconstruct(self):
         pygplates.reconstruct(
             os.path.join(FIXTURES, 'volcanoes.gpml'),
@@ -773,7 +863,377 @@ class ReconstructTestCase(unittest.TestCase):
             # First point in left/right flowline is reconstructed seed point.
             self.assertTrue(reconstructed_flowline.get_left_flowline()[0] == reconstructed_flowline.get_reconstructed_seed_point())
             self.assertTrue(reconstructed_flowline.get_right_flowline()[0] == reconstructed_flowline.get_reconstructed_seed_point())
-        
+
+    @staticmethod
+    def _flowline_rotation_model():
+        # Plate 201 moves relative to the anchor; 701 has a non-identity present day rotation; and
+        # 801 spreads from 201 at a varying rate about a moving pole.
+        def sequence(fixed_plate, moving_plate, samples):
+            return pygplates.Feature.create_total_reconstruction_sequence(
+                fixed_plate,
+                moving_plate,
+                pygplates.GpmlIrregularSampling([
+                    pygplates.GpmlTimeSample(
+                        pygplates.GpmlFiniteRotation(pygplates.FiniteRotation(pole, math.radians(angle))),
+                        time)
+                    for time, pole, angle in samples]))
+        return pygplates.RotationModel([
+            sequence(0, 201, [(0, (0, 90), 0), (100, (0, 90), 50)]),
+            sequence(0, 701, [(0, (10, 20), 3), (100, (10, 20), 40)]),
+            sequence(201, 801, [(0, (30, 40), 0), (10, (30, 40), 5), (20, (50, 60), 30),
+                                (40, (60, 80), 40), (100, (60, 80), 100)]),
+        ])
+
+    def _reconstruct_flowline(self, flowline_feature, rotation_model, reconstruction_time):
+        reconstructed_flowlines = []
+        pygplates.reconstruct(
+                flowline_feature, rotation_model, reconstructed_flowlines, reconstruction_time,
+                reconstruct_type=pygplates.ReconstructType.flowline)
+        self.assertTrue(len(reconstructed_flowlines) <= 1)
+        return reconstructed_flowlines[0] if reconstructed_flowlines else None
+
+    def _assert_seed_velocity_follows_seed(self, flowline_feature, rotation_model, reconstruction_time):
+        # The seed point velocity should match how the reconstructed seed point actually moves.
+        delta_time = 0.01
+        reconstructed_flowline = self._reconstruct_flowline(flowline_feature, rotation_model, reconstruction_time)
+        next_reconstructed_flowline = self._reconstruct_flowline(
+                flowline_feature, rotation_model, reconstruction_time + delta_time)
+        # From the older position to the younger one (the velocity is forward in time).
+        expected_velocity = (
+                pygplates.Vector3D(reconstructed_flowline.get_reconstructed_seed_point().to_xyz()) -
+                pygplates.Vector3D(next_reconstructed_flowline.get_reconstructed_seed_point().to_xyz())
+            ) * (pygplates.Earth.mean_radius_in_kms / delta_time)
+        velocity = reconstructed_flowline.get_reconstructed_seed_point_velocity(velocity_delta_time=delta_time)
+        self.assertLess((velocity - expected_velocity).get_magnitude(), 0.01 * expected_velocity.get_magnitude())
+
+    def test_reconstruct_flowline_left_right_plates_not_coinciding(self):
+        # The two halves of a flowline start at its seed point even when the left and right plates
+        # don't coincide at the flowline's youngest time.
+        rotation_model = self._flowline_rotation_model()
+        seed_point = pygplates.PointOnSphere(20, 10)
+        for times, right_plate, reconstruction_time in (
+                ([10, 20, 30, 40], 801, 15),  # youngest time is not present day
+                ([0, 10, 20, 30, 40], 701, 5),  # right plate's present day rotation is not identity
+                ([10, 20, 30, 40], 701, 15)):  # both
+            flowline_feature = pygplates.Feature.create_flowline(
+                    seed_point, times, left_plate=201, right_plate=right_plate)
+            reconstructed_flowline = self._reconstruct_flowline(flowline_feature, rotation_model, reconstruction_time)
+            self.assertTrue(reconstructed_flowline.get_left_flowline()[0] == reconstructed_flowline.get_reconstructed_seed_point())
+            self.assertTrue(reconstructed_flowline.get_right_flowline()[0] == reconstructed_flowline.get_reconstructed_seed_point())
+            self._assert_seed_velocity_follows_seed(flowline_feature, rotation_model, reconstruction_time)
+
+    def _assert_same_points(self, points, expected_points):
+        self.assertEqual(len(points), len(expected_points))
+        for point, expected_point in zip(points, expected_points):
+            self.assertAlmostEqual(pygplates.GeometryOnSphere.distance(point, expected_point), 0)
+
+    def test_flowline_geometry_import_time(self):
+        # A flowline spreads from its geometry import time.
+        rotation_model = self._flowline_rotation_model()
+        seed_point = pygplates.PointOnSphere(20, 10)
+        times = [10, 20, 30, 40]
+        # Reverse reconstructing sets it to the reconstruction time...
+        flowline_feature = pygplates.Feature.create_flowline(
+                seed_point, times, left_plate=201, right_plate=801, reverse_reconstruct=(rotation_model, 15))
+        self.assertEqual(flowline_feature.get_geometry_import_time(None), 15)
+        flowline_feature.set_geometry(seed_point, reverse_reconstruct=(rotation_model, 25))
+        self.assertEqual(flowline_feature.get_geometry_import_time(None), 25)
+        pygplates.reverse_reconstruct(flowline_feature, rotation_model, 35)
+        self.assertEqual(flowline_feature.get_geometry_import_time(None), 35)
+        # ...otherwise create_flowline() sets it to the youngest time.
+        flowline_feature = pygplates.Feature.create_flowline(seed_point, times, left_plate=201, right_plate=801)
+        self.assertEqual(flowline_feature.get_geometry_import_time(None), times[0])
+        # A flowline without one (which spreads from its youngest time) gets one there when its times change.
+        flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
+        flowline_feature.set_times(times)
+        self.assertIsNone(flowline_feature.get_geometry_import_time(None))
+        flowline_feature.set_times([5] + times)
+        self.assertEqual(flowline_feature.get_geometry_import_time(None), times[0])
+
+    def test_flowline_geometry_import_time_in_ogr_formats(self):
+        # These formats don't store a flowline's times, but store its geometry import time. A flowline
+        # without one spreads from its youngest time, so that is what they store, not no value (which
+        # OGR-GMT reads back as 0).
+        times = [10, 20, 30, 40]
+        legacy_flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
+        legacy_flowline_feature.set_times(times)
+        legacy_flowline_feature.set_left_plate(201)
+        legacy_flowline_feature.set_right_plate(801)
+        legacy_flowline_feature.set_geometry(pygplates.PointOnSphere(20, 10))
+        flowline_feature = pygplates.Feature.create_flowline(
+                pygplates.PointOnSphere(20, 10), times, left_plate=201, right_plate=801)
+        flowline_feature.set_geometry_import_time(15)
+        temp_dir = tempfile.mkdtemp()
+        try:
+            for extension in ('shp', 'geojson', 'gpkg', 'gmt'):
+                for index, (feature, geometry_import_time) in enumerate(
+                        ((legacy_flowline_feature, times[0]), (flowline_feature, 15))):
+                    # A new file each time (overwriting prints a GDAL error for some formats).
+                    filename = os.path.join(temp_dir, 'flowline{}.{}'.format(index, extension))
+                    pygplates.FeatureCollection([feature]).write(filename)
+                    read_feature, = pygplates.FeatureCollection(filename)
+                    self.assertEqual(read_feature.get_geometry_import_time(None), geometry_import_time)
+        finally:
+            shutil.rmtree(temp_dir)
+
+    def test_reconstruct_flowline_changing_times(self):
+        # Changing the times of a flowline doesn't shift it at any reconstruction time (only changes
+        # which vertices it has), since it
+        # spreads from its geometry import time. So pieces of a flowline join up, as for motion paths.
+        rotation_model = self._flowline_rotation_model()
+        seed_point = pygplates.PointOnSphere(20, 10)
+        times = [10, 20, 30, 40]
+        for right_plate in (801, 701):
+            # Digitised at 15 Ma, between two of the times.
+            flowline_feature, whole_flowline_feature = (
+                pygplates.Feature.create_flowline(
+                        seed_point, flowline_times, left_plate=201, right_plate=right_plate, name='flowline',
+                        reverse_reconstruct=(rotation_model, 15))
+                for flowline_times in (times, [0] + times))
+            # A younger piece, digitised at the same time and point (older than its own oldest time).
+            younger_flowline_feature = pygplates.Feature.create_flowline(
+                    seed_point, [0, times[0]], left_plate=201, right_plate=right_plate,
+                    reverse_reconstruct=(rotation_model, 15))
+            for reconstruction_time in (0, 5, 10, 12, 15, 25, 35):
+                reconstructed_flowline = self._reconstruct_flowline(flowline_feature, rotation_model, reconstruction_time)
+                whole_flowline = self._reconstruct_flowline(whole_flowline_feature, rotation_model, reconstruction_time)
+                self._assert_same_points(
+                        [reconstructed_flowline.get_reconstructed_seed_point()],
+                        [whole_flowline.get_reconstructed_seed_point()])
+                if reconstruction_time < times[0]:
+                    # Each half starts at the youngest time (not at the seed point), where the
+                    # younger piece of the flowline ends.
+                    younger_flowline = self._reconstruct_flowline(
+                            younger_flowline_feature, rotation_model, reconstruction_time)
+                    self._assert_same_points(
+                            reconstructed_flowline.get_left_flowline(), whole_flowline.get_left_flowline()[1:])
+                    self._assert_same_points(
+                            reconstructed_flowline.get_right_flowline(), whole_flowline.get_right_flowline()[1:])
+                    self._assert_same_points(
+                            [reconstructed_flowline.get_left_flowline()[0], reconstructed_flowline.get_right_flowline()[0]],
+                            [younger_flowline.get_left_flowline()[-1], younger_flowline.get_right_flowline()[-1]])
+                    self._assert_same_points(
+                            [younger_flowline.get_reconstructed_seed_point()],
+                            [whole_flowline.get_reconstructed_seed_point()])
+                else:
+                    self._assert_same_points(
+                            reconstructed_flowline.get_left_flowline(), whole_flowline.get_left_flowline())
+                    self._assert_same_points(
+                            reconstructed_flowline.get_right_flowline(), whole_flowline.get_right_flowline())
+
+                # Reverse reconstruction is the inverse of reconstruction.
+                reverse_reconstructed_flowline_feature = pygplates.Feature.create_flowline(
+                        seed_point, times, left_plate=201, right_plate=right_plate,
+                        reverse_reconstruct=(rotation_model, reconstruction_time))
+                self.assertAlmostEqual(pygplates.GeometryOnSphere.distance(
+                        self._reconstruct_flowline(
+                                reverse_reconstructed_flowline_feature, rotation_model, reconstruction_time
+                        ).get_reconstructed_seed_point(),
+                        seed_point), 0)
+
+            # Spreading forward in time (younger than the geometry import time) and backward.
+            for reconstruction_time in (5, 25):
+                self._assert_seed_velocity_follows_seed(flowline_feature, rotation_model, reconstruction_time)
+
+            # Exported vertex times start at the youngest time.
+            temp_dir = tempfile.mkdtemp()
+            try:
+                export_filename = os.path.join(temp_dir, 'flowline.xy')
+                pygplates.reconstruct(flowline_feature, rotation_model, export_filename, 5,
+                        reconstruct_type=pygplates.ReconstructType.flowline)
+                with open(export_filename) as export_file:
+                    vertex_times = [float(line.split()[2]) for line in export_file
+                            if line.strip() and not line.startswith('>')]
+                self.assertEqual(vertex_times, times + times)
+            finally:
+                shutil.rmtree(temp_dir)
+
+    def test_reconstruct_flowline_vertices(self):
+        # The seed point and vertices, against the design computed independently: the seed point is
+        # stored at present day in the left plate's frame, and spreads by half-stage rotations from the
+        # geometry import time to the reconstruction time, and each half from there to its vertices.
+        # Each step ends at one of the flowline's times, the import time or the reconstruction time.
+        rotation_model = self._flowline_rotation_model()
+        seed_point = pygplates.PointOnSphere(20, 10)
+        times = [10, 20, 30, 40]
+
+        def half_stage_rotation(from_time, to_time, fixed_plate, moving_plate):
+            # Moving plate relative to fixed plate, from 'from_time' to 'to_time', in the fixed plate's frame.
+            stage_rotation = (rotation_model.get_rotation(to_time, fixed_plate).get_inverse() *
+                    rotation_model.get_rotation(to_time, moving_plate) *
+                    rotation_model.get_rotation(from_time, moving_plate).get_inverse() *
+                    rotation_model.get_rotation(from_time, fixed_plate))
+            pole, angle = stage_rotation.get_euler_pole_and_angle()
+            return pygplates.FiniteRotation(pole, angle / 2)
+
+        def spread(point, from_time, to_time, step_times, fixed_plate, moving_plate):
+            inner_times = sorted(time for time in step_times if min(from_time, to_time) < time < max(from_time, to_time))
+            if to_time < from_time:
+                inner_times.reverse()
+            step_ends = [from_time] + inner_times + [to_time]
+            for step_from_time, step_to_time in zip(step_ends[:-1], step_ends[1:]):
+                point = half_stage_rotation(step_from_time, step_to_time, fixed_plate, moving_plate) * point
+            return point
+
+        for right_plate in (801, 701):
+            for geometry_import_time in (3, 15, 50):
+                flowline_feature = pygplates.Feature.create_flowline(
+                        seed_point, times, left_plate=201, right_plate=right_plate,
+                        reverse_reconstruct=(rotation_model, geometry_import_time))
+                stored_seed_point = flowline_feature.get_geometry()
+                right_stored_seed_point = (rotation_model.get_rotation(geometry_import_time, right_plate).get_inverse() *
+                        rotation_model.get_rotation(geometry_import_time, 201) * stored_seed_point)
+                for reconstruction_time in (0, 5, 10, 15, 25, 39.9):
+                    halves = []
+                    for plate, other_plate, stored_point in (
+                            (201, right_plate, stored_seed_point), (right_plate, 201, right_stored_seed_point)):
+                        point = spread(stored_point, geometry_import_time, reconstruction_time, times, plate, other_plate)
+                        vertices = [point] if reconstruction_time >= times[0] else []
+                        for time in times:
+                            if time > reconstruction_time:
+                                vertices.append(spread(
+                                        point, reconstruction_time, time, times + [geometry_import_time],
+                                        plate, other_plate))
+                        rotation = rotation_model.get_rotation(reconstruction_time, plate)
+                        halves.append([rotation * vertex for vertex in vertices])
+                    expected_seed_point = rotation_model.get_rotation(reconstruction_time, 201) * spread(
+                            stored_seed_point, geometry_import_time, reconstruction_time, times, 201, right_plate)
+
+                    reconstructed_flowline = self._reconstruct_flowline(
+                            flowline_feature, rotation_model, reconstruction_time)
+                    self._assert_same_points(
+                            [reconstructed_flowline.get_reconstructed_seed_point()], [expected_seed_point])
+                    self._assert_same_points(reconstructed_flowline.get_left_flowline(), halves[0])
+                    self._assert_same_points(reconstructed_flowline.get_right_flowline(), halves[1])
+
+    def test_reconstruct_flowline_rotations_younger_than_geometry_import_time(self):
+        # Rotations younger than a flowline's geometry import time don't change it at (and older than) that
+        # time, and the seed point there moves only with the left plate (as for HalfStageRotationVersion3 ridges).
+        def sequence(fixed_plate, moving_plate, samples):
+            return pygplates.Feature.create_total_reconstruction_sequence(
+                fixed_plate,
+                moving_plate,
+                pygplates.GpmlIrregularSampling([
+                    pygplates.GpmlTimeSample(
+                        pygplates.GpmlFiniteRotation(pygplates.FiniteRotation(pole, math.radians(angle))), time)
+                    for time, pole, angle in samples]))
+        left_sequence = sequence(0, 201, [(0, (0, 90), 0), (100, (0, 90), 50)])
+        older_samples = [(10, (30, 40), 5), (20, (50, 60), 30), (40, (60, 80), 40), (100, (60, 80), 100)]
+        rotation_model = pygplates.RotationModel([left_sequence, sequence(201, 801, [(0, (30, 40), 0)] + older_samples)])
+        other_rotation_models = [
+            # No rotations younger than 10 Ma.
+            pygplates.RotationModel([left_sequence, sequence(201, 801, older_samples)]),
+            # Different motion younger than 10 Ma.
+            pygplates.RotationModel([left_sequence, sequence(201, 801, [(0, (0, 0), 0), (5, (10, 0), 8)] + older_samples)])]
+        seed_point = pygplates.PointOnSphere(20, 10)
+        times = [10, 20, 30, 40]
+
+        def flowline_points(rotation_model_, reconstruction_time):
+            # Digitised at 10 Ma.
+            reconstructed_flowline = self._reconstruct_flowline(
+                    pygplates.Feature.create_flowline(
+                            seed_point, times, left_plate=201, right_plate=801,
+                            reverse_reconstruct=(rotation_model_, 10)),
+                    rotation_model_,
+                    reconstruction_time)
+            return ([reconstructed_flowline.get_reconstructed_seed_point()] +
+                    list(reconstructed_flowline.get_left_flowline()) + list(reconstructed_flowline.get_right_flowline()))
+
+        for other_rotation_model in other_rotation_models:
+            for reconstruction_time in (10, 15, 25):
+                self._assert_same_points(
+                        flowline_points(other_rotation_model, reconstruction_time),
+                        flowline_points(rotation_model, reconstruction_time))
+
+        # Changing the right plate's rotation at the geometry import time doesn't shift the seed point at that time.
+        flowline_feature = pygplates.Feature.create_flowline(
+                seed_point, times, left_plate=201, right_plate=801, reverse_reconstruct=(rotation_model, 10))
+        changed_rotation_model = pygplates.RotationModel([
+                left_sequence,
+                sequence(201, 801, [(0, (30, 40), 0), (10, (30, 40), 7)] + older_samples[1:])])
+        self._assert_same_points(
+                [self._reconstruct_flowline(flowline_feature, changed_rotation_model, 10).get_reconstructed_seed_point()],
+                [seed_point])
+
+    def test_reconstruct_flowline_without_geometry_import_time(self):
+        # A flowline without a geometry import time spreads from its youngest time.
+        rotation_model = self._flowline_rotation_model()
+        seed_point = pygplates.PointOnSphere(20, 10)
+        times = [10, 20, 30, 40]
+        flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
+        flowline_feature.set_times(times)
+        flowline_feature.set_left_plate(201)
+        flowline_feature.set_right_plate(801)
+        flowline_feature.set_geometry(seed_point)
+        self.assertIsNone(flowline_feature.get_geometry_import_time(None))
+        # The same as one with a geometry import time at its youngest time.
+        flowline_feature_with_import_time = pygplates.Feature.create_flowline(
+                seed_point, times, left_plate=201, right_plate=801)
+        for reconstruction_time in (0, 5, 10, 15, 30):
+            reconstructed_flowline = self._reconstruct_flowline(flowline_feature, rotation_model, reconstruction_time)
+            expected_reconstructed_flowline = self._reconstruct_flowline(
+                    flowline_feature_with_import_time, rotation_model, reconstruction_time)
+            self._assert_same_points(
+                    [reconstructed_flowline.get_reconstructed_seed_point()] +
+                        list(reconstructed_flowline.get_left_flowline()) + list(reconstructed_flowline.get_right_flowline()),
+                    [expected_reconstructed_flowline.get_reconstructed_seed_point()] +
+                        list(expected_reconstructed_flowline.get_left_flowline()) +
+                        list(expected_reconstructed_flowline.get_right_flowline()))
+        # At its youngest time the seed point has only moved with the left plate.
+        self._assert_same_points(
+                [self._reconstruct_flowline(flowline_feature, rotation_model, times[0]).get_reconstructed_seed_point()],
+                [rotation_model.get_rotation(times[0], 201) * seed_point])
+
+    def test_reconstruct_flowline_older_than_oldest_time(self):
+        rotation_model = self._flowline_rotation_model()
+        seed_point = pygplates.PointOnSphere(20, 10)
+        times = [10, 20, 30, 40]
+        flowline_feature = pygplates.Feature.create_flowline(seed_point, times, left_plate=201, right_plate=801)
+        # There's no flowline at (or older than) the oldest time, only a seed point.
+        for reconstruction_time in (40, 50):
+            self.assertFalse(self._reconstruct_flowline(flowline_feature, rotation_model, reconstruction_time))
+        # The seed point (reverse reconstructed here) is continuous across the oldest time.
+        stored_seed_points = [
+            pygplates.Feature.create_flowline(
+                    seed_point, times, left_plate=201, right_plate=801,
+                    reverse_reconstruct=(rotation_model, reconstruction_time)).get_geometry()
+            for reconstruction_time in (39.999, 40.001)]
+        self.assertTrue(math.degrees(pygplates.GeometryOnSphere.distance(*stored_seed_points)) < 0.01)
+        # Digitised older than the oldest time: the flowline spreads from there, as it does from any
+        # geometry import time, so the stored seed point is where it was digitised, carried to present
+        # day by the left plate...
+        flowline_feature = pygplates.Feature.create_flowline(
+                seed_point, times, left_plate=201, right_plate=801, reverse_reconstruct=(rotation_model, 50))
+        self._assert_same_points(
+                [flowline_feature.get_geometry()],
+                [rotation_model.get_rotation(50, 201).get_inverse() * seed_point])
+        # ...and it joins an older piece digitised at the same time and point.
+        older_flowline_feature = pygplates.Feature.create_flowline(
+                seed_point, [times[-1], 50, 60], left_plate=201, right_plate=801,
+                reverse_reconstruct=(rotation_model, 50))
+        whole_flowline_feature = pygplates.Feature.create_flowline(
+                seed_point, times + [50, 60], left_plate=201, right_plate=801,
+                reverse_reconstruct=(rotation_model, 50))
+        for reconstruction_time in (15, 35):
+            reconstructed_flowline = self._reconstruct_flowline(flowline_feature, rotation_model, reconstruction_time)
+            whole_flowline = self._reconstruct_flowline(whole_flowline_feature, rotation_model, reconstruction_time)
+            self._assert_same_points(
+                    [reconstructed_flowline.get_reconstructed_seed_point()],
+                    [whole_flowline.get_reconstructed_seed_point()])
+            num_points = len(reconstructed_flowline.get_left_flowline())
+            self._assert_same_points(
+                    reconstructed_flowline.get_left_flowline(), whole_flowline.get_left_flowline()[:num_points])
+            self._assert_same_points(
+                    reconstructed_flowline.get_right_flowline(), whole_flowline.get_right_flowline()[:num_points])
+        for reconstruction_time in (45, 55):
+            older_flowline = self._reconstruct_flowline(older_flowline_feature, rotation_model, reconstruction_time)
+            whole_flowline = self._reconstruct_flowline(whole_flowline_feature, rotation_model, reconstruction_time)
+            self._assert_same_points(
+                    [older_flowline.get_reconstructed_seed_point()],
+                    [whole_flowline.get_reconstructed_seed_point()])
+            self._assert_same_points(older_flowline.get_left_flowline(), whole_flowline.get_left_flowline())
+            self._assert_same_points(older_flowline.get_right_flowline(), whole_flowline.get_right_flowline())
+
     def test_reconstruct_motion_path(self):
         rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
         reconstruction_time = 15
@@ -825,6 +1285,46 @@ class ReconstructTestCase(unittest.TestCase):
             self.assertTrue(len(reconstructed_motion_path.get_motion_path()) == 4)
             # Last point in motion path is reconstructed seed point.
             self.assertTrue(reconstructed_motion_path.get_motion_path()[-1] == reconstructed_motion_path.get_reconstructed_seed_point())
+
+        # A repeated time (which 'Feature.set_times()' rejects, but a file can have) is skipped,
+        # rather than duplicating a point in the motion path (as for flowlines).
+        motion_path_feature.set(
+                pygplates.PropertyName.gpml_times,
+                pygplates.GpmlArray([pygplates.GmlTimePeriod(begin, end) for begin, end in ((10, 0), (20, 10), (20, 20), (30, 20), (40, 30))]))
+        self.assertEqual(motion_path_feature.get_times(), [0, 10, 20, 20, 30, 40])
+        reconstructed_motion_paths = []
+        pygplates.reconstruct(
+                motion_path_feature, rotation_model, reconstructed_motion_paths, reconstruction_time,
+                reconstruct_type=pygplates.ReconstructType.motion_path)
+        for reconstructed_motion_path in reconstructed_motion_paths:
+            self.assertTrue(len(reconstructed_motion_path.get_motion_path()) == 4)
+
+    def test_reconstruct_export_name(self):
+        # Exported flowlines and motion paths both include the feature's name.
+        rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
+        features = (
+            (pygplates.Feature.create_flowline(
+                    pygplates.PointOnSphere(0, 0), [0, 10, 20], left_plate=201, right_plate=801,
+                    name='a flowline'),
+                pygplates.ReconstructType.flowline),
+            (pygplates.Feature.create_motion_path(
+                    pygplates.PointOnSphere(0, 0), [0, 10, 20], relative_plate=201, reconstruction_plate_id=801,
+                    name='a motion path'),
+                pygplates.ReconstructType.motion_path))
+        temp_dir = tempfile.mkdtemp()
+        try:
+            for index, (feature, reconstruct_type) in enumerate(features):
+                for extension in ('xy', 'geojson'):
+                    # A new file each time (overwriting prints a GDAL error for some formats).
+                    export_filename = os.path.join(temp_dir, 'export{}.{}'.format(index, extension))
+                    pygplates.reconstruct(feature, rotation_model, export_filename, 5, reconstruct_type=reconstruct_type)
+                    with open(export_filename) as export_file:
+                        export_contents = export_file.read()
+                    self.assertTrue(feature.get_name() in export_contents)
+                    if extension == 'xy':
+                        self.assertTrue('Times: 0,10,20' in export_contents)
+        finally:
+            shutil.rmtree(temp_dir)
 
     def test_reconstruct_export_files(self):
         reconstruct_features = pygplates.FeatureCollection(os.path.join(FIXTURES, 'volcanoes.gpml')) 
@@ -943,6 +1443,26 @@ class NetRotationTestCase(unittest.TestCase):
         self.topological_model = pygplates.TopologicalModel(topologies, rotation_model)
         self.net_rotation_model = pygplates.NetRotationModel(self.topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
     
+    def test_point_distribution(self):
+        # A point distribution of zero or less raises ValueError (previously a negative one raised OverflowError).
+        topological_snapshot = self.topological_model.topological_snapshot(10)
+        for point_distribution in (-1, 0):
+            self.assertRaises(ValueError, pygplates.NetRotationSnapshot, topological_snapshot, point_distribution=point_distribution)
+            self.assertRaises(ValueError, pygplates.NetRotationModel, self.topological_model, point_distribution=point_distribution)
+        pygplates.NetRotationSnapshot(topological_snapshot, point_distribution=1)
+        # A point distribution too large for a 32-bit integer is still an OverflowError.
+        self.assertRaises(OverflowError, pygplates.NetRotationSnapshot, topological_snapshot, point_distribution=2**33)
+
+    def test_time_interval(self):
+        # The time interval of a finite rotation must be positive and finite.
+        for time_interval in (0, -1, float('nan'), float('inf')):
+            self.assertRaises(ValueError, pygplates.NetRotation.create_sample_from_finite_rotation,
+                    pygplates.PointOnSphere(0, 0), 1.0, pygplates.FiniteRotation((0, 0), 0.1), time_interval)
+            self.assertRaises(ValueError, pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector,
+                    pygplates.FiniteRotation((0, 0), 0.1), time_interval)
+            self.assertRaises(ValueError, pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation,
+                    pygplates.Vector3D(0, 0, 0.1), time_interval)
+
     def test_pickle(self):
         # Pickle a NetRotationModel.
         pickled_net_rotation_model = pickle.loads(pickle.dumps(self.net_rotation_model))
@@ -984,6 +1504,11 @@ class NetRotationTestCase(unittest.TestCase):
             if resolved_topology_net_rotation:
                 total_net_rotation_accumulator += resolved_topology_net_rotation
         self.assertTrue(total_net_rotation.get_finite_rotation() == total_net_rotation_accumulator.get_finite_rotation())
+        # The dict is in the order of the resolved topologies (boundaries, then networks) that contribute net rotation.
+        self.assertEqual(
+                list(net_rotation_snapshot.get_net_rotation().keys()),
+                [resolved_topology for resolved_topology in net_rotation_snapshot.get_topological_snapshot().get_resolved_topologies()
+                    if net_rotation_snapshot.get_net_rotation(resolved_topology)])
     
     def test_net_rotation_samples(self):
         # Create equal net rotation samples from a finite rotation (over 1Myr) and from an equivalent rotation rate vector.
@@ -1049,6 +1574,141 @@ class NetRotationTestCase(unittest.TestCase):
         self.assertAlmostEqual(total_pole_latitude, 15.4673, places=4)
         self.assertAlmostEqual(total_pole_longitude, -113.761, places=3)
         self.assertAlmostEqual(total_angle_degrees, 0.014637, places=6)
+
+    def test_default_arguments(self):
+        # The velocity delta time and its type default to 1 Myr and [t+dt, t].
+        net_rotation_model = pygplates.NetRotationModel(self.topological_model)
+        self.assertTrue(net_rotation_model.net_rotation_snapshot(10).get_total_net_rotation().get_finite_rotation() ==
+                        self.net_rotation_model.net_rotation_snapshot(10).get_total_net_rotation().get_finite_rotation())
+        net_rotation_snapshot = pygplates.NetRotationSnapshot(self.topological_model.topological_snapshot(10))
+        self.assertTrue(net_rotation_snapshot.get_total_net_rotation().get_finite_rotation() ==
+                        self.net_rotation_model.net_rotation_snapshot(10).get_total_net_rotation().get_finite_rotation())
+
+    def test_invalid_arguments(self):
+        topological_snapshot = self.topological_model.topological_snapshot(10)
+        for velocity_delta_time in (0, -1, float('nan')):
+            self.assertRaises(ValueError, pygplates.NetRotationModel, self.topological_model, velocity_delta_time)
+            self.assertRaises(ValueError, pygplates.NetRotationSnapshot, topological_snapshot, velocity_delta_time)
+        # A point distribution with no points.
+        for point_distribution in (0, []):
+            self.assertRaises(ValueError, pygplates.NetRotationModel, self.topological_model, point_distribution=point_distribution)
+            self.assertRaises(ValueError, pygplates.NetRotationSnapshot, topological_snapshot, point_distribution=point_distribution)
+
+
+class VelocityTimeIntervalTestCase(unittest.TestCase):
+    # The time interval of a velocity is moved when a plate has no rotation at one end of it
+    # (in the future at present day, or older than the oldest rotation of the plate).
+    def setUp(self):
+        # Plate 1 rotates about the North pole at 1 degree per Myr, with rotations from 0 to 100 Ma.
+        rotation_feature = pygplates.Feature.create_total_reconstruction_sequence(
+            0, 1, pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.GpmlFiniteRotation(pygplates.FiniteRotation((90, 0), math.radians(time))), time)
+                for time in (0, 100)]))
+        self.rotation_model = pygplates.RotationModel(rotation_feature)
+        self.velocity_delta_time_types = (
+            pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t,
+            pygplates.VelocityDeltaTimeType.t_to_t_minus_delta_t,
+            pygplates.VelocityDeltaTimeType.t_plus_minus_half_delta_t)
+
+    def test_half_stage_rotation_velocities(self):
+        # A mid-ocean ridge on the equator, between plate 1 and the anchor plate, moves at half the
+        # rate of plate 1. So does one whose right plate (999) is missing from the rotation model,
+        # since a missing plate counts as the identity rotation (like the anchor plate).
+        expected_speed = 0.5 * math.radians(1) * pygplates.Earth.mean_radius_in_kms
+        for right_plate in (0, 999):
+            mid_ocean_ridge_feature = pygplates.Feature.create_tectonic_section(
+                pygplates.FeatureType.gpml_mid_ocean_ridge,
+                pygplates.PolylineOnSphere([(0, 0), (0, 10)]),
+                left_plate=1,
+                right_plate=right_plate,
+                reconstruction_method='HalfStageRotationVersion3')
+            # Present day, and the oldest rotation of plate 1, are the two ends of its rotations.
+            for reconstruction_time in (0, 50, 100):
+                reconstructed_feature_geometries = pygplates.ReconstructSnapshot(
+                    mid_ocean_ridge_feature, self.rotation_model, reconstruction_time).get_reconstructed_geometries()
+                self.assertEqual(len(reconstructed_feature_geometries), 1)
+                for velocity_delta_time_type in self.velocity_delta_time_types:
+                    velocities = reconstructed_feature_geometries[0].get_reconstructed_geometry_point_velocities(
+                        velocity_delta_time_type=velocity_delta_time_type)
+                    for velocity in velocities:
+                        self.assertAlmostEqual(velocity.get_magnitude(), expected_speed, places=6)
+
+    def test_net_rotation(self):
+        # A rigid plate (plate 1) covering the northern hemisphere, from a single polygon section.
+        polygon_feature = pygplates.Feature.create_reconstructable_feature(
+            pygplates.FeatureType.gpml_unclassified_feature,
+            pygplates.PolygonOnSphere([(0, -180), (0, -90), (0, 0), (0, 90)]),
+            reconstruction_plate_id=1)
+        topological_feature = pygplates.Feature.create_topological_feature(
+            pygplates.FeatureType.gpml_topological_closed_plate_boundary,
+            pygplates.GpmlTopologicalPolygon([
+                pygplates.GpmlTopologicalSection.create(polygon_feature, topological_geometry_type=pygplates.GpmlTopologicalPolygon)]))
+        topological_feature.set_reconstruction_plate_id(1)
+        topological_model = pygplates.TopologicalModel([topological_feature, polygon_feature], self.rotation_model)
+        # The plate rotates at the same rate at all times, so its net rotation has the same angle
+        # (to within the sampling of the plate, which moves relative to the sample points).
+        expected_angle = pygplates.NetRotationModel(topological_model).net_rotation_snapshot(50) \
+            .get_total_net_rotation().get_finite_rotation().get_euler_pole_and_angle()[1]
+        self.assertGreater(expected_angle, 0)
+        for velocity_delta_time_type in self.velocity_delta_time_types:
+            net_rotation_model = pygplates.NetRotationModel(topological_model, velocity_delta_time_type=velocity_delta_time_type)
+            for reconstruction_time in (0, 50, 100):
+                total_net_rotation = net_rotation_model.net_rotation_snapshot(reconstruction_time).get_total_net_rotation()
+                self.assertAlmostEqual(total_net_rotation.get_finite_rotation().get_euler_pole_and_angle()[1], expected_angle, delta=1e-2 * expected_angle)
+
+    def test_invalid_velocity_delta_time(self):
+        # Every function and method that calculates velocities needs a positive time interval.
+        rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
+        topological_snapshot = pygplates.TopologicalSnapshot(os.path.join(FIXTURES, 'topologies.gpml'), rotation_model, 10)
+        point = pygplates.PointOnSphere(0, 0)
+        reconstructed_feature_geometry = pygplates.ReconstructSnapshot(
+            pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_unclassified_feature, point, reconstruction_plate_id=801),
+            rotation_model, 10).get_reconstructed_geometries()[0]
+        reconstructed_flowline = pygplates.ReconstructSnapshot(
+            pygplates.Feature.create_flowline(point, [0, 10, 20], left_plate=201, right_plate=801),
+            rotation_model, 10).get_reconstructed_geometries(pygplates.ReconstructType.flowline)[0]
+        reconstructed_motion_path = pygplates.ReconstructSnapshot(
+            pygplates.Feature.create_motion_path(point, [0, 10, 20], relative_plate=201, reconstruction_plate_id=801),
+            rotation_model, 10).get_reconstructed_geometries(pygplates.ReconstructType.motion_path)[0]
+
+        velocity_functions = [
+            lambda velocity_delta_time: pygplates.calculate_velocities([point], pygplates.FiniteRotation((90, 0), 0.01), velocity_delta_time),
+            lambda velocity_delta_time: pygplates.ReconstructSnapshot(reconstructed_feature_geometry.get_feature(), rotation_model, 10)
+                .get_point_velocities([point], velocity_delta_time=velocity_delta_time),
+            lambda velocity_delta_time: topological_snapshot.get_point_velocities([point], velocity_delta_time=velocity_delta_time),
+            lambda velocity_delta_time: reconstructed_feature_geometry.get_reconstructed_geometry_point_velocities(velocity_delta_time=velocity_delta_time),
+            lambda velocity_delta_time: reconstructed_flowline.get_reconstructed_seed_point_velocity(velocity_delta_time=velocity_delta_time),
+            lambda velocity_delta_time: reconstructed_motion_path.get_reconstructed_seed_point_velocity(velocity_delta_time=velocity_delta_time),
+        ]
+        resolved_topology_types = set()
+        for resolved_topology in topological_snapshot.get_resolved_topologies(
+                pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network):
+            resolved_topology_types.add(type(resolved_topology))
+            velocity_functions.append(
+                lambda velocity_delta_time, resolved_topology=resolved_topology:
+                    resolved_topology.get_resolved_geometry_point_velocities(velocity_delta_time=velocity_delta_time))
+            if not isinstance(resolved_topology, pygplates.ResolvedTopologicalLine):
+                velocity_functions.append(
+                    lambda velocity_delta_time, resolved_topology=resolved_topology:
+                        resolved_topology.get_point_velocity(point, velocity_delta_time=velocity_delta_time))
+            for sub_segment in resolved_topology.get_geometry_sub_segments() if isinstance(resolved_topology, pygplates.ResolvedTopologicalLine) \
+                    else resolved_topology.get_boundary_sub_segments():
+                velocity_functions.append(
+                    lambda velocity_delta_time, sub_segment=sub_segment:
+                        sub_segment.get_resolved_geometry_point_velocities(velocity_delta_time=velocity_delta_time))
+        self.assertEqual(resolved_topology_types,
+                         {pygplates.ResolvedTopologicalLine, pygplates.ResolvedTopologicalBoundary, pygplates.ResolvedTopologicalNetwork})
+        for resolved_topological_section in topological_snapshot.get_resolved_topological_sections():
+            for shared_sub_segment in resolved_topological_section.get_shared_sub_segments():
+                velocity_functions.append(
+                    lambda velocity_delta_time, shared_sub_segment=shared_sub_segment:
+                        shared_sub_segment.get_resolved_geometry_point_velocities(velocity_delta_time=velocity_delta_time))
+
+        for velocity_function in velocity_functions:
+            velocity_function(1.0)  # a positive interval is fine
+            for velocity_delta_time in (0, -1, float('nan')):
+                self.assertRaises(ValueError, velocity_function, velocity_delta_time)
 
 
 class PlatePartitionerTestCase(unittest.TestCase):
@@ -1192,6 +1852,74 @@ class PlatePartitionerTestCase(unittest.TestCase):
         self.assertTrue(partitioned_inside_geometries[0][0].get_feature().get_reconstruction_plate_id() == 0)
         self.assertTrue(partitioned_inside_geometries[1][0].get_feature().get_reconstruction_plate_id() == 1)
         self.assertTrue(partitioned_inside_geometries[2][0].get_feature().get_reconstruction_plate_id() == 2)
+
+    def test_partition_features_anchor_plate(self):
+        # Partitioning plates resolved with a non-zero anchor plate.
+        anchor_plate_id = 701
+        reconstruction_time = 10
+        resolved_topologies = pygplates.TopologicalSnapshot(
+                self.topological_features, self.rotation_features, reconstruction_time,
+                anchor_plate_id=anchor_plate_id).get_resolved_topologies()
+        # A point inside the first partitioning plate.
+        point = resolved_topologies[0].get_resolved_boundary().get_interior_centroid()
+        point_feature = pygplates.Feature()
+        point_feature.set_geometry(point)
+
+        def distance_from_point_after_reverse_reconstruction(plate_partitioner):
+            partitioned_features = plate_partitioner.partition_features(point_feature)
+            self.assertTrue(len(partitioned_features) == 1)
+            # Reconstruct the partitioned feature with the anchor plate of the partitioning plates.
+            reconstructed_feature_geometries = pygplates.ReconstructSnapshot(
+                    partitioned_features, self.rotation_features, reconstruction_time, anchor_plate_id).get_reconstructed_geometries()
+            self.assertTrue(len(reconstructed_feature_geometries) == 1)
+            return pygplates.GeometryOnSphere.distance(reconstructed_feature_geometries[0].get_reconstructed_geometry(), point)
+
+        # The partitioned feature is reverse reconstructed with the anchor plate given explicitly, or as the
+        # default anchor plate of the rotation model, so reconstructing it with that anchor plate gives back the point.
+        self.assertAlmostEqual(distance_from_point_after_reverse_reconstruction(
+                pygplates.PlatePartitioner(resolved_topologies, self.rotation_features, anchor_plate_id=anchor_plate_id)), 0)
+        self.assertAlmostEqual(distance_from_point_after_reverse_reconstruction(
+                pygplates.PlatePartitioner(
+                        resolved_topologies,
+                        pygplates.RotationModel(self.rotation_features, default_anchor_plate_id=anchor_plate_id))), 0)
+        # But not when the anchor plate is left as the default (zero) anchor plate of the rotation model.
+        self.assertTrue(distance_from_point_after_reverse_reconstruction(
+                pygplates.PlatePartitioner(resolved_topologies, self.rotation_features)) > 1e-3)
+
+        # Partitioning plates resolved from features, with the anchor plate given explicitly, or as the
+        # default anchor plate of the rotation model.
+        for plate_partitioner in (
+                pygplates.PlatePartitioner(
+                        self.topological_features, self.rotation_features, reconstruction_time,
+                        anchor_plate_id=anchor_plate_id),
+                pygplates.PlatePartitioner(
+                        self.topological_features,
+                        pygplates.RotationModel(self.rotation_features, default_anchor_plate_id=anchor_plate_id),
+                        reconstruction_time)):
+            # The plates are resolved with that anchor plate (the same plates as the topological snapshot's).
+            partitioning_plate = plate_partitioner.partition_point(point)
+            self.assertTrue(partitioning_plate)
+            snapshot_plate = next(
+                    resolved_topology for resolved_topology in resolved_topologies
+                    if resolved_topology.get_feature().get_feature_id() == partitioning_plate.get_feature().get_feature_id())
+            self.assertAlmostEqual(pygplates.GeometryOnSphere.distance(
+                    partitioning_plate.get_resolved_boundary().get_interior_centroid(),
+                    snapshot_plate.get_resolved_boundary().get_interior_centroid()), 0)
+            # And partitioned features are reverse reconstructed with it.
+            self.assertAlmostEqual(distance_from_point_after_reverse_reconstruction(plate_partitioner), 0)
+        # But not when the anchor plate is left as the default (zero) anchor plate of the rotation model.
+        self.assertTrue(distance_from_point_after_reverse_reconstruction(
+                pygplates.PlatePartitioner(self.topological_features, self.rotation_features, reconstruction_time)) > 1e-3)
+
+        # 'partition_into_plates()' passes its anchor plate to the plate partitioner.
+        partitioned_features = pygplates.partition_into_plates(
+                self.topological_features, self.rotation_features, point_feature,
+                reconstruction_time=reconstruction_time, anchor_plate_id=anchor_plate_id)
+        reconstructed_feature_geometries = pygplates.ReconstructSnapshot(
+                partitioned_features, self.rotation_features, reconstruction_time, anchor_plate_id).get_reconstructed_geometries()
+        self.assertTrue(len(reconstructed_feature_geometries) == 1)
+        self.assertAlmostEqual(
+                pygplates.GeometryOnSphere.distance(reconstructed_feature_geometries[0].get_reconstructed_geometry(), point), 0)
 
     def test_partition_features(self):
         plate_partitioner = pygplates.PlatePartitioner(self.topological_features, self.rotation_features)
@@ -1475,10 +2203,464 @@ class PlatePartitionerTestCase(unittest.TestCase):
         partitioned_inside_geometries = []
         partitioned_outside_geometries = []
         plate_partitioner.partition_geometry(polygon, partitioned_inside_geometries, partitioned_outside_geometries)
+        # An intersecting polygon is cut into polygons (this one crosses itself, so its pieces are
+        # each of its two lobes' parts).
         self.assertTrue(len(partitioned_inside_geometries) == 3)
-        # Note that *polylines* are returned when intersecting (not polygons) - will be fixed in future.
-        # Also we end up with 3 polylines outside (instead of 2).
-        self.assertTrue(len(partitioned_outside_geometries) == 3)
+        for recon_geom, inside_geoms in partitioned_inside_geometries:
+            self.assertTrue(len(inside_geoms) == 1)
+            self.assertTrue(isinstance(inside_geoms[0], pygplates.PolygonOnSphere))
+        self.assertTrue(len(partitioned_outside_geometries) == 2)
+        for outside_geom in partitioned_outside_geometries:
+            self.assertTrue(isinstance(outside_geom, pygplates.PolygonOnSphere))
+
+    def test_most_overlapping_plate_by_area(self):
+        # An L-shaped polygon: a thin arm in plate 1 whose outline is longer than that of the fat block in
+        # plate 2. By area (pyGPlates 1.1) the feature goes to plate 2; by arc length it went to plate 1.
+        def static_plate(plate_id, points):
+            return pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature,
+                    pygplates.PolygonOnSphere(points),
+                    reconstruction_plate_id=plate_id)
+        plates = [
+                static_plate(1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                static_plate(2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])]
+        l_shape = pygplates.PolygonOnSphere(
+                [(-10, -10), (-10, 0), (-0.5, 0), (-0.5, 30), (0.5, 30), (0.5, 0), (10, 0), (10, -10)])
+        feature = pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_unclassified_feature, l_shape)
+
+        plate_partitioner = pygplates.PlatePartitioner(plates, pygplates.RotationModel([]))
+        inside = []
+        plate_partitioner.partition_geometry(l_shape, inside)
+        pieces = dict((partition.get_feature().get_reconstruction_plate_id(), geometries[0])
+                for partition, geometries in inside)
+        self.assertTrue(pieces[1].get_arc_length() > pieces[2].get_arc_length())
+        self.assertTrue(pieces[1].get_area() < pieces[2].get_area())
+
+        partitioned = plate_partitioner.partition_features(
+                [feature], partition_method=pygplates.PartitionMethod.most_overlapping_plate)
+        self.assertTrue(len(partitioned) == 1)
+        self.assertTrue(partitioned[0].get_reconstruction_plate_id() == 2)
+
+    def test_partition_features_coverage(self):
+        # partition_features carries a geometry's scalar coverage to its pieces (pyGPlates 1.1): each piece's
+        # scalars at the original's vertices are the original's, and a piece has one scalar per point.
+        def static_plate(plate_id, points):
+            return pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature,
+                    pygplates.PolygonOnSphere(points),
+                    reconstruction_plate_id=plate_id)
+        plates = [
+                static_plate(1, [(-20, 0), (-20, 10), (20, 10), (20, 0)]),
+                static_plate(2, [(-20, 10), (-20, 30), (20, 30), (20, 10)])]
+        plate_partitioner = pygplates.PlatePartitioner(plates, pygplates.RotationModel([]))
+        scalar_type = pygplates.ScalarType.create_gpml('TestScalar')
+
+        # A polygon with a hole across the plates' shared edge; scalars 0, 1, 2, ... in point order.
+        polygon = pygplates.PolygonOnSphere(
+                [(-5, 5), (-5, 25), (5, 25), (5, 5)], [[(-2, 8), (-2, 12), (2, 12), (2, 8)]])
+        values = list(range(len(polygon.get_points())))
+        feature = pygplates.Feature()
+        feature.set_geometry((polygon, {scalar_type: values}))
+        original_values = dict((point.to_xyz(), value) for point, value in zip(polygon.get_points(), values))
+
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(len(partitioned) == 2)
+        num_original_vertices = 0
+        for partitioned_feature in partitioned:
+            piece, scalars = partitioned_feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars)
+            self.assertTrue(len(scalars[scalar_type]) == len(piece.get_points()))
+            for point, value in zip(piece.get_points(), scalars[scalar_type]):
+                if point.to_xyz() in original_values:
+                    self.assertEqual(value, original_values[point.to_xyz()])
+                    num_original_vertices += 1
+                self.assertTrue(min(values) <= value <= max(values))
+        self.assertTrue(num_original_vertices == len(values))
+        # The original's range property went with its geometry: one per feature.
+        for partitioned_feature in partitioned:
+            ranges = [property for property in partitioned_feature
+                    if isinstance(property.get_value(), pygplates.GmlDataBlock)]
+            self.assertTrue(len(ranges) == 1)
+
+        # An older file's coverage, with scalars for the exterior ring only: a piece keeping the hole whole keeps
+        # that form (scalars for its exterior ring only), as GPlates' Assign Plate IDs writes it.
+        polygon = pygplates.PolygonOnSphere(
+                [(-5, 5), (-5, 25), (5, 25), (5, 5)], [[(-2, 14), (-2, 16), (2, 16), (2, 14)]])
+        feature = pygplates.Feature()
+        feature.set_geometry(polygon)
+        feature.add(
+                pygplates.PropertyName.create_gpml('unclassifiedGeometryCoverage'),
+                pygplates.GmlDataBlock({scalar_type: [1.0, 2.0, 3.0, 4.0]}),
+                pygplates.VerifyInformationModel.no)
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(len(partitioned) == 2)
+        pieces_with_hole = 0
+        for partitioned_feature in partitioned:
+            pieces = [property.get_value().get_geometry() for property in partitioned_feature
+                    if property.get_value().get_geometry()]
+            ranges = [property.get_value() for property in partitioned_feature
+                    if isinstance(property.get_value(), pygplates.GmlDataBlock)]
+            self.assertTrue(len(pieces) == 1 and len(ranges) == 1)
+            num_scalars = len(ranges[0].get_scalar_values(scalar_type))
+            self.assertTrue(num_scalars == len(pieces[0].get_exterior_ring_points()))
+            pieces_with_hole += 1 if pieces[0].get_number_of_interior_rings() else 0
+        self.assertTrue(pieces_with_hole == 1)
+
+    def _static_plates(self, *plates):
+        return [pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature,
+                    pygplates.PolygonOnSphere(points),
+                    reconstruction_plate_id=plate_id)
+                for plate_id, points in plates]
+
+    def test_partition_features_coverage_pieces(self):
+        scalar_type = pygplates.ScalarType.create_gpml('TestScalar')
+        # A strip plate across a box cuts it into three pieces, two of them outside with four points each: each piece
+        # with a coverage goes into its own feature, so two with the same number of points are not ambiguous
+        # (spherical-geometry.md section 5.7).
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 8), (-20, 12), (20, 12), (20, 8)])), pygplates.RotationModel([]))
+        feature = pygplates.Feature()
+        feature.set_geometry((pygplates.PolygonOnSphere([(-5, 0), (-5, 20), (5, 20), (5, 0)]), {scalar_type: [1, 2, 3, 4]}))
+        partitioned, unpartitioned = plate_partitioner.partition_features(
+                [feature], partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+        self.assertTrue(len(partitioned) == 1 and len(unpartitioned) == 2)
+        for piece_feature in partitioned + unpartitioned:
+            piece, scalars = piece_feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars)
+            self.assertTrue(len(scalars[scalar_type]) == len(piece.get_points()))
+
+        # A coverage's range goes only with its geometry: a feature holding only another geometry property's pieces
+        # has no range property.
+        feature = pygplates.Feature()
+        feature.set_geometry((pygplates.PolygonOnSphere([(-5, 0), (-5, 20), (5, 20), (5, 0)]), {scalar_type: [1, 2, 3, 4]}))
+        feature.set_geometry(
+                pygplates.PolylineOnSphere([(30, 0), (30, 20)]),
+                pygplates.PropertyName.gpml_center_line_of,
+                verify_information_model=pygplates.VerifyInformationModel.no)
+        for piece_feature in plate_partitioner.partition_features([feature]):
+            has_range = any(isinstance(property.get_value(), pygplates.GmlDataBlock) for property in piece_feature)
+            has_polygon = piece_feature.get_geometry(pygplates.PropertyName.gpml_unclassified_geometry) is not None
+            self.assertTrue(has_range == has_polygon)
+
+    def test_partition_features_other_cases(self):
+        # A feature whose valid time excludes the partitioning time is still partitioned, as it always was in
+        # pyGPlates (Assign Plate IDs' time check is not used here).
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])),
+                pygplates.RotationModel([]))
+        feature = pygplates.Feature()
+        feature.set_geometry(pygplates.PolygonOnSphere([(-5, -10), (-5, 10), (5, 10), (5, -10)]))
+        feature.set_valid_time(100, 50)
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+
+        # Most overlapping: a feature's polygons decide before its polylines, here a small polygon in plate 2 against a
+        # long polyline in plate 1.
+        feature = pygplates.Feature()
+        feature.set_geometry([pygplates.PolygonOnSphere([(-1, -2), (-1, -1), (1, -1), (1, -2)]),
+                              pygplates.PolylineOnSphere([(0, 5), (0, 35)])],
+                             verify_information_model=pygplates.VerifyInformationModel.no)
+        partitioned = plate_partitioner.partition_features(
+                [feature], partition_method=pygplates.PartitionMethod.most_overlapping_plate)
+        self.assertTrue(len(partitioned) == 1 and partitioned[0].get_reconstruction_plate_id() == 2)
+
+    def test_partition_features_time_dependent_geometry(self):
+        # A time-dependent geometry property is not partitioned, and not lost: it stays, unchanged, on the features
+        # returned (spherical-geometry.md section 5.4), whether or not the feature also has a constant geometry that is
+        # partitioned.
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])),
+                pygplates.RotationModel([]))
+        piecewise = pygplates.GpmlPiecewiseAggregation([
+                pygplates.GpmlTimeWindow(
+                        pygplates.GmlPolygon(pygplates.PolygonOnSphere([(-5, -10), (-5, 10), (5, 10), (5, -10)])), 10, 0),
+                pygplates.GpmlTimeWindow(
+                        pygplates.GmlPolygon(pygplates.PolygonOnSphere([(-5, 20), (-5, 30), (5, 30), (5, 20)])), 50, 10)])
+        name = pygplates.PropertyName.create_gpml('outlineOf')
+
+        def windows(feature):
+            values = [property.get_time_dependent_value() for property in feature if property.get_name() == name]
+            return [len(value) for value in values if isinstance(value, pygplates.GpmlPiecewiseAggregation)]
+
+        # Only the time-dependent geometry: returned whole, unpartitioned.
+        feature = pygplates.Feature()
+        feature.add(name, piecewise, pygplates.VerifyInformationModel.no)
+        partitioned, unpartitioned = plate_partitioner.partition_features(
+                [feature], partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+        self.assertTrue(not partitioned and len(unpartitioned) == 1)
+        self.assertTrue(windows(unpartitioned[0]) == [2])
+
+        # With a constant geometry across both plates: it is partitioned, and every piece's feature keeps the
+        # time-dependent property, both its windows.
+        feature.set_geometry(pygplates.PolygonOnSphere([(-5, -10), (-5, 10), (5, 10), (5, -10)]))
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+        for partitioned_feature in partitioned:
+            self.assertTrue(windows(partitioned_feature) == [2])
+
+    def test_partition_features_single_time_window(self):
+        # A time-dependent geometry with a single time window that contains the reconstruction time is partitioned
+        # as a constant geometry, its pieces set as constant properties; one whose window doesn't contain it is not
+        # (the src/api audit's G8-1). As GPlates' Assign Plate IDs does, by the same code.
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])),
+                pygplates.RotationModel([]))
+        name = pygplates.PropertyName.create_gpml('outlineOf')
+        polygon = pygplates.PolygonOnSphere([(-5, -10), (-5, 10), (5, 10), (5, -10)])
+
+        def feature_with_window(begin_time, end_time):
+            feature = pygplates.Feature()
+            feature.add(
+                    name,
+                    pygplates.GpmlPiecewiseAggregation([
+                            pygplates.GpmlTimeWindow(pygplates.GmlPolygon(polygon), begin_time, end_time)]),
+                    pygplates.VerifyInformationModel.no)
+            return feature
+
+        partitioned, unpartitioned = plate_partitioner.partition_features(
+                [feature_with_window(10, 0)],
+                partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+        self.assertTrue(not unpartitioned)
+        for partitioned_feature in partitioned:
+            properties = [property for property in partitioned_feature if property.get_name() == name]
+            self.assertTrue(len(properties) == 1)
+            self.assertFalse(isinstance(properties[0].get_time_dependent_value(), pygplates.GpmlPiecewiseAggregation))
+            self.assertTrue(isinstance(partitioned_feature.get_geometry(name), pygplates.PolygonOnSphere))
+
+        # With a coverage in a single window too: each piece has its coverage, constant like its geometry.
+        scalar_type = pygplates.ScalarType.create_gpml('TestScalar')
+        feature = pygplates.Feature()
+        for property_name, value in (
+                (pygplates.PropertyName.gpml_unclassified_geometry, pygplates.GmlPolygon(polygon)),
+                (pygplates.PropertyName.create_gpml('unclassifiedGeometryCoverage'),
+                 pygplates.GmlDataBlock({scalar_type: [1, 2, 3, 4]}))):
+            feature.add(property_name, pygplates.GpmlPiecewiseAggregation([pygplates.GpmlTimeWindow(value, 10, 0)]),
+                        pygplates.VerifyInformationModel.no)
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+        for partitioned_feature in partitioned:
+            piece, scalars = partitioned_feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars)
+            self.assertTrue(len(scalars[scalar_type]) == len(piece.get_points()))
+            self.assertFalse(any(isinstance(property.get_time_dependent_value(), pygplates.GpmlPiecewiseAggregation)
+                                 for property in partitioned_feature))
+
+        # A time-dependent geometry that is not partitioned (two windows) beside a constant one of the same property name
+        # that is: the time-dependent one is kept, unchanged, on every feature returned (setting the pieces replaces every
+        # property of the name, which once dropped it from them all).
+        two_windows = pygplates.GpmlPiecewiseAggregation([
+                pygplates.GpmlTimeWindow(pygplates.GmlPolygon(polygon), 10, 0),
+                pygplates.GpmlTimeWindow(pygplates.GmlPolygon(polygon), 20, 10)])
+        # Its coverage, in the same two windows, is kept too (setting a plain geometry replaces every property of the
+        # range name as well).
+        coverage_name = pygplates.PropertyName.create_gpml('unclassifiedGeometryCoverage')
+        two_window_range = pygplates.GpmlPiecewiseAggregation([
+                pygplates.GpmlTimeWindow(pygplates.GmlDataBlock({scalar_type: [1, 2, 3, 4]}), 10, 0),
+                pygplates.GpmlTimeWindow(pygplates.GmlDataBlock({scalar_type: [1, 2, 3, 4]}), 20, 10)])
+        feature = pygplates.Feature()
+        feature.add(pygplates.PropertyName.gpml_unclassified_geometry, pygplates.GmlPolygon(polygon))
+        feature.add(pygplates.PropertyName.gpml_unclassified_geometry, two_windows, pygplates.VerifyInformationModel.no)
+        feature.add(coverage_name, two_window_range, pygplates.VerifyInformationModel.no)
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+        for partitioned_feature in partitioned:
+            values = [property.get_time_dependent_value() for property in partitioned_feature
+                      if property.get_name() == pygplates.PropertyName.gpml_unclassified_geometry]
+            self.assertTrue(len(values) == 2)
+            self.assertTrue(sum(isinstance(value, pygplates.GpmlPiecewiseAggregation) for value in values) == 1)
+            kept = next(value for value in values if isinstance(value, pygplates.GpmlPiecewiseAggregation))
+            self.assertTrue(len(kept.get_time_windows()) == 2)
+            ranges = [property.get_time_dependent_value() for property in partitioned_feature
+                      if property.get_name() == coverage_name]
+            self.assertTrue(len(ranges) == 1 and len(ranges[0].get_time_windows()) == 2)
+
+        # The window doesn't contain the reconstruction time: returned whole, unpartitioned, its window kept.
+        partitioned, unpartitioned = plate_partitioner.partition_features(
+                [feature_with_window(50, 10)],
+                partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+        self.assertTrue(not partitioned and len(unpartitioned) == 1)
+        values = [property.get_time_dependent_value() for property in unpartitioned[0] if property.get_name() == name]
+        self.assertTrue(len(values) == 1 and isinstance(values[0], pygplates.GpmlPiecewiseAggregation))
+
+        # Most overlapping plate counts what splitting would partition: a geometry with two windows (the first containing
+        # present day) is not, so it decides no plate and the feature is returned unpartitioned (its window at present day
+        # once decided the plate, whatever the reconstruction time).
+        feature = pygplates.Feature()
+        feature.add(name, pygplates.GpmlPiecewiseAggregation([
+                pygplates.GpmlTimeWindow(pygplates.GmlPolygon(polygon), 10, 0),
+                pygplates.GpmlTimeWindow(pygplates.GmlPolygon(polygon), 50, 10)]), pygplates.VerifyInformationModel.no)
+        partitioned, unpartitioned = plate_partitioner.partition_features(
+                [feature],
+                partition_method=pygplates.PartitionMethod.most_overlapping_plate,
+                partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+        self.assertTrue(not partitioned and len(unpartitioned) == 1)
+        # A single window containing it does decide the plate.
+        partitioned, unpartitioned = plate_partitioner.partition_features(
+                [feature_with_window(10, 0)],
+                partition_method=pygplates.PartitionMethod.most_overlapping_plate,
+                partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+        self.assertTrue(len(partitioned) == 1 and not unpartitioned)
+
+    def test_partition_features_removes_partitioned_properties(self):
+        # Each feature returned holds only its own pieces: a polygon wholly in plate 1 and a polyline (under another
+        # property name) wholly in plate 2 go to two features, neither keeping the other's geometry.
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])),
+                pygplates.RotationModel([]))
+        feature = pygplates.Feature()
+        feature.set_geometry(pygplates.PolygonOnSphere([(-5, 10), (-5, 20), (5, 20), (5, 10)]))
+        feature.set_geometry(
+                pygplates.PolylineOnSphere([(0, -15), (0, -5)]),
+                pygplates.PropertyName.gpml_center_line_of,
+                verify_information_model=pygplates.VerifyInformationModel.no)
+        partitioned = plate_partitioner.partition_features([feature])
+        names = {f.get_reconstruction_plate_id(): sorted(p.get_name().to_qualified_string() for p in f
+                                                         if p.get_value() and p.get_value().get_geometry())
+                 for f in partitioned}
+        self.assertTrue(names == {1: ['gpml:unclassifiedGeometry'], 2: ['gpml:centerLineOf']})
+
+    def test_partition_features_no_geometry(self):
+        # A feature with no geometry is returned unpartitioned, whole, by every partition method (previously
+        # split_into_plates dropped it: the src/api audit's G8-1).
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)])), pygplates.RotationModel([]))
+        feature = pygplates.Feature()
+        feature.set_name('no geometry')
+        for partition_method in (pygplates.PartitionMethod.split_into_plates,
+                                 pygplates.PartitionMethod.most_overlapping_plate):
+            partitioned, unpartitioned = plate_partitioner.partition_features(
+                    [feature],
+                    partition_method=partition_method,
+                    partition_return=pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
+            self.assertTrue(not partitioned and len(unpartitioned) == 1)
+            self.assertTrue(unpartitioned[0].get_name() == 'no geometry')
+
+    def test_partition_features_property_not_allowed_by_feature_type(self):
+        # A feature can hold a geometry property that its type doesn't allow (if it was created, or read, without
+        # checking the information model). Its pieces are set without checking (InformationModelError was raised).
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])),
+                pygplates.RotationModel([]))
+        polygon = pygplates.PolygonOnSphere([(-5, -10), (-5, 10), (5, 10), (5, -10)])
+        scalar_type = pygplates.ScalarType.create_gpml('TestScalar')
+        for geometry in (polygon, (polygon, {scalar_type: [1, 2, 3, 4]})):
+            feature = pygplates.Feature(pygplates.FeatureType.gpml_coastline)
+            feature.set_geometry(geometry, pygplates.PropertyName.gpml_outline_of,
+                                 verify_information_model=pygplates.VerifyInformationModel.no)
+            self.assertRaises(pygplates.InformationModelError, pygplates.Feature(pygplates.FeatureType.gpml_coastline).set_geometry,
+                              geometry, pygplates.PropertyName.gpml_outline_of)
+            partitioned = plate_partitioner.partition_features([feature])
+            self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+            for partitioned_feature in partitioned:
+                self.assertTrue(isinstance(partitioned_feature.get_geometry(pygplates.PropertyName.gpml_outline_of),
+                                           pygplates.PolygonOnSphere))
+
+        # A multipoint in a property that can occur only once in a feature (allowed by its type): partitioned into one
+        # multipoint per plate, each in a feature of its own (as before).
+        multi_position = pygplates.PropertyName.create_gpml('multiPosition')
+        feature = pygplates.Feature(pygplates.FeatureType.gpml_hot_spot)
+        feature.set_geometry(pygplates.MultiPointOnSphere([(0, 5), (0, 10), (0, -5), (0, -10)]), multi_position)
+        partitioned = plate_partitioner.partition_features([feature])
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+        for partitioned_feature in partitioned:
+            self.assertTrue(len(partitioned_feature.get_geometries(multi_position)) == 1)
+
+    def test_partition_features_properties_to_copy(self):
+        plate_partitioner = pygplates.PlatePartitioner(
+                self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)])),
+                pygplates.RotationModel([]))
+        feature = pygplates.Feature()
+        feature.set_geometry(pygplates.PolygonOnSphere([(-5, -10), (-5, 10), (5, 10), (5, -10)]))
+
+        # The properties are copied to every partitioned feature, so they can't be an iterator (it would copy them to
+        # the first feature only).
+        self.assertRaises(TypeError, plate_partitioner.partition_features,
+                          [feature], iter([pygplates.PartitionProperty.reconstruction_plate_id]))
+        self.assertRaises(TypeError, pygplates.partition_into_plates,
+                          self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)])), pygplates.RotationModel([]),
+                          [feature],
+                          properties_to_copy=(p for p in [pygplates.PartitionProperty.reconstruction_plate_id]))
+        partitioned = plate_partitioner.partition_features([feature], (pygplates.PartitionProperty.reconstruction_plate_id,))
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+
+        # A property copied by name is copied whole: here a time-dependent subduction polarity with no value at present
+        # day (it raised an error, and a time-dependent value was copied only at present day).
+        polarity = pygplates.PropertyName.create_gpml('subductionPolarity')
+        partitioning_features = self._static_plates((1, [(-20, 0), (-20, 40), (20, 40), (20, 0)]),
+                                                    (2, [(-20, -20), (-20, 0), (20, 0), (20, -20)]))
+        for plate_id, partitioning_feature in enumerate(partitioning_features, start=1):
+            partitioning_feature.add(
+                    polarity,
+                    pygplates.GpmlPiecewiseAggregation([
+                            pygplates.GpmlTimeWindow(
+                                    pygplates.Enumeration(pygplates.EnumerationType.create_gpml('SubductionPolarityEnumeration'),
+                                                          'Left' if plate_id == 1 else 'Right'),
+                                    50, 10)]),
+                    pygplates.VerifyInformationModel.no)
+        feature = pygplates.Feature(pygplates.FeatureType.gpml_subduction_zone)
+        feature.set_geometry(pygplates.PolylineOnSphere([(0, -10), (0, 10)]))
+        partitioned = pygplates.PlatePartitioner(partitioning_features, pygplates.RotationModel([])).partition_features(
+                [feature], [pygplates.PartitionProperty.reconstruction_plate_id, polarity])
+        self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == [1, 2])
+        for partitioned_feature in partitioned:
+            self.assertTrue(partitioned_feature.get_value(polarity) is None)
+            self.assertTrue(partitioned_feature.get_value(polarity, 30).get_content() ==
+                            ('Left' if partitioned_feature.get_reconstruction_plate_id() == 1 else 'Right'))
+
+    def test_partition_sliver_width_threshold(self):
+        # A polygon reaching 5e-6 radians (about 32 metres) into plate 1 from plate 2: the sliver it leaves in
+        # plate 1 is dropped by default (narrower than about 90 metres), so the polygon is whole in plate 2; a
+        # threshold of zero, or one below the sliver's width, keeps it.
+        plates = self._static_plates((1, [(-10, 0), (-10, 10), (10, 10), (10, 0)]),
+                                     (2, [(-10, 10), (-10, 20), (10, 20), (10, 10)]))
+        sliver = math.degrees(5e-6)
+        polygon = pygplates.PolygonOnSphere([(-5, 10 - sliver), (-5, 15), (5, 15), (5, 10 - sliver)])
+
+        def plate_ids(**kwargs):
+            inside = []
+            pygplates.PlatePartitioner(plates, pygplates.RotationModel([]), **kwargs).partition_geometry(polygon, inside)
+            return sorted(plate.get_feature().get_reconstruction_plate_id()
+                          for plate, pieces in inside for piece in pieces)
+
+        self.assertTrue(plate_ids() == [2])
+        self.assertTrue(plate_ids(sliver_width_threshold_radians=None) == [2])
+        self.assertTrue(plate_ids(sliver_width_threshold_radians=0) == [1, 2])
+        self.assertTrue(plate_ids(sliver_width_threshold_radians=1e-6) == [1, 2])
+        self.assertRaises(ValueError, plate_ids, sliver_width_threshold_radians=-1e-6)
+        self.assertRaises(ValueError, plate_ids, sliver_width_threshold_radians=float('nan'))
+
+        # From reconstructed plates too, and through partition_into_plates.
+        reconstructed = []
+        pygplates.reconstruct(plates, pygplates.RotationModel([]), reconstructed, 0)
+        inside = []
+        pygplates.PlatePartitioner(reconstructed, pygplates.RotationModel([]),
+                                   sliver_width_threshold_radians=0).partition_geometry(polygon, inside)
+        self.assertTrue(sum(len(pieces) for _, pieces in inside) == 2)
+        feature = pygplates.Feature()
+        feature.set_geometry(polygon)
+        for threshold, expected in ((None, [2]), (0, [1, 2])):
+            partitioned = pygplates.partition_into_plates(
+                    plates, pygplates.RotationModel([]), [feature], sliver_width_threshold_radians=threshold)
+            self.assertTrue(sorted(f.get_reconstruction_plate_id() for f in partitioned) == expected)
+
+        # The northern hemisphere, bounded by one great circle (a 36-point equator ring), over a 10-degree plate:
+        # cut at the default width. (Its exterior was once measured 0 wide, so it went into the plate whole.)
+        box = [(10, 10), (10, 20), (20, 20), (20, 10)]
+        hemisphere = pygplates.PolygonOnSphere([(0, 10 * i) for i in range(36)])
+        inside, outside = [], []
+        pygplates.PlatePartitioner(self._static_plates((7, box)), pygplates.RotationModel([])).partition_geometry(
+                hemisphere, inside, outside)
+        self.assertTrue(len(inside) == 1 and len(inside[0][1]) == 1)
+        self.assertAlmostEqual(inside[0][1][0].get_area(), pygplates.PolygonOnSphere(box).get_area(), places=9)
+        self.assertTrue(len(outside) == 1)
+        self.assertAlmostEqual(outside[0].get_area(), 2 * math.pi - pygplates.PolygonOnSphere(box).get_area(),
+                               places=9)
 
     def test_partition_point(self):
         rotation_model = pygplates.RotationModel(self.rotation_features)
@@ -1542,6 +2724,103 @@ class PlatePartitionerTestCase(unittest.TestCase):
 
 
 class ResolvedTopologiesTestCase(unittest.TestCase):
+    @staticmethod
+    def _straining_network():
+        # A network whose interior point (plate 2) moves relative to its boundary (plate 1), so it strains.
+        rotation_features = [pygplates.Feature.create_total_reconstruction_sequence(
+                0, 2, pygplates.GpmlIrregularSampling([
+                        pygplates.GpmlTimeSample(pygplates.GpmlFiniteRotation(pygplates.FiniteRotation.create_identity_rotation()), 0),
+                        pygplates.GpmlTimeSample(pygplates.GpmlFiniteRotation(pygplates.FiniteRotation((0, 90), 0.5)), 100)]))]
+        boundary_feature = pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_unclassified_feature,
+                pygplates.PolygonOnSphere([(-20, -20), (-20, 20), (20, 20), (20, -20)]), reconstruction_plate_id=1)
+        interior_feature = pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_unclassified_feature,
+                pygplates.MultiPointOnSphere([(5, 5)]), reconstruction_plate_id=2)
+        network = pygplates.GpmlTopologicalNetwork(
+                [pygplates.GpmlTopologicalSection.create(boundary_feature, topological_geometry_type=pygplates.GpmlTopologicalPolygon)],
+                [pygplates.GpmlTopologicalSection.create_network_interior(interior_feature)])
+        topological_features = [boundary_feature, interior_feature, pygplates.Feature.create_topological_network_feature(network)]
+        return topological_features, rotation_features
+
+    @staticmethod
+    def _max_strain_rate(resolved_topologies):
+        return max(vertex.strain_rate.get_total_strain_rate()
+                   for resolved_topology in resolved_topologies if isinstance(resolved_topology, pygplates.ResolvedTopologicalNetwork)
+                   for vertex in resolved_topology.get_network_triangulation().get_vertices())
+
+    def test_resolve_topologies_default_resolve_topology_parameters(self):
+        # 'default_resolve_topology_parameters' is used (it was ignored, giving the defaults).
+        topological_features, rotation_features = self._straining_network()
+        clamping = pygplates.ResolveTopologyParameters(enable_strain_rate_clamping=True, max_clamped_strain_rate=1e-30)
+        snapshot_resolved_topologies = pygplates.TopologicalSnapshot(
+                topological_features, rotation_features, 10, default_resolve_topology_parameters=clamping).get_resolved_topologies()
+        for keyword in (True, False):
+            resolved_topologies = []
+            if keyword:
+                pygplates.resolve_topologies(topological_features, rotation_features, resolved_topologies, 10,
+                                             default_resolve_topology_parameters=clamping)
+            else:
+                pygplates.resolve_topologies(topological_features, rotation_features, resolved_topologies, 10, None, None, clamping)
+            self.assertAlmostEqual(self._max_strain_rate(resolved_topologies), self._max_strain_rate(snapshot_resolved_topologies), places=40)
+        self.assertTrue(self._max_strain_rate(snapshot_resolved_topologies) <= 1e-30)
+        # Without clamping it strains much more.
+        self.assertTrue(self._max_strain_rate(
+                pygplates.TopologicalSnapshot(topological_features, rotation_features, 10).get_resolved_topologies()) > 1e-20)
+
+    def test_network_keeps_interior_features_alive(self):
+        # A resolved network keeps the features of its rigid blocks (and other interior geometries) alive,
+        # as it does its boundary sections' features. So they're still available once the features used to
+        # resolve it are gone (eg, 'TopologicalSnapshot(files, ...).get_resolved_topologies()').
+        def resolve_networks():
+            boundary_feature = pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature,
+                    pygplates.PolygonOnSphere([(-20, -20), (-20, 20), (20, 20), (20, -20)]), reconstruction_plate_id=1)
+            rigid_block_feature = pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature,
+                    pygplates.PolygonOnSphere([(-5, -5), (-5, 5), (5, 5), (5, -5)]), reconstruction_plate_id=1,
+                    name='rigid block')
+            interior_feature = pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature,
+                    pygplates.MultiPointOnSphere([(10, 10)]), reconstruction_plate_id=2)
+            network = pygplates.GpmlTopologicalNetwork(
+                    [pygplates.GpmlTopologicalSection.create(boundary_feature, topological_geometry_type=pygplates.GpmlTopologicalPolygon)],
+                    [pygplates.GpmlTopologicalSection.create_network_interior(rigid_block_feature),
+                     pygplates.GpmlTopologicalSection.create_network_interior(interior_feature)])
+            features = [boundary_feature, rigid_block_feature, interior_feature,
+                        pygplates.Feature.create_topological_network_feature(network)]
+            return pygplates.TopologicalSnapshot(features, [], 10).get_resolved_topologies(pygplates.ResolveTopologyType.network)
+
+        networks = resolve_networks()
+        gc.collect()
+        self.assertEqual(len(networks), 1)
+        rigid_blocks = networks[0].get_rigid_blocks()
+        self.assertEqual(len(rigid_blocks), 1)
+        self.assertEqual(rigid_blocks[0].get_feature().get_name(), 'rigid block')
+        self.assertTrue(rigid_blocks[0].get_present_day_geometry())
+        point_features = networks[0].get_resolved_geometry_point_features(True)
+        self.assertTrue(any(feature.get_name() == 'rigid block' for feature in point_features))
+
+    def test_resolve_topologies_section_types(self):
+        # Topological section types other than boundary and network raise ValueError (and write no file).
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            sections_filename = os.path.join(tmp_dir, 'sections.gmt')
+            for resolve_topological_section_types in (
+                    pygplates.ResolveTopologyType.line,
+                    pygplates.ResolveTopologyType.boundary | (1 << 10)):
+                self.assertRaises(ValueError, pygplates.resolve_topologies,
+                        os.path.join(FIXTURES, 'topologies.gpml'), os.path.join(FIXTURES, 'rotations.rot'),
+                        [], 10, sections_filename,
+                        resolve_topological_section_types=resolve_topological_section_types)
+                self.assertFalse(os.path.exists(sections_filename))
+            # But 'line' in 'resolve_topology_types', from which the section types default, is fine.
+            resolved_topological_sections = []
+            pygplates.resolve_topologies(
+                    os.path.join(FIXTURES, 'topologies.gpml'), os.path.join(FIXTURES, 'rotations.rot'),
+                    [], 10, resolved_topological_sections,
+                    resolve_topology_types=pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary)
+            self.assertTrue(resolved_topological_sections)
+
     def test_resolve_topologies(self):
         pygplates.resolve_topologies(
             os.path.join(FIXTURES, 'topologies.gpml'),
@@ -2313,6 +3592,16 @@ class ReconstructionTreeCase(unittest.TestCase):
             edge_count += 1
         self.assertEqual(edge_count, len(edges))
 
+        # An iterator returns itself from 'iter()' (for both kinds of edge view)...
+        for edge_view in (edges, self.reconstruction_tree.get_anchor_plate_edges()):
+            edges_iter = iter(edge_view)
+            self.assertIs(iter(edges_iter), edges_iter)
+        # ...so 'zip' over the same iterator groups consecutive edges (rather than pairing each edge with itself).
+        edge_pairs = list(zip(*[iter(edges)] * 2))
+        self.assertEqual(len(edge_pairs), len(edges) // 2)
+        for edge1, edge2 in edge_pairs:
+            self.assertNotEqual(edge1.get_moving_plate_id(), edge2.get_moving_plate_id())
+
     def test_get_parent_traversal(self):
         edge = self.reconstruction_tree.get_edge(907)
         edge = edge.get_parent_edge()
@@ -2402,6 +3691,26 @@ class ReconstructionTreeCase(unittest.TestCase):
 
 
 class RotationModelTestCase(unittest.TestCase):
+    def test_cache_size(self):
+        # A cache size of zero raises ValueError (previously PreconditionViolationError, with no description).
+        rotation_filename = os.path.join(FIXTURES, 'rotations.rot')
+        rotation_model = pygplates.RotationModel(rotation_filename)
+        self.assertRaises(ValueError, pygplates.RotationModel, rotation_filename, 0)
+        self.assertRaises(ValueError, pygplates.RotationModel, rotation_model, 0)
+        self.assertRaises(ValueError, pygplates.ReconstructModel,
+                          os.path.join(FIXTURES, 'volcanoes.gpml'), rotation_model, reconstruct_snapshot_cache_size=0)
+        self.assertRaises(ValueError, pygplates.TopologicalModel,
+                          os.path.join(FIXTURES, 'topologies.gpml'), rotation_model, topological_snapshot_cache_size=0)
+        # The largest size works (previously its reconstruction tree cache size wrapped to zero).
+        pygplates.ReconstructModel(
+                os.path.join(FIXTURES, 'volcanoes.gpml'), rotation_model,
+                reconstruct_snapshot_cache_size=2**32-1).reconstruct_snapshot(10)
+        pygplates.TopologicalModel(
+                os.path.join(FIXTURES, 'topologies.gpml'), rotation_model,
+                topological_snapshot_cache_size=2**32-1).topological_snapshot(10)
+        # A negative size is still an OverflowError.
+        self.assertRaises(OverflowError, pygplates.RotationModel, rotation_filename, -1)
+
     def setUp(self):
         self.rotations = pygplates.FeatureCollectionFileFormatRegistry().read(
                 os.path.join(FIXTURES, 'rotations.rot'))
@@ -2608,6 +3917,23 @@ class RotationModelTestCase(unittest.TestCase):
 
 
 class StrainTestCase(unittest.TestCase):
+    def test_non_positive_deformation_gradient_determinant(self):
+        # det(F) is the ratio of deformed to original area, so a Strain can't be created with det(F) <= 0.
+        for deformation_gradient in ((-1, 0, 0, 1), (0, 0, 0, 0), (1, 0, 0, float('nan'))):
+            self.assertRaises(ValueError, pygplates.Strain, *deformation_gradient)
+        self.assertAlmostEqual(pygplates.Strain(2, 0, 0, 1).get_dilatation(), 1.0)
+        # But accumulating with too large a strain rate times time increment can give det(F) <= 0.
+        # Then the dilatation is |det(F)| - 1 and the principal strains are zero (as documented).
+        time_increment_5myr_in_seconds = 5e6 * 365.25 * 24 * 60 * 60
+        strain = pygplates.Strain.accumulate(
+                pygplates.Strain.identity, pygplates.StrainRate.zero, pygplates.StrainRate(0, 0, 0, 1e-12),
+                time_increment_5myr_in_seconds)
+        theta_theta, theta_phi, phi_theta, phi_phi = strain.get_deformation_gradient()
+        deformation_gradient_determinant = theta_theta * phi_phi - theta_phi * phi_theta
+        self.assertTrue(deformation_gradient_determinant < 0)
+        self.assertAlmostEqual(strain.get_dilatation(), abs(deformation_gradient_determinant) - 1)
+        self.assertEqual(strain.get_principal_strain(), (0, 0, 0))
+
 
     def test_create(self):
         self.assertTrue(pygplates.StrainRate().get_velocity_spatial_gradient() == (0, 0, 0, 0))
@@ -2891,6 +4217,45 @@ class TopologicalModelTestCase(unittest.TestCase):
                 100.0,
                 oldest_time=4,
                 time_increment=0)
+        self.assertRaises(
+                ValueError,
+                self.topological_model.reconstruct_geometry,
+                multipoint,
+                100.0,
+                oldest_time=4,
+                time_increment=float('nan'))
+        # At most 100,000 time slots (previously, a tiny increment could overflow the slot count and exhaust memory).
+        for time_increment in (100 / 2**31, 1e-7, 0.0009):
+            self.assertRaises(
+                    ValueError,
+                    self.topological_model.reconstruct_geometry,
+                    multipoint,
+                    100.0,
+                    oldest_time=100,
+                    time_increment=time_increment)
+
+    def test_get_time_span(self):
+        # The number of time slots is (oldest_time - youngest_time) / time_increment + 1.
+        time_span = self.topological_model.reconstruct_geometry(
+                pygplates.PointOnSphere(0, 0), 30, oldest_time=30, youngest_time=10, time_increment=1)
+        self.assertEqual(time_span.get_time_span(), (30, 10, 1, 21))
+
+    def test_deactivate_points_independent_of_earlier_calls(self):
+        # The same reconstruction gives the same active points whether its DefaultDeactivatePoints is fresh,
+        # or was used earlier with a different time increment (its cached stage rotations were keyed by time
+        # only, and the default 'deactivate_points' argument is one instance shared by every call).
+        points = pygplates.MultiPointOnSphere([(lat, lon) for lat in range(-80, 81, 2) for lon in range(-180, 180, 2)])
+        def active_points(deactivate_points, initial_time, time_increment):
+            time_span = self.topological_model.reconstruct_geometry(
+                    points, initial_time, oldest_time=40, youngest_time=0,
+                    time_increment=time_increment, deactivate_points=deactivate_points)
+            return [[point is not None for point in time_span.get_geometry_points(time, return_inactive_points=True)]
+                    for time in range(0, 41)]
+        fresh = active_points(pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints(), 20, 20)
+        for earlier_initial_time, earlier_time_increment in ((0, 1), (20, 10)):
+            deactivate_points = pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints()
+            active_points(deactivate_points, earlier_initial_time, earlier_time_increment)
+            self.assertEqual(active_points(deactivate_points, 20, 20), fresh)
 
     def test_get_reconstructed_data(self):
         multipoint =  pygplates.MultiPointOnSphere([(0,0), (0,-30), (0,-60)])
@@ -3381,6 +4746,19 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
                 for point_feature in resolved_geometry_point_features:
                     self.assertTrue(point_feature.get_name().startswith('section'))
 
+        # Every resolved topology type has 'get_geometry_sub_segments()' as an alias of its own sub-segments method.
+        resolved_topology_types = set()
+        for resolved_topology in snapshot.get_resolved_topologies(
+                pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network):
+            resolved_topology_types.add(type(resolved_topology))
+            sub_segments = (resolved_topology.get_line_sub_segments()
+                    if isinstance(resolved_topology, pygplates.ResolvedTopologicalLine)
+                    else resolved_topology.get_boundary_sub_segments())
+            self.assertTrue(sub_segments)
+            self.assertEqual(resolved_topology.get_geometry_sub_segments(), sub_segments)
+        self.assertEqual(resolved_topology_types,
+                         {pygplates.ResolvedTopologicalLine, pygplates.ResolvedTopologicalBoundary, pygplates.ResolvedTopologicalNetwork})
+
     def test_resolved_topological_shared_sub_segments(self):
         snapshot = pygplates.TopologicalSnapshot(
             os.path.join(FIXTURES, 'topologies.gpml'),
@@ -3401,7 +4779,36 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
                 self.assertTrue(resolved_geometry_point_velocities == [pygplates.Vector3D.zero] * len(resolved_geometry_point_velocities))
                 for point_feature in resolved_geometry_point_features:
                     self.assertTrue(point_feature.get_name().startswith('section'))
-    
+
+        # Unsorted, the sections are in the order they are first found along the boundaries of the resolved
+        # boundaries and then networks (not in an order that can change from run to run).
+        # A section is its reconstructed or resolved geometry (one per geometry property in a snapshot).
+        sections_in_order_found = []
+        for resolved_topology in snapshot.get_resolved_topologies(
+                pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network):
+            for sub_segment in resolved_topology.get_boundary_sub_segments():
+                section = sub_segment.get_topological_section()
+                if section not in sections_in_order_found:
+                    sections_in_order_found.append(section)
+        self.assertEqual(
+                [resolved_topological_section.get_topological_section()
+                    for resolved_topological_section in resolved_topological_sections],
+                sections_in_order_found)
+
+        # Unsorted, the resolved topologies are grouped by type (lines, boundaries, networks), each type in feature order.
+        all_resolve_topology_types = (pygplates.ResolveTopologyType.line |
+                pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network)
+        resolved_topology_type_order = [
+                pygplates.ResolvedTopologicalLine, pygplates.ResolvedTopologicalBoundary, pygplates.ResolvedTopologicalNetwork]
+        # The expected order comes from the sorted order (the network 'topology3' is between boundaries in the file),
+        # grouped by type. Python's sort is stable, so each type stays in feature order.
+        resolved_topologies_in_feature_order = snapshot.get_resolved_topologies(
+                all_resolve_topology_types, same_order_as_topological_features=True)
+        self.assertEqual(
+                snapshot.get_resolved_topologies(all_resolve_topology_types),
+                sorted(resolved_topologies_in_feature_order,
+                       key=lambda resolved_topology: resolved_topology_type_order.index(type(resolved_topology))))
+
     def test_point_locations_velocities_strain_rates(self):
         snapshot = pygplates.TopologicalSnapshot(
             os.path.join(FIXTURES, 'topologies.gpml'),
@@ -3453,7 +4860,36 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
         # Both velocities and strain rates are zero.
         self.assertTrue(point_velocities == [pygplates.Vector3D.zero] * len(points))
         self.assertTrue(point_strain_rates == [pygplates.StrainRate.zero] * len(points))
-    
+
+    def test_network_velocities_are_tangential(self):
+        # A network whose boundary is fixed (plate 0) and whose interior point (plate 1) rotates about
+        # the North pole, so velocities are interpolated between vertices with different velocities.
+        rotation_model = pygplates.RotationModel(pygplates.Feature.create_total_reconstruction_sequence(
+            0, 1, pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.GpmlFiniteRotation(pygplates.FiniteRotation((90, 0), math.radians(time))), time)
+                for time in (0, 100)])))
+        boundary_feature = pygplates.Feature.create_reconstructable_feature(
+            pygplates.FeatureType.gpml_unclassified_feature,
+            pygplates.PolygonOnSphere([(0, 0), (0, 20), (20, 20), (20, 0)]),
+            reconstruction_plate_id=0)
+        interior_feature = pygplates.Feature.create_reconstructable_feature(
+            pygplates.FeatureType.gpml_unclassified_feature,
+            pygplates.PointOnSphere(10, 10),
+            reconstruction_plate_id=1)
+        network_feature = pygplates.Feature.create_topological_feature(
+            pygplates.FeatureType.gpml_topological_network,
+            pygplates.GpmlTopologicalNetwork(
+                [pygplates.GpmlTopologicalSection.create(boundary_feature, topological_geometry_type=pygplates.GpmlTopologicalNetwork)],
+                [pygplates.GpmlTopologicalSection.create_network_interior(interior_feature)]))
+        snapshot = pygplates.TopologicalSnapshot([network_feature, boundary_feature, interior_feature], rotation_model, 10)
+        points = [pygplates.PointOnSphere(lat, lon) for lat in (3, 8, 15) for lon in (4, 9, 17)]
+        point_velocities = snapshot.get_point_velocities(points)
+        for point, velocity in zip(points, point_velocities):
+            self.assertTrue(velocity is not None)
+            self.assertGreater(velocity.get_magnitude(), 0)
+            radial_velocity = pygplates.Vector3D.dot(velocity, pygplates.Vector3D(point.to_xyz()))
+            self.assertAlmostEqual(radial_velocity / velocity.get_magnitude(), 0, places=12)
+
     def test_reconstruct_points(self):
         snapshot = pygplates.TopologicalSnapshot(
             os.path.join(FIXTURES, 'topologies.gpml'),
@@ -3531,6 +4967,22 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
         self.assertAlmostEqual(resolve_topology_parameters.rift_exponential_stretching_constant, 1.5)
         self.assertAlmostEqual(resolve_topology_parameters.rift_strain_rate_resolution, 1e-16, 19)
         self.assertAlmostEqual(resolve_topology_parameters.rift_edge_length_threshold_degrees, 0.2)
+
+        # Values out of range raise ValueError (some previously crashed, or gave wrong strain rates).
+        nan = float('nan')
+        for keyword, values in (
+                # Checked even when clamping is disabled (it's stored).
+                ('max_clamped_strain_rate', (-1, 0, nan)),
+                ('rift_exponential_stretching_constant', (-1, 0, nan, 100.1, float('inf'))),
+                ('rift_strain_rate_resolution', (-1, 0, nan, float('inf'))),
+                ('rift_edge_length_threshold_degrees', (-1, 0, nan, 0.0009, 180.1))):
+            for value in values:
+                self.assertRaises(ValueError, pygplates.ResolveTopologyParameters, **{keyword: value})
+        # The ends of the edge length threshold's range are fine.
+        pygplates.ResolveTopologyParameters(rift_edge_length_threshold_degrees=0.001)
+        pygplates.ResolveTopologyParameters(rift_edge_length_threshold_degrees=180)
+        # As is the largest exponential stretching constant (above about 709, exp() overflows in the rift maths).
+        pygplates.ResolveTopologyParameters(rift_exponential_stretching_constant=100)
 
     def test_resolved_export_files(self):
         resolve_features = pygplates.FeatureCollection(os.path.join(FIXTURES, 'topologies.gpml')) 
@@ -3635,6 +5087,12 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
             pygplates.GeoTimeInstant(10))
 
         plate_boundary_stats = snapshot.calculate_plate_boundary_statistics(math.radians(10), first_uniform_point_spacing_radians=0.0)
+        # Spacings out of range (or NaN) raise ValueError (zero is fine for the first spacing, but not for the spacing).
+        for uniform_point_spacing_radians, first_uniform_point_spacing_radians in (
+                (math.radians(-5), None), (0, None), (float('nan'), None),
+                (math.radians(10), math.radians(-5)), (math.radians(10), float('nan'))):
+            self.assertRaises(ValueError, snapshot.calculate_plate_boundary_statistics,
+                    uniform_point_spacing_radians, first_uniform_point_spacing_radians)
         self.assertTrue(len(plate_boundary_stats) == 46)
         plate_boundary_stats = snapshot.calculate_plate_boundary_statistics(math.radians(10), first_uniform_point_spacing_radians=0.0, include_network_boundaries=True)
         self.assertTrue(len(plate_boundary_stats) == 60)
@@ -3754,6 +5212,20 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
                 else:
                     self.assertTrue(shared_sub_segment_stat.boundary_feature.get_name() == shared_sub_feature_name)
 
+        # The dict is in the order of the sections' features, then of the shared sub-segments along each section.
+        shared_sub_segments_in_order = [
+                shared_sub_segment
+                for resolved_topological_section in snapshot.get_resolved_topological_sections(same_order_as_topological_features=True)
+                for shared_sub_segment in resolved_topological_section.get_shared_sub_segments()]
+        self.assertEqual(
+                list(plate_boundary_stats_dict.keys()),
+                [shared_sub_segment for shared_sub_segment in shared_sub_segments_in_order if shared_sub_segment in plate_boundary_stats_dict])
+        # And the list is in the same order as the dict.
+        plate_boundary_stats = snapshot.calculate_plate_boundary_statistics(math.radians(10), include_network_boundaries=True)
+        self.assertEqual(
+                [stat.boundary_point for stat in plate_boundary_stats],
+                [stat.boundary_point for stats in plate_boundary_stats_dict.values() for stat in stats])
+
         # Filter boundary sections by feature type.
         plate_boundary_stats_filtered = snapshot.calculate_plate_boundary_statistics(math.radians(10),
                                                                                  include_network_boundaries=True,
@@ -3775,6 +5247,17 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
         # There is only one resolved topological line, but it has multiple shared sub-segments.
         topological_sections = set(shared_sub_segment.get_topological_section() for shared_sub_segment in plate_boundary_stats_filtered.keys())
         self.assertTrue(len(topological_sections) == 1)
+        # The filter's result is tested for truth, so it need not be a 'bool'.
+        plate_boundary_stats_filtered = snapshot.calculate_plate_boundary_statistics(math.radians(10),
+                                                                                 include_network_boundaries=True,
+                                                                                 boundary_section_filter=lambda rts: 'yes',
+                                                                                 return_shared_sub_segment_dict=True)
+        self.assertTrue(len(plate_boundary_stats_filtered) == 26)
+        plate_boundary_stats_filtered = snapshot.calculate_plate_boundary_statistics(math.radians(10),
+                                                                                 include_network_boundaries=True,
+                                                                                 boundary_section_filter=lambda rts: [],
+                                                                                 return_shared_sub_segment_dict=True)
+        self.assertTrue(len(plate_boundary_stats_filtered) == 0)
     
     def test_pickle(self):
         snapshot = pygplates.TopologicalSnapshot(
@@ -3811,7 +5294,8 @@ def suite():
             RotationModelTestCase,
             StrainTestCase,
             TopologicalModelTestCase,
-            TopologicalSnapshotTestCase
+            TopologicalSnapshotTestCase,
+            VelocityTimeIntervalTestCase
         ]
 
     for test_case in test_cases:

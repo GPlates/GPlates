@@ -18,6 +18,8 @@ set(srcs
     CartesianConvMatrix3D.h
     Centroid.cc
     Centroid.h
+    CircleSweep.cc
+    CircleSweep.h
     ConstGeometryOnSphereVisitor.h
     CubeCoordinateFrame.cc
     CubeCoordinateFrame.h
@@ -37,8 +39,6 @@ set(srcs
     GeneratePoints.cc
     GeneratePoints.h
     GenericVectorOps3D.h
-    GeometryCrossing.cc
-    GeometryCrossing.h
     GeometryDistance.cc
     GeometryDistance.h
     GeometryForwardDeclarations.h
@@ -89,13 +89,13 @@ set(srcs
     PolygonOnSphere.h
     PolygonOrientation.cc
     PolygonOrientation.h
+    PolygonOverlay.cc
+    PolygonOverlay.h
     PolygonPartitioner.cc
     PolygonPartitioner.h
     PolygonProximityHitDetail.h
     PolyGreatCircleArcBoundingTree.h
     PolylineEquivalencePredicates.h
-    PolylineIntersections.cc
-    PolylineIntersections.h
     PolylineOnSphere.cc
     PolylineOnSphere.h
     PolylineProximityHitDetail.h
@@ -159,8 +159,6 @@ set(gplates_only_srcs
     FiniteRotationSnapshotTable.h
     GeneratePoints.cc
     GeneratePoints.h
-    GeometryCrossing.cc
-    GeometryCrossing.h
     GeometryForwardDeclarations.h
     InvalidGreatCircleArcException.h
     InvalidGridException.h

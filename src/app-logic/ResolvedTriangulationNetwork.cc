@@ -74,15 +74,11 @@ namespace GPlatesAppLogic
 	const double VELOCITY_DELTA_TIME = 1.0;
 	const double INV_VELOCITY_DELTA_TIME = 1.0 / VELOCITY_DELTA_TIME;
 
-	// Scale velocity values from kms/my to m/s.
-	//const double VELOCITY_SCALE_KMS_MY_TO_M_S =
-	//		1e-1/* kms/my -> cm/yr */ *
-	//		(1.0 / 3.1536e+9)/* cm/yr to m/s */;
-
 	// Scale 1/my -> 1/s.
+	// A year is 365.25 days, as when strain is accumulated over time (see TopologyReconstruct).
 	const double SCALE_PER_MY_TO_PER_SECOND =
 			1e-6/* 1/my -> 1/yr */ *
-			(1.0 / 3.1536e+7)/* 1/yr to 1/s */;
+			(1.0 / (365.25 * 24 * 3600))/* 1/yr to 1/s */;
 
 
 	//
@@ -970,6 +966,12 @@ GPlatesAppLogic::ResolvedTriangulation::Network::calculate_velocity(
 									velocity_delta_time,
 									velocity_delta_time_type)));
 
+	// Each vertex velocity is tangential to the globe at its vertex, so their interpolation is not
+	// quite tangential at the point. Remove its radial component.
+	interpolated_velocity = interpolated_velocity -
+			dot(interpolated_velocity, point.position_vector()) *
+					GPlatesMaths::Vector3D(point.position_vector());
+
 	// Velocity has units cms/yr (calculated using GPlatesUtils::Earth::EQUATORIAL_RADIUS_KMS).
 	//
 	// Convert to kms/myr if requested.
@@ -1695,7 +1697,8 @@ GPlatesAppLogic::ResolvedTriangulation::Network::refine_rift_delaunay_edge(
 					interpolation_within_subdivided_edge *
 						std::exp(rift_params.exponential_stretching_constant * second_subdivided_edge_vertex_twist_interpolation_from_unstretched_side.dval())) -
 					std::exp(rift_params.exponential_stretching_constant * subdivided_edge_mid_point_twist_interpolation_from_unstretched_side.dval())) /
-				(std::exp(rift_params.exponential_stretching_constant) - 1.0);
+				// Note: 'expm1(c)' is 'exp(c) - 1', but more accurate for small 'c'.
+				std::expm1(rift_params.exponential_stretching_constant);
 		if (abs(delta_twist_velocity_gradient).dval() < rift_params.strain_rate_resolution)
 		{
 			return;
@@ -1836,8 +1839,11 @@ GPlatesAppLogic::ResolvedTriangulation::Network::refine_rift_delaunay_edge(
 		// Use exponential interpolation for twist angle to simulate non-uniform strain rate across rift profile
 		// since the twist component is around the rift stage rotation axis.
 		const GPlatesMaths::real_t subdivided_edge_mid_point_twist_angle_interpolation_from_unstretched_side =
-				(std::exp(rift_params.exponential_stretching_constant * subdivided_edge_mid_point_twist_interpolation_from_unstretched_side.dval()) - 1.0) /
-				(std::exp(rift_params.exponential_stretching_constant) - 1.0);
+				// Note: 'expm1(x)' is 'exp(x) - 1', but more accurate for small 'x'.
+				std::expm1(
+						rift_params.exponential_stretching_constant *
+						subdivided_edge_mid_point_twist_interpolation_from_unstretched_side.dval()) /
+				std::expm1(rift_params.exponential_stretching_constant);
 
 		// Interpolate from second edge vertex (instead of first edge vertex) if second edge vertex
 		// is on un-stretched crust (and not first edge vertex).

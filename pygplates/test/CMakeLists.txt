@@ -9,12 +9,19 @@ add_test(
 # in a shared translation unit, silently re-fattening the module - and what keeps the
 # committed dependency matrix honest ("--check-doc" fails if it is stale, the way
 # pygplates-stub-test fails on a stale type stub). "pygplates_sources.txt" is written at
-# generate time by the pygplates target in 'src/CMakeLists.txt'.
+# generate time by the pygplates target in 'src/CMakeLists.txt' - one file per configuration,
+# "pygplates_sources_<config>.txt", for a multi-config generator (eg, Visual Studio). That is
+# where the file name is decided, and it passes it here in a global property.
+get_property(_pygplates_sources_file GLOBAL PROPERTY GPLATES_PYGPLATES_SOURCES_FILE)
+if (NOT _pygplates_sources_file)
+	message(FATAL_ERROR "GPLATES_PYGPLATES_SOURCES_FILE is not set (by the pygplates target in 'src/CMakeLists.txt').")
+endif()
 add_test(
 	NAME pygplates-source-closure-test
 	COMMAND ${GPLATES_PYTHON_EXECUTABLE} "${PROJECT_SOURCE_DIR}/cmake/pygplates_source_closure.py"
-		--check-sources "${PROJECT_BINARY_DIR}/pygplates_sources.txt"
+		--check-sources "${_pygplates_sources_file}"
 		--check-doc "${PROJECT_SOURCE_DIR}/docs/design/architecture/dependency-matrix.md")
+unset(_pygplates_sources_file)
 
 # Add the linkage test: the built module's *direct* shared-library dependencies must not
 # include any of GPlates' GUI/rendering libraries (Qt Widgets, Qt Svg, the Qt OpenGL
@@ -38,8 +45,26 @@ add_test(
 	NAME pygplates-linkage-test
 	COMMAND ${GPLATES_PYTHON_EXECUTABLE} "${PROJECT_SOURCE_DIR}/cmake/check_linkage.py" "$<TARGET_FILE:pygplates>")
 
+# Add the sample-code test: every script under 'docs/pygplates/sample-code/' must run. The scripts
+# are the code of the documentation's sample pages (each page includes its script rather than
+# repeating it - see the 'sample-code' directive in 'docs/pygplates/conf.py.in'), so this is what
+# keeps the published samples runnable. Each runs in a temporary directory seeded with 'fixtures/'.
+add_test(
+	NAME pygplates-sample-code-test
+	COMMAND ${GPLATES_PYTHON_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/sample_code_test.py"
+		"${PROJECT_SOURCE_DIR}/docs/pygplates/sample-code"
+		"${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+
+# Add the release-commit test: 'pygplates/wheel/check_release_commit.py' is what refuses a bad
+# release tag, but the wheel workflow runs it only on a pushed tag, so a mistake in it would
+# otherwise be found at a release. It runs on synthetic repositories, with a copy of the real
+# changelog.
+add_test(
+	NAME pygplates-release-commit-test
+	COMMAND ${GPLATES_PYTHON_EXECUTABLE} "${PROJECT_SOURCE_DIR}/pygplates/wheel/check_release_commit_test.py")
+
 # Set test properties.
-set_tests_properties(pygplates-test PROPERTIES
+set_tests_properties(pygplates-test pygplates-sample-code-test PROPERTIES
 	# Set the PYTHONPATH used in the test environment.
 	# PYTHONPATH should have precedence over everything including 'site-packages' (but not the directory containing "test.py").
 	#

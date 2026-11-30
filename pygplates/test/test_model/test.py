@@ -3,9 +3,12 @@ Unit tests for the pygplates model API.
 """
 
 import math
+import numpy
 import os
 import sys
 import pickle
+import subprocess
+import tempfile
 import unittest
 import pygplates
 
@@ -198,7 +201,7 @@ class CreateFeatureCase(unittest.TestCase):
         self.assertTrue(network_feature.get_value(pygplates.PropertyName.gpml_rift_right_plate).get_plate_id() == 701)
         self.assertAlmostEqual(network_feature.get_value(pygplates.PropertyName.gpml_rift_exponential_stretching_constant).get_double(), 1.2)
         self.assertAlmostEqual(network_feature.get_value(pygplates.PropertyName.gpml_rift_strain_rate_resolution_log10).get_double(), math.log10(1e-16))  # property stored as log10
-        self.assertAlmostEqual(network_feature.get_value(pygplates.PropertyName.gpml_rift_edgeLength_threshold_degrees).get_double(), 0.2)
+        self.assertAlmostEqual(network_feature.get_value(pygplates.PropertyName.gpml_rift_edge_length_threshold_degrees).get_double(), 0.2)
         
         network_feature = pygplates.Feature.create_topological_network_feature(
                 topological_network,
@@ -207,13 +210,21 @@ class CreateFeatureCase(unittest.TestCase):
         self.assertTrue(network_feature.get_value(pygplates.PropertyName.gpml_rift_left_plate).get_plate_id() == 201)
         self.assertTrue(network_feature.get_value(pygplates.PropertyName.gpml_rift_right_plate).get_plate_id() == 701)
         
+        # Values out of range raise ValueError.
+        for rift_parameters in (
+                (201, 701, 0), (201, 701, -1), (201, 701, float('nan')), (201, 701, 100.1),
+                (201, 701, None, 0), (201, 701, None, float('nan')), (201, 701, None, float('inf')),
+                (201, 701, None, None, 0), (201, 701, None, None, float('nan')), (201, 701, None, None, 181)):
+            self.assertRaises(ValueError, pygplates.Feature.create_topological_network_feature,
+                    topological_network, rift_parameters=rift_parameters)
+
         network_feature = pygplates.Feature.create_topological_network_feature(
                 topological_network,
                 rift_parameters=(201, 701, None, None, 0.3))  # params 3-5 can be optional
         self.assertTrue(len(network_feature) == 4)
         self.assertTrue(network_feature.get_value(pygplates.PropertyName.gpml_rift_left_plate).get_plate_id() == 201)
         self.assertTrue(network_feature.get_value(pygplates.PropertyName.gpml_rift_right_plate).get_plate_id() == 701)
-        self.assertAlmostEqual(network_feature.get_value(pygplates.PropertyName.gpml_rift_edgeLength_threshold_degrees).get_double(), 0.3)
+        self.assertAlmostEqual(network_feature.get_value(pygplates.PropertyName.gpml_rift_edge_length_threshold_degrees).get_double(), 0.3)
  
     def test_create_tectonic_section(self):
         geometry = pygplates.PolylineOnSphere([
@@ -257,7 +268,7 @@ class CreateFeatureCase(unittest.TestCase):
 
     def test_create_flowline(self):
         seed_point = pygplates.PointOnSphere((0, 90))
-        times = [0, 10, 20, 30]
+        times = [5, 10, 20, 30]
         feature = pygplates.Feature.create_flowline(
                 seed_point,
                 times,
@@ -266,7 +277,8 @@ class CreateFeatureCase(unittest.TestCase):
                 valid_time=(30, 0),
                 left_plate=201,
                 right_plate=701)
-        self.assertTrue(len(feature) == 8+1) # Extra property is the 'gpml:reconstructionMethod'.
+        # Extra properties are the 'gpml:reconstructionMethod' and 'gpml:geometryImportTime'.
+        self.assertTrue(len(feature) == 8+2)
         self.assertTrue(feature.get_feature_type() == pygplates.FeatureType.create_gpml('Flowline'))
         self.assertTrue(feature.get_geometry() == seed_point)
         self.assertTrue(feature.get_times() == times)
@@ -274,6 +286,8 @@ class CreateFeatureCase(unittest.TestCase):
         self.assertTrue(feature.get_description() == 'a flowline feature')
         self.assertTrue(feature.get_valid_time() == (30, 0))
         self.assertTrue(feature.get_reconstruction_method() == 'HalfStageRotationVersion3')
+        # The flowline spreads from its youngest time (unless reverse reconstructed).
+        self.assertTrue(feature.get_geometry_import_time(None) == times[0])
         self.assertTrue(feature.get_left_plate() == 201)
         self.assertTrue(feature.get_right_plate() == 701)
         
@@ -296,14 +310,15 @@ class CreateFeatureCase(unittest.TestCase):
                 valid_time=(30, 0),
                 relative_plate=201,
                 reconstruction_plate_id=701)
-        self.assertTrue(len(feature) == 8+1) # Extra property is the 'gpml:reconstructionMethod'.
+        self.assertTrue(len(feature) == 8)
         self.assertTrue(feature.get_feature_type() == pygplates.FeatureType.create_gpml('MotionPath'))
         self.assertTrue(feature.get_geometry() == seed_point)
         self.assertTrue(feature.get_times() == times)
         self.assertTrue(feature.get_name([], pygplates.PropertyReturn.all) == ['Test motion path1', 'Test motion path2'])
         self.assertTrue(feature.get_description() == 'a motion path feature')
         self.assertTrue(feature.get_valid_time() == (30, 0))
-        self.assertTrue(feature.get_reconstruction_method() == 'ByPlateId')
+        # A motion path is reconstructed by its plate IDs, so it has no reconstruction method.
+        self.assertTrue(feature.get_reconstruction_method(None) is None)
         self.assertTrue(feature.get_relative_plate() == 201)
         self.assertTrue(feature.get_reconstruction_plate_id() == 701)
         
@@ -544,6 +559,15 @@ class FeatureCase(unittest.TestCase):
                 pygplates.VerifyInformationModel.no)
         self.assertTrue(len(self.feature) == self.property_count + 9 and len(properties_added) == 4)
     
+    def test_add_information_model_error_message(self):
+        volcano = pygplates.Feature(pygplates.FeatureType.create_gpml('Volcano'))
+        # A property name the GPGIM recognises, but not for this feature type.
+        self.assertRaisesRegex(pygplates.InformationModelError, "not in the feature type's list of valid names",
+                volcano.add, pygplates.PropertyName.create_gpml('leftPlate'), pygplates.GpmlPlateId(101))
+        # A property name the GPGIM does not recognise at all.
+        self.assertRaisesRegex(pygplates.InformationModelError, "not recognised as a valid name by the GPGIM",
+                volcano.add, pygplates.PropertyName.create_gpml('myProperty'), pygplates.GpmlPlateId(101))
+
     def test_remove(self):
         # Find the 'gml:name' property.
         name_property = None
@@ -621,6 +645,75 @@ class FeatureCase(unittest.TestCase):
                 lambda property: property.get_name() == pygplates.PropertyName.create_gml('validTime'),
                 pygplates.PropertyName.create_gpml('reconstructionPlateId')])
         self.assertTrue(len(self.feature) == self.property_count - 3)
+
+    def test_remove_instances(self):
+        properties = list(self.feature)
+        # The same instance more than once in the list (not adjacent).
+        self.feature.remove([properties[0], properties[1], properties[0]])
+        self.assertEqual(len(self.feature), self.property_count - 2)
+        # A property instance not found raises ValueError and removes nothing.
+        other_property = next(iter(pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_unclassified_feature, pygplates.PointOnSphere(0, 0))))
+        self.assertRaises(ValueError, self.feature.remove, [properties[2], other_property])
+        self.assertRaises(ValueError, self.feature.remove, [properties[2], pygplates.PropertyName.gml_name, other_property])
+        self.assertRaises(ValueError, self.feature.remove, other_property)
+        self.assertEqual(len(self.feature), self.property_count - 2)
+
+    def test_add_set_unchanged_on_error(self):
+        # An error part-way through adding or setting several properties leaves the feature unchanged.
+        feature = pygplates.Feature(pygplates.FeatureType.gpml_coastline)
+        feature.set_name('name')
+        properties = list(feature)
+        # A property value of the wrong type after a good one.
+        self.assertRaises(pygplates.InformationModelError, feature.add,
+                          pygplates.PropertyName.gml_name, [pygplates.XsString('a'), pygplates.XsInteger(1)])
+        self.assertRaises(pygplates.InformationModelError, feature.add,
+                          [(pygplates.PropertyName.gml_name, pygplates.XsString('a')),
+                           (pygplates.PropertyName.gpml_reconstruction_plate_id, pygplates.XsString('not a plate ID'))])
+        self.assertRaises(pygplates.InformationModelError, feature.set,
+                          pygplates.PropertyName.gml_name, [pygplates.XsString('a'), pygplates.XsInteger(1)])
+        # A property that can occur at most once, given twice in the same call.
+        self.assertRaises(pygplates.InformationModelError, feature.add,
+                          pygplates.PropertyName.gpml_reconstruction_plate_id,
+                          [pygplates.GpmlPlateId(1), pygplates.GpmlPlateId(2)])
+        self.assertRaises(pygplates.InformationModelError, feature.add,
+                          [(pygplates.PropertyName.gpml_reconstruction_plate_id, pygplates.GpmlPlateId(1)),
+                           (pygplates.PropertyName.gpml_reconstruction_plate_id, pygplates.GpmlPlateId(2))])
+        self.assertEqual(list(feature), properties)
+        self.assertEqual(feature.get_name(), 'name')
+        # What succeeds is still added, and returned as before.
+        self.assertTrue(isinstance(feature.add(pygplates.PropertyName.gml_name, pygplates.XsString('a')), pygplates.Property))
+        self.assertEqual(len(feature.add(pygplates.PropertyName.gml_name, [pygplates.XsString('b'), pygplates.XsString('c')])), 2)
+        self.assertEqual(len(feature.add([(pygplates.PropertyName.gml_name, pygplates.XsString('d')),
+                                          (pygplates.PropertyName.gpml_reconstruction_plate_id, pygplates.GpmlPlateId(1))])), 2)
+        self.assertEqual(len(feature), len(properties) + 5)
+        # No values to add: nothing added, and nothing checked, even for a property name the feature type doesn't allow
+        # (as before, when each value was checked as it was added).
+        not_allowed = pygplates.PropertyName.create_gpml('notAllowedHere')
+        self.assertEqual(feature.add(not_allowed, []), [])
+        self.assertEqual(feature.add([(not_allowed, [])]), [])
+        self.assertEqual(len(feature), len(properties) + 5)
+
+    def test_predicate_truth_value(self):
+        # A predicate's result is tested for truth, so it need not be a 'bool'.
+        self.assertEqual(len(self.feature.get(lambda property: 'yes', pygplates.PropertyReturn.all)), len(self.feature))
+        self.assertFalse(self.feature.get(lambda property: [], pygplates.PropertyReturn.all))
+        self.assertTrue(self.feature.get_value(lambda property: numpy.bool_(property.get_name() == pygplates.PropertyName.gpml_reconstruction_plate_id)))
+        self.assertTrue(self.feature.get_geometry(lambda property: 'yes'))
+        self.assertTrue(self.feature.get_geometries(lambda property: [1]))
+        self.feature.remove(lambda property: [])
+        self.assertEqual(len(self.feature), self.property_count)
+        # A query that isn't a PropertyName, callable or None raises TypeError
+        # (rather than "'str' object is not callable", or None for a feature with no properties).
+        for feature in (self.feature, pygplates.Feature()):
+            self.assertRaises(TypeError, feature.get, 'gml:name')
+            self.assertRaises(TypeError, feature.get_value, 'gml:name')
+            self.assertRaises(TypeError, feature.get_geometry, 'gpml:position')
+            self.assertRaises(TypeError, feature.get_geometries, 'gpml:position')
+            self.assertRaises(TypeError, feature.get_topological_geometry, 'gpml:boundary')
+            self.assertRaises(TypeError, feature.remove, 'gml:name')
+        self.feature.remove(lambda property: numpy.bool_(True))
+        self.assertEqual(len(self.feature), 0)
 
     def test_set(self):
         # Should not be able to set two 'gpml:reconstructionPlateId' properties.
@@ -783,6 +876,333 @@ class FeatureCollectionCase(unittest.TestCase):
             feature_collection_from_path = pygplates.FeatureCollection.read(Path(tmp_filename))
             self.assertTrue(len(feature_collection_from_path) == self.feature_count)
             os.remove(tmp_filename)
+
+    @staticmethod
+    def _get_poles(feature_collection):
+        # Each pole as (fixed plate, moving plate, time, enabled), in file order.
+        poles = []
+        for feature in feature_collection:
+            total_reconstruction_pole = feature.get_total_reconstruction_pole()
+            if total_reconstruction_pole is None:  # eg, the '.grot' header's metadata feature
+                continue
+            fixed_plate_id, moving_plate_id, rotation_sampling = total_reconstruction_pole
+            for time_sample in rotation_sampling:
+                poles.append((fixed_plate_id, moving_plate_id, time_sample.get_time(), time_sample.is_enabled()))
+        return poles
+
+    def test_grot_round_trip(self):
+        # A '.grot' written by pyGPlates must read back with the same poles: it once used the '.rot'
+        # syntax for disabled poles ('999' plate IDs and '!' markers), which the '.grot' reader takes
+        # as enabled poles of plate 999 (and whose multi-line attributes made it read forever).
+        grot_text = (
+                '@GPLATESROTATIONFILE:version"1.0"\n'
+                '@DC:namespace"http://purl.org/dc/elements/1.1/"\n'
+                '\n'
+                '> @MPRS:pid"801" @MPRS:code"AUS" @MPRS:name"Australia"\n'
+                '801  0.0   90.0    0.0    0.0  000 @C"present day"\n'
+                '801 10.0   10.0   20.0    5.0  000 @C"one"\n'
+                '@REF"""a multi-line\n'
+                'reference"""\n'
+                '801 20.0   11.0   21.0    9.0  000 @C"two"\n'
+                '#801 30.0  12.0   22.0   13.0  000 @C"disabled"\n'
+                '@REF"""opened and closed on one line"""\n'
+                '801 40.0   13.0   23.0   17.0  000\n')
+        expected_poles = [
+                (0, 801, 0.0, True),
+                (0, 801, 10.0, True),
+                (0, 801, 20.0, True),
+                (0, 801, 30.0, False),
+                # Not swallowed by the one-line triple-quoted attribute before it.
+                (0, 801, 40.0, True)]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            grot_filename = os.path.join(tmp_dir, 'rotations.grot')
+            with open(grot_filename, 'w') as grot_file:
+                grot_file.write(grot_text)
+            self.assertEqual(self._get_poles(pygplates.FeatureCollection(grot_filename)), expected_poles)
+
+            written_filename = os.path.join(tmp_dir, 'written.grot')
+            pygplates.FeatureCollection(grot_filename).write(written_filename)
+            self.assertEqual(self._get_poles(pygplates.FeatureCollection(written_filename)), expected_poles)
+            with open(written_filename) as written_file:
+                written_text = written_file.read()
+            self.assertNotIn(' !', written_text)
+            self.assertNotIn('999', written_text)
+            self.assertIn('#801 ', written_text)
+            self.assertIn('\n@REF"""a multi-line\nreference"""\n', written_text)
+
+            # Writing what was read back gives the same file.
+            rewritten_filename = os.path.join(tmp_dir, 'rewritten.grot')
+            pygplates.FeatureCollection(written_filename).write(rewritten_filename)
+            with open(rewritten_filename) as rewritten_file:
+                self.assertEqual(rewritten_file.read(), written_text)
+
+    def test_ogr_reconstruction_method_round_trip(self):
+        # The reconstruction method 'ByPlateId' (the GPGIM value) was lost when read back from an OGR format
+        # (the reader only accepted 'ByPlateID').
+        feature = pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_mid_ocean_ridge, pygplates.PointOnSphere(0, 0), reconstruction_plate_id=801)
+        feature.set_enumeration(pygplates.PropertyName.gpml_reconstruction_method, 'ByPlateId')
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for extension in ('shp', 'geojson', 'gpkg'):
+                filename = os.path.join(tmp_dir, 'reconstruction_method.' + extension)
+                pygplates.FeatureCollection([feature]).write(filename)
+                read_feature = next(iter(pygplates.FeatureCollection(filename)))
+                self.assertEqual(read_feature.get_enumeration(pygplates.PropertyName.gpml_reconstruction_method), 'ByPlateId', extension)
+
+    def test_gpml_write_prints_nothing(self):
+        # Writing GPML once printed "Popping namespace stack." (a leftover debug line) to stdout whenever an
+        # element declared a namespace (eg, a feature type that keeps the GPML namespace prefix of the file it
+        # was read from). Check in a separate process, since it's printed by C++ (not to Python's 'sys.stdout').
+        script = (
+                'import os, sys, tempfile, pygplates\n'
+                'feature = pygplates.Feature.create_reconstructable_feature(\n'
+                '        pygplates.FeatureType.gpml_coastline, pygplates.PointOnSphere(0, 0), reconstruction_plate_id=801)\n'
+                'with tempfile.TemporaryDirectory() as tmp_dir:\n'
+                '    filename = os.path.join(tmp_dir, "feature.gpml")\n'
+                '    pygplates.FeatureCollection([feature]).write(filename)\n'
+                '    with open(filename, encoding="utf-8") as gpml_file:\n'
+                '        gpml_text = gpml_file.read()\n'
+                '    with open(filename, "w", encoding="utf-8") as gpml_file:\n'
+                '        gpml_file.write(gpml_text.replace("xmlns:gpml=", "xmlns:gx=").replace("gpml:", "gx:"))\n'
+                '    pygplates.FeatureCollection(filename).write(os.path.join(tmp_dir, "rewritten.gpml"))\n')
+        environment = dict(os.environ, PYTHONPATH=os.pathsep.join(path for path in sys.path if path))
+        result = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True, env=environment)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, '')
+
+    def test_grot_crossover_round_trip(self):
+        # Two sequences of one moving plate (a crossover) share an 'MPRS:pid'. Writing the second one
+        # once also wrote the first one's poles again (and more of them on every save).
+        grot_text = (
+                '> @MPRS:pid"801" @MPRS:code"AUS" @MPRS:name"Australia"\n'
+                '801  0.0   90.0    0.0    0.0  701\n'
+                '801 10.0   10.0   20.0    5.0  701\n'
+                '> @MPRS:pid"801" @MPRS:code"AUS" @MPRS:name"Australia"\n'
+                '801 10.0   10.0   20.0    5.0  501\n'
+                '801 20.0   11.0   21.0    9.0  501\n')
+        expected_poles = [
+                (701, 801, 0.0, True),
+                (701, 801, 10.0, True),
+                (501, 801, 10.0, True),
+                (501, 801, 20.0, True)]
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'rotations.grot')
+            with open(filename, 'w') as grot_file:
+                grot_file.write(grot_text)
+            self.assertEqual(self._get_poles(pygplates.FeatureCollection(filename)), expected_poles)
+
+            # Saved twice, the poles are unchanged.
+            for _ in range(2):
+                written_filename = os.path.join(tmp_dir, 'written.grot')
+                pygplates.FeatureCollection(filename).write(written_filename)
+                self.assertEqual(self._get_poles(pygplates.FeatureCollection(written_filename)), expected_poles)
+                filename = os.path.join(tmp_dir, 'rotations2.grot')
+                os.replace(written_filename, filename)
+
+    def test_grot_unclosed_multi_line_attribute(self):
+        # An unclosed triple-quoted attribute on a pole line once made the reader loop forever.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            grot_filename = os.path.join(tmp_dir, 'rotations.grot')
+            with open(grot_filename, 'w') as grot_file:
+                grot_file.write(
+                        '801  0.0   90.0    0.0    0.0  000\n'
+                        '801 10.0   10.0   20.0    5.0  000 @REF"""never closed\n'
+                        '801 20.0   11.0   21.0    9.0  000\n')
+            self.assertEqual(
+                    self._get_poles(pygplates.FeatureCollection(grot_filename)),
+                    [(0, 801, 0.0, True), (0, 801, 10.0, True), (0, 801, 20.0, True)])
+
+            # On a line of its own, it must not take the rest of the file (and its poles) with it.
+            with open(grot_filename, 'w') as grot_file:
+                grot_file.write(
+                        '801  0.0   90.0    0.0    0.0  000\n'
+                        '@REF"""never closed\n'
+                        '801 10.0   10.0   20.0    5.0  000\n'
+                        '801 20.0   11.0   21.0    9.0  000\n')
+            self.assertEqual(
+                    self._get_poles(pygplates.FeatureCollection(grot_filename)),
+                    [(0, 801, 0.0, True), (0, 801, 10.0, True), (0, 801, 20.0, True)])
+
+    def test_grot_rejected_pole_line(self):
+        # A pole line the reader rejects (here moving plate equals fixed plate, as in a '999 ... 999'
+        # comment line) once added the previous pole again, with the rejected line's attributes.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            grot_filename = os.path.join(tmp_dir, 'rotations.grot')
+            with open(grot_filename, 'w') as grot_file:
+                grot_file.write(
+                        '801  0.0   90.0    0.0    0.0  000\n'
+                        '801 10.0   10.0   20.0    5.0  000\n'
+                        '999  0.0    0.0    0.0    0.0  999 @C"a comment line"\n'
+                        '801 20.0   11.0   21.0    9.0  000\n')
+            self.assertEqual(
+                    self._get_poles(pygplates.FeatureCollection(grot_filename)),
+                    [(0, 801, 0.0, True), (0, 801, 10.0, True), (0, 801, 20.0, True)])
+
+    def test_grot_line_closing_and_opening_attributes(self):
+        # A line can close one multi-line attribute and open another; the reader must not stop there.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            grot_filename = os.path.join(tmp_dir, 'rotations.grot')
+            with open(grot_filename, 'w') as grot_file:
+                grot_file.write(
+                        '801  0.0   90.0    0.0    0.0  000\n'
+                        '@A"""a1\n'
+                        'a2""" @B"""b1\n'
+                        'b2"""\n'
+                        '801 10.0   10.0   20.0    5.0  000\n')
+            self.assertEqual(
+                    self._get_poles(pygplates.FeatureCollection(grot_filename)),
+                    [(0, 801, 0.0, True), (0, 801, 10.0, True)])
+            # Both attributes are kept, with their content (pole metadata isn't in the pyGPlates API).
+            written_filename = os.path.join(tmp_dir, 'written.grot')
+            pygplates.FeatureCollection(grot_filename).write(written_filename)
+            with open(written_filename) as written_file:
+                written_text = written_file.read()
+            self.assertIn('@A"""a1\na2"""\n', written_text)
+            self.assertIn('@B"""b1\nb2"""\n', written_text)
+
+    def test_rot_to_grot(self):
+        # A '.rot' comment is written to '.grot' as a 'C' attribute. Written bare after the fixed
+        # plate ID, a comment starting with digits would read back as part of that plate ID.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            rot_filename = os.path.join(tmp_dir, 'rotations.rot')
+            with open(rot_filename, 'w') as rot_file:
+                rot_file.write(
+                        '801  0.0 90.0  0.0  0.0 000 !present day\n'
+                        '801 10.0 10.0 20.0  5.0 000 !123 starts with digits\n'
+                        '999 20.0 11.0 21.0  9.0 000 !disabled\n'
+                        '801 30.0 12.0 22.0 13.0 000 !a "quoted" word\n')
+            expected_poles = [
+                    (0, 801, 0.0, True),
+                    (0, 801, 10.0, True),
+                    (0, 801, 20.0, False),
+                    (0, 801, 30.0, True)]
+            rotations = pygplates.FeatureCollection(rot_filename)
+            self.assertEqual(self._get_poles(rotations), expected_poles)
+
+            grot_filename = os.path.join(tmp_dir, 'rotations.grot')
+            rotations.write(grot_filename)
+            self.assertEqual(self._get_poles(pygplates.FeatureCollection(grot_filename)), expected_poles)
+            with open(grot_filename) as grot_file:
+                grot_text = grot_file.read()
+            self.assertIn(' @C"123 starts with digits"', grot_text)
+            # An attribute value can't hold a double quote.
+            self.assertIn(' @C"a \'quoted\' word"', grot_text)
+
+    def test_write_no_geometries_to_ogr(self):
+        # With nothing an OGR format can hold, writing raises rather than creating no file.
+        topologies = pygplates.FeatureCollection(os.path.join(FIXTURES, 'topologies.gpml'))
+        topological_features = pygplates.FeatureCollection([
+                feature for feature in topologies
+                if feature.get_feature_type().get_name().startswith('Topological')])
+        self.assertTrue(len(topological_features) > 0)
+        self.assertTrue(len(topological_features) < len(topologies))  # the fixture also has plain geometries
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for feature_collection in (topological_features, pygplates.FeatureCollection()):
+                for basename in ('tmp.shp', 'tmp.geojson', 'tmp.gpkg', 'tmp.gmt'):
+                    self.assertRaises(pygplates.GPlatesError, feature_collection.write, os.path.join(tmp_dir, basename))
+            # Not even the '.gplates.xml' attribute mapping file.
+            self.assertEqual(os.listdir(tmp_dir), [])
+
+            # And an existing file of that name is left as it was.
+            existing_filename = os.path.join(tmp_dir, 'existing.shp')
+            existing_features = pygplates.FeatureCollection(self.volcanoes_filename)
+            existing_features.write(existing_filename)
+            self.assertRaises(pygplates.GPlatesError, topological_features.write, existing_filename)
+            self.assertEqual(len(pygplates.FeatureCollection(existing_filename)), len(existing_features))
+
+    def test_write_points_and_multi_points_to_ogr(self):
+        # Multi-points go in a file of their own, not a second layer of the points' file: GeoJSON and
+        # OGR GMT can't hold a second layer (writing raised), and only a file's first layer is read
+        # (the multi-points in a GeoPackage were lost).
+        def create_feature(geometry):
+            return pygplates.Feature.create_reconstructable_feature(
+                    pygplates.FeatureType.gpml_unclassified_feature, geometry, reconstruction_plate_id=801)
+        features = [
+                create_feature(pygplates.PointOnSphere(10, 20)),
+                create_feature(pygplates.MultiPointOnSphere([(0, 0), (5, 5)])),
+                create_feature(pygplates.PolylineOnSphere([(0, 0), (10, 10)]))]
+
+        def read_back_files(tmp_dir, extension):
+            # Each geometry type is in its own file, in a sub-directory named after the file.
+            return {filename: pygplates.FeatureCollection(os.path.join(tmp_dir, 'tmp', filename))
+                    for filename in os.listdir(os.path.join(tmp_dir, 'tmp'))
+                    if filename.endswith('.' + extension)}
+
+        for extension in ('shp', 'geojson', 'gpkg', 'gmt'):
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                pygplates.FeatureCollection(features).write(os.path.join(tmp_dir, 'tmp.' + extension))
+                read_back = read_back_files(tmp_dir, extension)
+                self.assertEqual(
+                        sorted(read_back),
+                        ['tmp_multi_point.' + extension, 'tmp_point.' + extension, 'tmp_polyline.' + extension])
+                self.assertEqual(len(read_back['tmp_point.' + extension]), 1)
+                self.assertEqual(len(read_back['tmp_polyline.' + extension]), 1)
+                # GDAL reads an OGR GMT multi-point back with no points, so pyGPlates gets no feature.
+                if extension != 'gmt':
+                    self.assertEqual(len(read_back['tmp_multi_point.' + extension]), 1)
+                    self.assertEqual(
+                            read_back['tmp_multi_point.' + extension][0].get_geometry(),
+                            pygplates.MultiPointOnSphere([(0, 0), (5, 5)]))
+
+            # Exporting reconstructed geometries uses the same writer (but has no GeoPackage export).
+            if extension == 'gpkg':
+                continue
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                snapshot = pygplates.ReconstructSnapshot(features, pygplates.RotationModel([]), 0)
+                snapshot.export_reconstructed_geometries(os.path.join(tmp_dir, 'tmp.' + extension))
+                self.assertEqual(
+                        sorted(read_back_files(tmp_dir, extension)),
+                        ['tmp_multi_point.' + extension, 'tmp_point.' + extension, 'tmp_polyline.' + extension])
+
+            # Points and multi-points only. The export counts geometry types by visiting the
+            # reconstructed geometries, and that once missed multi-points, so this looked like one
+            # geometry type, and both went to the one file.
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                snapshot = pygplates.ReconstructSnapshot(features[:2], pygplates.RotationModel([]), 0)
+                snapshot.export_reconstructed_geometries(os.path.join(tmp_dir, 'tmp.' + extension))
+                self.assertEqual(
+                        sorted(read_back_files(tmp_dir, extension)),
+                        ['tmp_multi_point.' + extension, 'tmp_point.' + extension])
+
+            # Points only, but the export writes a feature's two points as one multi-point, so a
+            # multi-point arrives where only points were expected. It goes in a file beside the
+            # points' file (there is no sub-directory, since the export saw one geometry type).
+            two_point_feature = create_feature(pygplates.PointOnSphere(30, 40))
+            two_point_feature.set_geometry([pygplates.PointOnSphere(30, 40), pygplates.PointOnSphere(35, 45)])
+            with tempfile.TemporaryDirectory() as tmp_dir:
+                snapshot = pygplates.ReconstructSnapshot(
+                        [features[0], two_point_feature], pygplates.RotationModel([]), 0)
+                snapshot.export_reconstructed_geometries(os.path.join(tmp_dir, 'tmp.' + extension))
+                exported = sorted(filename for filename in os.listdir(tmp_dir) if filename.endswith('.' + extension))
+                self.assertEqual(exported, ['tmp.' + extension, 'tmp_multi_point.' + extension])
+                self.assertEqual(len(pygplates.FeatureCollection(os.path.join(tmp_dir, 'tmp.' + extension))), 1)
+                if extension != 'gmt':  # GDAL reads OGR GMT multi-points back empty (see above)
+                    self.assertEqual(
+                            len(pygplates.FeatureCollection(os.path.join(tmp_dir, 'tmp_multi_point.' + extension))), 1)
+
+    def test_rewrite_ogr_gmt_keeps_files_in_current_directory(self):
+        # Rewriting an OGR GMT file of several geometry types removes the old files in its
+        # sub-directory. It once removed files of those names in the current directory instead.
+        features = pygplates.FeatureCollection([
+                pygplates.Feature.create_reconstructable_feature(
+                        pygplates.FeatureType.gpml_unclassified_feature, geometry, reconstruction_plate_id=801)
+                for geometry in (pygplates.PointOnSphere(10, 20), pygplates.PolylineOnSphere([(0, 0), (10, 10)]))])
+        original_working_dir = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            os.chdir(tmp_dir)
+            try:
+                unrelated_filename = os.path.join(tmp_dir, 'tmp_point.gmt')
+                with open(unrelated_filename, 'w') as unrelated_file:
+                    unrelated_file.write('not written by this test')
+                features.write(os.path.join(tmp_dir, 'tmp.gmt'))
+                features.write(os.path.join(tmp_dir, 'tmp.gmt'))  # the second write removes the old files
+                self.assertTrue(os.path.isfile(unrelated_filename))
+                self.assertEqual(len(pygplates.FeatureCollection(os.path.join(tmp_dir, 'tmp', 'tmp_point.gmt'))), 1)
+            finally:
+                os.chdir(original_working_dir)
 
     def test_construct(self):
         # Create new empty feature collection.
@@ -970,6 +1390,36 @@ class FeatureCollectionCase(unittest.TestCase):
         self.feature_collection.remove([feature_to_remove1.get_feature_id(), feature_to_remove2.get_feature_id()])
         self.assertTrue(len(self.feature_collection) == self.feature_count - 2)
     
+    def test_remove_instances(self):
+        feature_iter = iter(self.feature_collection)
+        feature1 = next(feature_iter)
+        feature2 = next(feature_iter)
+        feature3 = next(feature_iter)
+
+        # The same instance more than once in the list (not adjacent).
+        feature_collection = pygplates.FeatureCollection(list(self.feature_collection))
+        feature_collection.remove([feature1, feature2, feature1])
+        self.assertEqual(len(feature_collection), self.feature_count - 2)
+
+        # A feature instance not found raises ValueError and removes nothing.
+        feature_collection = pygplates.FeatureCollection([feature1, feature2, feature3])
+        self.assertRaises(ValueError, feature_collection.remove, [feature1, pygplates.Feature()])
+        self.assertRaises(ValueError, feature_collection.remove,
+                          [feature1, feature2, pygplates.FeatureType.gpml_unclassified_feature, pygplates.Feature()])
+        self.assertEqual(len(feature_collection), 3)
+        self.assertRaises(ValueError, feature_collection.remove, pygplates.Feature())
+        self.assertEqual(len(feature_collection), 3)
+
+        # A feature added twice is in the collection twice, and removing it removes both copies.
+        feature_collection = pygplates.FeatureCollection([feature1, feature2])
+        feature_collection.add(feature1)
+        self.assertEqual(len(feature_collection), 3)
+        feature_collection.remove(feature1)
+        self.assertEqual(list(feature_collection), [feature2])
+        feature_collection.add([feature2, feature1, feature1])
+        feature_collection.remove([feature1, feature2])
+        self.assertEqual(len(feature_collection), 0)
+
     def test_remove_by_predicate(self):
         # Get the first and second features.
         feature_iter = iter(self.feature_collection)
@@ -1047,6 +1497,27 @@ class FeatureCollectionCase(unittest.TestCase):
         self.assertFalse(self.feature_collection.get(
                 lambda feature: feature.get_feature_type() == pygplates.FeatureType.create_gpml('Isochron'),
                 pygplates.FeatureReturn.all))
+        # A predicate's result is tested for truth, so it need not be a 'bool'.
+        num_features = len(self.feature_collection)
+        self.assertEqual(len(self.feature_collection.get(lambda feature: 'yes', pygplates.FeatureReturn.all)), num_features)
+        self.assertFalse(self.feature_collection.get(lambda feature: [], pygplates.FeatureReturn.all))
+        self.assertEqual(len(self.feature_collection.get(lambda feature: numpy.bool_(True), pygplates.FeatureReturn.all)), num_features)
+        # A query that isn't a FeatureType, FeatureId or callable raises TypeError
+        # (rather than "'str' object is not callable", or no error at all on an empty collection).
+        self.assertRaises(TypeError, self.feature_collection.get, 'gpml:Isochron')
+        self.assertRaises(TypeError, pygplates.FeatureCollection().get, 'gpml:Isochron', pygplates.FeatureReturn.all)
+        self.assertRaises(TypeError, self.feature_collection.remove, 'gpml:Isochron')
+        # An exception raised by the truth test propagates.
+        class NoTruth(object):
+            def __bool__(self):
+                raise ValueError('no truth value')
+        self.assertRaises(ValueError, self.feature_collection.get, lambda feature: NoTruth())
+        # The same for 'remove()'.
+        feature_collection = self.feature_collection.clone()
+        feature_collection.remove(lambda feature: [])
+        self.assertEqual(len(feature_collection), num_features)
+        feature_collection.remove(lambda feature: numpy.bool_(True))
+        self.assertEqual(len(feature_collection), 0)
     
     def test_pickle(self):
         pickled_feature_collection = pickle.loads(pickle.dumps(self.feature_collection))
@@ -1100,6 +1571,32 @@ class FeatureCollectionFileFormatRegistryCase(unittest.TestCase):
                 self.file_format_registry.read,
                 "this_file_format_is.unknown")
 
+    def test_format_without_reader_or_writer(self):
+        # A recognised format that can't be read, or can't be written, raises (rather than reading an
+        # empty collection, or writing nothing).
+        volcanoes = self.file_format_registry.read(self.volcanoes_filename)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            xy_filename = os.path.join(tmp_dir, 'volcanoes.xy')  # GMT xy is write only
+            volcanoes.write(xy_filename)
+            self.assertTrue(os.path.isfile(xy_filename))
+            self.assertRaises(pygplates.FileFormatNotSupportedError, pygplates.FeatureCollection, xy_filename)
+            self.assertRaises(pygplates.FileFormatNotSupportedError, self.file_format_registry.read, xy_filename)
+            # reverse_reconstruct() writes its input files back: it once read this one as empty and
+            # wrote it back empty.
+            with open(xy_filename) as xy_file:
+                xy_text = xy_file.read()
+            self.assertRaises(
+                    pygplates.FileFormatNotSupportedError,
+                    pygplates.reverse_reconstruct, xy_filename, pygplates.RotationModel([]), 10)
+            with open(xy_filename) as xy_file:
+                self.assertEqual(xy_file.read(), xy_text)
+
+            for basename in ('volcanoes.vgp', 'volcanoes.gsml'):  # read only
+                filename = os.path.join(tmp_dir, basename)
+                self.assertRaises(pygplates.FileFormatNotSupportedError, volcanoes.write, filename)
+                self.assertRaises(pygplates.FileFormatNotSupportedError, self.file_format_registry.write, volcanoes, filename)
+                self.assertFalse(os.path.exists(filename))
+
     def test_unable_to_open_for_read(self):
         # Unable to open file for reading exception (using a supported file format).
         self.assertRaises(
@@ -1109,6 +1606,56 @@ class FeatureCollectionFileFormatRegistryCase(unittest.TestCase):
 
 
 class GeoTimeInstantCase(unittest.TestCase):
+
+    def test_nan(self):
+        # A NaN time raises ValueError (previously AbortError, with a call stack), wherever a time is taken.
+        nan = float('nan')
+        rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
+        feature = pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_coastline, pygplates.PointOnSphere(0, 0), reconstruction_plate_id=801)
+        for function in (
+                lambda: pygplates.GeoTimeInstant(nan),
+                lambda: pygplates.GmlTimePeriod(nan, 0),
+                lambda: pygplates.GpmlTimeSample(pygplates.XsDouble(1), nan),
+                lambda: feature.set_valid_time(nan, 0),
+                lambda: feature.set_geometry(pygplates.PointOnSphere(0, 0), reverse_reconstruct=(rotation_model, nan)),
+                lambda: pygplates.Feature.create_reconstructable_feature(
+                        pygplates.FeatureType.gpml_coastline, pygplates.PointOnSphere(0, 0),
+                        reconstruction_plate_id=801, reverse_reconstruct=(rotation_model, nan)),
+                lambda: pygplates.reconstruct([feature], rotation_model, [], nan),
+                lambda: rotation_model.get_rotation(nan, 801),
+                lambda: pygplates.ReconstructSnapshot([feature], rotation_model, nan),
+                lambda: pygplates.TopologicalSnapshot(os.path.join(FIXTURES, 'topologies.gpml'), rotation_model, nan)):
+            self.assertRaises(ValueError, function)
+        # But infinities are distant past and future.
+        self.assertTrue(pygplates.GeoTimeInstant(float('inf')).is_distant_past())
+        self.assertTrue(pygplates.GeoTimeInstant(float('-inf')).is_distant_future())
+
+    def test_compare_with_nan(self):
+        # As between two floats, a comparison with NaN is False, except '!=' (previously raised).
+        nan = float('nan')
+        for time in (pygplates.GeoTimeInstant(10), pygplates.GeoTimeInstant.create_distant_past(),
+                     pygplates.GeoTimeInstant.create_distant_future()):
+            self.assertFalse(time == nan)
+            self.assertTrue(time != nan)
+            self.assertFalse(time < nan)
+            self.assertFalse(time <= nan)
+            self.assertFalse(time > nan)
+            self.assertFalse(time >= nan)
+            # Reflected (float's own comparisons give way to GeoTimeInstant's).
+            self.assertFalse(nan == time)
+            self.assertTrue(nan != time)
+            self.assertFalse(nan < time)
+            self.assertFalse(nan <= time)
+            self.assertFalse(nan > time)
+            self.assertFalse(nan >= time)
+            self.assertFalse(nan in [time])
+            self.assertFalse(time in [nan])
+        # Other floats still compare as before.
+        self.assertTrue(pygplates.GeoTimeInstant(10) == 10)
+        self.assertTrue(pygplates.GeoTimeInstant(10) > 5)
+        self.assertTrue(pygplates.GeoTimeInstant(10) >= 10)
+        self.assertFalse(pygplates.GeoTimeInstant(10) > 10)
 
     def test_create(self):
         age = 10.0
@@ -1167,6 +1714,42 @@ class PropertyCase(unittest.TestCase):
 
 
 class PropertyNameCase(unittest.TestCase):
+
+    def test_rift_edge_length_threshold_degrees_old_name(self):
+        # The old name, which breaks the naming rule, still works (deprecated).
+        self.assertEqual(pygplates.PropertyName.gpml_rift_edge_length_threshold_degrees,
+                         pygplates.PropertyName.create_gpml('riftEdgeLengthThresholdDegrees'))
+        self.assertEqual(pygplates.PropertyName.gpml_rift_edgeLength_threshold_degrees,
+                         pygplates.PropertyName.gpml_rift_edge_length_threshold_degrees)
+
+    def test_hash_with_another_prefix(self):
+        # A GPML file can bind the GPML namespace to another prefix, which feature types keep when read.
+        # Such a name equals the canonical one, so it also hashes equal (eg, for 'set' and 'dict' lookups).
+        feature = pygplates.Feature.create_reconstructable_feature(
+                pygplates.FeatureType.gpml_coastline, pygplates.PointOnSphere(0, 0), reconstruction_plate_id=801)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'prefix.gpml')
+            pygplates.FeatureCollection([feature]).write(filename)
+            with open(filename, encoding='utf-8') as gpml_file:
+                gpml_text = gpml_file.read()
+            with open(filename, 'w', encoding='utf-8') as gpml_file:
+                gpml_file.write(gpml_text.replace('xmlns:gpml=', 'xmlns:gx=').replace('gpml:', 'gx:'))
+            feature_type = next(iter(pygplates.FeatureCollection(filename))).get_feature_type()
+        self.assertEqual(feature_type.to_qualified_string(), 'gx:Coastline')
+        self.assertEqual(feature_type, pygplates.FeatureType.gpml_coastline)
+        self.assertEqual(hash(feature_type), hash(pygplates.FeatureType.gpml_coastline))
+        self.assertTrue(feature_type in {pygplates.FeatureType.gpml_coastline})
+
+    def test_empty_name(self):
+        # An empty name is rejected (creating), or gives None (parsing).
+        self.assertRaises(ValueError, pygplates.PropertyName.create_gpml, '')
+        self.assertRaises(ValueError, pygplates.PropertyName.create_gml, '')
+        self.assertRaises(ValueError, pygplates.FeatureType.create_gpml, '')
+        self.assertRaises(ValueError, pygplates.ScalarType.create_xsi, '')
+        self.assertTrue(pygplates.PropertyName.create_from_qualified_string('') is None)
+        self.assertTrue(pygplates.PropertyName.create_from_qualified_string('gpml:') is None)
+        self.assertTrue(pygplates.FeatureType.create_from_qualified_string('gpml:') is None)
+        self.assertEqual(pygplates.PropertyName.create_from_qualified_string('gpml:name'), pygplates.PropertyName.create_gpml('name'))
 
     def setUp(self):
         feature = next(iter(pygplates.FeatureCollectionFileFormatRegistry().read(

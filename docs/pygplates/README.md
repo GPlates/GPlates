@@ -54,6 +54,54 @@ in parallel (`-j auto`) on Linux and macOS — Sphinx ignores `-j` on Windows an
 > matches are lost. Delete `<build-dir>/docs/pygplates/_doctrees` (and `generated/`) first, or
 > pass `-E`.
 
+## Publishing
+
+The documentation is published by GitHub Pages from the `gh-pages` branch, under
+<https://gplates.github.io/GPlates/pygplates/>:
+
+| Path | What | Published by |
+|---|---|---|
+| `dev/` | `main` | `build-test-pygplates.yml`, after each push to `main` that it builds (it skips a push that changes only Markdown files) and that passes its tests on all three platforms |
+| `<X.Y>/` | the newest release in the X.Y series | `publish-docs-pygplates.yml`, when the GitHub release of a final `PyGPlates-X.Y.Z` tag is published |
+| `stable` | a link to the newest release series | the same, when it publishes a newer series than the one `stable` points at |
+| `1.0/` | pyGPlates 1.0 | a copy, made once |
+
+Only CI writes to `gh-pages`, always through `publish_docs.py`, which replaces one of these
+directories and nothing else. How this works, why it is done this way, and which published
+addresses have to keep working are in `docs/design/documentation-hosting/README.md`.
+
+To publish again by hand, run the workflow from the Actions tab: `build-test-pygplates.yml` on
+`main` for `dev`, or `publish-docs-pygplates.yml` with the release's tag and *publish* ticked.
+With *publish* unticked, `publish-docs-pygplates.yml` only builds, keeps the HTML as a run
+artifact, and runs what publishing would without pushing: that is how to try it on a release
+candidate, which is never published.
+
+Both workflows set `PYGPLATES_DOCS_BASE_URL` for the build, so that every published page names
+its `stable/` page as its canonical URL (see `build_docs.py`). A local build has no need to.
+
+### What a pull request is checked for
+
+The Linux leg of `build-test-pygplates.yml` runs the `dev` build on a pull request too, without
+publishing it. Three things can fail it:
+
+- **A Sphinx warning.** A docstring or page that makes Sphinx warn fails the build (`-W`).
+- **A lost anchor.** Links to some sections of the pyGPlates 1.0 documentation are published, so
+  the build keeps their anchors: those of the old single-page Primer (`write_primer_anchors` in
+  `conf.py.in`) and seventeen section anchors on other pages (`check_old_anchors`). A rewrite that
+  drops one gets a warning naming it. A local build checks this too.
+- **A dropped page.** Every page of the release series `stable` points at must still be built,
+  since links to `stable/` follow it to the next release. To run the check on a local build,
+  fetch `gh-pages` and name its remote:
+
+  ```bash
+  python docs/pygplates/publish_docs.py --html <build-dir>/docs/pygplates/html --check-against <remote>/gh-pages
+  ```
+
+So a page that is removed or renamed keeps a page at its old path, which redirects to its
+replacement or says where the page went. The design document says how, what cannot be done that
+way yet (a page under `generated/`), and how a page is given up where it cannot
+(`GIVEN_UP_PAGES` in `publish_docs.py`).
+
 ## Docstring conventions
 
 The docstrings are hand-written in the C++ sources under `src/api/` and in the Python-side API
@@ -91,6 +139,15 @@ __init__()
 Without it, autosummary reports `error while formatting arguments for ...: <Boost.Python.function
 object> is not a Python function`.
 
+The signature lines also make the message of a `pygplates.ArgumentError`, raised when no
+overload accepts the arguments of a call: `src/qt-resources/python/api/ArgumentErrors.py` lists the
+function's documented signatures, each followed by its parameters' `:type:` fields, in place of
+Boost.Python's C++ signatures. It does so only if each documented parameter has the same name in
+the C++ (its `bp::arg`), which a keyword argument needs anyway; `pygplates-test` fails for a
+function where one doesn't. A function without a signature line gets the first paragraph of its
+docstring instead (so a pickle-only constructor's "You cannot directly instantiate this class from
+Python." is what a caller sees).
+
 Do not mark a static method in the body (the old `[*staticmethod*]` marker). Boost.Python's
 `.staticmethod()` installs a real `staticmethod` descriptor, which Sphinx detects and renders as
 the italic *static* prefix itself (and which `process_docstring` reads for its `:staticmethod:`
@@ -111,11 +168,33 @@ those signature lines, dedents each block, and re-emits every extra one as a `py
 is that block's body. Read that function before changing docstring layout — in particular it also
 protects a `.. versionadded::` / `.. versionchanged::` written flush at column zero.
 
+### Class attributes
+
+A class attribute that Boost.Python defines with `def_readonly()` on a value that isn't a data
+member (`FeatureType.gpml_coastline`, `Vector3D.x_axis`, `Earth.mean_radius_in_kms` and the like)
+can't have a docstring: Boost.Python drops it, and Python can't add one. Its documentation lives in
+`conf.py.in` instead:
+
+- A feature type's or property name's text is generated from its value: its GPGIM name, linked to
+  that name's entry in the GPGIM documentation. A property name of an enumeration or geometry
+  property is also in `_ENUMERATION_PROPERTY_NAMES` or `_GEOMETRY_PROPERTY_NAMES`, and its text
+  says so.
+- Any other's text is one sentence in `_CLASS_ATTRIBUTE_DOCSTRINGS`. An attribute added without
+  one fails the docs build, and so does an entry for an attribute that no longer exists, a text
+  that doesn't name its value (where the value has a qualified name, eg `gpml:CrustalThickness`),
+  and an attribute of a nested class (documented on its outer class's page, which the template
+  doesn't reach).
+
+The class template (`_templates/autosummary/class.rst`) writes the attributes' summary table and
+an entry for each. A class docstring refers to them ("listed under *Attributes* below", or by an
+`:attr:` role) rather than listing them again.
+
 ### Type fields
 
 `:type x:` / `:rtype:` fields feed **two** consumers: Sphinx auto-links them, and
 `pygplates/stub/generate_stub.py` parses them to produce the type stub
-`pygplates/stub/__init__.pyi` (see `pygplates/stub/README.md`). One style serves both.
+`pygplates/stub/__init__.pyi` (see `pygplates/stub/README.md`). One style serves both. (The
+`ArgumentError` message also shows the `:type x:` fields, as written; see *Signature and body*.)
 
 1. **`:type x:` and `:rtype:` contain only a type expression, 100% markup-free** — no
    `:class:`/`:meth:` roles, no ``` ``literals`` ```, no `*emphasis*`. Sphinx auto-links every
@@ -148,6 +227,24 @@ protects a `.. versionadded::` / `.. versionchanged::` written flush at column z
 8. Other conventions: a parameter taking an enumeration names the enumeration type
    (`:type property_return: PropertyReturn`), not a list of its values; "returns the *default*
    argument" cases are written `type(default)`; numpy arrays are `numpy.ndarray`.
+9. **`iterable of X` or `sequence of X` follows the binding.** Write `iterable of X` when it reads
+   the argument with `PythonExtractUtils::extract_iterable` (one pass, so any iterable works: a
+   generator, `zip(...)`, a numpy array), and `sequence of X` when it needs a real sequence
+   (`check_sequence`, which raises `TypeError` for an iterator, or Python `len()` and indexing).
+   One exception: a field taking a `dict` or a sequence of (key, value) pairs keeps `sequence of
+   (K, V) tuples` even where any iterable works. With `Iterable` in that union, mypy rejects a
+   `dict` literal, since a `dict` is an iterable of its keys. (The generator makes an argument's
+   `dict` a `Mapping`, which is covariant, so a `dict` that pyGPlates returns, such as
+   `dict[ScalarType, list[float]]`, can be passed back where `dict[ScalarType, iterable of float]`
+   is documented. A returned `dict` stays a `dict`.)
+10. **A point given by its coordinates** is `sequence (latitude,longitude) in degrees or (x,y,z)`,
+    which the generator makes `Sequence[float]`: the converters take any non-iterator sequence
+    (a list, a tuple) of the right length, which the stub can't express. A vector is `sequence
+    (such as list or tuple) of float`, or `sequence (x,y,z)` as the element of a sequence (where
+    `or sequence of float` would trip the generator's bare-`or` lint). Any group of coordinates
+    (`sequence (magnitude, azimuth, inclination)`) is a sequence, even where the binding would
+    also take an iterator. A value the binding *returns* as a tuple stays a tuple
+    (`tuple (float, float)`).
 
 `intersphinx` is enabled for the Python and numpy documentation, so `str`, `int`, `os.PathLike`
 and `numpy.ndarray` resolve to their upstream pages. Note `None` never links — it is documented
@@ -193,8 +290,9 @@ docstring is the only place their values are described (a table of `Value` / `De
 a parameter that accepts an enumeration names it in its `:type:` field (which links to the
 enumeration's page), and its `:param:` text mentions only the values that particular function
 restricts or defaults to. Exceptions take their docstring from
-`export_exception()` in `PyExceptions.cc`. Both are listed in the *Enumerations* and *Exceptions*
-sections of `pygplates_reference.rst`; the enumerations use the custom autosummary template
+`export_exception()` in `PyExceptions.cc`, except `ArgumentError` (Boost.Python's class, which
+`src/qt-resources/python/api/ArgumentErrors.py` names and documents). Both are listed in the
+*Enumerations* and *Exceptions* sections of `pygplates_reference.rst`; the enumerations use the custom autosummary template
 `_templates/autosummary/enum.rst`, because the default class template would list every method
 that a Boost.Python enum inherits from `int`. The pure-Python `CrossoverType` and `CrossoverResult`
 (classes of integer constants in `Crossovers.py`) follow the same pattern: a class docstring with
@@ -251,6 +349,104 @@ In the short form the text is the last part alone. A constructor is linked the s
 Check the built page after changing links: an unresolved `:class:` or `:meth:` is not a build
 error (`nitpicky` is off), it just renders without a link.
 
+## Sample code
+
+Every page under `sample-code/` gets its code from a script beside it, `sample-code/<page>.py` (one
+per "Sample code" block, so a page with several sub-examples has `<page>_<slug>.py` files). The
+page includes the script through the `sample-code` directive defined in `conf.py.in`: the whole
+file for the listing, and named fragments for the "Details" walkthrough:
+
+```
+.. sample-code:: pygplates_plate_rotation_hierarchy.py
+
+.. sample-code:: pygplates_plate_rotation_hierarchy.py
+   :fragment: load-rotations
+```
+
+Fragments are delimited in the script by comment markers, which the directive strips from every
+listing (and it dedents a fragment shown on its own):
+
+```
+# [fragment: load-rotations]
+rotation_model = pygplates.RotationModel('rotations.rot')
+# [end: load-rotations]
+```
+
+Fragments may nest, since the ends are named. A fragment the script does not contain is a Sphinx
+warning, which `-W` turns into a failed build - so renaming a marker cannot leave a page silently
+showing nothing. So is a marker that appears twice, or a fragment without its end. Never paste code
+into a page's `::` block: the code exists once, in the script. A `::` block may still show a shortened
+excerpt, marked with `...` (a long list of coordinates cut down, or a branch reduced to its shape), as
+long as every line it does show matches the script.
+
+The directive is not `literalinclude` with `:start-after:`/`:end-before:` because the whole-script
+listing must lose its markers too, which `literalinclude` can only do by hard-coded line numbers.
+It is defined in `conf.py.in` rather than in an extension module of its own because
+`build_docs.py` builds from a scratch copy of the sources it knows about, and `conf.py.in` is
+already one of them.
+
+### Page template
+
+Each page - or each sub-example, on a page with several under a `.. contents::` - has, in order:
+
+- **Data files**: every file the script reads, what it must contain for the script to work (which
+  properties, which plate IDs) and where to get such data, normally the GPlates sample data. A
+  script that creates its features from scratch has no Data files section.
+- **Sample code**: the whole script.
+- **Details**: the walkthrough, quoting the script by fragment.
+- **Output**, only where the page has one: what the script printed on real geodata, kept as
+  captured. It is never the fixtures' output.
+- **See also**: a bullet each for Primer, Reference and Sample code. Link only to Primer sections
+  that exist: pages on features, geometries, reconstruction, partitioning and velocities have no
+  Primer bullet until those sections are written.
+
+The samples use the model classes (`ReconstructSnapshot`, `PlatePartitioner`, `TopologicalModel`,
+...) rather than `reconstruct()` and `partition_into_plates()`. The one page that calls
+`partition_into_plates()` - the import page, which partitions once - does so on purpose and says
+why.
+
+**Never rename a page.** `sample-code/<page>.rst` is the page's URL, so renaming it breaks every
+existing link to it. The index (`pygplates_sample_code.rst`) can be regrouped freely; the pages stay
+where they are.
+
+### Testing
+
+The scripts are tested. `pygplates-sample-code-test` (`pygplates/test/sample_code_test.py`) runs
+each one in a temporary directory seeded with `pygplates/test/fixtures/`, where the data files the
+samples name (`rotations.rot`, `coastlines.gpml`, `static_polygons.gpml`, ...) are small stand-ins:
+a few dozen real features cut from the GPlates sample data by
+`pygplates/test/fixtures/generate_sample_fixtures.py`, or synthetic geometry. The test asserts that a
+script runs; a page's "Output" block stays as captured from real geodata, so it need not match what
+the fixtures produce. When a new sample names a data file the fixtures lack, add it there (and to
+the generator if it is cut from real data) rather than special-casing the test.
+
+The test lays two more directories over the shared fixtures. `fixtures/sample-code/` holds files for
+every sample that must differ from the unit tests' files of the same name: its `topologies.gpml` has
+a ridge that diverges and a trench that converges at every time the samples visit, and a deforming
+network (with a rigid block in it) that overlays a plate and stretches from 30 Ma to present day,
+where the unit tests' one has only unclassified sections on plates that do not move. The comments
+in the generator say what a sample can rely on there. `fixtures/sample-code/<script>/`
+holds files for one script: one whose page reproduces its own input in full
+(`create_topological_features` shows its `features.gpml`), or one that needs what the other
+samples must not have (`calculate_velocities_of_plate_boundaries` has a `topologies.gpml` whose
+trench and ridge move, where the shared one keeps them still so that its plates stay closed for
+140 My; `clamp_and_smooth_strain_rates_and_set_rift_parameters_rift` has one that is a rift between
+two plates, with a deforming network on each side of its axis).
+
+To run a sample by hand, run it in a copy of the layered fixtures, not in `fixtures/` itself: the
+scripts write their output files into the working directory, and pyGPlates writes a
+`<name>.gmt.gplates.xml` sidecar beside every `.gmt` file it reads. Neither belongs in the
+repository.
+
+After changing a script or a page, build the docs from scratch (`-W` catches a fragment the script
+no longer has) and run the test.
+
+The test only checks that each script exits normally, so a script that reads nothing still passes.
+pyGPlates loads no features, without an error, from a GPML file with anything before its XML
+declaration, even a blank line: a fixture with one made the topology-creation sample build empty
+topologies for as long as it was there. When adding a fixture, check that the script actually finds
+something in it.
+
 ## Math markup
 
 The narrative pages (the primer and the sample-code walkthroughs) use `:math:` roles and `.. math::`
@@ -281,15 +477,18 @@ Autosummary emits a bare `.. autoclass::` into each stub, with no `:members:`, s
 undocumented. `autodoc_default_options` supplies the defaults instead:
 
 - `'members': True` — document the members.
-- `'inherited-members': False` — inherited members are deliberately *not* documented. They still
-  appear in the class's summary listing, just without a link, which is a reasonable hint to go
-  read the base class. It also avoids confusing entries such as `GeometryOnSphere.get_points()`
-  showing up on `PointOnSphere`.
+- `'inherited-members': False` — inherited members are deliberately *not* documented on a derived
+  class's page. That avoids confusing entries such as `GeometryOnSphere.get_points()` documented
+  on `PointOnSphere`. They still appear in the class's summary listing, as references through the
+  derived class (`pygplates.PointOnSphere.distance`) that nothing defines, so
+  `resolve_inherited_member` in `conf.py.in` (a `missing-reference` handler) resolves them through
+  the class's MRO and links each one to the base class's entry (`pygplates.GeometryOnSphere.distance`).
+  A role in a docstring that names a member through a derived class resolves the same way.
 - `'show-inheritance': True` — show base classes.
 
-Apart from `enum.rst` (see *What goes in a docstring and what goes in the Primer* above),
-autosummary *templates* are not used; the defaults plus `autodoc_default_options` give good enough
-output.
+Two autosummary templates, in `_templates/autosummary/`, change the defaults: `enum.rst` (selected
+by the Enumerations block of `pygplates_reference.rst`) leaves out the members an enum inherits
+from `int`, and `class.rst` adds the class attributes (see *Class attributes* above).
 
 ### Adding, removing or renaming classes and functions
 

@@ -6,329 +6,185 @@ Modify a reconstruction pole
 This example:
 
 - reads a rotation file,
-- modifies a total reconstruction pole such that a reconstructed point coincides with its desired location
-  at a particular reconstruction time, and
-- writes the modifications back to the same rotation file.
+- modifies a total reconstruction pole so that a point reconstructs to a desired location at a
+  reconstruction time, and
+- writes the modified rotations back to the same rotation file.
 
-The functionality in this example is similar to the ``Modify Reconstruction Pole`` tool
+This is similar to what the ``Modify Reconstruction Pole`` tool does
 in `GPlates <http://www.gplates.org>`_.
 
-.. seealso:: :ref:`pygplates_create_total_reconstruction_sequence_feature`
-
-.. seealso:: :ref:`pygplates_query_total_reconstruction_sequence_feature`
+.. seealso:: :ref:`pygplates_create_total_reconstruction_sequence_feature` and
+   :ref:`pygplates_query_total_reconstruction_sequence_feature`
 
 .. contents::
    :local:
    :depth: 2
 
+Data files
+""""""""""
+
+``rotations.rot``
+    A rotation file. It is read, modified and then written back to the same file, so keep a copy.
+    It must contain a total reconstruction sequence whose moving plate is 801 (the plate of the point
+    being adjusted) with enabled rotation samples spanning 60Ma, and rotations for that sequence's
+    fixed plate at 60Ma. Crossover tags (``@xo_...``) in the pole comments are used if present.
+    Rotation files are in the GPlates `sample data <https://www.gplates.org/download/>`_.
+
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-    import sys
-
-
-    # One or more rotation filenames.
-    rotation_filenames = ['rotations.rot']
-
-    # The reconstruction time (Ma) at which the rotation adjustment needs to be applied.
-    reconstruction_time = pygplates.GeoTimeInstant(60)
-
-    # The plate ID of the plate whose rotation we are adjusting.
-    reconstruction_plate_id = 801
-
-    # The present day point position specified using latitude and longitude (in degrees).
-    present_day_latitude = -20
-    present_day_longitude = 135
-    present_day_position = pygplates.PointOnSphere(
-        present_day_latitude, present_day_longitude)
-
-    # The desired reconstructed point position specified using latitude and longitude (in degrees).
-    desired_reconstructed_latitude = -45
-    desired_reconstructed_longitude = 130
-    desired_reconstructed_position = pygplates.PointOnSphere(
-        desired_reconstructed_latitude, desired_reconstructed_longitude)
-
-    # Create a point feature so we can reconstruct it using its plate ID.
-    point_feature = pygplates.Feature()
-    point_feature.set_reconstruction_plate_id(reconstruction_plate_id)
-    point_feature.set_geometry(present_day_position)
-
-    # Load the rotation features from rotation files.
-    # Using a 'pygplates.FeaturesFunctionArgument' to make it easier to write changes back out to the files.
-    rotation_features = pygplates.FeaturesFunctionArgument(rotation_filenames)
-
-    # A rotation model using the rotation features before they are modified.
-    rotation_model_before_adjustment = pygplates.RotationModel(rotation_features.get_features())
-
-    # Reconstruct our point feature to obtain the reconstructed point location.
-    reconstructed_feature_geometries = []
-    pygplates.reconstruct(point_feature, rotation_model_before_adjustment, reconstructed_feature_geometries, reconstruction_time)
-    reconstructed_position = reconstructed_feature_geometries[0].get_reconstructed_geometry()
-
-    # Print the actual and desired reconstructed point positions to show they are different.
-    print 'Reconstructed lat/lon position before adjustment (%f, %f)' % reconstructed_position.to_lat_lon()
-    print 'Desired reconstructed lat/lon position (%f, %f)' % desired_reconstructed_position.to_lat_lon()
-
-    # If the actual and desired reconstructed positions are different then adjust rotation feature(s) to make them the same.
-    if reconstructed_position != desired_reconstructed_position:
-        
-        # The rotation that moves the actual reconstructed position to the desired position.
-        rotation_adjustment = pygplates.FiniteRotation(reconstructed_position, desired_reconstructed_position)
-        
-        # Modify the rotation feature (or features) corresponding to the reconstruction plate ID.
-        for rotation_feature in rotation_features.get_features():
-            
-            # Get the rotation feature information.
-            total_reconstruction_pole = rotation_feature.get_total_reconstruction_pole()
-            if not total_reconstruction_pole:
-                # Not a rotation feature.
-                continue
-            
-            fixed_plate_id, moving_plate_id, rotation_sequence = total_reconstruction_pole
-            # We're only interested in rotation features whose moving plate ID matches are reconstruction plate ID.
-            if moving_plate_id != reconstruction_plate_id:
-                continue
-            
-            # Get the enabled rotation samples - ignore the disabled samples.
-            enabled_rotation_samples = rotation_sequence.get_enabled_time_samples()
-            if not enabled_rotation_samples:
-                # All time samples are disabled.
-                continue
-            
-            # Match sure the time span of the rotation feature's enabled samples spans the reconstruction time.
-            if not (enabled_rotation_samples[0].get_time() <= reconstruction_time and
-                    enabled_rotation_samples[-1].get_time() >= reconstruction_time):
-                continue
-            
-            # Get the finite rotation at the reconstruction time.
-            # If the reconstruction time is between rotation samples then it will get interpolated.
-            rotation_property_value = rotation_sequence.get_value(reconstruction_time)
-            if not rotation_property_value:
-                continue
-            rotation = rotation_property_value.get_finite_rotation()
-            
-            # The rotation adjustment needs to be applied to the rotation feature (total reconstruction pole).
-            # Since this is a rotation relative to the fixed plate of the rotation feature, and not the anchored plate,
-            # we need to transform the adjustment appropriately before applying it.
-            fixed_plate_frame = rotation_model_before_adjustment.get_rotation(reconstruction_time, fixed_plate_id)
-            fixed_plate_frame_rotation_adjustment = fixed_plate_frame.get_inverse() * rotation_adjustment * fixed_plate_frame
-            adjusted_rotation = fixed_plate_frame_rotation_adjustment * rotation
-            
-            # If one of the enabled rotation samples matches the reconstruction time then
-            # get its description so we don't clobber it when we write the adjusted rotation.
-            rotation_description = None
-            for rotation_sample in enabled_rotation_samples:
-                if rotation_sample.get_time() == reconstruction_time:
-                    rotation_description = rotation_sample.get_description()
-                    break
-            
-            # Set the adjusted rotation back into the rotation sequence.
-            rotation_sequence.set_value(
-                pygplates.GpmlFiniteRotation(adjusted_rotation),
-                reconstruction_time,
-                rotation_description)
-        
-        # Our rotation adjustment may require crossovers to be re-synchronised.
-        if not pygplates.synchronise_crossovers(
-                rotation_features.get_features(),
-                crossover_threshold_degrees = 0.01,
-                # Default to 'pygplates.CrossoverType.synch_old_crossover_and_stages' when/if crossover tags
-                # are missing in the rotation file...
-                crossover_type_function = pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys):
-            print >> sys.stderr, 'Unable to synchronise all crossovers.'
-        
-        # Get a new rotation model that uses the adjusted rotation features.
-        rotation_model_after_adjustment = pygplates.RotationModel(rotation_features.get_features())
-        reconstructed_feature_geometries = []
-        pygplates.reconstruct(point_feature, rotation_model_after_adjustment, reconstructed_feature_geometries, reconstruction_time)
-        reconstructed_position = reconstructed_feature_geometries[0].get_reconstructed_geometry()
-        
-        # Print the adjusted reconstructed point position - should now be same as desired position.
-        print 'Reconstructed lat/lon position after adjustment (%f, %f)' % reconstructed_position.to_lat_lon()
-        
-        # Write the (modified) rotation feature collections back to the files they came from.
-        rotation_files = rotation_features.get_files()
-        if rotation_files:
-            for feature_collection, filename in rotation_files:
-                feature_collection.write(filename)
+.. sample-code:: pygplates_modify_reconstruction_pole.py
 
 
 Details
 """""""
 
-The filenames of one or more rotation files. We'll be writing modifications back out to these files.
-::
+The script starts with the filenames of one or more rotation files. The modified rotations are
+written back to these files at the end.
 
-    rotation_filenames = ['rotations.rot']
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: rotation-filenames
 
-| The rotation adjustment will get applied at 60Ma.
-| We wrap the reconstruction time in a :class:`pygplates.GeoTimeInstant` purely because its comparison
-  operators (==, !=, <, <=, >, >=) handle numerical tolerance in floating-point comparisons. This is
-  a good idea in general when comparing floating-point numbers even though in our case the sample code
-  would probably still work if we directly compared floating-point numbers (without a comparison threshold) -
-  in other words if we wrote this as ``reconstruction_time = 60`` instead.
+The rotation is adjusted at 60Ma.
 
-::
+The reconstruction time is a :class:`pygplates.GeoTimeInstant` rather than a plain number. Its
+comparison operators (``==``, ``!=``, ``<``, ``<=``, ``>``, ``>=``) compare times within a
+numerical tolerance, which is a good idea whenever floating-point numbers are compared. The script
+compares the reconstruction time with the times of rotation samples further down.
 
-    reconstruction_time = pygplates.GeoTimeInstant(60)
+Here the script would probably still work with ``reconstruction_time = 60``.
 
-| The desired reconstructed position is the location we want the present day point position to
-  reconstruct to at 60Ma.
-| We specify point locations by passing a latitude and longitude to :class:`pygplates.PointOnSphere`.
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: reconstruction-time
 
-::
+There are two positions. The present day position is the point to reconstruct. The desired
+reconstructed position is where that point should be at 60Ma.
 
-    present_day_latitude = -20
-    present_day_longitude = 135
-    present_day_position = pygplates.PointOnSphere(
-        present_day_latitude, present_day_longitude)
+Each is a :class:`pygplates.PointOnSphere`, created from a latitude and a longitude.
 
-    desired_reconstructed_latitude = -45
-    desired_reconstructed_longitude = 130
-    desired_reconstructed_position = pygplates.PointOnSphere(
-        desired_reconstructed_latitude, desired_reconstructed_longitude)
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: positions
 
-| Before we can reconstruct the point location we need to create a :class:`pygplates.Feature`.
-| This contains the information (plate ID and present day position) needed to reconstruct the point to the reconstruction time.
+A point is reconstructed as part of a :class:`pygplates.Feature`. The feature holds what the
+reconstruction needs: the plate ID (801) and the present day position.
 
-::
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: point-feature
 
-    point_feature = pygplates.Feature()
-    point_feature.set_reconstruction_plate_id(reconstruction_plate_id)
-    point_feature.set_geometry(present_day_position)
+The rotation files are loaded with the utility class :class:`pygplates.FeaturesFunctionArgument`.
+It keeps the features of each file together with the filename, which makes it a little easier to
+write the modified rotation features back to their files.
 
-| We use the utility class :class:`pygplates.FeaturesFunctionArgument` to load our rotation file(s).
-| This makes it a little easier for us to write changes to the rotation features back out to the same files.
-| Alternatively we could have loaded each rotation file into its own :class:`pygplates.FeatureCollection` and then
-  later :meth:`saved<pygplates.FeatureCollection.write>` them back to their rotation file(s).
+Alternatively, each rotation file could be loaded into its own :class:`pygplates.FeatureCollection`
+and later :meth:`saved<pygplates.FeatureCollection.write>` back to its file.
 
-::
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: load-rotation-features
 
-    rotation_features = pygplates.FeaturesFunctionArgument(rotation_filenames)
+A :class:`rotation model<pygplates.RotationModel>` is created from the rotation features before
+they are modified. It is used to reconstruct the point, and later to work out the adjustment to the
+total reconstruction pole.
 
-| We use the unmodified rotation features to generate a :class:`rotation model<pygplates.RotationModel>`.
-| We'll use this model to reconstruct the point and to help us make an adjustment to the total reconstruction pole.
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: rotation-model-before-adjustment
 
-::
+The point feature is :class:`reconstructed<pygplates.ReconstructSnapshot>` to 60Ma, to find where
+the point *actually* is at that time.
 
-    rotation_model_before_adjustment = pygplates.RotationModel(rotation_features.get_features())
+The point feature has no :meth:`valid time<pygplates.Feature.set_valid_time>`, which means it
+exists at all times. So there is exactly one :class:`pygplates.ReconstructedFeatureGeometry`, and
+its :meth:`reconstructed geometry<pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry>`
+is the reconstructed point.
 
-| To find the *actual* reconstructed point location at 60Ma we :func:`reconstruct<pygplates.reconstruct>` our point feature.
-| Since our point feature is valid for all time (by default if we don't :meth:`set its valid time<pygplates.Feature.set_valid_time>`)
-  we should get one :class:`pygplates.ReconstructedFeatureGeometry` from which we obtain the
-  :meth:`reconstructed point position<pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry>`.
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: reconstruct-before-adjustment
 
-::
+If the actual reconstructed position differs from the desired reconstructed position then the
+rotations of plate 801 need to be adjusted.
 
-    reconstructed_feature_geometries = []
-    pygplates.reconstruct(point_feature, rotation_model_before_adjustment, reconstructed_feature_geometries, reconstruction_time)
-    reconstructed_position = reconstructed_feature_geometries[0].get_reconstructed_geometry()
+The rotation adjustment is the rotation from ``reconstructed_position`` to
+``desired_reconstructed_position``. This :meth:`constructor<pygplates.FiniteRotation.__init__>` of
+:class:`pygplates.FiniteRotation` creates the rotation that moves one point to another along the
+great circle arc between them.
 
-| If the *actual reconstructed position* differs from the *desired reconstructed position* then we need to adjust
-  the appropriate rotation feature(s) so that they match.
-| The rotation adjustment is the rotation from ``reconstructed_position`` to ``desired_reconstructed_position``.
-  The rotation is created using the :meth:`constructor<pygplates.FiniteRotation.__init__>` of :class:`pygplates.FiniteRotation`.
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: rotation-adjustment
 
-::
+The script then iterates over the rotation features, looking for those whose moving plate ID is
+the plate ID of the point feature. Changing the rotation of that plate moves the point, along with
+everything else on that plate and on its
+:ref:`child plates<pygplates_primer_plate_reconstruction_hierarchy>` (the plates that move
+relative to it at the reconstruction time).
 
-    if reconstructed_position != desired_reconstructed_position:
-        rotation_adjustment = pygplates.FiniteRotation(reconstructed_position, desired_reconstructed_position)
+:meth:`pygplates.Feature.get_total_reconstruction_pole` returns the fixed plate ID, the moving
+plate ID and the time-varying total reconstruction pole of a rotation feature. It returns ``None``
+for a feature that does not have all three, which means it is not a rotation feature.
 
-| Next we iterate over all the rotation features to find those whose moving plate ID matches the plate ID
-  of our point feature. This is because we only want to our rotation adjustment to affect the plate on
-  which our point lies (and all :ref:`child plates<pygplates_primer_plate_reconstruction_hierarchy>`
-  at the reconstruction time).
-| We obtain the moving/fixed plate IDs and the time-varying total reconstruction poles from the rotation feature
-  using :meth:`pygplates.Feature.get_total_reconstruction_pole`.
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: find-rotation-features
 
-::
+The total reconstruction pole is a :class:`sequence of time samples<pygplates.GpmlIrregularSampling>`.
+Each sample is the total rotation of the moving plate relative to the fixed plate at one time.
 
-    for rotation_feature in rotation_features.get_features():
-        total_reconstruction_pole = rotation_feature.get_total_reconstruction_pole()
-        if not total_reconstruction_pole:
-            continue
-        fixed_plate_id, moving_plate_id, rotation_sequence = total_reconstruction_pole
-        if moving_plate_id != reconstruction_plate_id:
-            continue
+Some of the samples may be disabled.
+:meth:`pygplates.GpmlIrregularSampling.get_enabled_time_samples` returns only the enabled ones.
 
-| A rotation sequence is a :class:`time sequence<pygplates.GpmlIrregularSampling>` of total rotations of
-  a moving plate relative to a fixed plate.
-| Not all rotation samples in the sequence are necessarily enabled. So we ignore the disabled samples by
-  calling :meth:`pygplates.GpmlIrregularSampling.get_enabled_time_samples`.
-| We use the enabled rotation samples to determine if the time range of the rotation sequence includes the reconstruction time.
-| Note that since ``reconstruction_time`` is a :class:`pygplates.GeoTimeInstant`, comparisons with it
-  will handle numerical tolerance (as mentioned above). This ensures that the test will pass if the
-  reconstruction time coincides with the time of the first or last rotation sample.
+The script continues with this rotation feature only if the reconstruction time is within the
+time range of its enabled samples, which are ordered from youngest to oldest.
 
-::
+Because ``reconstruction_time`` is a :class:`pygplates.GeoTimeInstant`, these comparisons are made
+within a numerical tolerance (as mentioned above). So the test passes when the reconstruction time
+is the time of the first or the last sample.
 
-    enabled_rotation_samples = rotation_sequence.get_enabled_time_samples()
-    if not enabled_rotation_samples:
-        continue
-    if not (enabled_rotation_samples[0].get_time() <= reconstruction_time and
-            enabled_rotation_samples[-1].get_time() >= reconstruction_time):
-        continue
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: enabled-rotation-samples
 
-| If one of the enabled rotation samples matches the reconstruction time then
-  get its description so we don't clobber it when we write the adjusted rotation.
-| Each rotation sample usually has a comment/description in the rotation file and this
-  enables us to retain them when writing back out to the rotation file.
+:meth:`pygplates.GpmlIrregularSampling.get_value` returns the original rotation at the
+reconstruction time. If the reconstruction time is between two rotation samples then it
+:meth:`interpolates<pygplates.FiniteRotation.interpolate>` between them.
 
-::
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: original-rotation
 
-    rotation_description = None
-    for rotation_sample in enabled_rotation_samples:
-        if rotation_sample.get_time() == reconstruction_time:
-            rotation_description = rotation_sample.get_description()
-            break
+The next step is to adjust the original rotation, so that the present day position reconstructs
+to the desired reconstructed position.
 
-| We obtain the original rotation (at the reconstruction time) from the rotation feature using :meth:`pygplates.GpmlIrregularSampling.get_value`.
-| This will :meth:`interpolate<pygplates.FiniteRotation.interpolate>` between the two nearest rotation time samples in the rotation sequence
-  if the reconstruction time does not coincide with a rotation sample.
-
-::
-
-    rotation_property_value = rotation_sequence.get_value(reconstruction_time)
-    if not rotation_property_value:
-        continue
-    rotation = rotation_property_value.get_finite_rotation()
-
-Now that we have the original rotation from the rotation feature we need to calculate a rotation adjustment such that the new rotation
-will result in the *present day position* reconstructing to the *desired reconstructed position*.
-
-The reconstruction of the present day point position is given by the equation for the :ref:`pygplates_primer_equivalent_total_rotation`
-which shows the equivalent total rotation of  moving plate :math:`P_{M}` (relative to anchored plate :math:`P_{A}`) at time :math:`t` (relative to present day) is:
+A point on moving plate :math:`P_{M}` is reconstructed to time :math:`t` by the
+:ref:`equivalent total rotation<pygplates_primer_equivalent_total_rotation>` of that plate. This
+is its rotation relative to the anchor plate :math:`P_{A}`, from present day to time :math:`t`:
 
 .. math::
 
    \text{reconstructed\_position} = R(0 \rightarrow t,P_{A} \rightarrow P_{M}) \times \text{present\_day\_position}
 
-Using the approach in :ref:`pygplates_primer_composing_finite_rotations` we write the *desired reconstructed position*
-in terms of the *actual reconstructed position*:
+Using the approach in :ref:`pygplates_primer_composing_finite_rotations`, the desired reconstructed
+position can be written in terms of the actual reconstructed position:
 
 .. math::
 
    \text{desired\_reconstructed\_position} &= R(\text{reconstructed\_position} \rightarrow \text{desired\_reconstructed\_position}) \times \text{reconstructed\_position} \\
                          &= R(\text{reconstructed\_position} \rightarrow \text{desired\_reconstructed\_position}) \times R(0 \rightarrow t,P_{A} \rightarrow P_{M}) \times \text{present\_day\_position}
 
-...where the rotation adjustment :math:`R(\text{reconstructed\_position} \rightarrow \text{desired\_reconstructed\_position})` represents the
-:class:`rotation<pygplates.FiniteRotation>` from :math:`\text{reconstructed\_position}` to :math:`\text{desired\_reconstructed\_position}` which (in pyGPlates) is
-``pygplates.FiniteRotation(reconstructed_position, desired_reconstructed_position)``.
+Here :math:`R(\text{reconstructed\_position} \rightarrow \text{desired\_reconstructed\_position})`
+is the rotation adjustment: the :class:`rotation<pygplates.FiniteRotation>` from
+:math:`\text{reconstructed\_position}` to :math:`\text{desired\_reconstructed\_position}`. In
+pyGPlates it is ``pygplates.FiniteRotation(reconstructed_position, desired_reconstructed_position)``.
 
-The composed rotation from *present day position* to *desired reconstructed position* represents the adjusted *equivalent* rotation:
+The composed rotation, from the present day position to the desired reconstructed position, is the
+adjusted *equivalent* rotation:
 
 .. math::
 
    \text{desired\_reconstructed\_position} &= R(0 \rightarrow t,P_{A} \rightarrow P_{M})_{adjusted} \times \text{present\_day\_position} \\
    R(0 \rightarrow t,P_{A} \rightarrow P_{M})_{adjusted} &= R(\text{reconstructed\_position} \rightarrow \text{desired\_reconstructed\_position}) \times R(0 \rightarrow t,P_{A} \rightarrow P_{M})
 
-| However we want to adjust a total rotation pole in a rotation feature. But a rotation feature represents a *relative* rotation between a moving and fixed plate pair.
-| So we need to rewrite the adjusted *equivalent* rotation (which is relative to the anchored plate) as an adjusted *relative* rotation (relative to the fixed plate
-  :math:`P_{F}` of the rotation feature/pole) using the result :math:`R(P_{A} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})`
-  from :ref:`pygplates_primer_plate_circuit_paths`:
+But the pole of a rotation feature is not an equivalent rotation. It is a *relative* rotation, of
+the moving plate relative to the fixed plate :math:`P_{F}` of the rotation feature.
+
+So the adjusted equivalent rotation (relative to the anchor plate) is rewritten as an adjusted
+relative rotation (relative to the fixed plate), using the result
+:math:`R(P_{A} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})`
+from :ref:`pygplates_primer_plate_circuit_paths`:
 
 .. math::
 
@@ -341,75 +197,68 @@ Pre-multiplying both sides by :math:`R(0 \rightarrow t,P_{A} \rightarrow P_{F})^
 
    R(0 \rightarrow t,P_{F} \rightarrow P_{M})_{adjusted} = R(0 \rightarrow t,P_{A} \rightarrow P_{F})^{-1} \times R(\text{reconstructed\_position} \rightarrow \text{desired\_reconstructed\_position}) \times R(0 \rightarrow t,P_{A} \rightarrow P_{F}) \times R(0 \rightarrow t,P_{F} \rightarrow P_{M})
 
-...which represents the *adjusted* relative rotation :math:`R(0 \rightarrow t,P_{F} \rightarrow P_{M})_{adjusted}`
+This gives the *adjusted* relative rotation :math:`R(0 \rightarrow t,P_{F} \rightarrow P_{M})_{adjusted}`
 in terms of the *original* relative rotation :math:`R(0 \rightarrow t,P_{F} \rightarrow P_{M})`.
 
-This is written in pyGPlates as:
-::
+In pyGPlates this is written as follows, where ``fixed_plate_frame`` is
+:math:`R(0 \rightarrow t,P_{A} \rightarrow P_{F})`, the equivalent total rotation of the fixed plate:
 
-    fixed_plate_frame = rotation_model_before_adjustment.get_rotation(reconstruction_time, fixed_plate_id)
-    adjusted_rotation = fixed_plate_frame.get_inverse() * rotation_adjustment * fixed_plate_frame * rotation
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: adjust-rotation
 
-...where ``fixed_plate_frame`` represents :math:`R(0 \rightarrow t,P_{A} \rightarrow P_{F})`.
+A rotation sample usually has a description, which is the comment at the end of its line in the
+rotation file. If one of the enabled samples is at the reconstruction time then the script gets
+its description, so that it is not lost when the adjusted rotation replaces that sample.
 
-| Now that we have calculated the adjusted relative rotation we need to set it back in the rotation feature.
-| The process of getting the original rotation, adjusting it and setting the adjusted rotation is essentially the following:
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: rotation-description
 
-::
+:meth:`pygplates.GpmlIrregularSampling.set_value` sets the adjusted relative rotation in the
+rotation feature, at the reconstruction time. If there is a sample at that time then it is
+modified, otherwise a new sample is inserted. Either way the sample gets the description found
+above (or none).
 
-    rotation = rotation_sequence.get_value(reconstruction_time).get_finite_rotation()
-    
-    adjusted_rotation = fixed_plate_frame.get_inverse() * rotation_adjustment * fixed_plate_frame * rotation
-    
-    rotation_sequence.set_value(
-        pygplates.GpmlFiniteRotation(adjusted_rotation),
-        reconstruction_time,
-        rotation_description)
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: set-adjusted-rotation
 
-| Our rotation adjustment may require crossovers to be re-synchronised. This can happen when
-  a child plate (a plate that moves relative to the plate we made the adjustment on) crosses over
-  from another plate (or to another plate) at the reconstruction time of the rotation adjustment (60Ma).
-  The two crossover rotations will no longer match resulting in a jump in the reconstruction.
-| So we call :func:`pygplates.synchronise_crossovers` to synchronise all crossover rotations.
-| How each encountered crossover is synchronised needs to be specified. For example, do we synchronise
-  the younger or older rotation sequence (younger/older relative to the crossover time) ?  Here we
-  use the function ``pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys`` to
-  determine this for us. It will use ``@xo_`` tags in the rotation file (pole comments/descriptions)
-  to determine this and default to the ``@xo_ys`` tag if not present for a particular crossover.
-  See :func:`pygplates.synchronise_crossovers` for more details.
-| Note that this modifies the rotation features in-place.
+The adjustment can put crossovers out of step. A crossover is a time at which a plate stops moving
+relative to one fixed plate and starts moving relative to another, so two of its rotation
+sequences meet there.
 
-::
+The adjustment changes the motion of plate 801 around 60Ma, and with it the motion of every plate
+below plate 801 in the hierarchy (the plates that move relative to it, the plates that move
+relative to those, and so on). Suppose a plate crosses over, at a time the adjustment affects,
+between one of those plates and a plate elsewhere in the hierarchy. Its two rotation sequences no
+longer agree at the crossover time, so the plate would jump in the reconstruction.
 
-    if not pygplates.synchronise_crossovers(
-            rotation_features.get_features(),
-            crossover_threshold_degrees = 0.01,
-            crossover_type_function = pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys):
-        print >> sys.stderr, 'Unable to synchronise all crossovers.'
+So the script calls :func:`pygplates.synchronise_crossovers`. It synchronises every crossover in
+the rotation features that is out of step by more than *crossover_threshold_degrees*, and
+modifies the rotation features in place.
+
+The function needs to know how to synchronise each crossover: by changing the rotation sequence
+that is younger than the crossover time, or the one that is older. Here that is decided by
+``pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys``. It looks for an
+``@xo_`` tag in the description of the crossover's younger pole (its comment in the rotation
+file), and treats a crossover without a tag as if it had the ``@xo_ys`` tag. See
+:func:`pygplates.synchronise_crossovers` for the tags and what they mean.
+
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: synchronise-crossovers
 
 
-| Now we reconstruct the point feature again, but this time using the modified rotation features.
-| This time the reconstructed point location should match the desired reconstructed point location.
+The point feature is then reconstructed again, this time with a rotation model created from the
+modified rotation features. Its reconstructed position should now be the desired reconstructed
+position.
 
-::
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: reconstruct-after-adjustment
 
-    rotation_model_after_adjustment = pygplates.RotationModel(rotation_features.get_features())
-    reconstructed_feature_geometries = []
-    pygplates.reconstruct(point_feature, rotation_model_after_adjustment, reconstructed_feature_geometries, reconstruction_time)
-    reconstructed_position = reconstructed_feature_geometries[0].get_reconstructed_geometry()
-    
-    print 'Reconstructed lat/lon position after adjustment (%f, %f)' % reconstructed_position.to_lat_lon()
+The last step is to write the modified rotation features back to the files they came from.
+:meth:`pygplates.FeaturesFunctionArgument.get_files` returns each feature collection that was
+loaded from a file, along with its filename.
 
-| The last step is to write the (modified) rotation features back to the files they came from.
-| This is made a little easier for us by using the ability of :class:`pygplates.FeaturesFunctionArgument`
-  to list those feature collections that came from files as well as their associated filenames.
-
-::
-
-    rotation_files = rotation_features.get_files()
-    if rotation_files:
-        for feature_collection, filename in rotation_files:
-            feature_collection.write(filename)
+.. sample-code:: pygplates_modify_reconstruction_pole.py
+   :fragment: write-rotation-files
 
 Output
 """"""
@@ -419,3 +268,14 @@ Output
     Reconstructed lat/lon position before adjustment (-45.962028, 131.398490)
     Desired reconstructed lat/lon position (-45.000000, 130.000000)
     Reconstructed lat/lon position after adjustment (-45.000000, 130.000000)
+
+See also
+""""""""
+
+- Primer: :ref:`pygplates_primer_equivalent_total_rotation`, :ref:`pygplates_primer_composing_finite_rotations`,
+  :ref:`pygplates_primer_plate_circuit_paths`
+- Reference: :class:`pygplates.FeaturesFunctionArgument`, :meth:`pygplates.Feature.get_total_reconstruction_pole`,
+  :meth:`pygplates.GpmlIrregularSampling.get_value`, :meth:`pygplates.GpmlIrregularSampling.set_value`,
+  :func:`pygplates.synchronise_crossovers`, :class:`pygplates.ReconstructSnapshot`
+- Sample code: :ref:`pygplates_create_total_reconstruction_sequence_feature`,
+  :ref:`pygplates_query_total_reconstruction_sequence_feature`, :ref:`pygplates_plate_rotation_hierarchy`

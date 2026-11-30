@@ -83,6 +83,36 @@ namespace GPlatesApi
 
 	const GPlatesAppLogic::DeformationStrain identity_strain;
 
+	/**
+	 * This is called directly from Python via 'Strain.__init__()'.
+	 */
+	boost::shared_ptr<GPlatesAppLogic::DeformationStrain>
+	strain_create(
+			const double &deformation_gradient_theta_theta,
+			const double &deformation_gradient_theta_phi,
+			const double &deformation_gradient_phi_theta,
+			const double &deformation_gradient_phi_phi)
+	{
+		// det(F) is the ratio of deformed to original area, so it's always positive physically.
+		// Note: '!(x > 0)' also rejects NaN.
+		const double deformation_gradient_determinant =
+				deformation_gradient_theta_theta * deformation_gradient_phi_phi -
+					deformation_gradient_theta_phi * deformation_gradient_phi_theta;
+		if (!(deformation_gradient_determinant > 0))
+		{
+			PyErr_SetString(PyExc_ValueError,
+					"The determinant of the deformation gradient (the ratio of deformed to original area) must be positive");
+			bp::throw_error_already_set();
+		}
+
+		return boost::shared_ptr<GPlatesAppLogic::DeformationStrain>(
+				new GPlatesAppLogic::DeformationStrain(
+						deformation_gradient_theta_theta,
+						deformation_gradient_theta_phi,
+						deformation_gradient_phi_theta,
+						deformation_gradient_phi_phi));
+	}
+
 	bp::tuple
 	strain_get_principal_strain(
 			const GPlatesAppLogic::DeformationStrain &strain,
@@ -190,9 +220,7 @@ export_strain()
 					"\n"
 					"Strain rates are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).\n"
 					"\n"
-					"Convenience class static data is available for the zero strain rate:\n"
-					"\n"
-					"* ``pygplates.StrainRate.zero``\n"
+					"The zero strain rate is available as a class attribute, :attr:`zero`.\n"
 					"\n"
 					"A *StrainRate* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -237,6 +265,7 @@ export_strain()
 		//       So we define this *after* (higher priority) the other __init__ methods in case one of them accepts a single argument
 		//       of type bp::object (which, being more general, would otherwise obscure the __init__ that supports pickling).
 		.def(GPlatesApi::PythonPickle::PickleDefVisitor<boost::shared_ptr<GPlatesAppLogic::DeformationStrainRate>>())
+		// Boost.Python can't document this (see *Class attributes* in docs/pygplates/README.md).
 		// Static property 'pygplates.StrainRate.zero'...
 		.def_readonly("zero", GPlatesApi::zero_strain_rate)
 		.def("get_dilatation_rate",
@@ -352,9 +381,7 @@ export_strain()
 					"\n"
 					"Strains are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).\n"
 					"\n"
-					"Convenience class static data is available for the identity strain:\n"
-					"\n"
-					"* ``pygplates.Strain.identity``\n"
+					"The identity strain is available as a class attribute, :attr:`identity`.\n"
 					"\n"
 					"A *Strain* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -373,8 +400,12 @@ export_strain()
 							"    identity_strain = pygplates.Strain()\n"
 							"\n"
 							"  .. note:: Alternatively you can use ``identity_strain = pygplates.Strain.identity``.\n"))
-		.def(bp::init<double,double,double,double>(
-				(bp::arg("deformation_gradient_theta_theta"), bp::arg("deformation_gradient_theta_phi"), bp::arg("deformation_gradient_phi_theta"), bp::arg("deformation_gradient_phi_phi")),
+		.def("__init__",
+				bp::make_constructor(
+						&GPlatesApi::strain_create,
+						bp::default_call_policies(),
+						(bp::arg("deformation_gradient_theta_theta"), bp::arg("deformation_gradient_theta_phi"),
+							bp::arg("deformation_gradient_phi_theta"), bp::arg("deformation_gradient_phi_phi"))),
 				// Specific overload signature...
 				"__init__(deformation_gradient_theta_theta, deformation_gradient_theta_phi, deformation_gradient_phi_theta, deformation_gradient_phi_phi)\n"
 				"  Create from the deformation gradient :math:`\\boldsymbol F` in spherical polar coordinates (ignoring radial dimension).\n"
@@ -391,17 +422,23 @@ export_strain()
 				"  :type deformation_gradient_phi_theta: float\n"
 				"  :param deformation_gradient_phi_phi: :math:`F_{\\phi\\phi}`\n"
 				"  :type deformation_gradient_phi_phi: float\n"
+				"  :raises ValueError: if :math:`\\det \\boldsymbol F` is not positive (it is the ratio of deformed to original "
+				"area, so it is always positive physically)\n"
 				"\n"
 				"  .. seealso:: :meth:`get_deformation_gradient`\n"
 				"\n"
 				"  .. note:: Typically you wouldn't need this since you can start with no deformation (``pygplates.Strain.identity``) at the initial time "
-				"and use :meth:`accumulate` to incrementally update strain over time using your own calculations of :class:`strain rate <StrainRate>`.\n"))
+				"and use :meth:`accumulate` to incrementally update strain over time using your own calculations of :class:`strain rate <StrainRate>`.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     Raises ``ValueError`` if :math:`\\det \\boldsymbol F` is not positive.\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
 		//       So we define this *after* (higher priority) the other __init__ methods in case one of them accepts a single argument
 		//       of type bp::object (which, being more general, would otherwise obscure the __init__ that supports pickling).
 		.def(GPlatesApi::PythonPickle::PickleDefVisitor<boost::shared_ptr<GPlatesAppLogic::DeformationStrain>>())
+		// Boost.Python can't document this (see *Class attributes* in docs/pygplates/README.md).
 		// Static property 'pygplates.Strain.identity'...
 		.def_readonly("identity", GPlatesApi::identity_strain)
 		.def("get_dilatation",
@@ -420,6 +457,8 @@ export_strain()
 				"\n"
 				"     \\frac{\\Delta A}{A} = \\lvert \\det \\boldsymbol F \\rvert - 1\n"
 				"\n"
+				"  .. note:: The absolute value makes no difference in practice, since :math:`\\det \\boldsymbol F` is positive physically (and always is for a strain :meth:`created <__init__>`, or :meth:`accumulated <accumulate>` with a small enough strain rate and time increment).\n"
+				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_strain_mathematics` in the *Primer* documentation.\n")
 		.def("get_principal_strain",
 				&GPlatesApi::strain_get_principal_strain,
@@ -436,6 +475,9 @@ export_strain()
 				"  See :class:`PrincipalAngleType` for how each value defines the angle (and the direction of the *minimum* principal axis).\n"
 				"\n"
 				"  The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the *current* location. A principal *stretch* is a principal strain plus one.\n"
+				"\n"
+				"  .. note:: If :math:`\\det \\boldsymbol F` is not positive (which can only happen if strain was :meth:`accumulated <accumulate>` "
+				"with too large a strain rate and time increment) then ``(0, 0, 0)`` is returned.\n"
 				"\n"
 				"  To get the principal *stretches* (ie, *strains* plus one) with the angle (in degrees) of the major principal axis clockwise relative to North (ie, azimuth):\n"
 				"  ::\n"
@@ -497,6 +539,8 @@ export_strain()
 				"        previous_strain_rate = current_strain_rate\n"
 				"\n"
 				"  Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. *time_increment* is positive going forward in time, from the previous strain to the current strain.\n"
+				"\n"
+				"  .. note:: The strain rates multiplied by *time_increment* must stay small (well below one). Once a strain rate times half of *time_increment* passes about one, the scheme gives a non-physical strain (with :math:`\\det \\boldsymbol F` not positive).\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_strain_accumulation` in the *Primer* documentation.\n")
 		.staticmethod("accumulate")

@@ -19,7 +19,7 @@
   </p>
 
   [![PyGPlates Version](https://img.shields.io/pypi/v/pygplates?label=PyGPlates)](
-  https://www.gplates.org/docs/pygplates/index.html)
+  https://gplates.github.io/GPlates/pygplates/stable/)
   [![Python Versions](https://img.shields.io/pypi/pyversions/pygplates?label=Python)](
   https://pypi.org/project/pygplates)
   [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/pygplates?label=Conda%20downloads)](
@@ -58,6 +58,10 @@ The [documentation](https://www.gplates.org/docs/) includes:
 - __pyGPlates library documentation__ covering installation, sample code and a detailed API reference for pyGPlates,
 - __pyGPlates tutorials__ in the form of Jupyter Notebooks that analyse and visualise real-world data using pyGPlates.
 
+The pyGPlates library documentation is published for each release series at [gplates.github.io/GPlates/pygplates](https://gplates.github.io/GPlates/pygplates/):
+[stable](https://gplates.github.io/GPlates/pygplates/stable/) for the latest release, [dev](https://gplates.github.io/GPlates/pygplates/dev/) for the development version, and `<major>.<minor>/` for each release series (eg, [1.0](https://gplates.github.io/GPlates/pygplates/1.0/)).
+To link to a particular version, use its series rather than `stable/`, which moves to each new release.
+
 There is also a [GPlates online forum](https://discourse.gplates.org/) for the users, developers and researchers to discuss topics related to GPlates and pyGPlates.
 
 ## Installation
@@ -68,7 +72,7 @@ __GPlates__ can be installed on Windows, macOS (Intel and Silicon) and Ubuntu vi
 These packages also include [GPlates-compatible geodata](https://www.gplates.org/download/#download-gplates-compatible-data).
 
 __PyGPlates__ can be installed using [conda](https://docs.conda.io/projects/conda/en/latest/user-guide/index.html) or [pip](https://pip.pypa.io/en/stable/).
-Please see the [installation instructions](https://www.gplates.org/docs/pygplates/pygplates_getting_started.html) in the pyGPlates documentation.
+Please see the [installation instructions](https://gplates.github.io/GPlates/pygplates/stable/pygplates_getting_started.html) in the pyGPlates documentation.
 
 ### Source code
 
@@ -87,6 +91,8 @@ Instructions for installing the [dependencies](#dependencies) and compiling GPla
 - `BUILD-macOS.md` (on macOS)
 - `BUILD-Windows.md` (on Windows)
 
+Developers will find a map of the source code, and the design documents for its parts, in [docs/design/architecture/README.md](https://github.com/GPlates/GPlates/blob/main/docs/design/architecture/README.md).
+
 GPlates and pyGPlates are [free software](https://www.gnu.org/philosophy/free-sw.html) (also known as [open-source](https://opensource.org/docs/definition.php) software), licensed for distribution under the GNU [General Public License](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) (GPL) version 2 (see `COPYING`).
 
 #### Dependencies
@@ -97,7 +103,7 @@ GPlates and pyGPlates are [free software](https://www.gnu.org/philosophy/free-sw
 * [GDAL](https://gdal.org/) 2.0 or above
 * [GLEW](http://glew.sourceforge.net/)
 * [PROJ](https://proj.org/) 6 or above
-* [Python](http://python.org/) 3.8 or above
+* [Python](https://www.python.org/) 3.9 or above
 * [Qt](https://www.qt.io/) 6.x recommended (5.15 also supported)
 * [Qwt](https://qwt.sourceforge.io/) 6.0.1 or above (preferably 6.1 or above)
 
@@ -105,7 +111,7 @@ GPlates and pyGPlates are [free software](https://www.gnu.org/philosophy/free-sw
 
 There is one permanent __development__ branch, plus one permanent branch per __release series__:
 
-- `gplates` is the __development__ branch (and the _default_ branch). Both GPlates and pyGPlates
+- `main` is the __development__ branch (and the _default_ branch). Both GPlates and pyGPlates
   are developed here. Check it out to compile the latest __development snapshot__ of either
   product.
 - `release/gplates-<major>.<minor>` and `release/pygplates-<major>.<minor>` (eg,
@@ -126,14 +132,16 @@ merged back:
 - __patch__ branches, for a fix to a version that has already been released, are created from
   (and merged back into) a __release series__ branch.
 
+The `gh-pages` branch is not part of this model. It holds the generated pyGPlates documentation
+that [GitHub Pages](https://gplates.github.io/GPlates/pygplates/stable/) serves, and only CI
+writes to it.
+
 > __Note:__ This is no longer [gitflow](https://nvie.com/posts/a-successful-git-branching-model/).
 > It is the branching model that QGIS, GDAL, CGAL, LLVM and CPython use: development happens on
 > the default branch, and releases are tagged on permanent per-series branches. There is no
 > separate 'production' branch and no `hotfix` branch (a patch release is simply a further commit
 > on the release series branch). The reasoning, and what was considered instead, is in
-> [docs/design/versioning/README.md](docs/design/versioning/README.md).
-
-> __Note:__ The development branch will be renamed `main` in a later change.
+> [docs/design/versioning/README.md](https://github.com/GPlates/GPlates/blob/main/docs/design/versioning/README.md).
 
 #### Versioning
 
@@ -149,4 +157,4 @@ a build standing on a release tag has exactly the release version.
 
 How the version is derived, how to see what a checkout resolves to, how to find the commit that a
 version was built from, and how a fork can keep its own version numbers, are all described in
-[docs/design/versioning/README.md](docs/design/versioning/README.md).
+[docs/design/versioning/README.md](https://github.com/GPlates/GPlates/blob/main/docs/design/versioning/README.md).

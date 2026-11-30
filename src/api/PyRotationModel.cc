@@ -137,6 +137,8 @@ namespace GPlatesApi
 				bool extend_total_reconstruction_poles_to_distant_past,
 				GPlatesModel::integer_plate_id_type default_anchor_plate_id)
 		{
+			raise_value_error_if_zero_cache_size(reconstruction_tree_cache_size, "reconstruction_tree_cache_size");
+
 			return RotationModel::create(
 					rotation_features,
 					reconstruction_tree_cache_size,
@@ -171,6 +173,8 @@ namespace GPlatesApi
 				unsigned int reconstruction_tree_cache_size,
 				bool clone_rotation_features)
 		{
+			raise_value_error_if_zero_cache_size(reconstruction_tree_cache_size, "reconstruction_tree_cache_size");
+
 			// Ignore deprecated 'clone_rotation_features' argument.
 			return RotationModel::create(
 					rotation_features,
@@ -193,6 +197,8 @@ namespace GPlatesApi
 				unsigned int reconstruction_tree_cache_size,
 				boost::optional<GPlatesModel::integer_plate_id_type> default_anchor_plate_id)
 		{
+			raise_value_error_if_zero_cache_size(reconstruction_tree_cache_size, "reconstruction_tree_cache_size");
+
 			return RotationModel::create(
 					rotation_model,
 					reconstruction_tree_cache_size,
@@ -683,6 +689,7 @@ export_rotation_model()
 			"  :param reconstruction_tree_cache_size: Number of reconstruction trees to cache internally. "
 			"Defaults to " << GPlatesApi::RotationModel::DEFAULT_RECONSTRUCTION_TREE_CACHE_SIZE << ".\n"
 			"  :type reconstruction_tree_cache_size: int\n"
+			"  :raises ValueError: if *reconstruction_tree_cache_size* is zero\n"
 			"  :param extend_total_reconstruction_poles_to_distant_past: extend each moving plate "
 			"sequence back infinitely far into the distant past such that reconstructed geometries will "
 			"not snap back to their present day positions when the reconstruction time is older than "
@@ -798,10 +805,11 @@ export_rotation_model()
 			"likely already has a sizeable cache anyway - and if you are leaving this at its default value then "
 			"you are presumably only interested in changing the default anchor plate ID (not increasing the cache size).\n"
 			"  :type reconstruction_tree_cache_size: int\n"
+			"  :raises ValueError: if *reconstruction_tree_cache_size* is zero\n"
 			"  :param default_anchor_plate_id: The default anchored plate id to use when :meth:`get_rotation` "
 			"and :meth:`get_reconstruction_tree` are called without specifying their *anchor_plate_id* parameter. "
 			"Defaults to the default anchor plate of *rotation_model*. \n"
-			"  :type default_anchor_plate_id: int\n"
+			"  :type default_anchor_plate_id: int, or None\n"
 			"\n"
 			"  This is useful if you want to use an existing rotation model but with a larger cache size or a "
 			"different default anchor plate ID:\n"
@@ -873,13 +881,13 @@ export_rotation_model()
 				"  :param moving_plate_id: the plate id of the moving plate\n"
 				"  :type moving_plate_id: int\n"
 				"  :param from_time: time at which the moving plate is being rotated *from* (in Ma)\n"
-				"  :type from_time: float or GeoTimeInstant\n"
+				"  :type from_time: float or GeoTimeInstant, or None\n"
 				"  :param fixed_plate_id: the plate id of the fixed plate (defaults to *anchor_plate_id* "
 				"if not specified)\n"
-				"  :type fixed_plate_id: int\n"
+				"  :type fixed_plate_id: int, or None\n"
 				"  :param anchor_plate_id: The id of the anchored plate. If not specified then the *default* "
 				"anchor plate id (specified in :meth:`constructor<__init__>`) is used.\n"
-				"  :type anchor_plate_id: int\n"
+				"  :type anchor_plate_id: int, or None\n"
 				"  :param use_identity_for_missing_plate_ids: whether to return an "
 				":meth:`identity rotation<FiniteRotation.create_identity_rotation>` or return ``None`` "
 				"for missing plate ids (default is to use identity rotation)\n"
@@ -967,7 +975,7 @@ export_rotation_model()
 				"  :param anchor_plate_id: The id of the anchored plate that *equivalent* rotations "
 				"are calculated with respect to. If not specified then the *default* anchor plate id "
 				"(specified in :meth:`constructor<__init__>`) is used.\n"
-				"  :type anchor_plate_id: int\n"
+				"  :type anchor_plate_id: int, or None\n"
 				"  :rtype: ReconstructionTree\n"
 				"  :raises InterpolationError: if *reconstruction_time* is "
 				":meth:`distant past<GeoTimeInstant.is_distant_past>` or "

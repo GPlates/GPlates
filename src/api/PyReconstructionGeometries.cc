@@ -614,6 +614,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list reconstructed_geometry_point_velocities_list;
 
 		GPlatesAppLogic::ReconstructedFeatureGeometry::velocity_seq_type reconstructed_geometry_point_velocities_;
@@ -727,6 +734,7 @@ export_reconstructed_feature_geometry()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  To associate each velocity with its point (in a reconstructed feature geometry):\n"
 				"  ::\n"
@@ -826,6 +834,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		return reconstructed_motion_path.reconstructed_seed_point_velocity(
 				velocity_delta_time,
 				velocity_delta_time_type,
@@ -936,6 +951,7 @@ export_reconstructed_motion_path()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).\n"
 				"\n"
@@ -1040,6 +1056,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		return reconstructed_flowline.reconstructed_seed_point_velocity(
 				velocity_delta_time,
 				velocity_delta_time_type,
@@ -1150,6 +1173,7 @@ export_reconstructed_flowline()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.\n"
 				"\n"
@@ -1169,6 +1193,11 @@ export_reconstructed_flowline()
 				"  The first point in the returned :class:`PolylineOnSphere` is the "
 				":meth:`reconstructed seed point<get_reconstructed_seed_point>` and subsequent points "
 				"are progressively further in the geological past.\n"
+				"\n"
+				"  .. note:: At a reconstruction time younger than the youngest of the feature's "
+				"times (see :meth:`Feature.get_times`), the first point is instead the point at that "
+				"youngest time, and the :meth:`reconstructed seed point<get_reconstructed_seed_point>` "
+				"is not in the flowline.\n"
 				"\n"
 				"  .. note:: This is just one of the *left* flowlines associated with this "
 				":meth:`feature's<get_feature>` seed geometry if that seed geometry is a "
@@ -1192,6 +1221,11 @@ export_reconstructed_flowline()
 				"  The first point in the returned :class:`PolylineOnSphere` is the "
 				":meth:`reconstructed seed point<get_reconstructed_seed_point>` and subsequent points "
 				"are progressively further in the geological past.\n"
+				"\n"
+				"  .. note:: At a reconstruction time younger than the youngest of the feature's "
+				"times (see :meth:`Feature.get_times`), the first point is instead the point at that "
+				"youngest time, and the :meth:`reconstructed seed point<get_reconstructed_seed_point>` "
+				"is not in the flowline.\n"
 				"\n"
 				"  .. note:: This is just one of the *right* flowlines associated with this "
 				":meth:`feature's<get_feature>` seed geometry if that seed geometry is a "
@@ -1279,6 +1313,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list resolved_geometry_point_velocities_list;
 
 		std::vector<GPlatesMaths::Vector3D> resolved_geometry_point_velocities_;
@@ -1497,6 +1538,7 @@ export_resolved_topological_line()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
 				"\n"
@@ -1679,6 +1721,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list resolved_geometry_point_velocities_list;
 
 		std::vector<GPlatesMaths::Vector3D> resolved_geometry_point_velocities_;
@@ -1830,6 +1879,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		// See if point is inside the resolved topological boundary.
 		if (!resolved_topological_boundary->resolved_topology_boundary()->is_point_in_polygon(point))
 		{
@@ -2042,6 +2098,7 @@ export_resolved_topological_boundary()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
 				"\n"
@@ -2154,7 +2211,7 @@ export_resolved_topological_boundary()
 				"  Determines whether the specified point lies within this resolved topological boundary.\n"
 				"\n"
 				"  :param point: the point to be tested\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: TopologyPointLocation\n"
 				"\n"
 				"  If the point lies within this resolved topological boundary then :meth:`TopologyPointLocation.located_in_resolved_boundary` will return this "
@@ -2194,7 +2251,7 @@ export_resolved_topological_boundary()
 				"  Returns the velocity of the specified point (if it lies within this resolved topological boundary).\n"
 				"\n"
 				"  :param point: the point to calculate velocity at\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param velocity_delta_time: The time delta used to calculate velocity (defaults to 1 Myr).\n"
 				"  :type velocity_delta_time: float\n"
 				"  :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. "
@@ -2206,6 +2263,7 @@ export_resolved_topological_boundary()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D or None\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  If the point lies within this resolved topological boundary then a velocity vector will be returned, otherwise ``None`` will be returned.\n"
 				"\n"
@@ -2243,7 +2301,7 @@ export_resolved_topological_boundary()
 				"  Returns zero strain rate (if the specified point lies within this resolved topological boundary).\n"
 				"\n"
 				"  :param point: the point to calculate strain rate at\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: StrainRate or None\n"
 				"\n"
 				"  If the point lies within this resolved topological boundary then ``pygplates.StrainRate.zero`` will be returned (since this is a *rigid* plate), "
@@ -2272,7 +2330,7 @@ export_resolved_topological_boundary()
 				"\n"
 				"  :param point: The point to reconstruct. It is the position at the "
 				":meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`.\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the "
 				":meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`.\n"
 				"  :type reconstruction_time: float or GeoTimeInstant\n"
@@ -2401,6 +2459,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list resolved_geometry_point_velocities_list;
 
 		std::vector<GPlatesMaths::Vector3D> resolved_geometry_point_velocities_;
@@ -2509,6 +2574,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		boost::optional< std::pair<GPlatesMaths::Vector3D, GPlatesAppLogic::ResolvedTriangulation::Network::PointLocation> >
 				velocity = resolved_topological_network->get_triangulation_network().calculate_velocity(
 						point,
@@ -2619,6 +2691,24 @@ namespace GPlatesApi
 		{
 			d_boundary_sub_segments.push_back(
 					ResolvedTopologicalGeometrySubSegmentWrapper(boundary_sub_segment));
+		}
+
+		// The interior geometries (which include the rigid blocks, but also include the rigid blocks
+		// explicitly in case that ever changes).
+		const GPlatesAppLogic::ResolvedTopologicalNetwork::interior_source_geometry_seq_type &
+				interior_source_geometries = resolved_topological_network->get_interior_source_geometries();
+		for (const auto &interior_source_geometry : interior_source_geometries)
+		{
+			d_interior_geometries_keep_alive.push_back(
+					KeepReconstructionGeometryFeatureAndPropertyAlive(*interior_source_geometry));
+		}
+		const GPlatesAppLogic::ResolvedTriangulation::Network::rigid_block_seq_type &rigid_blocks =
+				resolved_topological_network->get_triangulation_network().get_rigid_blocks();
+		for (const auto &rigid_block : rigid_blocks)
+		{
+			d_interior_geometries_keep_alive.push_back(
+					KeepReconstructionGeometryFeatureAndPropertyAlive(
+							*rigid_block.get_reconstructed_feature_geometry()));
 		}
 	}
 
@@ -2791,6 +2881,7 @@ export_resolved_topological_network()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
 				"\n"
@@ -2898,6 +2989,15 @@ export_resolved_topological_network()
 				"            resolved_boundary_points.extend(sub_segment_points)\n"
 				"\n"
 				"        return pygplates.PolygonOnSphere(resolved_boundary_points)\n")
+		.def("get_geometry_sub_segments",
+				&GPlatesApi::resolved_topological_network_get_boundary_sub_segments,
+				"get_geometry_sub_segments()\n"
+				"  Same as :meth:`get_boundary_sub_segments`.\n"
+				"\n"
+				"  These are the sub-segments of the network's boundary, which is its :meth:`resolved geometry <get_resolved_geometry>`. "
+				"The network's interior geometries and :meth:`rigid blocks <get_rigid_blocks>` have no sub-segments.\n"
+				"\n"
+				"  .. versionadded:: 1.1\n")
 		.def("get_rigid_blocks",
 				&GPlatesApi::resolved_topological_network_get_rigid_blocks,
 				"get_rigid_blocks()\n"
@@ -2930,7 +3030,7 @@ export_resolved_topological_network()
 				"  Determines whether the specified point lies within this resolved topological network.\n"
 				"\n"
 				"  :param point: the point to be tested\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: TopologyPointLocation\n"
 				"\n"
 				"  If the point lies within this resolved topological network then :meth:`TopologyPointLocation.located_in_resolved_network` will return this "
@@ -2991,7 +3091,7 @@ export_resolved_topological_network()
 				"  Returns the velocity of the specified point (if it lies within this resolved topological network).\n"
 				"\n"
 				"  :param point: the point to calculate velocity at\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param velocity_delta_time: The time delta used to calculate velocity (defaults to 1 Myr).\n"
 				"  :type velocity_delta_time: float\n"
 				"  :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. "
@@ -3003,6 +3103,7 @@ export_resolved_topological_network()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D or None\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) "
 				"then a velocity vector will be returned, otherwise ``None`` will be returned.\n"
@@ -3047,7 +3148,7 @@ export_resolved_topological_network()
 				"  Returns the strain rate of the specified point (if it lies within this resolved topological network).\n"
 				"\n"
 				"  :param point: the point to calculate strain rate at\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :rtype: StrainRate or None\n"
 				"\n"
 				"  If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) "
@@ -3095,7 +3196,7 @@ export_resolved_topological_network()
 				"\n"
 				"  :param point: The point to reconstruct. It is the position at the "
 				":meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>`.\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the "
 				":meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>`.\n"
 				"  :type reconstruction_time: float or GeoTimeInstant\n"
@@ -3236,6 +3337,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list resolved_geometry_point_velocities_list;
 
 		std::vector<GPlatesMaths::Vector3D> resolved_geometry_point_velocities_;
@@ -3483,6 +3591,7 @@ export_resolved_topological_geometry_sub_segment()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
 				"\n"
@@ -3691,6 +3800,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list resolved_geometry_point_velocities_list;
 
 		std::vector<GPlatesMaths::Vector3D> resolved_geometry_point_velocities_;
@@ -4021,6 +4137,7 @@ export_resolved_topological_shared_sub_segment()
 				"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: list of Vector3D\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
 				"\n"
@@ -4121,7 +4238,7 @@ export_resolved_topological_shared_sub_segment()
 				"get_sharing_resolved_topologies()\n"
 				"  Returns a list of resolved topologies sharing this sub-segment.\n"
 				"\n"
-				"  :rtype: list of ReconstructionGeometry\n"
+				"  :rtype: list[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]\n"
 				"\n"
 				"  .. note:: | The resolved topologies (that share this sub-segment) can be "
 				":class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`.\n"

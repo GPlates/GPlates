@@ -2,8 +2,9 @@
 
 PyGPlates wheels are built with [cibuildwheel](https://cibuildwheel.pypa.io/) - both in CI and
 locally. Cibuildwheel drives the whole per-wheel pipeline: build pyGPlates for each Python
-version, repair the wheel (copy the dependency shared libraries into it and give them unique
-names - `auditwheel` on Linux, `delocate` on macOS, `delvewheel` on Windows) and run the
+version, repair the wheel (copy the dependency shared libraries into it and link the module to
+those copies, renaming them on Linux and Windows - `auditwheel` on Linux, `delocate` on macOS,
+`delvewheel` on Windows) and run the
 pyGPlates test suite against the repaired wheel.
 
 The pieces fit together like this:
@@ -11,7 +12,8 @@ The pieces fit together like this:
 | Piece | What it does |
 |---|---|
 | `[tool.cibuildwheel]` in the root `pyproject.toml` | The wheel configuration: Python versions, dependency images, hooks, CMake defines, test command. |
-| `versions.sh` (this directory) | The dependency version pins - the single source of truth shared by all three platforms. |
+| `versions.sh` (this directory) | The dependency version pins, and the SHA-256 of each archive downloaded - the single source of truth shared by all three platforms. |
+| `download.sh` (this directory) | Downloads and extracts a dependency's source archive, trying each listed host in turn and failing unless the archive matches its pinned SHA-256 (sourced by the dockerfile and the two scripts below). |
 | `manylinux_2_28.dockerfile` (this directory) | Docker image with the pyGPlates dependency libraries, that the Linux wheels are built inside. |
 | `build_macos_deps.sh` (this directory) | Builds the pyGPlates dependency libraries on macOS (run automatically by cibuildwheel, once per machine; cached in CI). |
 | `build_windows_deps.sh` (this directory) | The same on Windows. |
@@ -28,7 +30,7 @@ Run cibuildwheel from the root source directory, selecting a single build with `
 (otherwise it builds every Python version). For example:
 
 ```
-pipx run cibuildwheel==4.2.* --only cp313-manylinux_x86_64
+pipx run cibuildwheel==4.3.* --only cp313-manylinux_x86_64
 ```
 
 ...or `--only cp313-macosx_arm64` on Apple Silicon (`cp313-macosx_x86_64` on Intel), or
@@ -94,7 +96,7 @@ problem).
 
 The images only need rebuilding when a dependency changes (ie, when the dockerfile or the
 version pins in `versions.sh` change). In CI that happens automatically: the workflow triggers
-on any push to the `gplates` branch that touches either file (and can also be dispatched
+on any push to the `main` branch that touches either file (and can also be dispatched
 manually).
 
 To build the image locally instead (eg, to test a dockerfile change before pushing):
@@ -157,9 +159,9 @@ installs the dependency libraries into a single prefix, `~/pygplates-wheel-deps`
   is built only once (about a minute) and then reused.
 
 In CI the whole prefix is cached (`.github/workflows/build-wheels.yml`), keyed on the hash of
-`versions.sh` and the two scripts plus the deployment target - so bumping a dependency version
-rebuilds the cache automatically, and runs with an up-to-date cache spend about a minute
-restoring it instead of about an hour building dependencies. `build_macos_deps.sh` is
+`versions.sh`, `download.sh` and the two scripts plus the deployment target - so bumping a
+dependency version rebuilds the cache automatically, and runs with an up-to-date cache spend
+about a minute restoring it instead of about an hour building dependencies. `build_macos_deps.sh` is
 idempotent (each dependency is stamped once installed), so a partial cache saved by a failed
 run is completed by the next run, not rebuilt from scratch.
 
@@ -208,14 +210,25 @@ which is the one thing a local build has to arrange for itself.
 These are the reasons behind the non-obvious `[tool.cibuildwheel]` settings in
 `pyproject.toml` (learned the hard way with the pre-cibuildwheel wheel scripts).
 
-### `GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES=FALSE`
+### `GPLATES_INSTALL_FOR_WHEEL_REPAIR=TRUE`
 
-We set the CMake variable `GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES` to `FALSE`
-since we don't want to install shared library dependencies into the wheel - they will get
-installed (copied into the wheel) when `auditwheel` (or `delocate`/`delvewheel`) is
-subsequently run to repair our wheel. Note that this variable is only used if
-`GPLATES_INSTALL_STANDALONE` is `TRUE`, which it is by default when building using
-scikit-build-core (eg, `pip wheel ...`) outside of conda.
+The wheel is a standalone bundle like any other `GPLATES_INSTALL_STANDALONE` install (the
+default when building with scikit-build-core outside conda): it carries the GDAL and PROJ data,
+and the module looks for them there. What differs is who copies the dependency libraries in:
+`auditwheel` (or `delocate`/`delvewheel`), which runs afterwards to repair the wheel and links the
+module to the copies (renaming them, except on macOS), rather than the install. So the install
+must not copy them itself.
+
+Two measures assume the repair has happened. On macOS the option compiles in a `qt.conf` (see
+`src/qt-resources/CMakeLists.txt`). And at run time, any standalone bundle with GDAL's data but
+no GDAL plugins ignores a host's `GDAL_DRIVER_PATH` (`src/file-io/StandaloneBundle.cc`), which
+is right only if the bundle carries its own GDAL. So a wheel built with the option is only meant
+as the input to a repair: installed unrepaired, it would use the environment's libraries.
+
+It replaced `GPLATES_INSTALL_STANDALONE_SHARED_LIBRARY_DEPENDENCIES`, which said the same thing
+the other way round (`FALSE` for a wheel). A pyGPlates build still accepts the old `FALSE`, with
+a deprecation warning, but ignores the old `TRUE` (its default, so possibly a leftover in a build
+tree's cache), with a warning if that leaves the new option on.
 
 ### `OpenGL_GL_PREFERENCE=LEGACY` (Linux) - retired
 
@@ -312,8 +325,8 @@ path, since the data still has to survive installation and the repair step to re
 pyGPlates is built with Ninja on every platform, Windows included (`CMAKE_GENERATOR` in
 `[tool.cibuildwheel.windows.environment]`). The Visual Studio generator would locate the compiler
 by itself, which is convenient, but it ignores `CMAKE_<LANG>_COMPILER_LAUNCHER` - so there would
-be no compiler cache, and each of the six Python versions would pay a full compile of about an
-hour.
+be no compiler cache, and each of the seven Python versions would pay a full compile of about
+20 minutes (measured on the CI runner, 2026-10).
 
 What Ninja costs is that it compiles with whatever `cl` the environment provides, and neither
 cibuildwheel nor scikit-build-core arranges one (scikit-build-core sets the MSVC environment up
@@ -402,15 +415,34 @@ OIDC tokens GitHub mints for this specific workflow file.
 The flow, end to end:
 
 1. Set the release version in `cmake/modules/VersionRelease.cmake` (`PYGPLATES_RELEASE_VERSION`),
-   and commit. Development versions are counted from git, so this is the only version anyone
-   writes; on the release tag itself the counted part vanishes and the version is exactly what
-   was set here. For a first pass at a release, use an `rc` version (eg, `1.1.0rc1`): pip ignores
-   release candidates by default, so it exercises this whole pipeline - the tag check, the
+   and commit. Development versions are counted from git, so this is the only pyGPlates version
+   anyone writes; on the release tag itself the counted part vanishes and the version is exactly
+   what was set here. For a first pass at a release, use an `rc` version (eg, `1.1.0rc1`): pip
+   ignores release candidates by default, so it exercises this whole pipeline - the tag check, the
    rehearsal, the approval gate, a real PyPI upload - with low stakes. A second candidate just
    means setting the target to `1.1.0rc2`; commits on the release branch then count up from the
-   `rc1` tag as `1.1.0rc2.devN`.
-2. Tag that commit `PyGPlates-<version>` (exactly the version string - the run fails in its
-   first minute if the two disagree, or if the version is a `.dev` one) and push the tag. A
+   `rc1` tag as `1.1.0rc2.devN`. The release itself is its last candidate plus this one commit,
+   which changes only the target and the changelog heading: a fix found in a candidate makes
+   another candidate. Until that commit is tagged the resolver refuses it, since `1.1.0.devN`
+   would sort below the candidate (once a release tag has it in its history, the refusal becomes
+   a warning, so that the commit stays buildable).
+
+   The commit that cuts the release series branch also freezes GPlates there: it replaces
+   `GPLATES_RELEASE_VERSION` with `GPLATES_FROZEN_VERSION`, set to what
+   `cmake -P cmake/modules/VersionFromGit.cmake gplates` gives on the commit the branch is cut
+   from. GPlates is not released from a pyGPlates series branch, and without the freeze a later
+   GPlates release on its own series branch would stop every configure here, this branch's
+   release tags included (`VersionRelease.cmake` has the details).
+2. Tag that commit `PyGPlates-<version>` (exactly the version string), check that
+   `cmake -P cmake/modules/VersionFromGit.cmake pygplates` now gives exactly `<version>`, run
+   `python pygplates/wheel/check_release_commit.py PyGPlates-<version> <version>`, and push the
+   tag. A local tag starts nothing; the push does. If it is the series' first tag, move `main`'s
+   target on as soon as it is pushed (step 7), not after the steps below. The run fails in its
+   first minute if GPlates is not frozen (the resolver refuses the release tag), and then - in `check_release_commit.py`,
+   the same check as the local run - if the tag and the version disagree, if the version is a
+   `.dev` one, if it does not sort above every earlier release in its history, or if a final
+   release is not its last candidate unchanged (the script says how to override the last of
+   those). A
    release is tagged on the release series branch `release/pygplates-<major>.<minor>`, and so is
    every release candidate before it and every patch release after it - release tags belong on
    the series branches and nowhere else. The root `README.md` has the branching model.
@@ -426,7 +458,28 @@ The flow, end to end:
    attestation.
 6. Create the GitHub Release for the tag (`gh release create PyGPlates-<version>`, with
    `--prerelease` for a candidate). The releases page is where the getting-started docs send
-   people to find the latest release tag, and nothing creates the entry for them.
+   people to find the latest release tag, and nothing creates the entry for them. Publishing any
+   release also starts `publish-docs-pygplates.yml`. For a final release it publishes the
+   release's documentation from the wheels just uploaded (`docs/pygplates/README.md`,
+   *Publishing*), so check that run too; for a candidate it does nothing. Create the release only
+   after step 5, since that workflow installs the version from PyPI.
+
+   The release's notes are its description (`--notes-file`): a summary of its changelog section,
+   with a link to the changelog. The website's news item stays short (how to install, a few
+   highlights) and links to the GitHub release. The notes sit with the tag and the changelog
+   they summarise, a candidate needs them anyway (it has no news item), and they can be
+   corrected with `gh release edit` without a website change. Before 1.1 it was the other way
+   round: the news item held the description and the release linked to it.
+7. Move the version targets on. On `main`, after the *first* tag in a series (the first
+   candidate, or the release if there was none), set the next minor (`1.2.0` after `1.1.0rc1`),
+   with a `pyGPlates <next minor> (unreleased)` changelog section. This part can't wait for
+   steps 3-6, which can take days: push it straight after the tag, as a direct commit on `main`
+   (not a pull request) that is `main`'s next commit. Before the tag exists the resolver refuses
+   the new target as skipping a version, and once it exists any commit on `main` past the branch
+   point that still has the old target is refused for good (and a later `git bisect` could land
+   on it), so a pull request merged in between would leave such a commit. On the series branch,
+   after the release, set the next patch (`1.1.1`); after a candidate, nothing.
+   `docs/design/versioning/README.md` (7.2) has the rules.
 
 The conda-forge package is updated afterwards, by hand and from the sdist this run published -
 see `pygplates/conda/README.md`.
@@ -468,8 +521,9 @@ must exist - with their protection rules - before the first tag push.
 3. On **TestPyPI** (separate account from PyPI, 2FA required): pygplates doesn't exist there,
    so register a [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/):
    owner `GPlates`, repository `GPlates`, workflow `build-wheels.yml`, environment `testpypi`.
-   (A pending publisher doesn't reserve the name, so do this close to first use; it becomes a
-   normal publisher on the first upload.)
+   (A pending publisher doesn't reserve the name, and it expires after 30 days if no upload has
+   used it, so do this close to first use; it becomes a normal publisher on the first upload. The
+   one registered for 1.1 expired before rc1, and had to be registered again.)
 4. On **PyPI**, in the pygplates project -> Settings -> Publishing, add the trusted publisher:
    owner `GPlates`, repository `GPlates`, workflow `build-wheels.yml`, environment `pypi`.
 5. After the first successful trusted publish, revoke any remaining pygplates API tokens.

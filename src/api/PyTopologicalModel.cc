@@ -88,6 +88,11 @@ namespace GPlatesApi
 			boost::optional<ResolveTopologyParameters::non_null_ptr_to_const_type> default_resolve_topology_parameters,
 			boost::optional<unsigned int> topological_snapshot_cache_size)
 	{
+		if (topological_snapshot_cache_size)
+		{
+			raise_value_error_if_zero_cache_size(topological_snapshot_cache_size.get(), "topological_snapshot_cache_size");
+		}
+
 		return TopologicalModel::create(
 				topological_features,
 				rotation_model_argument,
@@ -638,7 +643,7 @@ namespace GPlatesApi
 		}
 
 		// Velocity delta time must be positive.
-		if (velocity_delta_time <= 0)
+		if (!(velocity_delta_time > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
 			bp::throw_error_already_set();
@@ -1025,8 +1030,12 @@ GPlatesApi::TopologicalModel::initialise_topological_reconstruction()
 
 	// Size of reconstruction tree cache.
 	//
-	// The +1 accounts for the extra time step used to generate deformed geometries (and velocities).
-	const unsigned int reconstruction_tree_cache_size = topological_snapshot_cache_size + 1;
+	// The +1 accounts for the extra time step used to generate deformed geometries (and velocities)
+	// (saturating, so that the largest 'unsigned int' doesn't wrap to zero).
+	const unsigned int reconstruction_tree_cache_size =
+			(topological_snapshot_cache_size < (std::numeric_limits<unsigned int>::max)())
+			? topological_snapshot_cache_size + 1
+			: topological_snapshot_cache_size;
 	d_rotation_model->get_cached_reconstruction_tree_creator_impl()->set_maximum_cache_size(reconstruction_tree_cache_size);
 
 	// Extract a feature collection from each topological file.
@@ -1255,9 +1264,27 @@ GPlatesApi::TopologicalModel::reconstruct_geometry(
 		bp::throw_error_already_set();
 	}
 
-	if (time_increment <= 0)
+	// Note: '!(x > 0)' also rejects NaN.
+	if (!(time_increment > 0))
 	{
 		PyErr_SetString(PyExc_ValueError, "Time increment must be positive.");
+		bp::throw_error_already_set();
+	}
+
+	// Limit the number of time slots (computed as a double, before creating the time range, since it
+	// might not fit an integer).
+	//
+	// Run time is quadratic in the number of time slots (and memory is linear). 1e5 slots covers 1,000 Myr
+	// at 0.01 Myr, which on even a tiny topology is already about 1.5 GB and many minutes.
+	const double max_num_time_slots = 1e5;
+	const double num_time_slots_double = (oldest_time.value() - youngest_time.value()) / time_increment + 1;
+	if (!(num_time_slots_double <= max_num_time_slots))
+	{
+		std::ostringstream error_message;
+		error_message << "Too many time slots (" << num_time_slots_double
+				<< ") from oldest time to youngest time with the time increment (the limit is "
+				<< max_num_time_slots << ").";
+		PyErr_SetString(PyExc_ValueError, error_message.str().c_str());
 		bp::throw_error_already_set();
 	}
 
@@ -1668,7 +1695,7 @@ export_topological_model()
 					"  :rtype: tuple[float, float, float, int]\n"
 					"\n"
 					"  The oldest time, youngest time and time increment are the same as were specified in :meth:`TopologicalModel.reconstruct_geometry`. "
-					"And the number of time slots is :math:`\\frac{(oldest\\_time - youngest\\_time)}{time\\_increment}` which is an integer value "
+					"And the number of time slots is :math:`\\frac{(oldest\\_time - youngest\\_time)}{time\\_increment} + 1` which is an integer value "
 					"(since :meth:`TopologicalModel.reconstruct_geometry` requires the oldest to youngest time period to be an integer multiple of the time increment).\n"
 					"\n"
 					"  .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span` in the *Primer* documentation.\n"
@@ -1690,7 +1717,7 @@ export_topological_model()
 					"By default only active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of :class:`PointOnSphere`, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[PointOnSphere], or None\n"
+					"  :rtype: list[PointOnSphere | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1713,7 +1740,7 @@ export_topological_model()
 					"By default only topology locations for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of :class:`TopologyPointLocation`, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[TopologyPointLocation], or None\n"
+					"  :rtype: list[TopologyPointLocation | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1736,7 +1763,7 @@ export_topological_model()
 					"By default only strains for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of :class:`Strain`, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[Strain], or None\n"
+					"  :rtype: list[Strain | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1761,7 +1788,7 @@ export_topological_model()
 					"By default only strain rates for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of :class:`StrainRate`, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[StrainRate], or None\n"
+					"  :rtype: list[StrainRate | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1804,7 +1831,7 @@ export_topological_model()
 					"By default only velocities for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of :class:`Vector3D`, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[Vector3D], or None\n"
+					"  :rtype: list[Vector3D | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1831,7 +1858,7 @@ export_topological_model()
 					"  :type reconstruction_time: float or GeoTimeInstant\n"
 					"  :param scalar_type: Optional scalar type to retrieve scalar values for (returned as a ``list``). "
 					"If not specified then all scalar values for all scalar types are returned (returned as a ``dict``).\n"
-					"  :type scalar_type: ScalarType\n"
+					"  :type scalar_type: ScalarType, or None\n"
 					"  :param return_inactive_points: Whether to return scalars associated with inactive points. "
 					"If ``True`` then each scalar corresponding to an inactive point stores ``None`` instead of a scalar and hence "
 					"the size of each ``list`` of scalars is equal to the number of points (and scalars) in the initial geometry "
@@ -1842,7 +1869,7 @@ export_topological_model()
 					"at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping available "
 					"scalar types with their associated scalar values ``list`` at *reconstruction_time* (or ``None`` if no scalar types "
 					"are available). Returns ``None`` if no points are active at *reconstruction_time*.\n"
-					"  :rtype: list[float], or dict[ScalarType, list[float]], or None\n"
+					"  :rtype: list[float | None], or dict[ScalarType, list[float | None]], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1864,7 +1891,7 @@ export_topological_model()
 					"By default only tectonic subsidence values for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of float, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[float], or None\n"
+					"  :rtype: list[float | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1888,7 +1915,7 @@ export_topological_model()
 					"By default only crustal thicknesses for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of float, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[float], or None\n"
+					"  :rtype: list[float | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1912,7 +1939,7 @@ export_topological_model()
 					"By default only crustal stretching factors for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of float, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[float], or None\n"
+					"  :rtype: list[float | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -1936,7 +1963,7 @@ export_topological_model()
 					"By default only crustal thinning factors for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: list of float, or ``None`` if no points are active at *reconstruction_time*\n"
-					"  :rtype: list[float], or None\n"
+					"  :rtype: list[float | None], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 					":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -2016,13 +2043,13 @@ export_topological_model()
 					"\n"
 					"  * **prev_location** (:class:`TopologyPointLocation`): the previous location of the point in the topologies\n"
 					"\n"
-					"  * **prev_time** (float or :class:`GeoTimeInstant`): the time associated with the previous position of the point\n"
+					"  * **prev_time** (float): the time associated with the previous position of the point\n"
 					"\n"
 					"  * **current_point** (:class:`PointOnSphere`): the current position of the point\n"
 					"\n"
 					"  * **current_location** (:class:`TopologyPointLocation`): the current location of the point in the topologies\n"
 					"\n"
-					"  * **current_time** (float or :class:`GeoTimeInstant`): the time associated with the current position of the point\n"
+					"  * **current_time** (float): the time associated with the current position of the point\n"
 					"\n"
 					"  * **Return type**: bool\n"
 					"\n"
@@ -2185,18 +2212,18 @@ export_topological_model()
 			"or sequence of Feature, or sequence of any combination of those four types\n"
 			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, "
 			"or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.\n"
-			"  :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, "
-			"or Feature, or sequence of Feature, or sequence of any combination of those four types\n"
+			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel\n"
 			"  :param anchor_plate_id: The anchored plate id used for all reconstructions "
 			"(resolving topologies, and reconstructing regular features and :meth:`geometries<reconstruct_geometry>`). "
 			"Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).\n"
-			"  :type anchor_plate_id: int\n"
+			"  :type anchor_plate_id: int, or None\n"
 			"  :param default_resolve_topology_parameters: Default parameters used to resolve topologies. "
 			"Note that these can optionally be overridden in *topological_features*. "
 			"Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).\n"
-			"  :type default_resolve_topology_parameters: ResolveTopologyParameters\n"
+			"  :type default_resolve_topology_parameters: ResolveTopologyParameters, or None\n"
 			"  :param topological_snapshot_cache_size: Number of topological snapshots to cache internally. Defaults to unlimited.\n"
-			"  :type topological_snapshot_cache_size: int\n"
+			"  :type topological_snapshot_cache_size: int, or None\n"
+			"  :raises ValueError: if *topological_snapshot_cache_size* is zero\n"
 			"\n"
 			"  .. seealso:: :ref:`pygplates_primer_topological_model` in the *Primer* documentation.\n"
 			"\n"
@@ -2264,24 +2291,31 @@ export_topological_model()
 				"  Reconstruct a geometry (and optional scalars) over a time span.\n"
 				"\n"
 				"  :param geometry: The geometry to reconstruct (using topologies). Currently limited to a "
-				"multipoint, or a point or sequence of points. Polylines and polygons to be introduced in future.\n"
-				"  :type geometry: MultiPointOnSphere, or PointOnSphere, or sequence of points "
-				"(where a point can be PointOnSphere or (x,y,z) tuple or (latitude,longitude) tuple in degrees)\n"
-				"  :param initial_time: The time that reconstruction by topologies starts at.\n"
+				"multipoint, or a point or sequence of points. A polyline or polygon is accepted as a sequence of its points "
+				"(all the points of a polygon, including those of its interior rings), which are reconstructed as independent points. "
+				"Reconstructing polylines and polygons as such is to be introduced in future.\n"
+				"  :type geometry: MultiPointOnSphere, or PointOnSphere, or PolylineOnSphere, or PolygonOnSphere, or iterable of points (where a point can be PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z))\n"
+				"  :param initial_time: The time that reconstruction by topologies starts at. "
+				"If it's not one of the time slots (from *oldest_time* to *youngest_time* in steps of *time_increment*) then "
+				"it's snapped to the nearest one, at a cost in accuracy: if *reconstruction_plate_id* is specified then the "
+				"present-day *geometry* is rigidly rotated to that time slot's time (so it's correct for that time slot), "
+				"otherwise *geometry* is treated as being at that time slot's time.\n"
 				"  :type initial_time: float or GeoTimeInstant\n"
 				"  :param oldest_time: Oldest time in the history of topologies. Defaults to *initial_time*.\n"
-				"  :type oldest_time: float or GeoTimeInstant\n"
+				"  :type oldest_time: float or GeoTimeInstant, or None\n"
 				"  :param youngest_time: Youngest time in the history of topologies. Defaults to present day.\n"
 				"  :type youngest_time: float or GeoTimeInstant\n"
 				"  :param time_increment: Time step in the history of topologies ("
-				"``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``). Defaults to 1My.\n"
+				"``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``). Defaults to 1My. "
+				"There can be at most 100,000 time slots (``(oldest_time - youngest_time) / time_increment + 1``). "
+				"Note that the run time grows with the square of the number of time slots (and memory linearly), "
+				"so a small increment over a long time span is expensive.\n"
 				"  :type time_increment: float\n"
 				"  :param reconstruction_plate_id: If specified then *geometry* is assumed to be a snapshot at present day, and this will "
 				"rotate it to *initial_time*. If not specified then *geometry* is assumed to already be a snapshot at *initial_time* - this is the default.\n"
-				"  :type reconstruction_plate_id: int\n"
+				"  :type reconstruction_plate_id: int, or None\n"
 				"  :param initial_scalars: optional mapping of scalar types to sequences of initial scalar values\n"
-				"  :type initial_scalars: dict mapping each ScalarType to a sequence "
-				"of float, or a sequence of (ScalarType, sequence of float) tuples\n"
+				"  :type initial_scalars: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples, or None\n"
 				"  :param deactivate_points: Specify how points are deactivated when reconstructed forward and/or backward in time, or "
 				"specify ``None`` to disable deactivation of points (which is useful if you know your points are on continental crust where "
 				"they're typically always active, as opposed to oceanic crust that is produced at mid-ocean ridges and consumed at subduction zones). "
@@ -2297,7 +2331,8 @@ export_topological_model()
 				"  :raises ValueError: if initial time, oldest time or youngest time is "
 				"distant-past (``float('inf')``) or distant-future (``float('-inf')``).\n"
 				"  :raises ValueError: if oldest time is later than (or same as) youngest time.\n"
-				"  :raises ValueError: if time increment is negative or zero.\n"
+				"  :raises ValueError: if time increment is negative or zero (or NaN).\n"
+				"  :raises ValueError: if there would be more than 100,000 time slots.\n"
 				"  :raises ValueError: if oldest to youngest time period is not an integer multiple of the time increment.\n"
 				"  :raises ValueError: if *initial_scalars* is specified but: is empty, or each :class:`scalar type<ScalarType>` "
 				"is not mapped to the same number of scalar values, or the number of scalars is not equal to the "

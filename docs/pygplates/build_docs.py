@@ -39,6 +39,14 @@ Usage:
     --scratch-dir  Sphinx source/working directory (default: a temporary directory)
     --incremental  keep the doctree and generated-stub caches (see the warning below)
 
+    PYGPLATES_DOCS_BASE_URL (environment), if set, becomes Sphinx's 'html_baseurl', so every page
+    names its URL below it as its canonical URL ('<link rel="canonical">'). The published
+    documentation sets it to the 'stable/' URL, for the 'dev' docs as well as each release series,
+    so that search engines prefer the latest release's page to its copies (the reasons are in
+    'docs/design/documentation-hosting/README.md'). It is an environment variable rather than an
+    option so that a workflow can set it when building a release tag whose copy of this script
+    predates it.
+
 By default the doctree and 'generated/' caches are deleted first. Do not pass '--incremental' for
 anything you intend to publish: an incremental rebuild produces HTML identical to a clean build
 except for 'searchindex.js', where it silently drops *every* index entry.
@@ -172,7 +180,8 @@ def copy_rst(source, destination):
 
 
 def populate_scratch_dir(scratch_dir):
-    """Copy the '.rst' sources, images, '_static' and '_templates' into the Sphinx source directory.
+    """Copy the '.rst' sources, sample scripts, images, '_static' and '_templates' into
+    the Sphinx source directory.
 
     'docs/pygplates/CMakeLists.txt' uses configure_file(@ONLY) for the '.rst' files, but none of
     them contain @VAR@ placeholders, so a copy plus configure_file's trailing-newline behaviour is
@@ -181,11 +190,13 @@ def populate_scratch_dir(scratch_dir):
     for rst in sorted(SOURCE_DIR.glob("*.rst")):
         copy_rst(rst, scratch_dir / rst.name)
 
+    # The sample scripts ('sample-code/*.py') go with the pages: they include the scripts' code
+    # through the 'sample-code' directive (see 'conf.py.in'), relative to the page.
     # '_templates/autosummary' holds the custom autosummary templates (see 'templates_path' in
     # 'conf.py.in'). They are Jinja rather than reST, but all copy_rst() can add is a missing
     # trailing newline, which is harmless in a template.
-    for subdir, pattern in (("primer", "*.rst"), ("sample-code", "*.rst"), ("images", "*.png"),
-                            ("_static", "*"),
+    for subdir, pattern in (("primer", "*.rst"), ("sample-code", "*.rst"), ("sample-code", "*.py"),
+                            ("images", "*.png"), ("_static", "*"),
                             ("_templates/autosummary", "*.rst")):
         source_subdir = SOURCE_DIR / subdir
         if not source_subdir.is_dir():
@@ -276,6 +287,15 @@ def main(argv=None):
     print(f"source    {scratch_dir}")
     print(f"output    {html_dir}")
 
+    # '-W' (warnings are errors) and '-j auto' match the CMake target.
+    sphinx_args = ["-q", "-b", "html", "-W", "-j", "auto", "-d", str(doctrees_dir)]
+    base_url = os.environ.get("PYGPLATES_DOCS_BASE_URL")
+    if base_url:
+        # Sphinx joins each page's path onto it with 'posixpath.join', so a trailing slash is
+        # optional.
+        sphinx_args += ["-D", f"html_baseurl={base_url}"]
+        print(f"base URL  {base_url}")
+
     populate_scratch_dir(scratch_dir)
     write_conf_py(scratch_dir, package_dir, read_copyright(), version, release)
 
@@ -289,9 +309,7 @@ def main(argv=None):
             "           conda env update -n gplates -f env.docs.yml"
         )
 
-    # '-W' (warnings are errors) and '-j auto' match the CMake target.
-    status = sphinx_main(["-q", "-b", "html", "-W", "-j", "auto",
-                          "-d", str(doctrees_dir), str(scratch_dir), str(html_dir)])
+    status = sphinx_main(sphinx_args + [str(scratch_dir), str(html_dir)])
 
     if status == 0:
         print(f"\nBuilt {html_dir / 'index.html'}")

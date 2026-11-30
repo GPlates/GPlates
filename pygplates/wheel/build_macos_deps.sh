@@ -30,7 +30,7 @@
 #       It must match the deployment target of the wheel builds - cibuildwheel sets it
 #       (in 'pyproject.toml') for this script and the wheel builds alike.
 
-set -e -u
+set -e -u -o pipefail
 
 PYGPLATES_DEPS=${PYGPLATES_DEPS:-$HOME/pygplates-wheel-deps}
 export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-11.0}
@@ -46,6 +46,11 @@ NPROC=$(getconf _NPROCESSORS_ONLN)
 # of truth for both platforms).
 . "$(dirname "$0")/versions.sh"
 
+# The source downloads, each checked against the SHA-256 pinned in 'versions.sh' (shared by all
+# three platforms). The archive is downloaded into the deps prefix.
+DOWNLOAD_ARCHIVE=${PYGPLATES_DEPS}/src/download.tmp
+. "$(dirname "$0")/download.sh"
+
 mkdir -p "${PYGPLATES_DEPS}/src" "${PYGPLATES_DEPS}/stamps" "${PYGPLATES_DEPS}/bin"
 cd "${PYGPLATES_DEPS}/src"
 
@@ -56,12 +61,16 @@ cd "${PYGPLATES_DEPS}/src"
 # sccache (a static binary, so it has no dependencies).
 #
 # Not used by this script - it's for the wheel builds: cibuildwheel builds pyGPlates once per
-# Python version, and the builds share most of their object files, so builds 2-6 hit the cache
-# populated by build 1. (Installed into the deps prefix, which 'pyproject.toml' adds to PATH.)
+# Python version, and the builds share most of their object files, so the later builds hit the
+# cache populated by the first. (Installed into the deps prefix, which 'pyproject.toml' adds to
+# PATH.)
 if [ ! -f "${PYGPLATES_DEPS}/stamps/sccache-${SCCACHE_VERSION}" ]; then
     # sccache names the architecture 'aarch64', uname names it 'arm64'.
     sccache_arch=$([ "${ARCH}" = arm64 ] && echo aarch64 || echo "${ARCH}")
-    curl -sSL https://github.com/mozilla/sccache/releases/download/v${SCCACHE_VERSION}/sccache-v${SCCACHE_VERSION}-${sccache_arch}-apple-darwin.tar.gz | tar xz
+    sccache_sha256=$([ "${ARCH}" = arm64 ] && echo "${SCCACHE_SHA256_MACOS_ARM64}" || echo "${SCCACHE_SHA256_MACOS_X86_64}")
+    download_and_extract "${sccache_sha256}" \
+        "https://github.com/mozilla/sccache/releases/download/v${SCCACHE_VERSION}/sccache-v${SCCACHE_VERSION}-${sccache_arch}-apple-darwin.tar.gz" \
+        xz
     install -m 755 sccache-v${SCCACHE_VERSION}-${sccache_arch}-apple-darwin/sccache "${PYGPLATES_DEPS}/bin/sccache"
     rm -rf sccache-v${SCCACHE_VERSION}-${sccache_arch}-apple-darwin
     touch "${PYGPLATES_DEPS}/stamps/sccache-${SCCACHE_VERSION}"
@@ -117,7 +126,10 @@ if [ ! -f "${PYGPLATES_DEPS}/stamps/boost-${BOOST_VERSION}" ]; then
     # local one; in CI the version is part of the cache key) would link a Boost.Python from the
     # old Boost against the new Boost's headers.
     rm -f "${PYGPLATES_DEPS}"/lib/libboost_python*
-    curl -sSL https://archives.boost.io/release/${BOOST_VERSION}/source/boost_$(echo ${BOOST_VERSION} | tr . _).tar.bz2 | tar xj
+    download_and_extract "${BOOST_SHA256}" \
+        "https://archives.boost.io/release/${BOOST_VERSION}/source/boost_$(echo ${BOOST_VERSION} | tr . _).tar.bz2
+         https://sourceforge.net/projects/boost/files/boost/${BOOST_VERSION}/boost_$(echo ${BOOST_VERSION} | tr . _).tar.bz2/download" \
+        xj
     cd boost_$(echo ${BOOST_VERSION} | tr . _)
     ./bootstrap.sh
     ./b2 -j ${NPROC} linkflags=-Wl,-rpath,"${PYGPLATES_DEPS}/lib" \
@@ -134,7 +146,10 @@ fi
 # reference is an @rpath one).
 if [ ! -f "${PYGPLATES_DEPS}/stamps/proj-${PROJ_VERSION}" ]; then
     rm -rf proj && mkdir proj && cd proj
-    curl -sSL https://download.osgeo.org/proj/proj-${PROJ_VERSION}.tar.gz | tar xz --strip-components=1
+    download_and_extract "${PROJ_SHA256}" \
+        "https://download.osgeo.org/proj/proj-${PROJ_VERSION}.tar.gz
+         https://github.com/OSGeo/PROJ/releases/download/${PROJ_VERSION}/proj-${PROJ_VERSION}.tar.gz" \
+        xz --strip-components=1
     mkdir build && cd build
     cmake \
         -DCMAKE_BUILD_TYPE=Release \
@@ -161,7 +176,10 @@ fi
 # driver set of the Linux wheels (eg, GeoPackage needs SQLite).
 if [ ! -f "${PYGPLATES_DEPS}/stamps/gdal-${GDAL_VERSION}" ]; then
     rm -rf gdal && mkdir gdal && cd gdal
-    curl -sSL https://github.com/OSGeo/gdal/releases/download/v${GDAL_VERSION}/gdal-${GDAL_VERSION}.tar.gz | tar xz --strip-components=1
+    download_and_extract "${GDAL_SHA256}" \
+        "https://github.com/OSGeo/gdal/releases/download/v${GDAL_VERSION}/gdal-${GDAL_VERSION}.tar.gz
+         https://download.osgeo.org/gdal/${GDAL_VERSION}/gdal-${GDAL_VERSION}.tar.gz" \
+        xz --strip-components=1
     mkdir build && cd build
     cmake \
         -DCMAKE_BUILD_TYPE=Release \
@@ -182,7 +200,11 @@ fi
 # delocate needs).
 if [ ! -f "${PYGPLATES_DEPS}/stamps/gmp-${GMP_VERSION}" ]; then
     rm -rf gmp && mkdir gmp && cd gmp
-    curl -sSL https://ftp.gnu.org/gnu/gmp/gmp-${GMP_VERSION}.tar.xz | tar xJ --strip-components=1
+    download_and_extract "${GMP_SHA256}" \
+        "https://ftp.gnu.org/gnu/gmp/gmp-${GMP_VERSION}.tar.xz
+         https://mirrors.kernel.org/gnu/gmp/gmp-${GMP_VERSION}.tar.xz
+         https://gmplib.org/download/gmp/gmp-${GMP_VERSION}.tar.xz" \
+        xJ --strip-components=1
     ./configure --prefix="${PYGPLATES_DEPS}" --enable-cxx
     make -j ${NPROC}
     make install
@@ -191,7 +213,11 @@ if [ ! -f "${PYGPLATES_DEPS}/stamps/gmp-${GMP_VERSION}" ]; then
 fi
 if [ ! -f "${PYGPLATES_DEPS}/stamps/mpfr-${MPFR_VERSION}" ]; then
     rm -rf mpfr && mkdir mpfr && cd mpfr
-    curl -sSL https://ftp.gnu.org/gnu/mpfr/mpfr-${MPFR_VERSION}.tar.xz | tar xJ --strip-components=1
+    download_and_extract "${MPFR_SHA256}" \
+        "https://ftp.gnu.org/gnu/mpfr/mpfr-${MPFR_VERSION}.tar.xz
+         https://mirrors.kernel.org/gnu/mpfr/mpfr-${MPFR_VERSION}.tar.xz
+         https://www.mpfr.org/mpfr-${MPFR_VERSION}/mpfr-${MPFR_VERSION}.tar.xz" \
+        xJ --strip-components=1
     ./configure --prefix="${PYGPLATES_DEPS}" --with-gmp="${PYGPLATES_DEPS}"
     make -j ${NPROC}
     make install
@@ -202,7 +228,9 @@ fi
 # CGAL (header-only since CGAL 5 - this just installs the headers and CMake config).
 if [ ! -f "${PYGPLATES_DEPS}/stamps/cgal-${CGAL_VERSION}" ]; then
     rm -rf cgal && mkdir cgal && cd cgal
-    curl -sSL https://github.com/CGAL/cgal/releases/download/v${CGAL_VERSION}/CGAL-${CGAL_VERSION}.tar.xz | tar xJ --strip-components=1
+    download_and_extract "${CGAL_SHA256}" \
+        "https://github.com/CGAL/cgal/releases/download/v${CGAL_VERSION}/CGAL-${CGAL_VERSION}.tar.xz" \
+        xJ --strip-components=1
     cmake -DCMAKE_INSTALL_PREFIX="${PYGPLATES_DEPS}" .
     make install
     cd .. && rm -rf cgal
@@ -225,7 +253,12 @@ test -d "${PYGPLATES_DEPS}/include/CGAL"
 # failure here is diagnosable from the log. ('/usr/local/opt' and '/usr/local/Cellar' are
 # the Homebrew prefixes on Intel, '/opt/homebrew' on Apple Silicon.)
 otool -L "${PYGPLATES_DEPS}"/lib/libproj.*.dylib "${PYGPLATES_DEPS}"/lib/libgdal.*.dylib
-! otool -L "${PYGPLATES_DEPS}"/lib/libproj.*.dylib "${PYGPLATES_DEPS}"/lib/libgdal.*.dylib | grep -E '/opt/homebrew/|/usr/local/opt/|/usr/local/Cellar/'
+# An 'if' rather than '! otool ... | grep ...': 'set -e' ignores a pipeline negated with '!', so
+# that form never stopped the script.
+if otool -L "${PYGPLATES_DEPS}"/lib/libproj.*.dylib "${PYGPLATES_DEPS}"/lib/libgdal.*.dylib | grep -E '/opt/homebrew/|/usr/local/opt/|/usr/local/Cellar/'; then
+    echo "error: PROJ or GDAL links a Homebrew library (listed above)" >&2
+    exit 1
+fi
 
 # Mark the whole prefix built and checked. The CI cache-save step skips re-saving a prefix
 # that already carried this stamp when restored (see '.github/workflows/build-wheels.yml').

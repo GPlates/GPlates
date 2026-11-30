@@ -9,7 +9,7 @@ same sources, selected by the CMake option `GPLATES_BUILD_GPLATES`. It is declar
 `cmake/modules/Version.cmake` (not `ConfigDefault.cmake`) and **defaults to `TRUE`**, so a
 pyGPlates build that omits `-DGPLATES_BUILD_GPLATES=FALSE` silently builds GPlates instead.
 
-There is one development branch, `gplates`, and both products are developed on it. Building
+There is one development branch, `main`, and both products are developed on it. Building
 either one from the same worktree is normal; keep them in separate build trees
 (`build-pygplates/`, `build-gplates/`) so neither reconfigure invalidates the other.
 
@@ -118,6 +118,19 @@ Use GoogleTest for all new C++ tests; do not mix frameworks. Conventions (headle
 working-directory independent, `GPLATES_UNIT_TEST_DATA_DIR`, `QTemporaryDir`, and leaving
 `git status` clean) are in `docs/design/testing/README.md`.
 
+## Architecture pages
+
+`docs/design/architecture/` maps the code by *area* (a subject such as reconstruction, not a
+directory). Its `README.md` is the map of `src/` and lists the areas; each area with a page has its
+own directory there. **Before changing an area, read its page. A pull request that changes an
+area's structure updates its page in the same pull request.** The layer diagrams in
+`dependency-matrix.md` are generated; the layer groups they measure against are `LAYERS` in
+`cmake/pygplates_source_closure.py`, described in the README.
+
+Some designs also have an overview (`<design>-overview.md`, beside the design document it
+explains; the README lists them and says how the kinds of document are read). A pull request that
+changes a design with an overview checks the overview in the same pull request.
+
 ## The pyGPlates module boundary
 
 The pygplates module compiles only the **include closure of the pyGPlates API** — not the
@@ -187,6 +200,15 @@ index entries from `searchindex.js` while leaving the HTML identical. Delete
 `<build-dir>/docs/pygplates/_doctrees` and `generated/`, or pass `-E`. Removing or renaming a
 class also requires deleting its stale `generated/*.rst` or the build fails.
 
+**Published docs** are served by GitHub Pages from the generated `gh-pages` branch, at
+`https://gplates.github.io/GPlates/pygplates/`: `dev/` from each push to `main` that CI builds, and
+each release series when its GitHub release is published. Only CI writes to `gh-pages`. A pull
+request's Linux leg builds the docs too, so a docstring that makes Sphinx warn fails CI. So does
+dropping a page that is published, or an old anchor the build keeps: links to them are in papers
+and other sites, so a page that is removed or renamed keeps a page at its old path. How publishing
+works, why, and which addresses must keep working: `docs/design/documentation-hosting/README.md`.
+How to re-publish: `docs/pygplates/README.md`, *Publishing*.
+
 ## Code style
 
 There is no `.clang-format` or `.clang-tidy` in this repo, but the existing C++ is consistent and
@@ -195,8 +217,12 @@ new code is expected to match it. Measured over `src/`:
 - **Hard tabs** for indentation, never spaces (~97% of files).
 - **Allman braces throughout** — the opening brace goes on its own line for namespaces, classes and
   functions *and* for `if` / `for` / `while` bodies (~92%). Do not use K&R style.
-- **Wrap at 100 columns.** (Much of the existing tree wraps nearer 80; 100 is the current target,
-  and ~97% of existing lines already fit it. Don't rewrap old code to suit it.)
+- **Wrap at 100 columns**, counting a tab as 4. In existing code, match the surroundings instead:
+  a line you add or change may be as long as the longest code line within 30 lines of it (either
+  side), up to a hard limit of 130, so that it does not look out of place among them. pyGPlates
+  docstring literals (`src/api/`) neither count as neighbours nor are bound by either limit.
+  Don't rewrap old code to suit either limit. (Much of the existing tree wraps nearer 80; about 4%
+  of its lines exceed 100, and 0.4% exceed 130.)
 - **Pointer and reference tokens bind to the name**: `Type *name` and `Type &name`, never
   `Type* name` or `Type& name`. This one wins over the file-matching rule below: a few older
   files bind them to the type, and new code in them still binds to the name.
@@ -235,22 +261,25 @@ Where this guidance and a specific file disagree, match the file you are editing
 This is **no longer** gitflow — it is the trunk-plus-release-series model, described in `README.md`
 and argued for in `docs/design/versioning/README.md`.
 
-- **`gplates`** is the single development branch and the repository's default. Both products are
-  developed on it; there is no per-product branch. (It will be renamed `main` in a later change.)
+- **`main`** is the single development branch and the repository's default. Both products are
+  developed on it; there is no per-product branch.
 - **release series** branches — `release/gplates-<X.Y>`, `release/pygplates-<X.Y>` — are
-  permanent, cut from `gplates` when the first release in the series is prepared. **Release tags
-  live only here**, never on `gplates`: candidates, the release, and each later patch release are
+  permanent, cut from `main` when the first release in the series is prepared. **Release tags
+  live only here**, never on `main`: candidates, the release, and each later patch release are
   successive commits on the one branch, so the tip is always the newest X.Y.z. There is no
   `hotfix/` concept and no permanent 'production' branch.
-- **short-lived** branches: `feature/<name>` and `fix/<name>` off `gplates` (a fix rather than a
+- **short-lived** branches: `feature/<name>` and `fix/<name>` off `main` (a fix rather than a
   feature, but otherwise identical), and patch branches off a release series branch.
-- **fixes move between `gplates` and a series branch by `git cherry-pick -x`**, in either
-  direction — never by merging a series branch into `gplates`. Such a merge conflicts on
+- **fixes move between `main` and a series branch by `git cherry-pick -x`**, in either
+  direction — never by merging a series branch into `main`. Such a merge conflicts on
   `VersionRelease.cmake` every time (each side has moved its release target), and when it does
-  not conflict it silently hands `gplates` the series branch's target.
+  not conflict it silently hands `main` the series branch's target.
+- GitHub rulesets refuse force pushes to `main` and `release/*`, deleting either, and moving or
+  deleting a release or anchor tag: the version count depends on that history. See section 13 of
+  `docs/design/versioning/README.md`.
 
-**Base pull requests on `gplates`, never on a release series branch.** CI enforces this: both
-`build-test-gplates.yml` and `build-test-pygplates.yml` run only on `gplates`. Building **both**
+**Base pull requests on `main`, never on a release series branch.** CI enforces this: both
+`build-test-gplates.yml` and `build-test-pygplates.yml` run only on `main`. Building **both**
 products on every push is deliberate — it is what closes the coverage gap that two develop
 branches used to leave open (see *The pyGPlates module boundary*).
 
@@ -287,34 +316,49 @@ people may have fetched it.
 The GitHub remote is `https://github.com/GPlates/GPlates.git`, usually named `origin`. Some
 checkouts give it another name and have no `origin` at all, so **name the remote explicitly** in
 push and fetch commands rather than assuming. There is an active downstream fork tracking the
-`gplates` branch, so changes merged there warrant extra care.
+development branch, so changes merged there warrant extra care.
 
 ## Releases (pyGPlates wheels)
 
 Set `PYGPLATES_RELEASE_VERSION` in `cmake/modules/VersionRelease.cmake` to the release version,
 commit, then tag **exactly** `PyGPlates-<version>` on the release series branch
 `release/pygplates-<X.Y>` (release tags belong only there — see *Branches and pull requests*).
-Pushing the tag starts the run, which fails in its first minute on a mismatch or a `.dev`
-version. A development version is built only by a manual dispatch — from a `PyGPlates-*.dev*`
-tag, by preference, so that the build stays findable — and a dispatch can never publish.
-Standing on the release tag, the derived version *is* the release target (no development
-number), which is what makes the two agree. Afterwards move the
-targets on, on both branches: the series branch to the next patch after a release (nothing after
-a candidate — the next commit there prepares the next candidate or the release, and nothing else
-is accepted until the release is final), and `gplates` to the next minor when the series gets its
-*first* tag. Left behind, the following commit resolves to a version sorting below the one just
-released, or re-issues numbers the development branch has already used — a hard error rather
-than a bad package. The resolver also refuses a target that sorts below the nearest release or
-skips a version; `cmake -P cmake/modules/VersionFromGitTest.cmake` runs those rules as tests.
+Pushing the tag starts the run, which fails in its first minute on a mismatch, a `.dev`
+version, a commit that does not freeze GPlates, or a final release that is not its last
+candidate unchanged (plus one commit setting the target and the changelog heading). Tag locally
+and check the version before pushing: after a candidate, the release's target is refused on any
+commit not yet tagged as it, because the version there would sort below the candidate. The
+commit that cuts a series branch also freezes the other product's version there
+(`VersionRelease.cmake` says how): otherwise that product's own later releases stop every
+configure on this branch, tags included. A development version is
+built only by a manual dispatch — from a `PyGPlates-*.dev*` tag, by preference, so that the build
+stays findable — and a dispatch can never publish. Standing on the release tag, the derived
+version *is* the release target (no development number), which is what makes the two agree.
+Afterwards move the targets on, on both branches: the series branch to the next patch after a
+release (nothing after a candidate — the next commit there sets the next candidate or is the
+release), and `main` to the next minor when the series gets its *first* tag. Left behind,
+the following commit resolves to a version sorting below the one just released, or re-issues
+numbers the development branch has already used — a hard error rather than a bad package. The
+resolver also refuses a target that sorts below the nearest release or skips a version;
+`cmake -P cmake/modules/VersionFromGitTest.cmake` runs those rules as tests.
 Publishing uses PyPI Trusted Publishing (OIDC, no tokens) and pauses for manual approval on the
 `pypi` deployment environment. **Renaming `.github/workflows/build-wheels.yml` silently breaks
 publishing** — the trusted-publisher registration binds to the filename. Adding a Python version
 requires updating both `[tool.cibuildwheel].build` in `pyproject.toml` and `PYTHON_VERSIONS` in
 `pygplates/wheel/versions.sh`, or the sdist job fails. Details: `pygplates/wheel/README.md`.
 
+Cutting a series branch of either product also closes that series to features, so move every
+issue still open in its GitHub milestone (`PyGPlates 1.1`, say) to the next series' milestone
+(`PyGPlates 1.2`), creating it if need be. Milestones are per series, not per release, because a
+patch release takes only cherry-picked fixes.
+
 ## Working agreements
 
-- Propose a plan and get agreement before multi-file refactors or changes to CMake or CI.
+- Propose a plan and get agreement before multi-file refactors, and before changing build logic
+  or CI: `find_package` calls, options, targets, install and packaging, version resolution, or
+  workflow files. A plan the developer has already agreed covers the changes it describes.
+  Adding or removing a file in a source list, or the fix a test's failure message prescribes,
+  needs no plan.
 - `pyproject.toml` is heavily commented and is the authoritative reference for the
   scikit-build-core and cibuildwheel configuration; read those comments before changing it. Note
   that its per-platform `config-settings` tables *override* rather than merge with the base table.
@@ -347,6 +391,14 @@ of it:
 - traps go into comments at the code where they bite;
 - user-visible changes go into the changelog.
 
+An explainer written for the developer while a branch is in progress is a plan document too. At
+distillation it becomes the design's overview, rewritten from the code, where the design document
+has become too detailed to learn the design from (most of it is degenerate-case handling, or a core
+idea needs worked examples); otherwise it goes the way of the plan: what lasts in it is distilled,
+and it is deleted with the plan. The developer may also ask for an overview of existing code: it is
+written from the code, and every statement in it is checked against the code, as an area page's
+are.
+
 Where the plan lives depends on the branch:
 
 - **A short-lived branch** keeps its plan outside the repository, and distils it once, before its
@@ -362,7 +414,7 @@ Where the plan lives depends on the branch:
     the code describes a moving target, and has to be rewritten.
   - Before the branch merges, check every design statement against the code, then delete
     `docs/plans/<name>/`.
-  - If the work reaches `gplates` in several pull requests, the plan merges with them: each pull
+  - If the work reaches `main` in several pull requests, the plan merges with them: each pull
     request distils what it completed, and the last one deletes the plan.
 
 Whether a branch is long-lived is the developer's decision; an agent does not promote a branch on

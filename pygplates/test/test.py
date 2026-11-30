@@ -5,9 +5,11 @@ Unit tests for the pygplates native library.
 """
 
 import os
+import re
 import sys
 import pickle
 import platform
+import subprocess
 import types
 import unittest
 
@@ -186,6 +188,273 @@ class VersionCase(unittest.TestCase):
             self.assertTrue(version == pickle.loads(pickle.dumps(version)))
 
 
+class ArgumentErrorCase(unittest.TestCase):
+    """
+    When no overload accepts the arguments of a call, 'ArgumentError' lists the documented
+    signatures, not Boost.Python's C++ ones (see 'src/qt-resources/python/api/ArgumentErrors.py').
+    """
+
+    def _message(self, function, *arguments):
+        with self.assertRaises(pygplates.ArgumentError) as context:
+            function(*arguments)
+        return str(context.exception)
+
+    def test_method(self):
+        polyline = pygplates.PolylineOnSphere([(0, 0), (0, 10)])
+        self.assertEqual(
+                self._message(polyline.get_arc_length, 'x'),
+                'Python argument types in\n'
+                '    PolylineOnSphere.get_arc_length(PolylineOnSphere, str)\n'
+                'did not match this signature:\n'
+                '    PolylineOnSphere.get_arc_length()')
+
+    def test_overloaded_constructor(self):
+        message = self._message(pygplates.FiniteRotation, (0, 0), 'x')
+        self.assertTrue(message.startswith(
+                'Python argument types in\n'
+                '    FiniteRotation.__init__(FiniteRotation, tuple, str)\n'
+                'did not match any of these signatures:\n'
+                '    FiniteRotation(pole, angle_radians)\n'
+                '        pole: '), message)
+        self.assertIn(
+                '\n        angle_radians: float\n    FiniteRotation(from_point, to_point)\n', message)
+        self.assertTrue(message.endswith('\n    FiniteRotation()'), message)
+        # Not the pickle-only constructor, which isn't documented.
+        self.assertNotIn('Bytes', message)
+
+    def test_functions(self):
+        # A module function (which Boost.Python names 'None.calculate_velocities').
+        message = self._message(pygplates.calculate_velocities, 'x', 1, 2)
+        self.assertTrue(message.startswith(
+                'Python argument types in\n'
+                '    pygplates.calculate_velocities(str, int, int)\n'
+                'did not match this signature:\n'
+                '    pygplates.calculate_velocities(domain_points, finite_rotation, '), message)
+        # A static method.
+        self.assertTrue(self._message(pygplates.FeatureType.create_gpml, 1).endswith(
+                '\n    FeatureType.create_gpml(name)\n        name: str'))
+        # A method of a nested class, whose parameters are documented in a list.
+        message = self._message(pygplates.NetworkTriangulation.Triangle.get_vertex, 1, 2)
+        self.assertTrue(message.endswith(
+                '\n    NetworkTriangulation.Triangle.get_vertex(index)\n        index: int'), message)
+
+    def test_without_documented_signature(self):
+        # The docstring's first paragraph.
+        self.assertTrue(self._message(pygplates.FeatureType, 'gpml:Coastline').endswith(
+                '\ndid not match any signature:\n'
+                '    You cannot directly instantiate this class from Python.'))
+        # Its markup removed (it's 'See :meth:`create_normalised`.').
+        self.assertTrue(self._message(pygplates.Vector3D.create_normalized).endswith(
+                '\n    See create_normalised.'))
+        # No docstring: the C++ signatures.
+        self.assertIn(
+                '\ndid not match C++ signature:\n', self._message(pygplates.PolylineOnSphere.__len__, 1))
+        # Without the 'None' that 'UnnamedArgumentPatcher' (in 'PyGPlatesModule.cc') names the
+        # receiver (which 'args[0]', Boost.Python's message, still has).
+        with self.assertRaises(TypeError) as context:
+            pygplates.ReconstructionTreeBuilder.build_reconstruction_tree(1, 2, 3, 4)
+        self.assertIn('\ndid not match C++ signature:\n', str(context.exception))
+        self.assertNotIn(' None,', str(context.exception))
+        self.assertIn(' None,', context.exception.args[0])
+
+    def test_name(self):
+        # 'pygplates.ArgumentError' is Boost.Python's class itself (Boost.Python raises its own).
+        with self.assertRaises(pygplates.ArgumentError) as context:
+            pygplates.Vector3D.get_magnitude(None)
+        self.assertIs(type(context.exception), pygplates.ArgumentError)
+        self.assertTrue(issubclass(pygplates.ArgumentError, TypeError))
+        self.assertFalse(issubclass(pygplates.ArgumentError, pygplates.GPlatesError))
+        self.assertTrue(pygplates.ArgumentError.__doc__.startswith('No form of a pyGPlates function'))
+
+    def test_pickle(self):
+        # As 'multiprocessing' does to return one from a worker process. (The class is
+        # Boost.Python's, whose module pickle can't import.)
+        with self.assertRaises(TypeError) as context:
+            pygplates.FeaturesFunctionArgument([pygplates.PointOnSphere(0, 0)])
+        error = context.exception
+        if hasattr(error, 'add_note'):  # Python 3.11
+            error.add_note('a note')
+        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+            unpickled = pickle.loads(pickle.dumps(error, protocol))
+            self.assertIs(type(unpickled), type(error))
+            self.assertEqual(unpickled.args, error.args)
+            self.assertEqual(str(unpickled), str(error))
+            self.assertEqual(getattr(unpickled, '__notes__', None), getattr(error, '__notes__', None))
+
+    def test_other_messages_unchanged(self):
+        # Other Boost.Python modules can share the class (in a conda environment).
+        try:
+            pygplates.Vector3D.get_magnitude(None)
+        except TypeError as error:
+            argument_error_class = type(error)
+        for message in (
+                'Python argument types in\n    Molecule.get_atoms(Molecule, int)\n'
+                'did not match C++ signature:\n    get_atoms(class Molecule {lvalue} self)',
+                'Python argument types in\n    None.parse_formula(int)\n'
+                'did not match C++ signature:\n    parse_formula(std::string formula)',
+                'Python argument types in\n    PolylineOnSphere.get_atoms(PolylineOnSphere, int)\n'
+                'did not match C++ signature:\n    get_atoms(class Molecule {lvalue} self)',
+                # The name of a pyGPlates function, but not the names of its parameters.
+                'Python argument types in\n    None.calculate_velocities(int)\n'
+                'did not match C++ signature:\n    calculate_velocities(int x)',
+                'not a Boost.Python message'):
+            self.assertEqual(str(argument_error_class(message)), message)
+
+    def test_every_function(self):
+        # Boost.Python checks the number of arguments before converting any, so too many raises
+        # 'ArgumentError' without running the function. ('RAW_FUNCTIONS' accept any number.)
+        import keyword_argument_probe
+        functions = keyword_argument_probe.boost_python_functions(pygplates.pygplates)
+        unexpected = []
+        num_rewritten = 0
+        for name, function in functions:
+            try:
+                function(*[None] * 30)
+            except TypeError as error:
+                message = str(error)
+            else:
+                unexpected.append('%s returned' % name)
+                continue
+            cpp_signatures = message.partition('\ndid not match C++ signature:\n')[2]
+            if not cpp_signatures:
+                num_rewritten += 1
+            elif (function.__doc__ or '').strip():
+                # A function with a docstring has its message rewritten. (Only if each parameter
+                # it documents is named in its C++ signatures, which is also what a keyword
+                # argument needs: see 'rewrite()' in 'ArgumentErrors.py'.)
+                unexpected.append('%s: %s' % (name, message))
+            elif re.search(r'\S None[,)]', cpp_signatures):
+                # A receiver named 'None' by 'UnnamedArgumentPatcher' (in 'PyGPlatesModule.cc').
+                unexpected.append('%s: %s' % (name, message))
+        self.assertEqual(unexpected, [])
+        # Every documented function (645 of the 1739 functions and accessors when this was written;
+        # the rest are mostly special methods).
+        self.assertGreater(num_rewritten, 600)
+
+
+class KeywordArgumentCase(unittest.TestCase):
+    """
+    Documented argument names work as keyword arguments (they once raised 'ArgumentError'), and
+    keywords that no overload accepts raise 'ArgumentError' (they could crash).
+    """
+
+    def test_geometry(self):
+        arc = pygplates.GreatCircleArc((0, 0), (0, 10))
+        self.assertEqual(arc.get_arc_point(normalised_distance_from_start_point=0.5), arc.get_arc_point(0.5))
+        self.assertEqual(arc.get_arc_direction(normalised_distance_from_start_point=0.5), arc.get_arc_direction(0.5))
+        self.assertEqual(
+                pygplates.FiniteRotation.create_great_circle_point_rotation(from_point=(0, 0), to_point=(0, 10)),
+                pygplates.FiniteRotation.create_great_circle_point_rotation((0, 0), (0, 10)))
+        self.assertEqual(
+                pygplates.FiniteRotation.create_small_circle_point_rotation(rotation_pole=(90, 0), from_point=(0, 0), to_point=(0, 10)),
+                pygplates.FiniteRotation.create_small_circle_point_rotation((90, 0), (0, 0), (0, 10)))
+        self.assertEqual(
+                pygplates.FiniteRotation.create_segment_rotation(
+                        from_segment_start=(0, 0), from_segment_end=(0, 10), to_segment_start=(10, 0), to_segment_end=(10, 10)),
+                pygplates.FiniteRotation.create_segment_rotation((0, 0), (0, 10), (10, 0), (10, 10)))
+
+    def test_qualified_names(self):
+        self.assertEqual(pygplates.PropertyName.create_gpml(name='x'), pygplates.PropertyName.create_gpml('x'))
+        self.assertEqual(pygplates.PropertyName.create_gml(name='x'), pygplates.PropertyName.create_gml('x'))
+        self.assertEqual(pygplates.FeatureType.create_gpml(name='Isochron'), pygplates.FeatureType.gpml_isochron)
+        self.assertEqual(pygplates.ScalarType.create_xsi(name='double'), pygplates.ScalarType.create_xsi('double'))
+        self.assertEqual(pygplates.PropertyName.create_from_qualified_string(name='gml:name'), pygplates.PropertyName.gml_name)
+
+    def test_property_value_visitor(self):
+        class Visitor(pygplates.PropertyValueVisitor):
+            def __init__(self):
+                super(Visitor, self).__init__()
+                self.visited = []
+            def visit_xs_double(self, xs_double):
+                self.visited.append(xs_double)
+        visitor = Visitor()
+        # The overridden method and the default implementation both accept the keyword.
+        visitor.visit_xs_double(xs_double=pygplates.XsDouble(1))
+        visitor.visit_gpml_finite_rotation(gpml_finite_rotation=pygplates.GpmlFiniteRotation(pygplates.FiniteRotation()))
+        pygplates.PropertyValueVisitor().visit_xs_double(xs_double=pygplates.XsDouble(1))
+        self.assertEqual(len(visitor.visited), 1)
+
+    def test_no_crash_without_positional_receiver(self):
+        # Every Boost.Python function, called with keywords that no overload accepts, raises
+        # 'ArgumentError'. A method called through its class without its receiver passed
+        # positionally used to crash instead (see "keyword_argument_probe.py").
+        probe = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keyword_argument_probe.py')
+        environment = dict(os.environ, PYTHONPATH=os.pathsep.join(path for path in sys.path if path))
+        result = subprocess.run(
+                [sys.executable, '-X', 'faulthandler', probe], capture_output=True, text=True, env=environment)
+        lines = result.stdout.splitlines()
+        self.assertEqual(
+                result.returncode, 0,
+                'Exit code %d, after "%s":\n%s' % (result.returncode, lines[-1] if lines else '', result.stderr))
+        self.assertEqual([line for line in lines if line.startswith('UNEXPECTED')], [])
+        # The probe must have found the functions (1739 when this was written).
+        num_probed = int(next(line for line in lines if line.startswith('PROBED')).split()[1])
+        self.assertGreater(num_probed, 1000)
+        # One of the methods that crashed (before the fix) on Python 3.14, Windows.
+        self.assertIn('CALL LocalCartesian.from_geocentric_to_north_east_down', lines)
+
+
+class PickleCase(unittest.TestCase):
+    def test_pickle_bytes(self):
+        # Only a 'bytes' object is accepted (previously a 'str' left an error pending, raising 'SystemError').
+        self.assertRaises(TypeError, pygplates.PickleBytes, 'abc')
+
+
+class IterableArgumentCase(unittest.TestCase):
+    """
+    Tests of how arguments taking an iterable, or a sequence, are iterated
+    (shared by many functions, so tested here through a few of them).
+    """
+
+    class _RaisingIterable(object):
+        # An iterable (not an iterator) whose iteration raises part-way.
+        def __init__(self, first_item):
+            self.first_item = first_item
+        def __iter__(self):
+            yield self.first_item
+            raise ValueError('raised by the iteration')
+
+    def test_iterable(self):
+        # An iterable argument is iterated once, so a generator works.
+        polyline = pygplates.PolylineOnSphere(pygplates.PointOnSphere(0, lon) for lon in range(3))
+        self.assertEqual(len(polyline), 3)
+        # An item that doesn't convert raises the function's own TypeError.
+        self.assertRaises(TypeError, pygplates.PolylineOnSphere, [(0, 0), 'not a point'])
+        self.assertRaises(TypeError, pygplates.PolylineOnSphere, 1)
+        # Anything the iteration itself raises propagates unchanged
+        # (rather than being replaced by the function's TypeError).
+        self.assertRaises(ValueError, pygplates.PolylineOnSphere,
+                          self._RaisingIterable(pygplates.PointOnSphere(0, 0)))
+
+    def test_sequence(self):
+        # A sequence argument is iterated more than once, so an iterator raises TypeError.
+        self.assertRaises(TypeError, pygplates.FeaturesFunctionArgument, iter([pygplates.Feature()]))
+        self.assertRaises(TypeError, pygplates.FeatureCollection, iter([pygplates.Feature()]))
+        # Anything the iteration itself raises propagates (rather than being left pending).
+        self.assertRaises(ValueError, pygplates.FeaturesFunctionArgument,
+                          self._RaisingIterable(pygplates.Feature()))
+        self.assertRaises(ValueError, pygplates.FeaturesFunctionArgument.contains_features,
+                          self._RaisingIterable(pygplates.Feature()))
+
+    def test_contains_features(self):
+        contains_features = pygplates.FeaturesFunctionArgument.contains_features
+        self.assertTrue(contains_features([pygplates.Feature()]))
+        self.assertTrue(contains_features([[pygplates.Feature()]]))
+        # An iterator, top-level or nested, gives False (rather than raising).
+        self.assertFalse(contains_features(iter([pygplates.Feature()])))
+        self.assertFalse(contains_features([iter([pygplates.Feature()])]))
+        self.assertFalse(contains_features(1))
+
+    def test_point_and_vector_from_iterator(self):
+        # An iterator isn't converted to a point or vector (it's a sequence of 2 or 3 floats),
+        # and the error says what is expected (rather than "not an iterator").
+        with self.assertRaisesRegex(TypeError, 'Expected PointOnSphere'):
+            pygplates.PointOnSphere(x for x in (0.0, 0.0, 1.0))
+        with self.assertRaisesRegex(TypeError, 'Expected sequence'):
+            pygplates.Vector3D(x for x in (0.0, 0.0, 1.0))
+        self.assertEqual(pygplates.PointOnSphere((0.0, 0.0, 1.0)), pygplates.PointOnSphere.north_pole)
+
+
 class PackageCase(unittest.TestCase):
     """
     Tests of the 'pygplates' Python package itself (as opposed to the API it exposes).
@@ -227,8 +496,12 @@ def suite():
     
     # Add test cases from this module.
     test_cases = [
+            ArgumentErrorCase,
             HashableCase,
+            IterableArgumentCase,
+            KeywordArgumentCase,
             PackageCase,
+            PickleCase,
             VersionCase
         ]
 

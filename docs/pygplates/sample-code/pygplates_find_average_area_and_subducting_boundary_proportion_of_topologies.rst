@@ -3,154 +3,112 @@
 Find average area and subducting boundary proportion of topologies
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-This example resolves topological plate polygons (and deforming networks) and determines:
+This example resolves topological plate polygons (and deforming networks) over a series of
+geological times. At each time it finds:
 
-- the average area enclosed by a topology's boundary, and
-- the average proportion of a topology's boundary length that is subducting
-
-...over a series of geological times.
+- the average area enclosed by the boundary of a topology, and
+- the average proportion of the boundary length of a topology that is subducting.
 
 .. contents::
    :local:
    :depth: 2
 
+Data files
+""""""""""
+
+``topologies.gpml``
+    Topological plate polygon and/or deforming network features, and the boundary section features
+    that they reference. Subduction zones are recognised by the feature type
+    (:attr:`pygplates.FeatureType.gpml_subduction_zone`) of the boundary section features.
+
+``rotations.rot``
+    A rotation file. It must contain rotations for the plate IDs of the topological features.
+
+Files of these kinds are in the GPlates `sample data <https://www.gplates.org/download/>`_.
+
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-
-
-    # Create a topological model from our topological features (can be plate polygons and/or deforming networks)
-    # and rotation file(s).
-    topological_model = pygplates.TopologicalModel('topologies.gpml', 'rotations.rot')
-
-    # Our geological times will be from 0Ma to 'num_time_steps' Ma (inclusive) in 1 My intervals.
-    num_time_steps = 140
-
-    # 'time' = 0, 1, 2, ... , 140
-    for time in range(num_time_steps + 1):
-        
-        # Get a snapshot of our resolved topologies at the current 'time'.
-        topological_snapshot = topological_model.topological_snapshot(time)
-
-        # Extract the resolved topological plate polygons (and deforming networks) from the current snapshot.
-        resolved_topologies = topological_snapshot.get_resolved_topologies()
-        
-        # We will accumulate the total area and subduction length proportion for the current 'time'.
-        total_area = 0
-        total_subduction_length_proportion = 0
-        
-        # Iterate over the resolved topologies.
-        for resolved_topology in resolved_topologies:
-            
-            # Topological plate polygons and deforming networks have a boundary polygon with an area.
-            total_area += resolved_topology.get_resolved_boundary().get_area()
-            
-            # Iterate over the boundary sub-segments of the current topology and look for subduction zone sub-segments.
-            subduction_zone_length = 0
-            for boundary_sub_segment in resolved_topology.get_boundary_sub_segments():
-                
-                # See if the current boundary sub-segment is a subduction zone.
-                if boundary_sub_segment.get_resolved_feature().get_feature_type() == pygplates.FeatureType.gpml_subduction_zone:
-                    
-                    # Each sub-segment has a polyline with a length.
-                    subduction_zone_length += boundary_sub_segment.get_resolved_geometry().get_arc_length()
-            
-            # Calculate the proportion of the current topology's boundary length that is subducting.
-            # It is the subduction zone length divided by the boundary polygon length.
-            subduction_length_proportion = subduction_zone_length / resolved_topology.get_resolved_boundary().get_arc_length()
-            
-            # Accumulate the total subduction length proportion.
-            total_subduction_length_proportion += subduction_length_proportion
-        
-        num_topologies = len(resolved_topologies)
-        
-        # The area is for a unit-length sphere so we must multiple by the Earth's radius squared.
-        average_area = total_area / num_topologies
-        average_area_in_sq_kms = average_area * pygplates.Earth.mean_radius_in_kms * pygplates.Earth.mean_radius_in_kms
-        
-        average_subduction_length_proportion = total_subduction_length_proportion / num_topologies
-            
-        print "At time %dMa, average topology area is %f square kms and average subduction length proportion is %f." % (
-                time, average_area_in_sq_kms, average_subduction_length_proportion)
-
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
 
 Details
 """""""
 
-| First create a :class:`topological model<pygplates.TopologicalModel>` from topological features and rotation files.
-| The topological features can be plate polygons and/or deforming networks.
-| More than one file containing topological features can be specified here, however we're only specifying one file.
-| Also note that more than one rotation file (or even a single :class:`pygplates.RotationModel`) can be specified here,
-  however we're only specifying a single rotation file.
+A :class:`topological model<pygplates.TopologicalModel>` is created from the topological features
+and the rotation file. The topological features can be plate polygons, deforming networks or both.
 
-::
+Here there is one file of topological features and one rotation file. More than one of each can be
+given, and a :class:`pygplates.RotationModel` can be given in place of the rotation files.
 
-    topological_model = pygplates.TopologicalModel('topologies.gpml', 'rotations.rot')
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: create-topological-model
 
-.. note:: We create our :class:`pygplates.TopologicalModel` **outside** the time loop since that does not require ``time``.
+.. note:: The :class:`pygplates.TopologicalModel` is created **outside** the time loop, since it does not depend on ``time``.
 
-| Get a snapshot of our resolved topologies.
-| Here the topological features are resolved to the current ``time``
-  using :func:`pygplates.TopologicalModel.topological_snapshot`.
+:meth:`pygplates.TopologicalModel.topological_snapshot` resolves the topological features at the
+current ``time``, and returns the result as a :class:`pygplates.TopologicalSnapshot`.
 
-::
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: topological-snapshot
 
-    topological_snapshot = topological_model.topological_snapshot(time)
+:meth:`pygplates.TopologicalSnapshot.get_resolved_topologies` returns the resolved topologies of
+the snapshot. By default these are the resolved plate polygons
+(:class:`pygplates.ResolvedTopologicalBoundary`) and the resolved deforming networks
+(:class:`pygplates.ResolvedTopologicalNetwork`).
 
-| Extract the resolved topological plate polygons (and deforming networks) from the current snapshot.
-| By default both :class:`pygplates.ResolvedTopologicalBoundary` (used for dynamic plate polygons) and
-  :class:`pygplates.ResolvedTopologicalNetwork` (used for deforming regions) are returned.
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: resolved-topologies
 
-::
+``resolved_topology.get_resolved_boundary()`` returns the boundary polygon of a resolved topology.
+Both :class:`pygplates.ResolvedTopologicalBoundary` and :class:`pygplates.ResolvedTopologicalNetwork`
+have this method.
 
-    resolved_topologies = topological_snapshot.get_resolved_topologies()
+:meth:`pygplates.PolygonOnSphere.get_area` then returns the area of the boundary polygon.
 
-| The boundary polygon of a resolved topology is found by calling
-  ``resolved_topology.get_resolved_boundary()`` which is available for both
-  :class:`pygplates.ResolvedTopologicalBoundary` and :class:`pygplates.ResolvedTopologicalNetwork`.
-| Then the area of the boundary polygon is obtained with :meth:`pygplates.PolygonOnSphere.get_area`.
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: boundary-area
 
-::
+``resolved_topology.get_boundary_sub_segments()`` returns the boundary sub-segments of a resolved
+topology. Again both classes have this method.
 
-    total_area += resolved_topology.get_resolved_boundary().get_area()
+A :class:`sub-segment<pygplates.ResolvedTopologicalSubSegment>` is the part of a boundary section
+feature (a subduction zone, a mid-ocean ridge, and so on) that contributes to the boundary of the
+topology.
 
-The boundary sub-segments are obtained using 
-``resolved_topology.get_boundary_sub_segments()`` which is available for both
-:class:`pygplates.ResolvedTopologicalBoundary` and :class:`pygplates.ResolvedTopologicalNetwork`.
-::
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: boundary-sub-segments
 
-    for boundary_sub_segment in resolved_topology.get_boundary_sub_segments():
+The :meth:`feature type<pygplates.Feature.get_feature_type>` of each boundary sub-segment is
+compared with :attr:`pygplates.FeatureType.gpml_subduction_zone`, to see whether the sub-segment
+is part of a subduction zone.
 
-The :meth:`feature type<pygplates.Feature.get_feature_type>` of the boundary sub-segment is checked
-to see if it's a subduction zone :class:`feature type<pygplates.FeatureType>`.
-::
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: is-subduction-zone
 
-    if boundary_sub_segment.get_resolved_feature().get_feature_type() == pygplates.FeatureType.gpml_subduction_zone:
+The :meth:`geometry<pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry>` of a boundary
+sub-segment is a polyline. :meth:`pygplates.PolylineOnSphere.get_arc_length` returns its length,
+which is added to the subduction zone length of the topology.
 
-The boundary sub-segment :meth:`polyline<pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry>`
-length is obtained using :meth:`pygplates.PolylineOnSphere.get_arc_length`.
-::
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: sub-segment-length
 
-    subduction_zone_length += boundary_sub_segment.get_resolved_geometry().get_arc_length()
+The boundary polygon of the resolved topology has a length too, which
+:meth:`pygplates.PolygonOnSphere.get_arc_length` returns. The subduction zone length divided by
+this length is the proportion of the boundary that is subducting.
 
-The boundary polygon of a resolved topology also has a length (obtained using :meth:`pygplates.PolygonOnSphere.get_arc_length`).
-::
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: subduction-length-proportion
 
-    subduction_length_proportion = subduction_zone_length / resolved_topology.get_resolved_boundary().get_arc_length()
+The area is that of a polygon on a sphere of radius one. It is converted to square kilometres by
+multiplying it by the square of the Earth's radius, :attr:`pygplates.Earth.mean_radius_in_kms`.
 
-The area is for a unit-length sphere so we must multiple by the Earth's radius squared (see :class:`pygplates.Earth`).
-::
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: convert-to-sq-kms
 
-    average_area_in_sq_kms = average_area * pygplates.Earth.mean_radius_in_kms * pygplates.Earth.mean_radius_in_kms
+Finally the averages for the current ``time`` are printed.
 
-Finally the results for the current 'time' are printed.
-::
-
-    print "At time %dMa, average topology area is %f square kms and average subduction length proportion is %f." % (
-            time, average_area_in_sq_kms, average_subduction_length_proportion)
+.. sample-code:: pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.py
+   :fragment: print-results
 
 Output
 """"""
@@ -165,3 +123,12 @@ Output
     At time 5Ma, average topology area is 18890973.871916 square kms and average subduction length proportion is 0.343886.
     At time 6Ma, average topology area is 19618716.483243 square kms and average subduction length proportion is 0.330439.
     At time 7Ma, average topology area is 19618746.282826 square kms and average subduction length proportion is 0.332180.
+
+See also
+""""""""
+
+- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_topological_snapshot`
+- Reference: :meth:`pygplates.TopologicalSnapshot.get_resolved_topologies`, :class:`pygplates.ResolvedTopologicalBoundary`,
+  :class:`pygplates.ResolvedTopologicalNetwork`, :class:`pygplates.ResolvedTopologicalSubSegment`,
+  :meth:`pygplates.PolygonOnSphere.get_area`
+- Sample code: :ref:`pygplates_find_total_ridge_and_subduction_zone_lengths`, :ref:`pygplates_calculate_net_rotation`

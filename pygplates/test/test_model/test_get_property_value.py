@@ -3,6 +3,7 @@ Unit tests for the pygplates property values.
 """
 
 import os
+import tempfile
 import unittest
 import pygplates
 
@@ -216,7 +217,7 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         # There are now no *default* geometries.
         default_geometry_property_name = self.feature.get_feature_type().get_default_geometry_property_name()
         self.assertFalse(self.feature.get_geometry(default_geometry_property_name, property_return=pygplates.PropertyReturn.all))  # empty list
-        self.assertFalse(self.feature.get_geometry(default_geometry_property_name, property_return=pygplates.PropertyReturn.first))
+        self.assertTrue(self.feature.get_geometry(default_geometry_property_name, property_return=pygplates.PropertyReturn.first) is None)
         self.assertFalse(self.feature.get_geometry(default_geometry_property_name))
         # However there is still a non-default geometry 'gpml:position' and the original 'gpml:centerLineOf'.
         self.assertTrue(len(self.feature.get_geometries()) == 2)  # won't find default geometry so will return all non-default geometries
@@ -232,6 +233,11 @@ class GetFeaturePropertiesCase(unittest.TestCase):
                 property_return=pygplates.PropertyReturn.all, coverage_return=pygplates.CoverageReturn.geometry_and_scalars)
         self.assertTrue(coverages == self.feature.get_geometries(coverage_return=pygplates.CoverageReturn.geometry_and_scalars))
         self.assertTrue(not coverages)
+        # No coverage with the property name: 'first' returns None.
+        self.assertTrue(self.feature.get_geometry(
+                pygplates.PropertyName.create_gpml('noSuchGeometry'),
+                pygplates.PropertyReturn.first,
+                pygplates.CoverageReturn.geometry_and_scalars) is None)
         
         # Add a coverage range (scalar values) with number of scalars matching points in geometry (ie, one).
         velocity_colat_type = pygplates.ScalarType.create_gpml('VelocityColat')
@@ -382,7 +388,88 @@ class GetFeaturePropertiesCase(unittest.TestCase):
                 (spreading_rate_domain, spreading_rate_dict),
                 pygplates.PropertyName.gpml_position,
                 verify_information_model=pygplates.VerifyInformationModel.no)
-    
+
+    def test_coverage_on_polygon_with_holes(self):
+        exterior_ring = [(0,0), (0,40), (40,40), (40,0)]
+        interior_ring = [(10,10), (20,10), (10,20)]
+        polygon = pygplates.PolygonOnSphere(exterior_ring, [interior_ring])
+        scalar_type = pygplates.ScalarType.create_gpml('CrustalThickness')
+        coverage_range_name = pygplates.PropertyName.create_gpml('unclassifiedGeometryCoverage')
+
+        # A coverage has a scalar for every vertex, interior rings included.
+        scalars = {scalar_type : [1, 2, 3, 4, 5, 6, 7]}
+        feature = pygplates.Feature()
+        feature.set_geometry((polygon, scalars))
+        self.assertTrue(feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars) ==
+                (polygon, scalars))
+        # It survives a round trip through a file.
+        with tempfile.TemporaryDirectory() as temp_dir:
+            filename = os.path.join(temp_dir, 'coverage.gpml')
+            pygplates.FeatureCollection([feature]).write(filename)
+            read_feature = next(iter(pygplates.FeatureCollection(filename)))
+        self.assertTrue(read_feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars) ==
+                (polygon, scalars))
+        # Scalars for the exterior ring alone are not enough.
+        self.assertRaises(ValueError, feature.set_geometry, (polygon, {scalar_type : [1, 2, 3, 4]}))
+
+        # Older files have coverages with scalars for the exterior ring only. These are read as
+        # coverages of the exterior ring alone.
+        exterior_only_feature = pygplates.Feature()
+        exterior_only_feature.set_geometry(polygon)
+        exterior_only_feature.add(coverage_range_name, pygplates.GmlDataBlock({scalar_type : [1, 2, 3, 4]}))
+        self.assertTrue(exterior_only_feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars) ==
+                (pygplates.PolygonOnSphere(exterior_ring), {scalar_type : [1, 2, 3, 4]}))
+        # The geometry itself still has its interior ring.
+        self.assertTrue(exterior_only_feature.get_geometry() == polygon)
+
+        # A range sized to a polygon's exterior ring cannot take the range of another geometry
+        # (on the same property) with that many points.
+        polygon_without_holes = pygplates.PolygonOnSphere([(-10,-10), (-10,-20), (-20,-20), (-20,-10)])
+        two_polygons_feature = pygplates.Feature()
+        two_polygons_feature.set_geometry([polygon, polygon_without_holes])
+        two_polygons_feature.add(coverage_range_name, pygplates.GmlDataBlock({scalar_type : [1, 2, 3, 4]}))
+        self.assertTrue(two_polygons_feature.get_geometries(coverage_return=pygplates.CoverageReturn.geometry_and_scalars) ==
+                [(polygon_without_holes, {scalar_type : [1, 2, 3, 4]})])
+
+    def test_set_coverage_error_leaves_feature_unchanged(self):
+        scalar_type = pygplates.ScalarType.create_gpml('SpreadingRate')
+        original_domain = pygplates.MultiPointOnSphere([(0,0), (0,10), (10,0)])
+        original_scalars = {scalar_type : [1, 2, 3]}
+        feature = pygplates.Feature()
+        feature.set_geometry((original_domain, original_scalars))
+        original_properties = [(property.get_name(), property.get_value()) for property in feature]
+
+        def assert_unchanged():
+            self.assertTrue([(property.get_name(), property.get_value()) for property in feature] == original_properties)
+            self.assertTrue(feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars) ==
+                    (original_domain, original_scalars))
+
+        new_domain = pygplates.MultiPointOnSphere([(20,20), (20,30)])
+        rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
+        # Number of scalars does not match number of points (also when reverse reconstructing, which
+        # would otherwise set the geometry import time first).
+        self.assertRaises(ValueError, feature.set_geometry, (new_domain, {scalar_type : [1, 2, 3]}))
+        assert_unchanged()
+        self.assertRaises(ValueError, feature.set_geometry, (new_domain, {scalar_type : [1, 2, 3]}),
+                reverse_reconstruct=(rotation_model, 10.0))
+        assert_unchanged()
+        self.assertRaises(ValueError, feature.set_geometry,
+                [(new_domain, {scalar_type : [1, 2]}), (original_domain, {scalar_type : [1, 2]})])
+        assert_unchanged()
+        # Geometry property name that does not support coverages.
+        self.assertRaises(pygplates.InformationModelError, feature.set_geometry,
+                (new_domain, {scalar_type : [1, 2]}), pygplates.PropertyName.gpml_position,
+                verify_information_model=pygplates.VerifyInformationModel.no)
+        assert_unchanged()
+        # Two domains with the same number of points.
+        self.assertRaises(pygplates.AmbiguousGeometryCoverageError, feature.set_geometry,
+                [(new_domain, {scalar_type : [1, 2]}), (pygplates.MultiPointOnSphere([(0,0), (0,10)]), {scalar_type : [3, 4]})])
+        assert_unchanged()
+        self.assertRaises(pygplates.AmbiguousGeometryCoverageError, feature.set_geometry,
+                [(new_domain, {scalar_type : [1, 2]}), (pygplates.MultiPointOnSphere([(0,0), (0,10)]), {scalar_type : [3, 4]})],
+                reverse_reconstruct=(rotation_model, 10.0))
+        assert_unchanged()
+
     def test_get_and_set_topological_geometry(self):
         # The topological polygon property is stored in 'gpml:boundary' property.
         topological_boundary_properties = self.feature.get_topological_geometry(pygplates.PropertyName.gpml_boundary, property_return=pygplates.PropertyReturn.all)
@@ -392,6 +479,9 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         self.assertTrue(isinstance(self.feature.get_topological_geometry(pygplates.PropertyName.gpml_boundary), pygplates.GpmlTopologicalPolygon))
         self.assertTrue(isinstance(self.feature.get_topological_geometry(
             pygplates.PropertyName.gpml_boundary, property_return=pygplates.PropertyReturn.first), pygplates.GpmlTopologicalPolygon))
+        # No topological geometry with the property name: 'first' returns None.
+        self.assertTrue(self.feature.get_topological_geometry(
+            pygplates.PropertyName.create_gpml('noSuchTopology'), property_return=pygplates.PropertyReturn.first) is None)
         self.assertTrue(list(self.feature.get_topological_geometry(pygplates.PropertyName.gpml_boundary).get_boundary_sections()) == self.topological_sections)
         self.assertTrue(list(self.feature.get_topological_geometry(pygplates.PropertyName.gpml_boundary).get_exterior_sections()) == self.topological_sections)
         self.assertTrue(len(self.feature.get_topological_geometry(lambda property: True, pygplates.PropertyReturn.all)) == 3) # There are three topological geometries in total.
@@ -539,6 +629,8 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         self.assertTrue(self.feature.get_string(pygplates.PropertyName.create_gpml('shipTrackName'), 'Unknown') == 'Unknown')
         self.assertTrue(self.feature.get_string(pygplates.PropertyName.create_gpml('shipTrackName'), None) is None)
         self.assertTrue(self.feature.get_string(pygplates.PropertyName.create_gpml('shipTrackName'), [], pygplates.PropertyReturn.all) == [])
+        # The default (not an empty list) when nothing matches, as for 'PropertyReturn.exactly_one'.
+        self.assertTrue(self.feature.get_string(pygplates.PropertyName.create_gpml('shipTrackName'), None, pygplates.PropertyReturn.all) is None)
         
         self.feature.set_string(pygplates.PropertyName.create_gpml('shipTrackName'), 'TestShip')
         self.assertTrue(self.feature.get_string(pygplates.PropertyName.create_gpml('shipTrackName')) == 'TestShip')
@@ -571,6 +663,8 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         self.assertTrue(self.feature.get_boolean(pygplates.PropertyName.create_gpml('isActive')) == False)
         self.assertTrue(self.feature.get_boolean(pygplates.PropertyName.create_gpml('isActive'), None) is None)
         self.assertTrue(self.feature.get_boolean(pygplates.PropertyName.create_gpml('isActive'), [], pygplates.PropertyReturn.all) == [])
+        # The default (not an empty list) when nothing matches, as for 'PropertyReturn.exactly_one'.
+        self.assertTrue(self.feature.get_boolean(pygplates.PropertyName.create_gpml('isActive'), None, pygplates.PropertyReturn.all) is None)
         
         self.feature.set_boolean(pygplates.PropertyName.create_gpml('isActive'), False)
         self.assertTrue(self.feature.get_boolean(pygplates.PropertyName.create_gpml('isActive'), None) == False)
@@ -597,6 +691,8 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         self.assertTrue(self.feature.get_integer(pygplates.PropertyName.create_gpml('subductionZoneSystemOrder')) == 0)
         self.assertTrue(self.feature.get_integer(pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'), None) is None)
         self.assertTrue(self.feature.get_integer(pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'), [], pygplates.PropertyReturn.all) == [])
+        # The default (not an empty list) when nothing matches, as for 'PropertyReturn.exactly_one'.
+        self.assertTrue(self.feature.get_integer(pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'), None, pygplates.PropertyReturn.all) is None)
         
         self.feature.set_integer(pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'), 20)
         self.assertTrue(self.feature.get_integer(pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'), None) == 20)
@@ -622,6 +718,8 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         self.assertAlmostEqual(self.feature.get_double(pygplates.PropertyName.create_gpml('subductionZoneDepth')), 0)
         self.assertTrue(self.feature.get_double(pygplates.PropertyName.create_gpml('subductionZoneDepth'), None) is None)
         self.assertTrue(self.feature.get_double(pygplates.PropertyName.create_gpml('subductionZoneDepth'), [], pygplates.PropertyReturn.all) == [])
+        # The default (not an empty list) when nothing matches, as for 'PropertyReturn.exactly_one'.
+        self.assertTrue(self.feature.get_double(pygplates.PropertyName.create_gpml('subductionZoneDepth'), None, pygplates.PropertyReturn.all) is None)
         
         self.feature.set_double(pygplates.PropertyName.create_gpml('subductionZoneDepth'), 20.4)
         self.assertAlmostEqual(self.feature.get_double(pygplates.PropertyName.create_gpml('subductionZoneDepth'), None), 20.4)
@@ -900,6 +998,9 @@ class GetFeaturePropertiesCase(unittest.TestCase):
         self.assertRaises(ValueError, self.feature.set_times, [5])
         # Raises error if time sequence is not monotonically increasing.
         self.assertRaises(ValueError, self.feature.set_times, [5, 4])
+        # A repeated time.
+        self.assertRaises(ValueError, self.feature.set_times, [5, 5])
+        self.assertRaises(ValueError, self.feature.set_times, [5, 6, 6, 7])
         self.assertRaises(ValueError, self.feature.set_times, [5, 4, 6, 7])
         self.assertRaises(ValueError, self.feature.set_times, [5, 6, 8, 7])
         self.assertRaises(ValueError, self.feature.set_times, [5, 6, 8, 7, 9])
@@ -1120,6 +1221,46 @@ class GetPropertyValueCase(unittest.TestCase):
         # Outside time range.
         self.assertFalse(self.gpml_irregular_sampling.get_value(20))
 
+    def test_get_single_sample(self):
+        # One enabled sample (the other is disabled) only has a value at its own time.
+        gpml_irregular_sampling = pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.XsDouble(100), 5),
+                pygplates.GpmlTimeSample(pygplates.XsDouble(200), 10, is_enabled=False)])
+        value = gpml_irregular_sampling.get_value(5)
+        self.assertTrue(value)
+        self.assertAlmostEqual(value.get_double(), 100)
+        # The returned value is not the time sample's value.
+        value.set_double(300)
+        self.assertAlmostEqual(gpml_irregular_sampling[0].get_value().get_double(), 100)
+        self.assertFalse(gpml_irregular_sampling.get_value(4))
+        self.assertFalse(gpml_irregular_sampling.get_value(6))
+        # Times are compared with a tolerance (0.1 + 0.2 is not exactly 0.3).
+        gpml_irregular_sampling = pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.XsDouble(100), 0.3)])
+        self.assertTrue(gpml_irregular_sampling.get_value(0.1 + 0.2))
+        gpml_irregular_sampling = pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.XsDouble(100), 0.3),
+                pygplates.GpmlTimeSample(pygplates.XsDouble(200), 1)])
+        self.assertTrue(gpml_irregular_sampling.get_value(0.1 + 0.2))
+        self.assertTrue(gpml_irregular_sampling.get_value(1 + 1e-15))
+        # A finite rotation too.
+        finite_rotation = pygplates.FiniteRotation(pygplates.PointOnSphere(0, 1, 0), 0.5)
+        gpml_irregular_sampling = pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.GpmlFiniteRotation(finite_rotation), 10)])
+        value = gpml_irregular_sampling.get_value(10)
+        self.assertTrue(value)
+        self.assertTrue(pygplates.FiniteRotation.are_equal(value.get_finite_rotation(), finite_rotation))
+
+    def test_get_duplicate_sample_times(self):
+        # Two samples at the same time (previously an XsDouble gave None there).
+        gpml_irregular_sampling = pygplates.GpmlIrregularSampling([
+                pygplates.GpmlTimeSample(pygplates.XsDouble(100), 5),
+                pygplates.GpmlTimeSample(pygplates.XsDouble(100), 5),
+                pygplates.GpmlTimeSample(pygplates.XsDouble(200), 10)])
+        value = gpml_irregular_sampling.get_value(5)
+        self.assertTrue(value)
+        self.assertAlmostEqual(value.get_double(), 100)
+
 
 class GetTimeSamplesCase(unittest.TestCase):
     def setUp(self):
@@ -1153,6 +1294,17 @@ class GetTimeSamplesCase(unittest.TestCase):
         self.assertTrue(self.gpml_irregular_sampling.get_time_samples_bounding_time(0.5, True))
         # Time is outside time samples range.
         self.assertFalse(self.gpml_irregular_sampling.get_time_samples_bounding_time(3.5, True))
+
+    def test_bounding_single_sample(self):
+        # Only sample 3 is enabled after disabling sample 1.
+        self.gpml_irregular_sampling[1].set_disabled()
+        bounding_enabled_samples = self.gpml_irregular_sampling.get_time_samples_bounding_time(3)
+        self.assertTrue(bounding_enabled_samples)
+        first_bounding_enabled_sample, second_bounding_enabled_sample = bounding_enabled_samples
+        self.assertAlmostEqual(first_bounding_enabled_sample.get_value().get_double(), 3)
+        self.assertAlmostEqual(second_bounding_enabled_sample.get_value().get_double(), 3)
+        self.assertFalse(self.gpml_irregular_sampling.get_time_samples_bounding_time(2.5))
+        self.assertFalse(self.gpml_irregular_sampling.get_time_samples_bounding_time(3.5))
 
     def test_set(self):
         self.assertRaises(ValueError,
@@ -1203,6 +1355,11 @@ class GetTimeWindowsCase(unittest.TestCase):
         time_window = self.gpml_piecewise_aggregation.get_time_window_containing_time(pygplates.GeoTimeInstant(2.5))
         self.assertTrue(time_window)
         self.assertTrue(time_window.get_value().get_integer() == 20)
+        # A 'float' time compares within epsilon, like a 'GeoTimeInstant' time.
+        for time in (4 + 1e-10, pygplates.GeoTimeInstant(4 + 1e-10)):
+            time_window = self.gpml_piecewise_aggregation.get_time_window_containing_time(time)
+            self.assertTrue(time_window)
+            self.assertTrue(time_window.get_value().get_integer() == 30)
 
     def test_set(self):
         self.assertRaises(pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError,

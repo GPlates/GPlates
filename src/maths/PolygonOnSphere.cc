@@ -59,6 +59,12 @@ namespace GPlatesMaths
 	{
 		/**
 		 * Cached results of calculations performed on the polygon geometry.
+		 *
+		 * NOTE: The cache is created, and filled in, lazily by 'const' methods, without
+		 * synchronisation (as are the point-in-polygon call count and tester), so one polygon must
+		 * not be queried from two threads at once. pyGPlates holds the Python GIL during these
+		 * calls, and in GPlates only a script running in its Python thread, sharing a polygon with
+		 * the GUI thread, could do so.
 		 */
 		struct CachedCalculations :
 				public GPlatesUtils::ReferenceCount<CachedCalculations>
@@ -86,6 +92,8 @@ namespace GPlatesMaths
 			boost::optional<InnerOuterBoundingSmallCircle> inner_outer_bounding_small_circle;
 			boost::optional<real_t> signed_area;
 			boost::optional<PolygonOrientation::Orientation> orientation;
+			boost::optional<PointInPolygon::InteriorReference> interior_reference;
+			boost::optional<PointInPolygon::SecondReferencePoint> second_reference_point;
 
 			PolygonOnSphere::PointInPolygonSpeedAndMemory point_in_polygon_speed_and_memory;
 			unsigned int num_point_in_polygon_calls;
@@ -259,7 +267,18 @@ namespace GPlatesMaths
 				//       This can happen if that uniform point just missed the end of the previous arc (due to numerical tolerance).
 				//       In this case the next arc will not generate a uniform point at its start point
 				//       (because its 'first_uniform_point_spacing_in_arc' will be 'point_spacing', not zero).
-				first_uniform_point_spacing_in_arc += num_uniform_points_in_arc * uniform_point_spacing - gca.arc_length().dval();
+				//
+				// An arc with no uniform points only subtracts its length: multiplying zero points by an
+				// infinite spacing would give NaN, and then no later arc would generate a point.
+				if (num_uniform_points_in_arc > 0)
+				{
+					first_uniform_point_spacing_in_arc +=
+							num_uniform_points_in_arc * uniform_point_spacing - gca.arc_length().dval();
+				}
+				else
+				{
+					first_uniform_point_spacing_in_arc -= gca.arc_length().dval();
+				}
 
 				// If segment information was requested (one for each uniform point on the current segment).
 				if (segment_informations)
@@ -306,6 +325,31 @@ GPlatesMaths::PolygonOnSphere::PolygonOnSphere() :
 	// Constructor defined in '.cc' so ~boost::intrusive_ptr<> has access to
 	// PolygonOnSphereImpl::CachedCalculations - because compiler must
 	// generate code that destroys already constructed members if constructor throws.
+}
+
+
+void
+GPlatesMaths::PolygonOnSphere::make_interior_ring_segment_offsets(
+		std::vector<unsigned int> &offsets,
+		const ring_type &exterior,
+		const ring_sequence_type &interiors)
+{
+	if (interiors.empty())
+	{
+		return;
+	}
+
+	offsets.reserve(interiors.size() + 1);
+
+	unsigned int first_segment_index = exterior.size();
+	for (const ring_type &interior : interiors)
+	{
+		offsets.push_back(first_segment_index);
+		first_segment_index += interior.size();
+	}
+
+	// The number of all segments.
+	offsets.push_back(first_segment_index);
 }
 
 
@@ -607,27 +651,51 @@ GPlatesMaths::PolygonOnSphere::is_point_in_polygon(
 		break;
 
 	case ADAPTIVE:
-		// Adapt the speed according to the number of point-in-polygon calls made so far.
-		//
-		// This is based on:
-		//
-		// LOW_SPEED_NO_SETUP_NO_MEMORY_USAGE              0 < N < 4     points tested per polygon,
-		// MEDIUM_SPEED_MEDIUM_SETUP_MEDIUM_MEMORY_USAGE   4 < N < 200   points tested per polygon,
-		// HIGH_SPEED_HIGH_SETUP_HIGH_MEMORY_USAGE         N > 200       points tested per polygon.
-		if (d_cached_calculations->num_point_in_polygon_calls >= 200)
 		{
-			if (d_cached_calculations->point_in_polygon_speed_and_memory < HIGH_SPEED_HIGH_SETUP_HIGH_MEMORY_USAGE)
+			// Adapt the speed to the point-in-polygon calls made so far.
+			//
+			// Measured (2026, polygons of 16 to 4096 edges, points anywhere, near the polygon and
+			// near its outline, 2 to 20000 calls per polygon): medium speed's set-up costs about 15
+			// low speed calls, whatever the number of edges (both are O(N)). High speed's extra
+			// set-up costs about 20 medium speed calls that have to test the polygon's edges, but
+			// medium speed's bounds decide points away from the outline almost for free, so a fixed
+			// number of calls can't suit both (a polygon tested with points far from it rarely
+			// needs high speed). So high speed is built once 20 medium speed calls have tested the
+			// edges (each set-up paid only once the calls it would have made cheaper have cost
+			// about as much), or after 1000 calls anyway (points far from the polygon would
+			// otherwise wait thousands of calls). Medium speed comes after 8 calls, earlier than
+			// its break-even of about 15, since that gave the best worst case. Against the best of
+			// several policies tried, in each case, this was at worst 1.75 times slower (1.13 on
+			// average), and the old fixed numbers of calls (4 and 200) 3.2 times (1.3 on average).
+			const unsigned int NUM_CALLS_BEFORE_MEDIUM_SPEED = 8;
+			const unsigned int NUM_MEDIUM_SPEED_CALLS_TESTING_EDGES_BEFORE_HIGH_SPEED = 20;
+			const unsigned int NUM_CALLS_BEFORE_HIGH_SPEED = 1000;
+
+			PolygonOnSphereImpl::CachedCalculations &cached_calculations = *d_cached_calculations;
+
+			if (cached_calculations.point_in_polygon_speed_and_memory ==
+				MEDIUM_SPEED_MEDIUM_SETUP_MEDIUM_MEMORY_USAGE)
 			{
-				// High speed...
-				build_and_cache_point_in_polygon_tester(*this, *d_cached_calculations, true/*high_speed*/);
+				if (cached_calculations.point_in_polygon_tester->get_num_queries_testing_edges() >=
+						NUM_MEDIUM_SPEED_CALLS_TESTING_EDGES_BEFORE_HIGH_SPEED ||
+					cached_calculations.num_point_in_polygon_calls >= NUM_CALLS_BEFORE_HIGH_SPEED)
+				{
+					// High speed...
+					build_and_cache_point_in_polygon_tester(
+							*this,
+							cached_calculations,
+							true/*high_speed*/);
+				}
 			}
-		}
-		else if (d_cached_calculations->num_point_in_polygon_calls >= 4)
-		{
-			if (d_cached_calculations->point_in_polygon_speed_and_memory < MEDIUM_SPEED_MEDIUM_SETUP_MEDIUM_MEMORY_USAGE)
+			else if (cached_calculations.point_in_polygon_speed_and_memory ==
+					LOW_SPEED_NO_SETUP_NO_MEMORY_USAGE &&
+				cached_calculations.num_point_in_polygon_calls >= NUM_CALLS_BEFORE_MEDIUM_SPEED)
 			{
 				// Medium speed...
-				build_and_cache_point_in_polygon_tester(*this, *d_cached_calculations, false/*high_speed*/);
+				build_and_cache_point_in_polygon_tester(
+						*this,
+						cached_calculations,
+						false/*high_speed*/);
 			}
 		}
 		break;
@@ -649,10 +717,30 @@ GPlatesMaths::PolygonOnSphere::is_point_in_polygon(
 
 	// Since the low-speed test does not include a bounds test we will perform one here
 	// (provided we have a bounding small circle) for quick rejection of points outside polygon.
-	if (d_cached_calculations->inner_outer_bounding_small_circle)
+	//
+	// The bounding small circle is widened by the point-ON-polygon threshold, so that a point
+	// on the outline (within the threshold) is not rejected (otherwise the answer would depend on
+	// whether the bounding small circle happened to be cached).
+	//
+	// The region outside the circle contains no edges, so it is all inside or all outside. It is
+	// known to be outside if it contains the outside point (true unless this polygon wraps round more
+	// than a hemisphere about its boundary centroid).
+	if (d_cached_calculations->inner_outer_bounding_small_circle &&
+		d_cached_calculations->inner_outer_bounding_small_circle->get_outer_bounding_small_circle()
+				.test(get_outside_point()) == BoundingSmallCircle::OUTSIDE_BOUNDS)
 	{
-		if (d_cached_calculations->inner_outer_bounding_small_circle
-			->get_outer_bounding_small_circle().test(point) == BoundingSmallCircle::OUTSIDE_BOUNDS)
+		static const AngularExtent POINT_ON_POLYGON_THRESHOLD =
+				AngularExtent::create_from_cosine(
+						PointInPolygon::get_point_on_polygon_threshold_cosine());
+
+		const BoundingSmallCircle &outer_bounding_small_circle =
+				d_cached_calculations->inner_outer_bounding_small_circle
+						->get_outer_bounding_small_circle();
+		if (AngularDistance::create_from_cosine(
+				dot(outer_bounding_small_circle.get_centre(), point.position_vector()))
+					.is_precisely_greater_than(
+						outer_bounding_small_circle.get_angular_extent() +
+							POINT_ON_POLYGON_THRESHOLD))
 		{
 			// Point is outside polygon.
 			return false;
@@ -763,6 +851,74 @@ GPlatesMaths::PolygonOnSphere::get_inner_outer_bounding_small_circle() const
 	}
 
 	return d_cached_calculations->inner_outer_bounding_small_circle.get();
+}
+
+
+const GPlatesMaths::PointInPolygon::InteriorReference &
+GPlatesMaths::PolygonOnSphere::get_interior_reference() const
+{
+	if (!d_cached_calculations)
+	{
+		d_cached_calculations = new PolygonOnSphereImpl::CachedCalculations();
+	}
+
+	if (!d_cached_calculations->interior_reference)
+	{
+		d_cached_calculations->interior_reference = PointInPolygon::calculate_interior_reference(*this);
+	}
+
+	return d_cached_calculations->interior_reference.get();
+}
+
+
+const GPlatesMaths::UnitVector3D &
+GPlatesMaths::PolygonOnSphere::get_outside_point() const
+{
+	return get_interior_reference().get_outside_point();
+}
+
+
+bool
+GPlatesMaths::PolygonOnSphere::is_outside_bounding_small_circle_outside_polygon(
+		const BoundingSmallCircle &small_circle) const
+{
+	if (small_circle.test(get_outside_point()) == BoundingSmallCircle::OUTSIDE_BOUNDS)
+	{
+		return true;
+	}
+
+	// The antipode of the circle's centre is outside the circle, unless the circle covers the
+	// sphere (and then there is no region outside it). It is far from the outline, so the
+	// point-on-polygon threshold doesn't matter. The test counts towards the adaptive speed, like
+	// any other, so a polygon asked this repeatedly (once per distance query, say) gets faster.
+	const UnitVector3D small_circle_centre_antipode = -small_circle.get_centre();
+	if (small_circle.test(small_circle_centre_antipode) != BoundingSmallCircle::OUTSIDE_BOUNDS)
+	{
+		return true;
+	}
+
+	return !is_point_in_polygon(
+			PointOnSphere(small_circle_centre_antipode),
+			ADAPTIVE,
+			false/*use_point_on_polygon_threshold*/);
+}
+
+
+const GPlatesMaths::PointInPolygon::SecondReferencePoint &
+GPlatesMaths::PolygonOnSphere::get_second_reference_point() const
+{
+	if (!d_cached_calculations)
+	{
+		d_cached_calculations = new PolygonOnSphereImpl::CachedCalculations();
+	}
+
+	if (!d_cached_calculations->second_reference_point)
+	{
+		d_cached_calculations->second_reference_point =
+				PointInPolygon::calculate_second_reference_point(*this);
+	}
+
+	return d_cached_calculations->second_reference_point.get();
 }
 
 
@@ -1209,76 +1365,49 @@ GPlatesMaths::PolygonOnSphere::ConstIterator::advance(
 		return;
 	}
 
-	if (n > 0)
+	const PolygonOnSphere &polygon = *d_polygon_ptr;
+	const unsigned int last_ring_id = polygon.d_interior_rings.size();
+
+	// Within the current ring (the common case), or onto its end if it is the last ring.
+	const difference_type ring_size = d_current_ring_ptr->size();
+	const difference_type index_in_ring = (d_current_ring_iter - d_current_ring_ptr->begin()) + n;
+	if (index_in_ring >= 0 &&
+		(index_in_ring < ring_size ||
+			(index_in_ring == ring_size && d_current_ring_id == last_ring_id)))
 	{
-		// Advance forward through the rings if necessary.
-		while (n >= d_current_ring_ptr->end() - d_current_ring_iter)
-		{
-			// Advance forward through all remaining elements in the current ring.
-			n -= d_current_ring_ptr->end() - d_current_ring_iter;
-
-			if (d_current_ring_id < d_polygon_ptr->d_interior_rings.size())
-			{
-				// Advance to an interior ring (from either the exterior ring or an interior ring).
-				++d_current_ring_id;
-
-				// Note: Ring id and interior ring index are offset by one.
-				d_current_ring_ptr = &d_polygon_ptr->d_interior_rings[d_current_ring_id - 1];
-				d_current_ring_iter = d_current_ring_ptr->begin();
-			}
-			else
-			{
-				// Make sure we've not been asked to advance *past* the end of all rings.
-				GPlatesGlobal::Assert<GPlatesGlobal::PreconditionViolationError>(
-						n == 0,
-						GPLATES_ASSERTION_SOURCE);
-
-				// We're at end of all rings so just leave current iterator pointing to end
-				// of current ring (which is either the exterior ring, or last interior ring if any).
-				d_current_ring_iter = d_current_ring_ptr->end();
-				return;
-			}
-		}
-		
-		// The desired iterator is now in the current ring, so advance (forward) within the current ring.
-		std::advance(d_current_ring_iter, n);
+		d_current_ring_iter = d_current_ring_ptr->begin() + index_in_ring;
+		return;
 	}
-	else if (n < 0)
-	{
-		// Advance backward through the rings if necessary.
-		while (n < d_current_ring_ptr->begin() - d_current_ring_iter)
-		{
-			// Advance backward through all remaining elements in the current ring.
-			//
-			// Note: This might subtract zero if current iterator at beginning of current ring.
-			// In this case we will just be advancing (backward) to the previous ring with
-			// no change in 'n' until the next look iteration.
-			n -= d_current_ring_ptr->begin() - d_current_ring_iter;
 
-			// Make sure we've not been asked to advance *before* the beginning of all rings.
-			GPlatesGlobal::Assert<GPlatesGlobal::PreconditionViolationError>(
-					d_current_ring_id > 0,
-					GPLATES_ASSERTION_SOURCE);
+	// Into another ring. Make sure we've not been asked to advance *before* the beginning,
+	// or *past* the end, of all rings.
+	const difference_type index =
+			static_cast<difference_type>(polygon.get_ring_first_segment_index(d_current_ring_id)) +
+			index_in_ring;
+	GPlatesGlobal::Assert<GPlatesGlobal::PreconditionViolationError>(
+			index >= 0 && index <= static_cast<difference_type>(polygon.number_of_segments()),
+			GPLATES_ASSERTION_SOURCE);
+	const unsigned int target_segment_index = static_cast<unsigned int>(index);
 
-			--d_current_ring_id;
+	// Find the ring by the offset table (there are interior rings here: without them, every
+	// segment and the end are in the one ring, above). The end of all rings is the last ring's end,
+	// as 'create_end' makes it. Otherwise the ring id is the number of interior rings starting at
+	// or before the segment (the table's last entry, the number of all segments, is beyond it), so
+	// a segment at a ring's start is that ring's begin, never the previous ring's end, as when
+	// incrementing.
+	const std::vector<unsigned int> &offsets = polygon.d_interior_ring_segment_offsets;
+	d_current_ring_id = (target_segment_index == offsets.back())
+			? last_ring_id
+			: static_cast<unsigned int>(
+					std::upper_bound(offsets.begin(), offsets.end() - 1, target_segment_index) -
+						offsets.begin());
 
-			if (d_current_ring_id == 0)
-			{
-				// We've moved into the exterior ring (from the first interior ring).
-				d_current_ring_ptr = &d_polygon_ptr->d_exterior_ring;
-			}
-			else
-			{
-				// Note: Ring id and interior ring index are offset by one.
-				d_current_ring_ptr = &d_polygon_ptr->d_interior_rings[d_current_ring_id - 1];
-			}
-
-			d_current_ring_iter = d_current_ring_ptr->end();
-		}
-		
-		// The desired iterator is now in the current ring, so advance (backward) within the current ring.
-		std::advance(d_current_ring_iter, n);
-	}
+	// Note: Ring id and interior ring index are offset by one.
+	d_current_ring_ptr = (d_current_ring_id == 0)
+			? &polygon.d_exterior_ring
+			: &polygon.d_interior_rings[d_current_ring_id - 1];
+	d_current_ring_iter = d_current_ring_ptr->begin() +
+			(target_segment_index - polygon.get_ring_first_segment_index(d_current_ring_id));
 }
 
 
@@ -1291,65 +1420,18 @@ GPlatesMaths::PolygonOnSphere::ConstIterator::distance_to(
 			GPLATES_ASSERTION_SOURCE,
 			"Attempted to compare an uninitialised iterator.");
 
-	const int ring_id_difference =
-			static_cast<int>(other.d_current_ring_id) - static_cast<int>(d_current_ring_id);
+	return other.segment_index() - segment_index();
+}
 
-	if (ring_id_difference == 0)
-	{
-		// Both iterators reference the same ring, so just return the difference.
-		return std::distance(d_current_ring_iter, other.d_current_ring_iter);
-	}
 
-	difference_type difference = 0;
+GPlatesMaths::PolygonOnSphere::ConstIterator::difference_type
+GPlatesMaths::PolygonOnSphere::ConstIterator::segment_index() const
+{
+	const unsigned int ring_first_segment_index =
+			d_polygon_ptr->get_ring_first_segment_index(d_current_ring_id);
 
-	// Ring iteration variables for going forward or backward through the rings.
-	int ring_id_increment;
-	unsigned int num_rings_to_difference;
-	if (ring_id_difference > 0)
-	{
-		ring_id_increment = 1;
-		num_rings_to_difference = ring_id_difference;
-
-		// Add in the difference from current iterator to the beginning of the current ring.
-		// We use begin of current ring since we'll be adding current ring size to go to next ring.
-		difference += std::distance(d_current_ring_iter, d_current_ring_ptr->begin());
-
-		// Add in the difference from beginning of current ring (in 'other' iterator) to
-		// current ring iterator (in 'other' iterator).
-		// We use begin of ring since we used begin above.
-		difference += std::distance(other.d_current_ring_ptr->begin(), other.d_current_ring_iter);
-	}
-	else // ring_id_difference < 0 ...
-	{
-		ring_id_increment = -1;
-		num_rings_to_difference = -ring_id_difference;
-
-		// Add in the difference from current iterator to the end of the current ring.
-		// We use end of current ring since we'll be subtracting current ring size to go to previous ring.
-		difference += std::distance(d_current_ring_iter, d_current_ring_ptr->end());
-
-		// Add in the difference from end of current ring (in 'other' iterator) to
-		// current ring iterator (in 'other' iterator).
-		// We use end of ring since we used end above.
-		difference += std::distance(other.d_current_ring_ptr->end(), other.d_current_ring_iter);
-	}
-
-	// Advance (forward or backward) through the rings.
-	unsigned int ring_id = d_current_ring_id;
-	for (unsigned int n = 0; n < num_rings_to_difference; ++n, ring_id += ring_id_increment)
-	{
-		if (ring_id == 0)
-		{
-			difference += ring_id_increment * d_polygon_ptr->d_exterior_ring.size();
-		}
-		else
-		{
-			// Note: Ring id and interior ring index are offset by one.
-			difference += ring_id_increment * d_polygon_ptr->d_interior_rings[ring_id - 1].size();
-		}
-	}
-
-	return difference;
+	return static_cast<difference_type>(ring_first_segment_index) +
+			(d_current_ring_iter - d_current_ring_ptr->begin());
 }
 
 

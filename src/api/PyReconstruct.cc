@@ -36,6 +36,7 @@
 
 #include "PyFeatureCollectionFunctionArgument.h"
 #include "PyFilePathFunctionArgument.h"
+#include "PyGeoTimeInstant.h"
 #include "PyReconstructSnapshot.h"
 #include "PyRotationModel.h"
 #include "PythonConverterUtils.h"
@@ -148,7 +149,7 @@ namespace GPlatesApi
 
 			reconstructable_features = boost::get<0>(reconstruct_args);
 			rotation_model = boost::get<1>(reconstruct_args);
-			reconstruction_time = GPlatesPropertyValues::GeoTimeInstant(boost::get<2>(reconstruct_args));
+			reconstruction_time = convert_float_to_geo_time_instant(boost::get<2>(reconstruct_args));
 			anchor_plate_id = boost::get<3>(reconstruct_args);
 			reconstructed_geometries = boost::get<4>(reconstruct_args);
 
@@ -217,7 +218,7 @@ namespace GPlatesApi
 					explicit_arg_names(
 							"reconstructable_features",
 							"rotation_model",
-							"reconstructed_feature_geometries",
+							"reconstructed_geometries",
 							"reconstruction_time",
 							"anchor_plate_id");
 
@@ -225,10 +226,28 @@ namespace GPlatesApi
 			typedef boost::tuple<boost::optional<GPlatesModel::integer_plate_id_type>> default_args_type;
 			default_args_type defaults_args(boost::none/*anchor_plate_id*/);
 
+			// The third argument is documented as 'reconstructed_geometries', but from 2014 (bff54e286)
+			// only 'reconstructed_feature_geometries' was accepted as a keyword, so accept that too
+			// (but not both).
+			bp::dict reconstruct_keyword_args = keyword_args.copy();
+			if (reconstruct_keyword_args.has_key("reconstructed_feature_geometries"))
+			{
+				if (reconstruct_keyword_args.has_key("reconstructed_geometries"))
+				{
+					PyErr_SetString(
+							PyExc_TypeError,
+							"reconstruct() got both 'reconstructed_geometries' and 'reconstructed_feature_geometries' "
+							"(they are the same argument)");
+					bp::throw_error_already_set();
+				}
+				reconstruct_keyword_args["reconstructed_geometries"] =
+						reconstruct_keyword_args.attr("pop")("reconstructed_feature_geometries");
+			}
+
 			const reconstruct_args_type reconstruct_args =
 					VariableArguments::get_explicit_args<reconstruct_args_type>(
 							positional_args,
-							keyword_args,
+							reconstruct_keyword_args,
 							explicit_arg_names,
 							defaults_args,
 							boost::none/*unused_positional_args*/,
@@ -487,8 +506,8 @@ namespace GPlatesApi
 				static const GPlatesModel::PropertyName GEOMETRY_IMPORT_TIME_PROPERTY_NAME =
 						GPlatesModel::PropertyName::create_gpml("geometryImportTime");
 				// Note: Property will only get added if property name is valid for the feature's type,
-				//       which it should since the GPGIM says it's valid for all reconstructable features.
-				//       But it won't get added for flowlines for example (according to the current GPGIM).
+				//       which it should since the GPGIM says it's valid for all reconstructable features
+				//       (and flowlines, which spread from it).
 				GPlatesModel::ModelUtils::set_property(
 						reconstructable_feature,
 						GEOMETRY_IMPORT_TIME_PROPERTY_NAME,
@@ -567,8 +586,7 @@ export_reconstruct()
 			"or sequence of Feature, or sequence of any combination of those four types\n"
 			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, "
 			"or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.\n"
-			"  :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, "
-			"or Feature, or sequence of Feature, or sequence of any combination of those four types\n"
+			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel\n"
 			"  :param reconstructed_geometries: the "
 			":class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or "
 			":class:`reconstructed motion paths<ReconstructedMotionPath>` or "
@@ -769,20 +787,21 @@ export_reconstruct()
 			"or sequence of Feature, or sequence of any combination of those four types\n"
 			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, "
 			"or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.\n"
-			"  :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, "
-			"or Feature, or sequence of Feature, or sequence of any combination of those four types\n"
+			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel\n"
 			"  :param reconstruction_time: the specific geological time to reverse reconstruct from "
 			"(note that this also :meth:`sets the geometry import time<Feature.set_geometry_import_time>`).\n"
 			"  :type reconstruction_time: float or GeoTimeInstant\n"
 			"  :param anchor_plate_id: The anchored plate id used during reverse reconstruction. "
 			"Defaults to the default anchor plate of *rotation_model*.\n"
-			"  :type anchor_plate_id: int\n"
+			"  :type anchor_plate_id: int, or None\n"
 			"  :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)\n"
 			"  :raises OpenFileForWritingError: if *reconstructable_features* specifies any filename that "
 			"is not writeable (if any filenames are specified)\n"
 			"  :raises FileFormatNotSupportedError: if any input file format (identified by any "
-			"reconstructable and rotation filename extensions) does not support reading "
-			"(when filenames specified)\n"
+			"reconstructable and rotation filename extensions) does not support reading, or any "
+			"reconstructable file format does not support writing (when filenames specified)\n"
+			"  :raises GPlatesError: if a reconstructable file can't be written back in its format "
+			"(for example, a Shapefile with no features)\n"
 			"  :raises ValueError: if *reconstruction_time* is "
 			":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
 			":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
@@ -837,5 +856,10 @@ export_reconstruct()
 			"\n"
 			"  .. versionchanged:: 0.44\n"
 			"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
-			"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n");
+			"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
+			"\n"
+			"  .. versionchanged:: 1.1\n"
+			"     Raises :class:`FileFormatNotSupportedError` for a reconstructable file that can't be "
+			"written back (such as ``.vgp``), which was left unchanged, or can't be read (such as ``.xy``), "
+			"which was read as empty and written back empty.\n");
 }

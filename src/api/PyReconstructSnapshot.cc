@@ -314,6 +314,13 @@ namespace GPlatesApi
 			boost::optional<SortReconstructedStaticPolygons::Value> sort_reconstructed_static_polygons,
 			bool return_point_locations)
 	{
+		// Velocity delta time must be positive.
+		if (!(velocity_delta_time > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		bp::list point_velocities_list;
 
 		boost::optional<bp::list> point_locations_list;
@@ -542,8 +549,8 @@ namespace GPlatesApi
 
 		// Downcast the ReconstructedFeatureGeometry's generated when reconstructing flowlines to ReconstructedFlowline's.
 		//
-		// Note that, unlike motion paths, all ReconstructedFeatureGeometry's generated when reconstructing flowlines
-		// are actually ReconstructedFlowline's.
+		// As for motion paths, this ignores the plain ReconstructedFeatureGeometry's of seed points
+		// (a flowline only where it has no flowline, eg, at or older than its oldest time).
 		GPlatesAppLogic::ReconstructionGeometryUtils::get_reconstruction_geometry_derived_type_sequence(
 						reconstructed_flowlines.begin(),
 						reconstructed_flowlines.end(),
@@ -1120,13 +1127,12 @@ export_reconstruct_snapshot()
 			"or sequence of Feature, or sequence of any combination of those four types\n"
 			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, "
 			"or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.\n"
-			"  :type rotation_model: RotationModel. Or FeatureCollection, or str, or os.PathLike, "
-			"or Feature, or sequence of Feature, or sequence of any combination of those four types\n"
+			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel\n"
 			"  :param reconstruction_time: the specific geological time to reconstruct to\n"
 			"  :type reconstruction_time: float or GeoTimeInstant\n"
 			"  :param anchor_plate_id: The anchored plate id used for all reconstructions. "
 			"Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).\n"
-			"  :type anchor_plate_id: int\n"
+			"  :type anchor_plate_id: int, or None\n"
 			"\n"
 			"  Create a reconstruct snapshot by reconstructing features at a specific reconstruction time:\n"
 			"  ::\n"
@@ -1261,7 +1267,7 @@ export_reconstruct_snapshot()
 				"  Returns the reconstructed static polygons that contain the specified points.\n"
 				"\n"
 				"  :param points: sequence of points at which to find containing reconstructed static polygons\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 				"  :param sort_reconstructed_static_polygons: optional sort order of reconstructed static polygons "
 				"(defaults to ``pygplates.SortReconstructedStaticPolygons.by_plate_id``)\n"
 				"  :type sort_reconstructed_static_polygons: SortReconstructedStaticPolygons, or None\n"
@@ -1311,7 +1317,7 @@ export_reconstruct_snapshot()
 				"  Returns the velocities of the specified points (as determined by the reconstructed static polygons that contain them).\n"
 				"\n"
 				"  :param points: sequence of points at which to calculate velocities\n"
-				"  :type points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 				"  :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).\n"
 				"  :type velocity_delta_time: float\n"
 				"  :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. "
@@ -1331,6 +1337,7 @@ export_reconstruct_snapshot()
 				"(if *return_point_locations* is ``True``) also the reconstructed static polygon containing each point "
 				"(``None`` for points outside)\n"
 				"  :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[ReconstructedFeatureGeometry | None]]\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
 				"  Reconstructed static polygons are :class:`reconstructed feature geometries <ReconstructedFeatureGeometry>` that have "
 				":class:`polygon <PolygonOnSphere>` geometries (other geometry types are ignored since only polygons can contain points). "

@@ -3,144 +3,76 @@
 Find overriding plate of closest subducting line
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-This example finds the overriding plate of the nearest subducting line over time by:
+This example finds the overriding plate of the subducting line that is nearest to each of a set
+of features, over a series of geological times. At each time it:
 
-- reconstructing regular features,
-- resolving topological plate boundaries,
-- finding the nearest subducting line (in the topological plate boundaries) to each regular feature,
-- determining the overriding plate of that subducting line.
+- reconstructs the regular features,
+- resolves the topological plate boundaries,
+- finds the subducting line (in the topological plate boundaries) that is nearest to each regular feature, and
+- determines the overriding plate of that subducting line.
 
 .. contents::
    :local:
    :depth: 2
 
+Data files
+""""""""""
+
+``rotations.rot``
+    A rotation file. It must contain rotations for the plate IDs of the features in ``features.gpml``
+    and ``topologies.gpml``.
+
+``features.gpml``
+    Regular (non-topological) features, each with a reconstruction plate ID and one or more geometries.
+    The output below was captured with spreading ridges.
+
+``topologies.gpml``
+    Topological plate polygon and/or deforming network features, and the boundary section features
+    that they reference. Subduction zones are recognised by the feature type
+    (:attr:`pygplates.FeatureType.gpml_subduction_zone`) of the boundary section features, and each
+    needs a subduction polarity, since that is what determines its overriding plate.
+
+Files of these kinds are in the GPlates `sample data <https://www.gplates.org/download/>`_.
+
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-    
-
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
-    
-    # Create a reconstruct model from some regular (non-topological) features and the rotation model.
-    reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
-
-    # Create a topological model from the topological plate polygon features (can also include deforming networks)
-    # and the rotation model.
-    topological_model = pygplates.TopologicalModel('topologies.gpml', rotation_model)
-
-    # Our geological times will be from 0Ma to 'num_time_steps' Ma (inclusive) in 1 My intervals.
-    num_time_steps = 140
-
-    # 'time' = 0, 1, 2, ... , 140
-    for time in range(num_time_steps + 1):
-        
-        print 'Time %f' % time
-        
-        # Reconstruct the regular features to the current 'time'.
-        reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(time)
-        reconstructed_features = reconstruct_snapshot.get_reconstructed_features()
-        
-        # Get a snapshot of our resolved topologies at the current 'time'.
-        topological_snapshot = topological_model.topological_snapshot(time)
-        # Extract the boundary sections between our resolved topological plate polygons (and deforming networks) from the current snapshot.
-        shared_boundary_sections = topological_snapshot.get_resolved_topological_sections()
-        
-        # Iterate over all reconstructed features.
-        for feature, feature_reconstructed_geometries in reconstructed_features:
-            
-            # Print out the feature name.
-            print '  Feature: %s' % feature.get_name()
-            
-            #
-            # Find the nearest subducting line (in the resolved topologies) to the current feature.
-            #
-            
-            # The minimum distance of the current feature (its geometries) to all subducting lines in resolved topologies.
-            min_distance_to_all_subducting_lines = None
-            nearest_shared_sub_segment = None
-            
-            # Iterate over all reconstructed geometries of the current feature.
-            for feature_reconstructed_geometry in feature_reconstructed_geometries:
-                
-                # Iterate over the shared boundary sections of all resolved topologies.
-                for shared_boundary_section in shared_boundary_sections:
-                    
-                    # Skip sections that are not subduction zones.
-                    # We're only interesting in closeness to subducting lines.
-                    if shared_boundary_section.get_feature().get_feature_type() != pygplates.FeatureType.gpml_subduction_zone:
-                        continue
-                    
-                    # Iterate over the shared sub-segments of the current subducting line.
-                    # These are the parts of the subducting line that actually contribute to topological boundaries.
-                    for shared_sub_segment in shared_boundary_section.get_shared_sub_segments():
-                        
-                        # Get the minimum distance from the current reconstructed geometry to
-                        # the current subducting line.
-                        min_distance_to_subducting_line = pygplates.GeometryOnSphere.distance(
-                                feature_reconstructed_geometry.get_reconstructed_geometry(),
-                                shared_sub_segment.get_resolved_geometry(),
-                                min_distance_to_all_subducting_lines)
-                        
-                        # If the current subducting line is nearer than all previous ones
-                        # then it's the nearest subducting line so far.
-                        if min_distance_to_subducting_line is not None:
-                            min_distance_to_all_subducting_lines = min_distance_to_subducting_line
-                            nearest_shared_sub_segment = shared_sub_segment
-            
-            # We should have found the nearest subducting line.
-            if nearest_shared_sub_segment is None:
-                print '    Unable to find the nearest subducting line:'
-                print '      either feature has no geometries or there are no subducting lines in topologies.'
-                continue
-            
-            # Determine the overriding plate of the subducting line.
-            overriding_plate = nearest_shared_sub_segment.get_overriding_plate()
-            if not overriding_plate:
-                print '    Unable to find the overriding plate of the nearest subducting line "%s"' % nearest_shared_sub_segment.get_feature().get_name()
-                print '      topology on overriding side of subducting line is missing.'
-                continue
-            
-            # Success - we've found the overriding plate of the nearest subduction zone to the current feature.
-            # So print out the overriding plate ID and the distance to nearest subducting line.
-            print '    overriding plate ID: %d'  % overriding_plate.get_feature().get_reconstruction_plate_id()
-            print '    distance to subducting line: %fKms' % (min_distance_to_all_subducting_lines * pygplates.Earth.mean_radius_in_kms)
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
 
 Details
 """""""
 
 The rotations are loaded from a rotation file into a :class:`pygplates.RotationModel`.
-::
 
-    rotation_model = pygplates.RotationModel('rotations.rot')
-    
-Create a :class:`reconstruct model <pygplates.ReconstructModel>` from the regular (non-topological) features and the rotation model.
-These are the regular features that we want to see which subducting lines (in the topologies) are closest to.
-::
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: load-rotations
 
-    reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
+A :class:`reconstruct model<pygplates.ReconstructModel>` is created from the regular
+(non-topological) features and the rotation model. These are the features whose nearest subducting
+lines are to be found.
 
-Create a :class:`topological model<pygplates.TopologicalModel>` from topological features and the rotation model.
-::
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: reconstruct-model
 
-    topological_model = pygplates.TopologicalModel('topologies.gpml', rotation_model)
+A :class:`topological model<pygplates.TopologicalModel>` is created from the topological features
+and the rotation model.
 
-| All regular features are reconstructed to the current ``time`` using :meth:`pygplates.ReconstructModel.reconstruct_snapshot`
-  that returns a :class:`pygplates.ReconstructSnapshot`.
-| We then call :meth:`pygplates.ReconstructSnapshot.get_reconstructed_features` so that our
-  :class:`reconstructed feature geometries<pygplates.ReconstructedFeatureGeometry>` are grouped with their :class:`feature<pygplates.Feature>`.
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: topological-model
 
-::
+:meth:`pygplates.ReconstructModel.reconstruct_snapshot` reconstructs the regular features to the
+current ``time``, and returns the result as a :class:`pygplates.ReconstructSnapshot`.
 
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(time)
-    reconstructed_features = reconstruct_snapshot.get_reconstructed_features()
+:meth:`pygplates.ReconstructSnapshot.get_reconstructed_features` then returns the
+:class:`reconstructed feature geometries<pygplates.ReconstructedFeatureGeometry>` grouped by their
+:class:`feature<pygplates.Feature>`.
 
-| Each item in the *reconstructed_features* list is a tuple containing a feature and its associated
-  reconstructed geometries.
-| A feature can have more than one geometry and hence will have more than one *reconstructed* geometry.
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: reconstruct-snapshot
+
+Each item in the ``reconstructed_features`` list is a tuple of a feature and a list of its
+reconstructed geometries. A feature can have more than one geometry, and so more than one
+*reconstructed* geometry.
 
 ::
 
@@ -148,26 +80,28 @@ Create a :class:`topological model<pygplates.TopologicalModel>` from topological
         ...
         for feature_reconstructed_geometry in feature_reconstructed_geometries:
 
-| Get a snapshot of our resolved topologies at the current ``time`` using :func:`pygplates.TopologicalModel.topological_snapshot`.
-| And from the snapshot extract the boundary sections between our resolved topological plate polygons (and deforming networks).
-  By default both :class:`pygplates.ResolvedTopologicalBoundary` (used for dynamic plate polygons) and
-  :class:`pygplates.ResolvedTopologicalNetwork` (used for deforming regions) are listed in the boundary sections.
+:meth:`pygplates.TopologicalModel.topological_snapshot` resolves the topological features at the
+current ``time``, and returns the result as a :class:`pygplates.TopologicalSnapshot`.
 
-::
+:meth:`pygplates.TopologicalSnapshot.get_resolved_topological_sections` then returns the boundary
+sections of the resolved topologies in the snapshot. By default these are the sections on the
+boundaries of both the resolved plate polygons (:class:`pygplates.ResolvedTopologicalBoundary`) and
+the resolved deforming networks (:class:`pygplates.ResolvedTopologicalNetwork`).
 
-    topological_snapshot = topological_model.topological_snapshot(time)
-    shared_boundary_sections = topological_snapshot.get_resolved_topological_sections()
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: topological-snapshot
 
-| These :class:`boundary sections<pygplates.ResolvedTopologicalSection>` are actually what
-  we're interested in because their sub-segments have a list of topologies on them.
-| And it's that list of topologies that we'll be searching to find the overriding plate of a subducting line.
+These :class:`boundary sections<pygplates.ResolvedTopologicalSection>` are used because each of
+their sub-segments has a list of the topologies that share it. That list is searched to find the
+overriding plate of a subducting line.
 
-We ignore features that are not subduction zones because we're only interested in finding the
-nearest subducting lines.
+A boundary section whose feature is not a subduction zone is skipped, since only subducting lines
+are of interest.
 
-| Not all parts of a topological section feature's geometry contribute to the boundaries of topologies.
-| Little bits at the ends get clipped off.
-| The parts that do contribute can be found using :meth:`pygplates.ResolvedTopologicalSection.get_shared_sub_segments`.
+Not all of the geometry of a boundary section feature is on the boundary of a topology. For
+example, the ends of a section that extend past its neighbouring sections are clipped off.
+:meth:`pygplates.ResolvedTopologicalSection.get_shared_sub_segments` returns the parts that are on
+a boundary.
 
 ::
 
@@ -177,57 +111,56 @@ nearest subducting lines.
         for shared_sub_segment in shared_boundary_section.get_shared_sub_segments():
             ...
 
-| For each regular feature we want to find the minimum distance to all subducting lines.
-| Initially we don't have a minimum distance or the nearest subducting line (shared sub-segment).
+For each regular feature, the script finds the minimum distance from the feature to all the
+subducting lines. To begin with there is no minimum distance, and no nearest subducting line
+(shared sub-segment).
 
-::
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: initial-minimum-distance
 
-    min_distance_to_all_subducting_lines = None
-    nearest_shared_sub_segment = None
+The :meth:`distance()<pygplates.GeometryOnSphere.distance>` method of the reconstructed geometry
+returns the minimum distance from the reconstructed regular feature to a subducting line.
 
-| Calculate the minimum distance from the reconstructed regular feature to the subducting line using
-  :meth:`pygplates.GeometryOnSphere.distance`.
-| *min_distance_to_subducting_line* is specified as the distance threshold since we're only interested
-  in subducting lines that are nearer than the closest one encountered so far.
+``min_distance_to_all_subducting_lines`` is the distance threshold. With a threshold, the method
+returns ``None`` for a subducting line that is further away than the threshold. Only a subducting
+line that is nearer than the nearest one found so far is of interest.
 
-::
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: distance
 
-    min_distance_to_subducting_line = pygplates.GeometryOnSphere.distance(
-            feature_reconstructed_geometry.get_reconstructed_geometry(),
-            shared_sub_segment.get_resolved_geometry(),
-            min_distance_to_all_subducting_lines)
+If ``None`` was returned, the current subducting line is further away than
+``min_distance_to_all_subducting_lines``, and is ignored.
 
-| If ``None`` was returned then the distance was greater than *min_distance_to_subducting_line*.
-| So a valid returned value means the current subducting line is the nearest one encountered so far.
-| In this case we record the nearest subducting line (shared sub-segment) and the new minimum distance.
+Otherwise the current subducting line is the nearest one found so far. It becomes the nearest
+subducting line (shared sub-segment), and its distance becomes the new minimum distance.
 
-::
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: nearest-so-far
 
-    if min_distance_to_subducting_line is not None:
-        min_distance_to_all_subducting_lines = min_distance_to_subducting_line
-        nearest_shared_sub_segment = shared_sub_segment
+Once the nearest subducting line is found,
+:meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_plate` returns its overriding
+plate.
 
-| Now that we have found the nearest subducting line we can find its overriding plate using
-  :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_plate`.
-| This uses the subduction polarity of the subducting line to determine whether the overriding
-  plate is on its left or right side, and then it searches the resolved topologies attached to
-  the subducting line to find the single plate (or deforming network) on the overriding side.
+The method uses the subduction polarity of the subducting line to decide whether the overriding
+plate is on its left or its right side. It then searches the resolved topologies that share the
+subducting line, to find the single plate (or deforming network) on that side.
 
-::
+It returns ``None`` if the subducting line has no subduction polarity of ``'Left'`` or
+``'Right'``, or if it cannot find a single plate (or network) on the overriding side.
 
-    overriding_plate = nearest_shared_sub_segment.get_overriding_plate()
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: overriding-plate
 
-When we've found the overriding plate of the nearest subduction zone to the current feature we print out
-the overriding plate ID and the distance to nearest subducting line.
-::
+Finally the script prints the plate ID of the overriding plate, and the distance from the current
+feature to its nearest subducting line.
 
-    print '    overriding plate ID: %d'  % overriding_plate.get_feature().get_reconstruction_plate_id()
-    print '    distance to subducting line: %fKms' % (min_distance_to_all_subducting_lines * pygplates.Earth.mean_radius_in_kms)
+.. sample-code:: pygplates_find_overriding_plate_of_closest_subducting_line.py
+   :fragment: print-result
 
 Output
 """"""
 
-When spreading ridges are used as the regular input features then we get output like the following:
+With spreading ridges as the regular features, the output is like the following:
 
 ::
 
@@ -273,3 +206,13 @@ When spreading ridges are used as the regular input features then we get output 
         distance to subducting line: 1830.700938Kms
     
     ...
+
+See also
+""""""""
+
+- Primer: :ref:`pygplates_primer_topological_snapshot`
+- Reference: :class:`pygplates.ReconstructModel`, :class:`pygplates.TopologicalModel`,
+  :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_plate`,
+  :meth:`pygplates.GeometryOnSphere.distance`
+- Sample code: :ref:`pygplates_find_nearest_feature_to_a_point`,
+  :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones`

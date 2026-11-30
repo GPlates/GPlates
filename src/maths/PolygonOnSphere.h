@@ -57,6 +57,11 @@ namespace GPlatesMaths
 	{
 		struct CachedCalculations;
 	}
+	namespace PointInPolygon
+	{
+		class InteriorReference;
+		struct SecondReferencePoint;
+	}
 	class BoundingSmallCircle;
 	class InnerOuterBoundingSmallCircle;
 
@@ -341,6 +346,13 @@ namespace GPlatesMaths
 			ConstIterator::difference_type
 			distance_to(
 					const ConstIterator &other) const;
+
+			/**
+			 * The index of the current segment among all segments of the polygon
+			 * (the number of all segments at the end).
+			 */
+			ConstIterator::difference_type
+			segment_index() const;
 
 
 			// Give access to boost::iterator_adaptor.
@@ -809,18 +821,11 @@ namespace GPlatesMaths
 		unsigned int
 		number_of_segments() const
 		{
-			// Exterior ring.
-			unsigned int num_segments = d_exterior_ring.size();
-
-			// Interior rings.
-			ring_sequence_const_iterator ring_seq_iter = d_interior_rings.begin();
-			ring_sequence_const_iterator ring_seq_end = d_interior_rings.end();
-			for ( ; ring_seq_iter != ring_seq_end; ++ring_seq_iter)
-			{
-				num_segments += ring_seq_iter->size();
-			}
-
-			return num_segments;
+			// The offset table ends with the number of all segments (and is empty without
+			// interior rings).
+			return d_interior_ring_segment_offsets.empty()
+					? d_exterior_ring.size()
+					: d_interior_ring_segment_offsets.back();
 		}
 
 		/**
@@ -1621,13 +1626,14 @@ namespace GPlatesMaths
 		 * See PointInPolygon for more details. But in summary...
 		 *
 		 * Use:
-		 * LOW_SPEED_NO_SETUP_NO_MEMORY_USAGE              0 < N < 4     points tested per polygon,
-		 * MEDIUM_SPEED_MEDIUM_SETUP_MEDIUM_MEMORY_USAGE   4 < N < 200   points tested per polygon,
-		 * HIGH_SPEED_HIGH_SETUP_HIGH_MEMORY_USAGE         N > 200       points tested per polygon.
+		 * LOW_SPEED_NO_SETUP_NO_MEMORY_USAGE              fewer than about 15 points per polygon,
+		 * MEDIUM_SPEED_MEDIUM_SETUP_MEDIUM_MEMORY_USAGE   more points, most away from the outline,
+		 * HIGH_SPEED_HIGH_SETUP_HIGH_MEMORY_USAGE         more points otherwise, or many more.
 		 *
-		 * Or just use ADAPTIVE to progressively switch through the above stages as the number
-		 * of calls to @a is_point_in_polygon increases, eventually ending up at
-		 * HIGH_SPEED_HIGH_SETUP_HIGH_MEMORY_USAGE if enough calls are made.
+		 * Or just use ADAPTIVE to progressively switch through the above stages as calls to
+		 * @a is_point_in_polygon are made: medium speed after 8 calls, then high speed once 20
+		 * calls at medium speed have had to test the polygon's edges (rather than its bounds
+		 * deciding), or after 1000 calls.
 		 */
 		enum PointInPolygonSpeedAndMemory
 		{
@@ -1654,27 +1660,86 @@ namespace GPlatesMaths
 		 *
 		 * If @a use_point_on_polygon_threshold is true then the point is considered *on* the outline
 		 * (and hence classified as *inside* the polygon) if it is within an (extremely small) threshold
-		 * distance from the polygon's outline. An example where this is useful is avoiding a point
+		 * distance from the polygon's outline (about 1.4e-6 radians, or 9 metres, from any edge or
+		 * vertex, at every speed). An example where this is useful is avoiding a point
 		 * exactly on the dateline not getting included by a polygon that has an edge exactly aligned
 		 * with the dateline.
 		 * So usually this should be true (the default) and only turned off for some specific cases
 		 * (such as the polyline intersections code where a point extremely close to a polygon,
 		 * but still outside it, should not be considered inside it).
 		 *
-		 * The point-in-polygon test is done by counting the number of polygon edges crossed
-		 * (in the exterior ring and any interior rings) from the polygon's antipodal centroid to
-		 * the point being tested. This means that if an interior ring intersects the exterior ring
-		 * then it is possible for a test point, that is outside the exterior ring but inside the
-		 * interior ring, to pass the point-in-polygon test. This might not be desirable but it is
-		 * similar to how filled polygons are currently rendered and so at least there is some
-		 * consistency there (and reconstructed rasters use the point-in-polygon test when generating
-		 * a polygon mesh so it's consistent too).
+		 * The point-in-polygon test is done by counting the number of polygon edges crossed (in the
+		 * exterior ring and any interior rings) from a point outside the polygon (see
+		 * PolygonOnSphere::get_outside_point, and PointInPolygon::InteriorReference for how each
+		 * ring's interior is defined) to the point being tested. So if an interior ring intersects
+		 * the exterior ring then it is possible for a test point, that is outside the exterior ring
+		 * but inside the interior ring, to pass the point-in-polygon test. This might not be
+		 * desirable but it is similar to how filled polygons are currently rendered and so at least
+		 * there is some consistency there (and reconstructed rasters use the point-in-polygon test
+		 * when generating a polygon mesh so it's consistent too).
 		 */
 		bool
 		is_point_in_polygon(
 				const PointOnSphere &point,
 				PointInPolygonSpeedAndMemory speed_and_memory = ADAPTIVE,
 				bool use_point_on_polygon_threshold = true) const;
+
+
+		/**
+		 * Returns the point outside this polygon from which point-in-polygon counts crossings, and
+		 * how each ring's interior was decided (see PointInPolygon::InteriorReference).
+		 *
+		 * The result is cached on first call.
+		 */
+		const PointInPolygon::InteriorReference &
+		get_interior_reference() const;
+
+
+		/**
+		 * Returns a point outside this polygon (and as far from its outline as practical).
+		 *
+		 * Anything that decides what is inside this polygon must agree with point-in-polygon, which
+		 * counts crossings from this point. A triangle fan that fills the interior by parity (as
+		 * the globe's filled polygons do) must use this point's antipode as its apex. And a region
+		 * that contains no edges (the region outside a small circle bounding the outline, say) is
+		 * all inside or all outside, and is known to be outside if it contains this point.
+		 *
+		 * It is the antipode of @a get_boundary_centroid unless a vertex (of any ring) is outside
+		 * the open hemisphere about the centroid (as for a ring that wraps round the globe).
+		 *
+		 * The result is cached on first call.
+		 */
+		const UnitVector3D &
+		get_outside_point() const;
+
+
+		/**
+		 * Returns true if the region outside @a small_circle, which must contain this polygon's
+		 * outline (every ring), is outside this polygon.
+		 *
+		 * That region contains no edges, so it is all inside or all outside, and it is outside unless
+		 * this polygon wraps round the globe so far that its interior reaches past its outline's
+		 * bounding circle. Code that skips a polygon because something lies outside a small circle
+		 * bounding its outline, when it means the polygon's interior (a solid polygon, or a fill)
+		 * and not just its outline, must check this first.
+		 *
+		 * It is true at once if the outside point (see @a get_outside_point) is outside the circle,
+		 * as for every polygon whose vertices are within the open hemisphere about its boundary
+		 * centroid, with a circle centred near it. Otherwise it costs a point-in-polygon test.
+		 */
+		bool
+		is_outside_bounding_small_circle_outside_polygon(
+				const BoundingSmallCircle &small_circle) const;
+
+
+		/**
+		 * Returns a second point from which point-in-polygon can count crossings, with its status
+		 * (see PointInPolygon::SecondReferencePoint).
+		 *
+		 * The result is cached on first call.
+		 */
+		const PointInPolygon::SecondReferencePoint &
+		get_second_reference_point() const;
 
 
 		/**
@@ -1877,6 +1942,32 @@ namespace GPlatesMaths
 
 
 		/**
+		 * Fill @a offsets (which must be empty) with the offset table of @a exterior and
+		 * @a interiors (see @a d_interior_ring_segment_offsets), leaving it empty if there are no
+		 * interior rings.
+		 */
+		static
+		void
+		make_interior_ring_segment_offsets(
+				std::vector<unsigned int> &offsets,
+				const ring_type &exterior,
+				const ring_sequence_type &interiors);
+
+
+		/**
+		 * The index, among all segments of this polygon, of the first segment of the ring
+		 * @a ring_id (0 is the exterior ring, and 1, 2, ... are the interior rings).
+		 */
+		unsigned int
+		get_ring_first_segment_index(
+				unsigned int ring_id) const
+		{
+			// Note: Ring id and interior ring index are offset by one.
+			return ring_id == 0 ? 0 : d_interior_ring_segment_offsets[ring_id - 1];
+		}
+
+
+		/**
 		 * This is the minimum number of (distinct) ring points to be passed into the 'create'
 		 * function (for each ring) to enable creation of closed, well-defined polygon rings.
 		 */
@@ -1895,6 +1986,22 @@ namespace GPlatesMaths
 		 * If any interior rings are present then the polygon is a donut polygon (a polygon with holes).
 		 */
 		ring_sequence_type d_interior_rings;
+
+		/**
+		 * For each interior ring, the index of its first segment among all segments of this polygon
+		 * (the exterior ring's, then the interior rings' in order), and then one more entry, the
+		 * number of all segments. Empty if there are no interior rings.
+		 *
+		 * This is what makes @a const_iterator random access in fact: without it, advancing and
+		 * differencing walk ring by ring, so a polygon's bounding tree, which advances from the
+		 * first arc for every leaf it builds and every leaf a query reaches, costs the square of
+		 * its number of rings to build, and their number again at each leaf of a query.
+		 *
+		 * It is made with the rings (by @a generate_rings_and_swap), never lazily, so that it adds
+		 * nothing to the state that const methods fill without synchronisation
+		 * (@a d_cached_calculations).
+		 */
+		std::vector<unsigned int> d_interior_ring_segment_offsets;
 
 		/**
 		 * Useful calculations on the polygon data.
@@ -2256,7 +2363,13 @@ namespace GPlatesMaths
 		// to a temporary sequence (rather than putting them directly into 'd_exterior_ring').
 		ring_type exterior;
 		generate_ring(exterior, exterior_begin, exterior_end);
+
+		// The offsets depend on the exterior ring's size, so are remade (from the interior rings kept).
+		std::vector<unsigned int> offsets;
+		make_interior_ring_segment_offsets(offsets, exterior, polygon.d_interior_rings);
+
 		polygon.d_exterior_ring.swap(exterior);
+		polygon.d_interior_ring_segment_offsets.swap(offsets);
 	}
 
 
@@ -2289,8 +2402,12 @@ namespace GPlatesMaths
 					interior_rings_iter->end());
 		}
 
+		std::vector<unsigned int> offsets;
+		make_interior_ring_segment_offsets(offsets, exterior, interiors);
+
 		polygon.d_exterior_ring.swap(exterior);
 		polygon.d_interior_rings.swap(interiors);
+		polygon.d_interior_ring_segment_offsets.swap(offsets);
 	}
 
 

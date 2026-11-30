@@ -3,18 +3,32 @@
 Reconstruct regular features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-| This example shows a couple of different scenarios involving the reconstruction of *regular* features to geological times.
-| Regular features exclude `topological <http://www.gplates.org/docs/gpgim/#gpml:TopologicalFeature>`_ features,
-  `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features and
-  `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features.
+This example shows two scenarios that reconstruct *regular* features to a past geological time.
 
-.. seealso:: :ref:`pygplates_reconstruct_motion_path_features`
+Regular features are all features except
+`topological <http://www.gplates.org/docs/gpgim/#gpml:TopologicalFeature>`_ features,
+`motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features and
+`flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features.
 
-.. seealso:: :ref:`pygplates_reconstruct_flowline_features`
+.. seealso:: :ref:`pygplates_reconstruct_motion_path_features` and :ref:`pygplates_reconstruct_flowline_features`
 
 .. contents::
    :local:
    :depth: 2
+
+Data files
+++++++++++
+
+Both scripts read the same files:
+
+``rotations.rot``
+    A rotation file. It must contain rotations for the plate IDs of the features in ``features.gpml``.
+
+``features.gpml``
+    Regular features, each with a reconstruction plate ID and one or more geometries. The output
+    below was captured with coastlines.
+
+Files of these kinds are in the GPlates `sample data <https://www.gplates.org/download/>`_.
 
 
 .. _pygplates_export_reconstructed_features_to_a_file:
@@ -22,64 +36,53 @@ Reconstruct regular features
 Exported reconstructed features to a file
 +++++++++++++++++++++++++++++++++++++++++
 
-In this example we reconstruct regular features and export the results to a Shapefile.
+This example reconstructs regular features and exports the results to a Shapefile.
 
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-
-
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
-
-    # Create a reconstruct model from some reconstructable features and the rotation model.
-    reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
-
-    # Reconstruct features to this geological time.
-    reconstruction_time = 50
-    
-    # The filename of the exported reconstructed geometries.
-    # It's a shapefile called 'reconstructed_50Ma.shp'.
-    export_filename = 'reconstructed_{0}Ma.shp'.format(reconstruction_time)
-
-    # Reconstruct the features to the reconstruction time and export them to a shapefile.
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstruct_snapshot.export_reconstructed_geometries(export_filename)
+.. sample-code:: pygplates_reconstruct_regular_features_export.py
 
 Details
 """""""
 
 The rotations are loaded from a rotation file into a :class:`pygplates.RotationModel`.
-::
 
-    rotation_model = pygplates.RotationModel('rotations.rot')
+.. sample-code:: pygplates_reconstruct_regular_features_export.py
+   :fragment: load-rotations
 
-Create a :class:`reconstruct model <pygplates.ReconstructModel>` from the reconstructable features and the rotation model.
-::
+A :class:`reconstruct model <pygplates.ReconstructModel>` is created from the reconstructable
+features and the rotation model.
 
-    reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
+.. sample-code:: pygplates_reconstruct_regular_features_export.py
+   :fragment: reconstruct-model
 
 The features will be reconstructed to their 50Ma positions.
-::
 
-    reconstruction_time = 50
+.. sample-code:: pygplates_reconstruct_regular_features_export.py
+   :fragment: reconstruction-time
 
-| All features are :meth:`reconstructed <pygplates.ReconstructModel.reconstruct_snapshot>` to 50Ma.
-| We then :meth:`export the reconstructed geometries <pygplates.ReconstructSnapshot.export_reconstructed_geometries>` to a file.
+:meth:`pygplates.ReconstructModel.reconstruct_snapshot` reconstructs the features to 50Ma, and
+returns the result as a :class:`pygplates.ReconstructSnapshot`. A feature that does not exist at
+50Ma, according to its valid time period, is not reconstructed.
 
-::
+:meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries` then exports the
+reconstructed geometries to a file. The filename extension selects the file format, here ``.shp``
+for a Shapefile.
 
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstruct_snapshot.export_reconstructed_geometries(export_filename)
+.. sample-code:: pygplates_reconstruct_regular_features_export.py
+   :fragment: reconstruct-and-export
 
 Output
 """"""
 
-We should now have a file called ``reconstructed_50Ma.shp`` containing feature geometries reconstructed
-to their 50Ma positions.
+There should now be a file called ``reconstructed_50Ma.shp`` containing the feature geometries
+reconstructed to their 50Ma positions.
+
+A Shapefile holds only one type of geometry. If the reconstructed geometries are of more than one
+type (points, multipoints, polylines or polygons), a directory called ``reconstructed_50Ma`` is
+created instead. It contains a Shapefile for each type, such as ``reconstructed_50Ma_polyline.shp``
+and ``reconstructed_50Ma_polygon.shp``.
 
 
 .. _pygplates_calculate_distance_a_feature_is_reconstructed:
@@ -87,114 +90,60 @@ to their 50Ma positions.
 Calculate distance a feature is reconstructed
 +++++++++++++++++++++++++++++++++++++++++++++
 
-In this example we calculate the distance between a feature geometry's present day (centroid) location
-and its reconstructed (centroid) location.
+This example calculates the distance between the present day location of a feature geometry and
+its reconstructed location. Both locations are taken at the centroid of the geometry.
 
 Sample code
 """""""""""
 
-::
-
-    import pygplates
-
-
-    # A function to return the centroid of the geometry (point/multipoint/polyline/polygon).
-    def get_geometry_centroid(geometry):
-        
-        try:
-            # See if geometry is a polygon, polyline or multipoint.
-            return geometry.get_centroid()
-        except AttributeError:
-            # Geometry must be a point - it is already its own centroid.
-            return geometry
-
-
-    # Load one or more rotation files into a rotation model.
-    rotation_model = pygplates.RotationModel('rotations.rot')
-
-    # Create a reconstruct model from some reconstructable features and the rotation model.
-    reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
-
-    # Reconstruct features to this geological time.
-    reconstruction_time = 50
-
-    # Reconstruct the features to the reconstruction time.
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstructed_feature_geometries = reconstruct_snapshot.get_reconstructed_geometries()
-
-    # Iterate over all reconstructed feature geometries.
-    for reconstructed_feature_geometry in reconstructed_feature_geometries:
-        
-        # Calculate distance between:
-        #  - the centroid of the present-day geometry, and
-        #  - the centroid of the reconstructed geometry.
-        distance_reconstructed = pygplates.GeometryOnSphere.distance(
-            get_geometry_centroid(reconstructed_feature_geometry.get_present_day_geometry()),
-            get_geometry_centroid(reconstructed_feature_geometry.get_reconstructed_geometry()))
-        
-        # Convert distance from radians to Kms.
-        distance_reconstructed_in_kms = distance_reconstructed * pygplates.Earth.mean_radius_in_kms
-
-        # Print the associated feature name and plate ID. And print the distance reconstructed.
-        print 'Feature: %s' % reconstructed_feature_geometry.get_feature().get_name()
-        print '  plate ID: %d' % reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id()
-        print '  distance reconstructed: %f kms' % distance_reconstructed_in_kms
+.. sample-code:: pygplates_reconstruct_regular_features_distance.py
 
 Details
 """""""
 
-| We define a function to return the centroid of a geometry.
-| If the geometry is a :class:`pygplates.MultiPointOnSphere`, :class:`pygplates.PolylineOnSphere` or :class:`pygplates.PolygonOnSphere`
-  then we can call ``get_centroid()`` on it (since those geometry types all have that method).
-  However, if it's a :class:`pygplates.PointOnSphere` then it does not have that method, in which case we just return
-  the point since it's already its own centroid.
-
-::
-
-    def get_geometry_centroid(geometry):
-        try:
-            return geometry.get_centroid()
-        except AttributeError:
-            return geometry
-
 The rotations are loaded from a rotation file into a :class:`pygplates.RotationModel`.
-::
 
-    rotation_model = pygplates.RotationModel('rotations.rot')
+.. sample-code:: pygplates_reconstruct_regular_features_distance.py
+   :fragment: load-rotations
 
-Create a :class:`reconstruct model <pygplates.ReconstructModel>` from the reconstructable features and the rotation model.
-::
+A :class:`reconstruct model <pygplates.ReconstructModel>` is created from the reconstructable
+features and the rotation model.
 
-    reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
+.. sample-code:: pygplates_reconstruct_regular_features_distance.py
+   :fragment: reconstruct-model
 
 The features will be reconstructed to their 50Ma positions.
-::
 
-    reconstruction_time = 50
+.. sample-code:: pygplates_reconstruct_regular_features_distance.py
+   :fragment: reconstruction-time
 
-| All features are :meth:`reconstructed <pygplates.ReconstructModel.reconstruct_snapshot>` to 50Ma.
-| We then :meth:`query the reconstructed geometries <pygplates.ReconstructSnapshot.get_reconstructed_geometries>`.
+:meth:`pygplates.ReconstructModel.reconstruct_snapshot` reconstructs the features to 50Ma.
 
-::
+:meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries` then returns the reconstructed
+geometries. There is a :class:`pygplates.ReconstructedFeatureGeometry` for each geometry of each
+feature that exists at 50Ma.
 
-    reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
-    reconstructed_feature_geometries = reconstruct_snapshot.get_reconstructed_geometries()
+.. sample-code:: pygplates_reconstruct_regular_features_distance.py
+   :fragment: reconstruct
 
-| We use our ``get_geometry_centroid()`` function to find the centroid of the
-  :meth:`present day<pygplates.ReconstructedFeatureGeometry.get_present_day_geometry>` and
-  :meth:`reconstructed<pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry>` geometries.
-| We use the :meth:`pygplates.GeometryOnSphere.distance` function to calculate the shortest
-  distance between the two centroids and convert it to kilometres using :class:`pygplates.Earth`.
+A reconstructed feature geometry has both the
+:meth:`present day<pygplates.ReconstructedFeatureGeometry.get_present_day_geometry>` geometry and
+the :meth:`reconstructed<pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry>`
+geometry. The centroid of each is found with ``get_centroid()``, which every geometry type has (a
+:class:`point<pygplates.PointOnSphere>` is its own centroid).
 
-::
+The :meth:`distance()<pygplates.GeometryOnSphere.distance>` method of one centroid returns the
+shortest distance to the other centroid, in radians. It is converted to kilometres by multiplying
+it by :attr:`pygplates.Earth.mean_radius_in_kms`.
 
-    distance_reconstructed = pygplates.GeometryOnSphere.distance(
-        get_geometry_centroid(reconstructed_feature_geometry.get_present_day_geometry()),
-        get_geometry_centroid(reconstructed_feature_geometry.get_reconstructed_geometry()))
-    distance_reconstructed_in_kms = distance_reconstructed * pygplates.Earth.mean_radius_in_kms
+.. sample-code:: pygplates_reconstruct_regular_features_distance.py
+   :fragment: distance-reconstructed
 
 Output
 """"""
+
+For each reconstructed geometry the script prints the name and plate ID of its feature, and the
+distance it was reconstructed.
 
 ::
 
@@ -236,3 +185,13 @@ Output
       distance reconstructed: 643.521413 kms
     
     ...
+
+See also
+++++++++
+
+- Reference: :class:`pygplates.ReconstructModel`, :meth:`pygplates.ReconstructModel.reconstruct_snapshot`,
+  :meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries`,
+  :meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries`, :class:`pygplates.ReconstructedFeatureGeometry`,
+  :meth:`pygplates.GeometryOnSphere.distance`
+- Sample code: :ref:`pygplates_reconstruct_motion_path_features`, :ref:`pygplates_reconstruct_flowline_features`,
+  :ref:`pygplates_find_nearest_feature_to_a_point`, :ref:`pygplates_calculate_velocities_by_plate_id`

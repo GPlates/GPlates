@@ -51,6 +51,7 @@
 #include "maths/IndeterminateArcRotationAxisException.h"
 #include "maths/InvalidLatLonException.h"
 #include "maths/MathematicalException.h"
+#include "maths/PolygonOverlay.h"
 #include "maths/MultiPointOnSphere.h"
 #include "maths/PolygonOnSphere.h"
 #include "maths/PolylineOnSphere.h"
@@ -258,6 +259,7 @@ namespace GPlatesApi
 	bp::object MathematicalError;
 	bp::object OpenFileForReadingError;
 	bp::object OpenFileForWritingError;
+	bp::object PartitionError;
 	bp::object PreconditionViolationError;
 	bp::object UnableToNormaliseZeroVectorError;
 	bp::object ViolatedUnitVectorInvariantError;
@@ -279,10 +281,11 @@ export_exceptions()
 	GPlatesApi::GPlatesError =
 			export_exception<GPlatesGlobal::Exception>(
 					"GPlatesError",
-					"The base class of all pyGPlates exceptions.\n"
+					"The base class of all pyGPlates exceptions, except :class:`ArgumentError`.\n"
 					"\n"
 					"  Catch this to handle any error raised by pyGPlates itself. It inherits from Python's ``Exception``,\n"
-					"  so an ``except Exception`` handler also catches it.\n"
+					"  so an ``except Exception`` handler also catches it. :class:`ArgumentError` (no form of a function\n"
+					"  accepts the arguments of a call) inherits from Python's ``TypeError`` instead.\n"
 					"\n"
 					"  ::\n"
 					"\n"
@@ -476,6 +479,30 @@ export_exceptions()
 			export_exception<GPlatesMaths::UnableToNormaliseZeroVectorException>(
 					"UnableToNormaliseZeroVectorError",
 					"A vector of zero magnitude cannot be normalised because it has no direction.\n",
+					GPlatesApi::MathematicalError);
+	GPlatesApi::PartitionError =
+			export_exception<GPlatesMaths::PolygonOverlay::InconsistentOverlayException>(
+					"PartitionError",
+					"A geometry could not be partitioned consistently by a partitioning polygon, or two polygons could "
+					"not be overlaid.\n"
+					"\n"
+					"  Raised by :meth:`PolygonOnSphere.partition`, :meth:`PlatePartitioner.partition_geometry`, "
+					":meth:`PlatePartitioner.partition_features` and :func:`partition_into_plates` when cutting a geometry by "
+					"a partitioning polygon finds no consistent arrangement of the pieces where their outlines meet, and "
+					"likewise by :meth:`PolygonOnSphere.intersection`, :meth:`PolygonOnSphere.union`, "
+					":meth:`PolygonOnSphere.difference` and :meth:`PolygonOnSphere.symmetric_difference`. This "
+					"is rare: two kinds of input are known to raise it. One is two polygons that each have an interior "
+					"ring crossing their exterior ring, with outlines running within about 1.4e-6 radians (9 metres on "
+					"the Earth) of each other along many closely spaced vertices. The other is two polygons with an edge "
+					"of each running within that distance of the other's, where a vertex of an interior ring of one is "
+					"within that distance of the other polygon's edge and slightly further (9 to 12 metres) from its own "
+					"polygon's. Nothing is partitioned or returned when it is raised.\n"
+					"\n"
+					"  :meth:`PolygonOnSphere.union` and :meth:`PolygonOnSphere.symmetric_difference` also raise it when an "
+					"outer ring of the result would enclose more than a hemisphere, which a polygon's ring cannot (each "
+					"ring bounds its smaller side).\n"
+					"\n"
+					"  .. versionadded:: 1.1\n",
 					GPlatesApi::MathematicalError);
 	GPlatesApi::ViolatedUnitVectorInvariantError =
 			export_exception<GPlatesMaths::ViolatedUnitVectorInvariantException>(

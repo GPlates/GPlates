@@ -57,6 +57,13 @@ namespace GPlatesApi
 			GPlatesAppLogic::VelocityUnits::Value velocity_units,
 			const double &earth_radius_in_kms)
 	{
+		// Time interval must be positive.
+		if (!(time_inverval_in_my > 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Time interval must be positive.");
+			bp::throw_error_already_set();
+		}
+
 		// Get the sequence of points.
  		const std::vector<GPlatesMaths::PointOnSphere> &domain_points =
 				domain_points_function_argument.get_points();
@@ -164,7 +171,7 @@ export_calculate_velocities()
 			"over a time interval.\n"
 			"\n"
 			"  :param domain_points: sequence of points at which to calculate velocities\n"
-			"  :type domain_points: any sequence of PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+			"  :type domain_points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere\n"
 			"  :param finite_rotation: the rotation pole and angle\n"
 			"  :type finite_rotation: FiniteRotation\n"
 			"  :param time_interval_in_my: the time interval (in millions of years) that the rotation angle encompasses\n"
@@ -176,6 +183,7 @@ export_calculate_velocities()
 			"(defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 			"  :type earth_radius_in_kms: float\n"
 			"  :rtype: list of Vector3D\n"
+			"  :raises ValueError: if *time_interval_in_my* is negative or zero.\n"
 			"\n"
 			"  The *domain_points* should be the positions of the points at the time that *finite_rotation* rotates to (such as reconstructed positions, rather than present day positions).\n"
 			"\n"

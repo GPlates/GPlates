@@ -17,6 +17,8 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <cmath>
+#include <limits>
 #include <sstream>
 #include <utility>
 #include <vector>
@@ -47,6 +49,22 @@ namespace bp = boost::python;
 
 namespace GPlatesApi
 {
+	/**
+	 * Raises Python 'ValueError' if @a time_interval is not positive and finite
+	 * (a rotation over zero, a negative, an infinite or a NaN time interval has no rotation rate).
+	 */
+	void
+	raise_value_error_if_invalid_time_interval(
+			const double &time_interval)
+	{
+		if (!(time_interval > 0) ||
+			!std::isfinite(time_interval))
+		{
+			PyErr_SetString(PyExc_ValueError, "time_interval must be positive and finite");
+			bp::throw_error_already_set();
+		}
+	}
+
 	GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator
 	net_rotation_create_sample_from_finite_rotation(
 			const GPlatesMaths::PointOnSphere &point,
@@ -54,8 +72,32 @@ namespace GPlatesApi
 			const GPlatesMaths::FiniteRotation &finite_rotation,
 			const double &time_interval)
 	{
+		raise_value_error_if_invalid_time_interval(time_interval);
+
 		return GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator::create(
 				point, sample_area, finite_rotation, time_interval);
+	}
+
+	GPlatesMaths::Vector3D
+	net_rotation_convert_finite_rotation_to_rotation_rate_vector(
+			const GPlatesMaths::FiniteRotation &finite_rotation,
+			const double &time_interval)
+	{
+		raise_value_error_if_invalid_time_interval(time_interval);
+
+		return GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator::convert_finite_rotation_to_rotation_rate_vector(
+				finite_rotation, time_interval);
+	}
+
+	GPlatesMaths::FiniteRotation
+	net_rotation_convert_rotation_rate_vector_to_finite_rotation(
+			const GPlatesMaths::Vector3D &rotation_rate_vector,
+			const double &time_interval)
+	{
+		raise_value_error_if_invalid_time_interval(time_interval);
+
+		return GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator::convert_rotation_rate_vector_to_finite_rotation(
+				rotation_rate_vector, time_interval);
 	}
 
 	GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator
@@ -160,10 +202,13 @@ namespace GPlatesApi
 		//
 		// First see if point distribution is an integer.
 		//
-		bp::extract<unsigned int> extract_num_samples_along_meridian(point_distribution_object);
+		//
+		// NOTE: Extract a signed 64-bit integer (not 'unsigned int') so that zero and negative values
+		// get our 'ValueError' (rather than 'OverflowError' from the conversion to 'unsigned int').
+		bp::extract<long long> extract_num_samples_along_meridian(point_distribution_object);
 		if (extract_num_samples_along_meridian.check())
 		{
-			const unsigned int num_samples_along_meridian = extract_num_samples_along_meridian();
+			const long long num_samples_along_meridian = extract_num_samples_along_meridian();
 
 			// Num samples must be positive.
 			if (num_samples_along_meridian <= 0)
@@ -172,7 +217,13 @@ namespace GPlatesApi
 				bp::throw_error_already_set();
 			}
 
-			point_distribution = num_samples_along_meridian;
+			if (num_samples_along_meridian > (std::numeric_limits<unsigned int>::max)())
+			{
+				PyErr_SetString(PyExc_OverflowError, "Number of samples along meridian is too large.");
+				bp::throw_error_already_set();
+			}
+
+			point_distribution = static_cast<unsigned int>(num_samples_along_meridian);
 			return;
 		}
 
@@ -197,6 +248,13 @@ namespace GPlatesApi
 			arbitrary_point_distribution.push_back(
 					extract_arbitrary_point_and_sample_area(arbitrary_point_and_sample_area, type_error_string));
 		}
+
+		// With no points there is nothing to sample net rotation at.
+		if (arbitrary_point_distribution.empty())
+		{
+			PyErr_SetString(PyExc_ValueError, "Point distribution must not be empty.");
+			bp::throw_error_already_set();
+		}
 	}
 
 	const unsigned int NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN = 180;
@@ -212,7 +270,7 @@ namespace GPlatesApi
 			bp::object point_distribution_object)
 	{
 		// Velocity delta time must be positive.
-		if (velocity_delta_time <= 0)
+		if (!(velocity_delta_time > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
 			bp::throw_error_already_set();
@@ -287,20 +345,38 @@ namespace GPlatesApi
 		// Return net rotations for all resolved topological boundaries and networks that contribute net rotation (in a dict).
 		//
 
+		// Add them in the order of the topological snapshot's resolved boundaries and then networks
+		// (a Python dict iterates in insertion order). Iterating over the maps instead would order them
+		// by resolved topology address, which changes from run to run.
 		bp::dict net_rotation_dict;
 
+		const TopologicalSnapshot::non_null_ptr_type topological_snapshot =
+				net_rotation_snapshot->get_topological_snapshot();
+
 		// Iterate over all resolved topological boundaries.
-		for (const auto &rtb_entry : net_rotation_calculator.get_topological_boundary_net_rotation_map())
+		const auto &rtb_net_rotation_map =
+				net_rotation_calculator.get_topological_boundary_net_rotation_map();
+		for (const auto &rtb : topological_snapshot->get_resolved_topological_boundaries())
 		{
-			// Map the current resolved topology to its net rotation.
-			net_rotation_dict[rtb_entry.first] = rtb_entry.second;
+			auto rtb_iter = rtb_net_rotation_map.find(rtb);
+			if (rtb_iter != rtb_net_rotation_map.end())
+			{
+				// Map the current resolved topology to its net rotation.
+				net_rotation_dict[rtb_iter->first] = rtb_iter->second;
+			}
 		}
 
 		// Iterate over all resolved topological networks.
-		for (const auto &rtn_entry : net_rotation_calculator.get_topological_network_net_rotation_map())
+		const auto &rtn_net_rotation_map =
+				net_rotation_calculator.get_topological_network_net_rotation_map();
+		for (const auto &rtn : topological_snapshot->get_resolved_topological_networks())
 		{
-			// Map the current resolved topology to its net rotation.
-			net_rotation_dict[rtn_entry.first] = rtn_entry.second;
+			auto rtn_iter = rtn_net_rotation_map.find(rtn);
+			if (rtn_iter != rtn_net_rotation_map.end())
+			{
+				// Map the current resolved topology to its net rotation.
+				net_rotation_dict[rtn_iter->first] = rtn_iter->second;
+			}
 		}
 
 		return net_rotation_dict;
@@ -520,7 +596,7 @@ namespace GPlatesApi
 			bp::object point_distribution_object)
 	{
 		// Velocity delta time must be positive.
-		if (velocity_delta_time <= 0)
+		if (!(velocity_delta_time > 0))
 		{
 			PyErr_SetString(PyExc_ValueError, "Velocity delta time must be positive.");
 			bp::throw_error_already_set();
@@ -785,13 +861,14 @@ export_net_rotation()
 				"  Creates a net rotation contribution from a finite rotation at a point sample.\n"
 				"\n"
 				"  :param point: The point that contributes to net rotation.\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param sample_area: The surface area around the point in steradians (square radians).\n"
 				"  :type sample_area: float\n"
 				"  :param finite_rotation: The finite rotation over the specified time interval.\n"
 				"  :type finite_rotation: FiniteRotation\n"
 				"  :param time_interval: The time interval of the specified finite rotation (defaults to 1Myr).\n"
 				"  :type time_interval: float\n"
+				"  :raises ValueError: if *time_interval* is not positive and finite\n"
 				"  :rtype: NetRotation\n"
 				"\n"
 				"  In this contrived example we calculate the net rotation of a single plate. "
@@ -827,7 +904,7 @@ export_net_rotation()
 				"  Creates a net rotation contribution from a rotation rate vector at a point sample.\n"
 				"\n"
 				"  :param point: The point that contributes to net rotation.\n"
-				"  :type point: PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
+				"  :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param sample_area: The surface area around the point in steradians (square radians).\n"
 				"  :type sample_area: float\n"
 				"  :param rotation_rate_vector: The rotation rate vector (with magnitude in radians per Myr).\n"
@@ -837,7 +914,7 @@ export_net_rotation()
 				"  .. seealso:: :meth:`create_sample_from_finite_rotation`\n")
 		.staticmethod("create_sample_from_rotation_rate")
 		.def("convert_finite_rotation_to_rotation_rate_vector",
-				&GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator::convert_finite_rotation_to_rotation_rate_vector,
+				&GPlatesApi::net_rotation_convert_finite_rotation_to_rotation_rate_vector,
 				(bp::arg("finite_rotation"),
 					bp::arg("time_interval") = 1.0),
 				"convert_finite_rotation_to_rotation_rate_vector(finite_rotation, [time_interval=1.0])\n"
@@ -847,6 +924,7 @@ export_net_rotation()
 				"  :type finite_rotation: FiniteRotation\n"
 				"  :param time_interval: The time interval of the specified finite rotation (defaults to 1Myr).\n"
 				"  :type time_interval: float\n"
+				"  :raises ValueError: if *time_interval* is not positive and finite\n"
 				"  :rtype: Vector3D\n"
 				"\n"
 				"  To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):"
@@ -855,7 +933,7 @@ export_net_rotation()
 				"    net_rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(net_finite_rotation_over_10myr, 10)\n")
 		.staticmethod("convert_finite_rotation_to_rotation_rate_vector")
 		.def("convert_rotation_rate_vector_to_finite_rotation",
-				&GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator::convert_rotation_rate_vector_to_finite_rotation,
+				&GPlatesApi::net_rotation_convert_rotation_rate_vector_to_finite_rotation,
 				(bp::arg("rotation_rate_vector"),
 					bp::arg("time_interval") = 1.0),
 				"convert_rotation_rate_vector_to_finite_rotation(rotation_rate_vector, [time_interval=1.0])\n"
@@ -865,6 +943,7 @@ export_net_rotation()
 				"  :type rotation_rate_vector: Vector3D\n"
 				"  :param time_interval: The time interval of the returned finite rotation (defaults to 1Myr).\n"
 				"  :type time_interval: float\n"
+				"  :raises ValueError: if *time_interval* is not positive and finite\n"
 				"  :rtype: FiniteRotation\n"
 				"\n"
 				"  To convert a rotation rate vector (in radians per Myr) to a finite rotation over 10Myr (ie, having the same pole but with an angle multiplied by 10):"
@@ -906,9 +985,8 @@ export_net_rotation()
 			"If nothing specified then defaults to a ``"
 			<< GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN << " x " << 2 * GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN <<
 			"`` uniformly spaced latitude-longitude points.\n"
-			"  :type point_distribution: int, or sequence of tuple (point, float) where point is a "
-			"PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
-			"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+			"  :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
+			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.\n"
 			"\n"
 			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
 			"\n"
@@ -996,7 +1074,7 @@ export_net_rotation()
 				"\n"
 				"  :param resolved_topology: Optional resolved topology to retrieve net rotation for. If not specified then net rotations for all "
 				"resolved boundaries and networks that **contribute net rotation** are returned (returned as a ``dict``).\n"
-				"  :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork\n"
+				"  :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork, or None\n"
 				"  :returns: If *resolved_topology* is specified then returns the :class:`NetRotation` of that resolved topology boundary or network "
 				"(or ``None`` if *resolved_topology* does **not contribute net rotation**). Otherwise returns a ``dict`` mapping each "
 				":class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` that **contributes net rotation** to its :class:`NetRotation`.\n"
@@ -1027,7 +1105,13 @@ export_net_rotation()
 				"        if net_rotation:\n"
 				"            print('Topology {} has net rotation {}'.format(resolved_topology.get_feature().get_name(), net_rotation.get_finite_rotation()))\n"
 				"\n"
-				"  .. seealso:: :meth:`get_total_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.\n")
+				"  The ``dict`` is in the same order as that loop: the resolved boundaries, and then the resolved networks, "
+				"of the :meth:`topological snapshot<get_topological_snapshot>`.\n"
+				"\n"
+				"  .. seealso:: :meth:`get_total_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     The ``dict`` is in the order of the resolved topologies (previously the order could change from one run to the next).\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
 		.def(GPlatesApi::ObjectIdentityHashDefVisitor())
 	;
@@ -1054,9 +1138,8 @@ export_net_rotation()
 			"If nothing specified then defaults to a ``"
 			<< GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN << " x " << 2 * GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN <<
 			"`` uniformly spaced latitude-longitude points.\n"
-			"  :type point_distribution: int, or sequence of tuple (point, float) where point is a "
-			"PointOnSphere or LatLonPoint or tuple (latitude,longitude), in degrees, or tuple (x,y,z)\n"
-			"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+			"  :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
+			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.\n"
 			"\n"
 			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
 			"\n"
@@ -1094,8 +1177,8 @@ export_net_rotation()
 						&GPlatesApi::net_rotation_model_create,
 						bp::default_call_policies(),
 						(bp::arg("topological_model"),
-							bp::arg("velocity_delta_time"),
-							bp::arg("velocity_delta_time_type"),
+							bp::arg("velocity_delta_time") = 1.0,
+							bp::arg("velocity_delta_time_type") = GPlatesAppLogic::VelocityDeltaTime::T_PLUS_DELTA_T_TO_T,
 							bp::arg("point_distribution") = GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN)),
 				net_rotation_model_create_docstring_stream.str().c_str())
 		// Pickle support...
