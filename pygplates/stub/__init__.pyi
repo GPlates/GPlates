@@ -11758,7 +11758,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :type minimum_latitude_overlap_radians: float - defaults to zero
         :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region
         :type maximum_latitude_non_overlap_radians: float - defaults to zero
-        :param maximum_distance_threshold_radians: maximum distance (in radians) between *from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned
+        :param maximum_distance_threshold_radians: maximum distance (in radians) between *from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned (a threshold larger than pi is the same as pi)
         :type maximum_distance_threshold_radians: float, or None
         :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to correct the overlap (defaults to *FlattenLongitudeOverlaps.no*)
         :type flatten_longitude_overlaps: FlattenLongitudeOverlaps
@@ -11767,7 +11767,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :returns: list of interpolated polylines - or ``None`` if polylines do not have overlapping latitude ranges or if maximum distance threshold exceeded or if either polyline is not a :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*)
         :rtype: list of PolylineOnSphere, or None
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
-        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1]
+        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, *maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN
 
         If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
 
@@ -16812,7 +16812,7 @@ class TopologicalModel:
         :rtype: ReconstructedGeometryTimeSpan
         :raises ValueError: if initial time, oldest time or youngest time is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
         :raises ValueError: if oldest time is later than (or same as) youngest time.
-        :raises ValueError: if time increment is negative or zero (or NaN).
+        :raises ValueError: if time increment is negative or zero (or NaN, or infinite).
         :raises ValueError: if there would be more than 100,000 time slots.
         :raises ValueError: if oldest to youngest time period is not an integer multiple of the time increment.
         :raises ValueError: if *initial_scalars* is specified but: is empty, or each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values, or the number of scalars is not equal to the number of points in *geometry*

@@ -4264,6 +4264,14 @@ class TopologicalModelTestCase(unittest.TestCase):
                 100.0,
                 oldest_time=4,
                 time_increment=float('nan'))
+        # An infinite time increment (previously PreconditionViolationError).
+        self.assertRaises(
+                ValueError,
+                self.topological_model.reconstruct_geometry,
+                multipoint,
+                100.0,
+                oldest_time=4,
+                time_increment=float('inf'))
         # At most 100,000 time slots (previously, a tiny increment could overflow the slot count and exhaust memory).
         for time_increment in (100 / 2**31, 1e-7, 0.0009):
             self.assertRaises(

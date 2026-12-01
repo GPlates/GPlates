@@ -1115,6 +1115,25 @@ class PolylineOnSphereCase(unittest.TestCase):
                     pygplates.PolylineOnSphere([(20,10), (0,10)]),
                     pygplates.PointOnSphere(90,0),
                     interpolate)
+        # A negative or NaN latitude overlap, latitude non-overlap or distance threshold raises ValueError
+        # (previously PreconditionViolationError, which means a bug in pyGPlates).
+        for keyword_arguments in (
+                {'minimum_latitude_overlap_radians': -1}, {'minimum_latitude_overlap_radians': float('nan')},
+                {'maximum_latitude_non_overlap_radians': -1}, {'maximum_latitude_non_overlap_radians': float('nan')},
+                {'maximum_distance_threshold_radians': -1}, {'maximum_distance_threshold_radians': float('nan')}):
+            self.assertRaises(ValueError, pygplates.PolylineOnSphere.rotation_interpolate,
+                    pygplates.PolylineOnSphere([(10,0), (-10,0)]),
+                    pygplates.PolylineOnSphere([(20,10), (0,10)]),
+                    pygplates.PointOnSphere(90,0),
+                    [0.5],
+                    **keyword_arguments)
+        # A distance threshold larger than pi is the same as pi (previously raised PreconditionViolationError).
+        self.assertTrue(len(pygplates.PolylineOnSphere.rotation_interpolate(
+                pygplates.PolylineOnSphere([(10,0), (-10,0)]),
+                pygplates.PolylineOnSphere([(20,10), (0,10)]),
+                pygplates.PointOnSphere(90,0),
+                [0.5],
+                maximum_distance_threshold_radians=10)) == 1)
         # An empty list means just test if interpolation is possible.
         self.assertTrue(len(pygplates.PolylineOnSphere.rotation_interpolate(
                 pygplates.PolylineOnSphere([(10,0), (20,0)]),

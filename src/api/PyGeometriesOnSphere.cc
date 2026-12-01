@@ -2137,6 +2137,35 @@ namespace GPlatesApi
 			GPlatesMaths::FlattenLongitudeOverlaps::Value flatten_longitude_overlaps,
 			PolylineConversion::Value polyline_conversion)
 	{
+		// Bad arguments raise ValueError, rather than failing a precondition in GPlatesMaths::interpolate()
+		// (whose PreconditionViolationError means a bug in pyGPlates).
+		// Note: '!(x >= 0)' also catches NaN.
+		if (!(minimum_latitude_overlap_radians >= 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Minimum latitude overlap must not be negative or NaN");
+			bp::throw_error_already_set();
+		}
+		if (!(maximum_latitude_non_overlap_radians >= 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Maximum latitude non-overlap must not be negative or NaN");
+			bp::throw_error_already_set();
+		}
+		if (maximum_distance_threshold_radians)
+		{
+			if (!(maximum_distance_threshold_radians.get() >= 0))
+			{
+				PyErr_SetString(PyExc_ValueError, "Maximum distance threshold must not be negative or NaN");
+				bp::throw_error_already_set();
+			}
+
+			// No two points are further apart than PI, so a larger threshold is the same as PI
+			// (as in 'GeometryOnSphere.distance()').
+			if (maximum_distance_threshold_radians.get() > GPlatesMaths::PI)
+			{
+				maximum_distance_threshold_radians = GPlatesMaths::PI;
+			}
+		}
+
 		boost::optional<GPlatesMaths::PolylineOnSphere::non_null_ptr_to_const_type> from_polyline_on_sphere;
 		boost::optional<GPlatesMaths::PolylineOnSphere::non_null_ptr_to_const_type> to_polyline_on_sphere;
 
@@ -2596,7 +2625,8 @@ export_polyline_on_sphere()
 				"  :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region\n"
 				"  :type maximum_latitude_non_overlap_radians: float - defaults to zero\n"
 				"  :param maximum_distance_threshold_radians: maximum distance (in radians) between "
-				"*from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned\n"
+				"*from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned "
+				"(a threshold larger than pi is the same as pi)\n"
 				"  :type maximum_distance_threshold_radians: float, or None\n"
 				"  :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* "
 				"do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to "
@@ -2614,7 +2644,8 @@ export_polyline_on_sphere()
 				":class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)\n"
 				"  :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that "
 				"the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence "
-				"containing a ratio outside the range [0,1]\n"
+				"containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, "
+				"*maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN\n"
 				"\n"
 				"  If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* "
 				"are returned along with the interpolated polylines between them.\n"
