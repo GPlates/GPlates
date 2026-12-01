@@ -61,6 +61,14 @@ namespace GPlatesApi
 			const GPlatesMaths::PointOnSphere &pole,
 			const GPlatesMaths::Real &angle_radians)
 	{
+		// A NaN or infinite angle would otherwise give a rotation that reports itself as the identity
+		// but rotates every point to (NaN, NaN, NaN).
+		if (!std::isfinite(angle_radians.dval()))
+		{
+			PyErr_SetString(PyExc_ValueError, "Rotation angle must not be NaN or infinite");
+			bp::throw_error_already_set();
+		}
+
 		return boost::shared_ptr<GPlatesMaths::FiniteRotation>(
 				new GPlatesMaths::FiniteRotation(
 						GPlatesMaths::FiniteRotation::create(pole, angle_radians)));
@@ -492,6 +500,7 @@ export_finite_rotation()
 				"  :type angle_radians: float\n"
 				"  :raises InvalidLatLonError: if *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude\n"
+				"  :raises ValueError: if *angle_radians* is NaN or infinite\n"
 				"\n"
 				"  The following example shows a few different ways to use this method:\n"
 				"  ::\n"

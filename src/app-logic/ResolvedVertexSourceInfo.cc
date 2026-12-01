@@ -168,7 +168,7 @@ GPlatesAppLogic::ResolvedVertexSourceInfo::CalcStageRotationVisitor::operator()(
 
 	// If we can't get left/right plate IDs then use plate ID zero, since that's what
 	// RotationUtils::get_half_stage_rotation() (below) does.
-	const std::pair<double, double> time_range =
+	const boost::optional<std::pair<double, double>> time_range =
 			PlateVelocityUtils::get_half_stage_rotation_velocity_time_range(
 					source_reconstruction_params.get_left_plate_id().get_value_or(0),
 					source_reconstruction_params.get_right_plate_id().get_value_or(0),
@@ -176,14 +176,19 @@ GPlatesAppLogic::ResolvedVertexSourceInfo::CalcStageRotationVisitor::operator()(
 					reconstruction_time,
 					velocity_delta_time,
 					velocity_delta_time_type);
+	if (!time_range)
+	{
+		// No velocity time range with the rotations it needs, so a zero velocity.
+		return GPlatesMaths::FiniteRotation::create_identity_rotation();
+	}
 
 	return GPlatesMaths::calculate_stage_rotation(
 			RotationUtils::get_half_stage_rotation(
-					time_range.second/*young*/,
+					time_range->second/*young*/,
 					source_reconstruction_params,
 					source.reconstruction_tree_creator),
 			RotationUtils::get_half_stage_rotation(
-					time_range.first/*old*/,
+					time_range->first/*old*/,
 					source_reconstruction_params,
 					source.reconstruction_tree_creator));
 }

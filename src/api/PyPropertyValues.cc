@@ -1798,7 +1798,39 @@ namespace GPlatesApi
 			GPlatesPropertyValues::GpmlTimeWindow &gpml_time_window,
 			GPlatesModel::PropertyValue::non_null_ptr_type property_value)
 	{
+		// A time window read from a GPML file holds its value in a 'gpml:ConstantValue' (the
+		// reader requires that wrapper), but its value type is the type of the *nested* value.
+		// So a wrapped value is compared by its nested type. Comparing the wrapper's own type
+		// would reject the window's own value, as 1.1.0rc1 did.
+		const GPlatesPropertyValues::GpmlConstantValue *constant_value =
+				dynamic_cast<const GPlatesPropertyValues::GpmlConstantValue *>(
+						property_value.get());
+		if (constant_value &&
+			constant_value->get_value_type() == gpml_time_window.get_value_type())
+		{
+			gpml_time_window.set_time_dependent_value(property_value);
+			return;
+		}
+
+		// Otherwise the value itself must be of the value type. That includes a wrapped value
+		// when the value type is 'gpml:ConstantValue' (as it is for a window created in pyGPlates
+		// around a 'GpmlConstantValue').
 		raise_value_error_if_not_value_type(*property_value, gpml_time_window.get_value_type());
+
+		// If the window's current value is wrapped then wrap an unwrapped new value too, keeping
+		// the wrapper's description, or else it would be written without the wrapper and would
+		// not read back.
+		const GPlatesPropertyValues::GpmlConstantValue *current_constant_value =
+				dynamic_cast<const GPlatesPropertyValues::GpmlConstantValue *>(
+						gpml_time_window.time_dependent_value().get());
+		if (current_constant_value &&
+			!constant_value)
+		{
+			property_value = GPlatesPropertyValues::GpmlConstantValue::create(
+					property_value,
+					gpml_time_window.get_value_type(),
+					current_constant_value->get_description());
+		}
 
 		gpml_time_window.set_time_dependent_value(property_value);
 	}
@@ -4294,13 +4326,24 @@ export_gpml_time_window()
 				"set_value(property_value)\n"
 				"  Sets the property value associated with this time window.\n"
 				"\n"
-				"  :param property_value: property value of the same type as :meth:`get_value_type`\n"
+				"  :param property_value: property value of the same type as :meth:`get_value_type`, "
+				"or a :class:`GpmlConstantValue` containing one\n"
 				"  :type property_value: PropertyValue\n"
-				"  :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`\n"
+				"  :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`, "
+				"and is not a :class:`GpmlConstantValue` containing one\n"
 				"\n"
 				"  This essentially replaces the previous property value. "
 				"Note that an alternative is to directly modify the property value returned by :meth:`get_value` "
-				"using its property value methods.\n")
+				"using its property value methods.\n"
+				"\n"
+				"  A time window read from a GPML file holds its value in a :class:`GpmlConstantValue`, "
+				"and :meth:`get_value_type` is the type of the value inside it. A *property_value* of that type "
+				"is then wrapped in a new :class:`GpmlConstantValue` (with the same description), "
+				"since the window needs the wrapper to be written to a file correctly.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     Raises ``ValueError`` for a property value of another type, and wraps the value "
+				"of a window read from a file.\n")
 		.def("get_begin_time",
 				&GPlatesApi::gpml_time_window_get_begin_time,
 				"get_begin_time()\n"

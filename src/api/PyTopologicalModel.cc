@@ -1264,10 +1264,12 @@ GPlatesApi::TopologicalModel::reconstruct_geometry(
 		bp::throw_error_already_set();
 	}
 
-	// Note: '!(x > 0)' also rejects NaN.
-	if (!(time_increment > 0))
+	// Note: '!(x > 0)' also rejects NaN. And an infinite time increment would otherwise fail a precondition
+	// of TimeRange (PreconditionViolationError, which means a bug in pyGPlates).
+	if (!(time_increment > 0) ||
+		std::isinf(time_increment))
 	{
-		PyErr_SetString(PyExc_ValueError, "Time increment must be positive.");
+		PyErr_SetString(PyExc_ValueError, "Time increment must be positive and finite.");
 		bp::throw_error_already_set();
 	}
 
@@ -2331,7 +2333,7 @@ export_topological_model()
 				"  :raises ValueError: if initial time, oldest time or youngest time is "
 				"distant-past (``float('inf')``) or distant-future (``float('-inf')``).\n"
 				"  :raises ValueError: if oldest time is later than (or same as) youngest time.\n"
-				"  :raises ValueError: if time increment is negative or zero (or NaN).\n"
+				"  :raises ValueError: if time increment is negative or zero (or NaN, or infinite).\n"
 				"  :raises ValueError: if there would be more than 100,000 time slots.\n"
 				"  :raises ValueError: if oldest to youngest time period is not an integer multiple of the time increment.\n"
 				"  :raises ValueError: if *initial_scalars* is specified but: is empty, or each :class:`scalar type<ScalarType>` "

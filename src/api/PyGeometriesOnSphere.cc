@@ -69,6 +69,7 @@
 #include "maths/PolylineOnSphere.h"
 #include "maths/UnitVector3D.h"
 #include "maths/Vector3D.h"
+#include "maths/ViolatedUnitVectorInvariantException.h"
 
 #include "scribe/Scribe.h"
 
@@ -772,6 +773,35 @@ namespace GPlatesApi
 
 
 	/**
+	 * Throws 'ViolatedUnitVectorInvariantException' if any of @a x, @a y and @a z is NaN, as for
+	 * any other (x,y,z) that is not of unit magnitude.
+	 *
+	 * 'UnitVector3D' checks the magnitude within a tolerance, and NaN compares as within any
+	 * tolerance, so a NaN coordinate would otherwise silently give a point at (NaN, NaN, NaN).
+	 * It is checked here, in the bindings, so that GPlates' own unit vectors (and their cost) are
+	 * unchanged. (An infinite coordinate already fails the magnitude check, and a NaN latitude or
+	 * longitude raises 'InvalidLatLonError'.)
+	 *
+	 * It's a C++ exception, not a Python 'ValueError', because
+	 * 'PythonExtractUtils::extract_iterable' turns a Python error raised while converting an item
+	 * into its caller's 'TypeError' (eg, for a NaN point in 'PolylineOnSphere(points)').
+	 */
+	void
+	throw_if_nan_xyz(
+			const double &x,
+			const double &y,
+			const double &z)
+	{
+		if (std::isnan(x) || std::isnan(y) || std::isnan(z))
+		{
+			throw GPlatesMaths::ViolatedUnitVectorInvariantException(
+					GPLATES_ASSERTION_SOURCE,
+					"Point (x,y,z) has a NaN coordinate, so it is not of unit magnitude");
+		}
+	}
+
+
+	/**
 	 * Enables a sequence, such as tuple or list, of (x,y,z) or (latitude,longitude) to be passed
 	 * from python (to a PointOnSphere).
 	 *
@@ -856,6 +886,7 @@ namespace GPlatesApi
 						GPLATES_ASSERTION_SOURCE);
 
 				// (x,y,z) sequence.
+				throw_if_nan_xyz(float_vector[0], float_vector[1], float_vector[2]);
 				new (storage) GPlatesMaths::PointOnSphere(
 						GPlatesMaths::UnitVector3D(float_vector[0], float_vector[1], float_vector[2]));
 			}
@@ -901,6 +932,20 @@ namespace GPlatesApi
 			const GPlatesMaths::real_t &z,
 			bool normalise)
 	{
+		if (normalise)
+		{
+			// A NaN or infinite coordinate normalises to NaN without an error.
+			if (!std::isfinite(x.dval()) || !std::isfinite(y.dval()) || !std::isfinite(z.dval()))
+			{
+				PyErr_SetString(PyExc_ValueError, "Point (x,y,z) coordinates must be finite");
+				bp::throw_error_already_set();
+			}
+		}
+		else
+		{
+			throw_if_nan_xyz(x.dval(), y.dval(), z.dval());
+		}
+
 		return GPlatesUtils::const_pointer_cast<GPlatesMaths::PointGeometryOnSphere>(
 				GPlatesMaths::PointGeometryOnSphere::create(
 						GPlatesMaths::PointOnSphere(
@@ -1114,6 +1159,7 @@ export_point_on_sphere()
 				"the resulting vector does not have unit magnitude\n"
 				"  :raises UnableToNormaliseZeroVectorError: if *normalise* is ``True`` and "
 				"the resulting vector is (0,0,0) (ie, has zero magnitude)\n"
+				"  :raises ValueError: if *normalise* is ``True`` and *x*, *y* or *z* is NaN or infinite\n"
 				"\n"
 				"  **NOTE:** If the length of the 3D vector (x,y,z) is not 1.0 then you should set "
 				"*normalise* to ``True`` (to normalise the vector components such that the 3D vector "
@@ -2091,6 +2137,35 @@ namespace GPlatesApi
 			GPlatesMaths::FlattenLongitudeOverlaps::Value flatten_longitude_overlaps,
 			PolylineConversion::Value polyline_conversion)
 	{
+		// Bad arguments raise ValueError, rather than failing a precondition in GPlatesMaths::interpolate()
+		// (whose PreconditionViolationError means a bug in pyGPlates).
+		// Note: '!(x >= 0)' also catches NaN.
+		if (!(minimum_latitude_overlap_radians >= 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Minimum latitude overlap must not be negative or NaN");
+			bp::throw_error_already_set();
+		}
+		if (!(maximum_latitude_non_overlap_radians >= 0))
+		{
+			PyErr_SetString(PyExc_ValueError, "Maximum latitude non-overlap must not be negative or NaN");
+			bp::throw_error_already_set();
+		}
+		if (maximum_distance_threshold_radians)
+		{
+			if (!(maximum_distance_threshold_radians.get() >= 0))
+			{
+				PyErr_SetString(PyExc_ValueError, "Maximum distance threshold must not be negative or NaN");
+				bp::throw_error_already_set();
+			}
+
+			// No two points are further apart than PI, so a larger threshold is the same as PI
+			// (as in 'GeometryOnSphere.distance()').
+			if (maximum_distance_threshold_radians.get() > GPlatesMaths::PI)
+			{
+				maximum_distance_threshold_radians = GPlatesMaths::PI;
+			}
+		}
+
 		boost::optional<GPlatesMaths::PolylineOnSphere::non_null_ptr_to_const_type> from_polyline_on_sphere;
 		boost::optional<GPlatesMaths::PolylineOnSphere::non_null_ptr_to_const_type> to_polyline_on_sphere;
 
@@ -2550,7 +2625,8 @@ export_polyline_on_sphere()
 				"  :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region\n"
 				"  :type maximum_latitude_non_overlap_radians: float - defaults to zero\n"
 				"  :param maximum_distance_threshold_radians: maximum distance (in radians) between "
-				"*from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned\n"
+				"*from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned "
+				"(a threshold larger than pi is the same as pi)\n"
 				"  :type maximum_distance_threshold_radians: float, or None\n"
 				"  :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* "
 				"do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to "
@@ -2568,7 +2644,8 @@ export_polyline_on_sphere()
 				":class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)\n"
 				"  :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that "
 				"the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence "
-				"containing a ratio outside the range [0,1]\n"
+				"containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, "
+				"*maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN\n"
 				"\n"
 				"  If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* "
 				"are returned along with the interpolated polylines between them.\n"

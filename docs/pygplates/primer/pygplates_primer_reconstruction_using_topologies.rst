@@ -497,8 +497,7 @@ that were given to :meth:`pygplates.TopologicalModel.reconstruct_geometry`:
        without one.
    * - :ref:`Strain rates <pygplates_primer_reconstructed_geometry_time_span_strain_rates>`
      - Determined by the network that contains each point. Zero for a point that is not in a deforming network.
-     - A point in a network in the nearer slot: determined by that network, at the position of the point at the
-       reconstruction time. Any other point: interpolated between the two time slots.
+     - Interpolated between the two time slots.
      - Zero (no deformation).
    * - :ref:`Strains <pygplates_primer_reconstructed_geometry_time_span_strains>`
      - Accumulated forward in time from the oldest time slot.

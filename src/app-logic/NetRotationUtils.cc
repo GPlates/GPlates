@@ -344,6 +344,14 @@ GPlatesAppLogic::NetRotationUtils::NetRotationAccumulator::convert_finite_rotati
 {
 	const GPlatesMaths::UnitQuaternion3D &uq = finite_rotation.unit_quat();
 
+	// An identity rotation has no axis (asking for one raises IndeterminateResultException), and
+	// its rate is zero, as 'create_sample_from_finite_rotation()' already treats it. This is also
+	// the inverse of 'convert_rotation_rate_vector_to_finite_rotation()' (identity for zero).
+	if (represents_identity_rotation(uq))
+	{
+		return GPlatesMaths::Vector3D()/*zero*/;
+	}
+
 	const GPlatesMaths::UnitQuaternion3D::RotationParams params = uq.get_rotation_params(finite_rotation.axis_hint());
 
 	GPlatesGlobal::Assert<GPlatesGlobal::PreconditionViolationError>(

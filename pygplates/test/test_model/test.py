@@ -1603,6 +1603,17 @@ class FeatureCollectionFileFormatRegistryCase(unittest.TestCase):
                 pygplates.OpenFileForReadingError,
                 self.file_format_registry.read,
                 "this_file_does_not_exist.gpml")
+        # Every format that can be read, including '.grot' and '.gsml' (which read a missing file as empty,
+        # so a mistyped rotation filename gave the identity rotation everywhere).
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for extension in ('gpml', 'gpmlz', 'rot', 'grot', 'gsml', 'dat', 'pla', 'shp', 'gmt', 'geojson', 'json', 'gpkg', 'vgp'):
+                filename = os.path.join(tmp_dir, 'this_file_does_not_exist.' + extension)
+                self.assertRaises(pygplates.OpenFileForReadingError, self.file_format_registry.read, filename)
+                self.assertRaises(pygplates.OpenFileForReadingError, pygplates.FeatureCollection, filename)
+            self.assertRaises(
+                    pygplates.OpenFileForReadingError,
+                    pygplates.RotationModel,
+                    os.path.join(tmp_dir, 'this_file_does_not_exist.grot'))
 
 
 class GeoTimeInstantCase(unittest.TestCase):

@@ -520,7 +520,8 @@ def synchronise_crossovers(
 
     :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines \
         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to \
-        synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
+        synchronise, found in the same *rotation_features* (see below) - if nothing is specified then all crossovers \
+        (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude, \
@@ -546,6 +547,8 @@ def synchronise_crossovers(
         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be \
         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
+    :raises ValueError: if *crossover_filter* is a non-empty sequence of crossovers and *rotation_features* has \
+        no features other than those loaded from filenames (so the crossovers can't have been found in them)
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
     to another (fixed) plate at a particular geological time. Synchronising a crossover involves adjusting the finite rotations
@@ -569,6 +572,11 @@ def synchronise_crossovers(
     predicate test will be synchronised. If *crossover_filter* is a sequence of crossovers then only crossovers in that sequence will be
     synchronised (and you must ensure that both the young and old sequences in each crossover have at least one enabled time sample
     otherwise the crossover can't really be a crossover).
+
+    .. note:: A sequence of crossovers must have been found (eg, with :func:`find_crossovers`) in the same feature objects
+       as *rotation_features*, since it is their time samples that are changed. A filename is loaded afresh by each call,
+       so load a rotation file once (eg, as a :class:`FeatureCollection`) and pass it to both functions, rather than passing
+       its filename to each. ``ValueError`` is raised if all of *rotation_features* are filenames.
 
     .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
 
@@ -603,11 +611,14 @@ def synchronise_crossovers(
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_
        (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+    .. versionchanged:: 1.1
+       Raises ``ValueError`` for a sequence of crossovers when all of *rotation_features* are filenames.
     """
-    
+
     # Use helper class to convert 'rotation_features' argument to a list of features.
     rotation_features = FeaturesFunctionArgument(rotation_features)
-    
+
     # Also note that using 'FeaturesFunctionArgument' for 'rotation_features' ensures that the rotation features
     # are not getting reloaded (from files, if any) at each iteration of the crossovers loop (into RotationModel).
     # If we passed files (if any) directly to RotationModel then we'd be forced to write the modifications back
@@ -627,6 +638,21 @@ def synchronise_crossovers(
         # This means we'll process crossovers from most recent to least recent.
         # We use builtin function 'sorted' since we don't know whether 'crossover_filter' iterable is a list or not.
         crossovers = sorted(crossover_filter, key = lambda crossover: crossover.time)
+
+        # The time samples in the crossovers are what gets synchronised, so the crossovers must have been found in
+        # these rotation features. But a filename is loaded afresh by each call (in 'FeaturesFunctionArgument'), so if
+        # every rotation feature came from a filename then the crossovers were found in another copy of them. Their
+        # time samples would then be changed, and these features (and files) left as they were, while the results
+        # reported the crossovers synchronised. A mix of filenames and features can't be checked this way, but this
+        # catches passing the same filename to 'find_crossovers()' and here. (It also catches having no rotation
+        # features other than those loaded from filenames, eg none at all, which can't hold the crossovers either.)
+        if crossovers and len(rotation_feature_sequence) == sum(
+                len(feature_collection) for feature_collection, _ in rotation_features.get_files()):
+            raise ValueError(
+                    'The crossovers must be found in the same rotation features that are synchronised, but no '
+                    'rotation feature was given other than those loaded from filenames by this call (if any). '
+                    'Load the rotation files once (eg, as a FeatureCollection) and pass the same features to '
+                    'find_crossovers() and here.')
     else: # ...'crossover_filter' is None or a callable...
         # The returned sequence is already sorted by time.
         crossovers = find_crossovers(rotation_feature_sequence, crossover_filter, crossover_type_function)
