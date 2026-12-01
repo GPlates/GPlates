@@ -53,14 +53,34 @@ More information on topological networks in GPlates/pyGPlates can be found in th
   `Global tectonic reconstructions with continuously deforming and evolving rigid plates <https://doi.org/10.1016/j.cageo.2018.04.007>`_,
   **Computers & Geosciences,** 116, 32-41, doi: 10.1016/j.cageo.2018.04.007
 
-The examples on this page use the one network in the :ref:`example file <pygplates_primer_example_files>`
-``topologies.gpml``, resolved at 10 Ma (see :ref:`pygplates_primer_resolved_topologies` for snapshots and the resolved
+Most of the examples on this page use the deforming network of ``sample-code/topologies.gpml`` (see the
+:ref:`example files <pygplates_primer_example_files>`). It is a zone that has a trench as one side, and a rigid block
+inside it. The trench does not move. From 30.5 Ma the opposite side (the leading edge of the zone) and the rigid block
+move with plate 201, away from the trench, so the zone is stretched. This is how it is arranged (not to scale, with
+north at the top):
+::
+
+        Leading edge                                   Trench
+   (moves with plate 201)                          (does not move)
+              +-------------------------------------------+
+              |                                           |
+              |  +-------------+                          |
+              |  | Rigid block |                          |
+              |  |             |                          |
+              |  +-------------+                          |
+              |                                           |
+              |              Deforming zone               |
+              |                                           |
+              |                                           |
+              +-------------------------------------------+
+
+The examples resolve it at 10 Ma (see :ref:`pygplates_primer_resolved_topologies` for snapshots and the resolved
 topologies that they return):
 ::
 
    import pygplates
 
-   topological_snapshot = pygplates.TopologicalSnapshot('topologies.gpml', 'rotations.rot', 10)
+   topological_snapshot = pygplates.TopologicalSnapshot('sample-code/topologies.gpml', 'rotations.rot', 10)
 
    resolved_topological_network = topological_snapshot.get_resolved_topologies(
        pygplates.ResolveTopologyType.network)[0]
@@ -84,7 +104,7 @@ Each rigid block is represented by a :class:`pygplates.ReconstructedFeatureGeome
 
    rigid_blocks = resolved_topological_network.get_rigid_blocks()
 
-   print(len(rigid_blocks))    # 0, since this network has no rigid blocks
+   print(len(rigid_blocks))    # 1
 
 For example, you can get the plate ID and the boundary polygon of each interior rigid block (if any):
 ::
@@ -92,6 +112,9 @@ For example, you can get the plate ID and the boundary polygon of each interior 
    for rigid_block in rigid_blocks:
        rigid_block_plate_id = rigid_block.get_feature().get_reconstruction_plate_id()
        rigid_block_boundary = rigid_block.get_reconstructed_geometry()
+
+       rigid_block_area = rigid_block_boundary.get_area() * pygplates.Earth.mean_radius_in_kms ** 2
+       print(rigid_block_plate_id, round(rigid_block_area), 'square kms')    # 201 385401 square kms
 
 
 .. _pygplates_primer_network_triangulation:
@@ -128,8 +151,11 @@ triangles and a sequence of vertices:
    triangles = network_triangulation.get_triangles()
    vertices = network_triangulation.get_vertices()
 
-   print(len(triangles), len(vertices))                                               # 22 15
-   print(sum(1 for triangle in triangles if triangle.is_in_deforming_region))         # 13
+   print(len(triangles), len(vertices))                                               # 21 16
+   print(sum(1 for triangle in triangles if triangle.is_in_deforming_region))         # 16
+
+The other five triangles are not in the deforming region: two are inside the rigid block, and three are outside the
+boundary of the network.
 
 * Each triangle is a :class:`pygplates.NetworkTriangulation.Triangle`. It contains the flag that says whether it is
   deforming or not, and a strain rate, and it references its three vertices and its three adjacent triangles.
@@ -159,6 +185,14 @@ triangles and a sequence of vertices:
            incident_vertex_position = incident_vertex.position
        for incident_triangle in vertex.get_incident_triangles():
            incident_triangle_strain_rate = incident_triangle.strain_rate
+
+In this network the vertices on the trench do not move and the others do, which is what deforms the triangles between
+them:
+::
+
+   # The speed of the fastest vertex (in km/Myr), and the largest dilatation rate of a triangle (per second).
+   print(round(max(vertex.get_velocity().get_magnitude() for vertex in vertices)))                      # 27
+   print('{:.1e}'.format(max(triangle.strain_rate.get_dilatation_rate() for triangle in triangles)))    # 6.7e-16
 
 How the strain rates of the triangles and vertices are calculated, and optionally clamped and smoothed, is covered in
 :ref:`pygplates_primer_strain_rates_in_triangulation` (in :ref:`pygplates_primer_strain`).
@@ -200,27 +234,57 @@ of these plate IDs triggers the internal generation of an exponential strain rat
 networks are resolved at a reconstruction time (using :class:`pygplates.TopologicalModel`,
 :class:`pygplates.TopologicalSnapshot` or :func:`pygplates.resolve_topologies`).
 
-For example, to create a rift between Africa and South America:
+For example, one of the files in ``sample-code`` (see the :ref:`example files <pygplates_primer_example_files>`) has
+a rift between South America (plate 201) and Africa (plate 701), as a network on each side of the rift axis. Neither
+network has rift plate IDs. To create the two networks again as a rift:
 ::
 
-   SAM_rift_network = pygplates.GpmlTopologicalNetwork([...])
+   topological_features = pygplates.FeatureCollection(
+       'sample-code/pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters_rift/topologies.gpml')
+
+   # The two networks of the file (first the South American side of the rift, then the African side), and the lines
+   # that they are built from.
+   network_features = [feature for feature in topological_features
+                       if feature.get_feature_type() == pygplates.FeatureType.gpml_topological_network]
+   line_features = [feature for feature in topological_features
+                    if feature.get_feature_type() != pygplates.FeatureType.gpml_topological_network]
+
+   SAM_rift_network = network_features[0].get_topological_geometry()
    SAM_rift_feature = pygplates.Feature.create_topological_network_feature(
        SAM_rift_network,
        name='SAM rift',
-       valid_time=(145, 115),
+       valid_time=(132, 120),
        rift_parameters=(201, 701))
    SAM_rift_feature.set_reconstruction_plate_id(201)
 
-   AFR_rift_network = pygplates.GpmlTopologicalNetwork([...])
+   AFR_rift_network = network_features[1].get_topological_geometry()
    AFR_rift_feature = pygplates.Feature.create_topological_network_feature(
        AFR_rift_network,
        name='AFR rift',
-       valid_time=(145, 115),
+       valid_time=(132, 120),
        rift_parameters=(201, 701))
    AFR_rift_feature.set_reconstruction_plate_id(701)
 
+   rift_features = line_features + [SAM_rift_feature, AFR_rift_feature]
+
 .. note:: A topological network feature is a *rift* only if it has both rift plate ID properties. They can be given in
    either order: which of the two plates is the left one, and which the right, does not matter.
+
+At 122 Ma this rift is opening, and its South American side lies between an un-stretched margin at longitude -3 and
+the rift axis at longitude 0. Without the rift plate IDs the dilatation rate is much the same right across that side,
+and with them it rises towards the rift axis:
+::
+
+   # Three points across the South American side at 122 Ma, from near its un-stretched margin to near the rift axis.
+   points = [(-25, -2.75), (-25, -1.5), (-25, -0.25)]
+
+   for features in (topological_features, rift_features):
+       rift_snapshot = pygplates.TopologicalSnapshot(features, 'rotations.rot', 122)
+       strain_rates = rift_snapshot.get_point_strain_rates(points)
+       print(['{:.2e}'.format(strain_rate.get_dilatation_rate()) for strain_rate in strain_rates])
+
+   # ['1.05e-15', '1.07e-15', '1.10e-15']    without the rift plate IDs
+   # ['8.36e-16', '1.05e-15', '1.35e-15']    with them
 
 There are also three other rift parameters, in addition to the rift left/right plate IDs. They are optional, and each
 can be set in either of two places:
@@ -251,7 +315,7 @@ rift parameter or not, keeps its default value:
 ::
 
    topological_model = pygplates.TopologicalModel(
-       'topologies.gpml',
+       rift_features,
        'rotations.rot',
        default_resolve_topology_parameters=pygplates.ResolveTopologyParameters(
            rift_exponential_stretching_constant=1.5,   # default is 1.0

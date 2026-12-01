@@ -11,6 +11,16 @@ The examples load a few small *example files* (``rotations.rot``, ``topologies.g
 ``flowline.gpml``), which are in the ``pygplates/test/fixtures`` directory of the GPlates source code. The results
 shown in the comments of the examples were calculated with those files, so your own files will give other numbers.
 
+The topologies in ``topologies.gpml`` do not move, so nothing in them deforms. The examples of deformation (on the
+pages :ref:`pygplates_primer_reconstruction_using_topologies` and :ref:`pygplates_primer_deformation`) load two other
+files instead, from the ``sample-code`` directory inside ``pygplates/test/fixtures``. Both are also named
+``topologies.gpml``, so an example gives each of them with its directory, and ``topologies.gpml`` alone always means
+the file above:
+
+* ``sample-code/topologies.gpml`` has a deforming network that is stretched from 30.5 Ma to present day.
+* ``sample-code/pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters_rift/topologies.gpml`` has a rift
+  between two plates, from 132 to 120 Ma.
+
 Each page of the Primer covers one area, and can be read on its own:
 
 * :ref:`pygplates_primer_features` explains what a feature is: its type, ID and properties, the two ways to

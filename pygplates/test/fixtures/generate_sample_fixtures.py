@@ -246,6 +246,10 @@ write('features_at_50Ma.gpml', [
 # up none of the stretching itself. That is what the crustal-thickness and strain samples reconstruct
 # their points through.
 #
+# The Primer's 'Reconstruction using topologies' and 'Deformation' pages also print values from this
+# zone, and from the rift below, in examples that no test runs. After changing either, re-run those
+# examples and update the values they print.
+#
 # South America is here for its motion, not its geography. A plate's motion relative to the anchor is
 # all that 'rotations.rot' offers, and at this place most plates wander, or run thousands of
 # kilometres in 140 My. Plate 201 is one of the few that move steadily ahead, at a rift's speed, for
