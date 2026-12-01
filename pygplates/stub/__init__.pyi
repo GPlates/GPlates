@@ -12839,7 +12839,7 @@ class ReconstructSnapshot:
     def __setstate__(self, state: Any) -> None: ...
 
     def export_reconstructed_geometries(self, export_filename: str | os.PathLike, reconstruct_type: ReconstructType = ReconstructType.feature_geometry, wrap_to_dateline: bool = True, force_polygon_orientation: PolygonOnSphereOrientation | None = ...) -> None:
-        """Exports the reconstructed geometries of the requested type(s) to a file.
+        """Exports the reconstructed geometries of the requested type to a file.
 
         :param export_filename: the name of the export file
         :type export_filename: str, or os.PathLike
@@ -12849,9 +12849,11 @@ class ReconstructSnapshot:
         :type wrap_to_dateline: bool
         :param force_polygon_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to reconstructed feature geometries (excludes *motion paths* and *flowlines*) that are polygons. Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
         :type force_polygon_orientation: PolygonOnSphereOrientation, or None
-        :raises ValueError: if *reconstruct_type* (if specified) is not **one** of ``pygplates.ReconstructType.feature_geometry``, ``pygplates.ReconstructType.motion_path`` or ``pygplates.ReconstructType.flowline``
+        :raises OpenFileForWritingError: if *export_filename* is not writeable
+        :raises FileFormatNotSupportedError: if the format of *export_filename* (its extension) is not supported for writing
+        :raises ValueError: if *reconstruct_type* is a :class:`ReconstructType` made from an integer that is not one of ``pygplates.ReconstructType.feature_geometry``, ``pygplates.ReconstructType.motion_path`` or ``pygplates.ReconstructType.flowline`` (such as ``pygplates.ReconstructType(3)``)
 
-        .. note:: *reconstruct_type* must be a **single** reconstruct type.  This is different than :meth:`get_reconstructed_geometries` and :meth:`get_reconstructed_features` which can specify multiple types.
+        .. note:: *reconstruct_type* must be a **single** reconstruct type: a combination (such as ``pygplates.ReconstructType.feature_geometry | pygplates.ReconstructType.motion_path``) raises :class:`ArgumentError`. This is different than :meth:`get_reconstructed_geometries` and :meth:`get_reconstructed_features` which can specify multiple types.
 
         The following *export* file formats are currently supported:
 
@@ -12865,6 +12867,8 @@ class ReconstructSnapshot:
         =============================== =======================
 
         .. note:: If the export format is ESRI Shapefile then the shapefile attributes of the reconstructable features are only retained in the exported file if there is a single reconstructable feature collection (or file) - see :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
+
+        .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if the reconstructed geometries are of more than one type (points, multi-points, polylines and polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
 
         .. note:: Reconstructed geometries are exported in the order of their respective reconstructable features (see :meth:`constructor<__init__>`). This includes the order across any reconstructable feature collections/files.
         """
@@ -16985,6 +16989,8 @@ class TopologicalSnapshot:
         :type export_topological_line_sub_segments: bool
         :param wrap_to_dateline: Whether to wrap/clip resolved topological sections to the dateline (currently ignored unless exporting to an ESRI Shapefile format *file*). Defaults to ``True``.
         :type wrap_to_dateline: bool
+        :raises OpenFileForWritingError: if *export_filename* is not writeable
+        :raises FileFormatNotSupportedError: if the format of *export_filename* (its extension) is not supported for writing
         :raises ValueError: if *resolve_topological_section_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
         The following *export* file formats are currently supported:
@@ -16997,6 +17003,8 @@ class TopologicalSnapshot:
         OGR GMT                         '.gmt'
         GMT xy                          '.xy'
         =============================== =======================
+
+        .. note:: If there is nothing to write (eg, at a time before the topologies exist), a Shapefile, GeoJSON or OGR GMT export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
 
         The argument *export_topological_line_sub_segments* only applies to topological lines. It determines whether to export the section of the resolved topological line (contributing to boundaries) or its :meth:`sub-segments<ResolvedTopologicalSharedSubSegment.get_sub_segments>`. Note that this also determines whether the feature properties (such as plate ID and feature type) of the topological line feature or its individual sub-segment features are exported.
 
@@ -17022,6 +17030,8 @@ class TopologicalSnapshot:
         :type wrap_to_dateline: bool
         :param force_boundary_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to resolved topological *boundaries* and *networks* (excludes *lines*). Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
         :type force_boundary_orientation: PolygonOnSphereOrientation, or None
+        :raises OpenFileForWritingError: if *export_filename* is not writeable
+        :raises FileFormatNotSupportedError: if the format of *export_filename* (its extension) is not supported for writing
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
         The following *export* file formats are currently supported:
@@ -17034,6 +17044,8 @@ class TopologicalSnapshot:
         OGR GMT                         '.gmt'
         GMT xy                          '.xy'
         =============================== =======================
+
+        .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if resolved lines are exported together with resolved boundaries or networks (polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_polyline.shp`` and ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, at a time before the topologies exist), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
 
         .. note:: Resolved topologies are exported in the same order as that of their respective topological features (see :meth:`constructor<__init__>`) and the order across topological feature collections (if any) is also retained.
 
@@ -18385,6 +18397,8 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     |                                      |                            |                                  | - *ReconstructType.flowline*:                                                    |
     |                                      |                            |                                  |   only reconstruct flowline features, this generates                             |
     |                                      |                            |                                  |   :class:`reconstructed flowlines<ReconstructedFlowline>`                        |
+    |                                      |                            |                                  |                                                                                  |
+    |                                      |                            |                                  | Only one of these types (a combination raises ``TypeError``).                    |
     +--------------------------------------+----------------------------+----------------------------------+----------------------------------------------------------------------------------+
     | group_with_feature                   | bool                       | False                            | | Group reconstructed geometries with their feature.                             |
     |                                      |                            |                                  | | This can be useful when a feature has more than one geometry and hence         |
@@ -18435,6 +18449,8 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
 
     .. note:: | When exporting to a file, the filename extension of *reconstructed_geometries* determines the export file format.
               | If the export format is ESRI Shapefile then the shapefile attributes from *reconstructable_features* will only be retained in the exported shapefile if there is a single reconstructable feature collection (where *reconstructable_features* is a single feature collection or file, or sequence containing a single feature collection or file). This is because shapefile attributes from multiple input feature collections are not easily combined into a single output shapefile (due to different attribute field names).
+
+    .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if the reconstructed geometries are of more than one type (points, multi-points, polylines and polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write. See :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
 
     .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`ReconstructModel` when reconstructing to more than one time.
 
@@ -18618,6 +18634,8 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
                  | The resolved topological networks will still be in the exported file though.
 
     .. note:: When exporting to a file, the filename extension of *resolved_topologies* determines the export file format.
+
+    .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if resolved lines are exported to *resolved_topologies* together with resolved boundaries or networks (polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_polyline.shp`` and ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, at a time before the topologies exist), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
 
     .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`TopologicalModel` when resolving at more than one time.
 

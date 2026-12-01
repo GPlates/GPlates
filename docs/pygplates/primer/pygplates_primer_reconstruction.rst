@@ -348,7 +348,7 @@ it does not include GPML, for a reason:
    positions. Each exported file records the reconstruction time and anchor plate it was exported at (as the ``TIME``
    and ``ANCHOR`` attributes of each geometry, or in the header of a GMT xy file).
 
-Four details of exporting are worth knowing:
+Five details of exporting are worth knowing:
 
 * **Shapefile attributes.** The original attributes of features that were loaded from a Shapefile are written to the
   exported file only if *all* the reconstructed features came from a **single** feature collection (or file). The
@@ -359,6 +359,9 @@ Four details of exporting are worth knowing:
   :ref:`writing features <pygplates_primer_file_formats>`, an export of more than one type (points and polylines, say,
   or points and multi-points) creates a directory instead, named after the file, with a file for each type. A GMT xy
   file holds them all.
+* **Nothing to write.** If no geometry of the type is reconstructed (no feature is valid at the reconstruction time,
+  say), a Shapefile, GeoJSON or OGR GMT export writes no file, and removes an existing file of the same name. A GMT xy
+  export writes a file with only its header.
 * **The date line.** Geometries exported to a Shapefile are cut at the date line by default, since most software that
   reads Shapefiles needs that (see :ref:`pygplates_primer_date_line_wrapping`). Pass ``wrap_to_dateline=False`` to keep
   them whole. The other formats are never cut.
