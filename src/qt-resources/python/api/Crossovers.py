@@ -519,7 +519,7 @@ def synchronise_crossovers(
         or sequence of Feature, or sequence of any combination of those four types
 
     :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines \
-        which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to \
+        which crossovers (in *rotation_features*) to synchronise, or an optional iterable of crossovers (in any order) to \
         synchronise, found in the same *rotation_features* (see below) - if nothing is specified then all crossovers \
         (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
@@ -532,7 +532,7 @@ def synchronise_crossovers(
     :param crossover_type_function: A function that determines the type of each crossover, or a \
         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) - \
         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` - \
-        can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
+        can also be ``None`` if *crossover_filter* is an iterable (since it then gets ignored)
     :type crossover_type_function: callable, or int (a CrossoverType value), or None
 
     :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value) \
@@ -547,7 +547,7 @@ def synchronise_crossovers(
         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be \
         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
-    :raises ValueError: if *crossover_filter* is a non-empty sequence of crossovers and *rotation_features* has \
+    :raises ValueError: if *crossover_filter* is a non-empty iterable of crossovers and *rotation_features* has \
         no features other than those loaded from filenames (so the crossovers can't have been found in them)
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
@@ -566,19 +566,19 @@ def synchronise_crossovers(
     :class:`FeatureCollection` is used internally to read/write feature collections from/to those files.
 
     *crossover_filter* can optionally be used to limit (or specify) the crossovers to synchronise. It can either be a predicate function
-    (accepting a single crossover argument) or a sequence of crossovers. If *crossover_filter* is not specified then all
+    (accepting a single crossover argument) or an iterable of crossovers (eg, a list). If *crossover_filter* is not specified then all
     crossovers (found using :func:`find_crossovers` on *rotation_features*) will be synchronised. If *crossover_filter* is a
     predicate function then only those crossovers (found using :func:`find_crossovers` on *rotation_features*) that pass the
-    predicate test will be synchronised. If *crossover_filter* is a sequence of crossovers then only crossovers in that sequence will be
+    predicate test will be synchronised. If *crossover_filter* is an iterable of crossovers then only those crossovers will be
     synchronised (and you must ensure that both the young and old sequences in each crossover have at least one enabled time sample
     otherwise the crossover can't really be a crossover).
 
-    .. note:: A sequence of crossovers must have been found (eg, with :func:`find_crossovers`) in the same feature objects
+    .. note:: The crossovers in *crossover_filter* must have been found (eg, with :func:`find_crossovers`) in the same feature objects
        as *rotation_features*, since it is their time samples that are changed. A filename is loaded afresh by each call,
        so load a rotation file once (eg, as a :class:`FeatureCollection`) and pass it to both functions, rather than passing
        its filename to each. ``ValueError`` is raised if all of *rotation_features* are filenames.
 
-    .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
+    .. note:: *crossover_type_function* is ignored if *crossover_filter* is an iterable of crossovers (since the crossover types are already known).
 
     *crossover_threshold_degrees* can optionally be used to synchronise (fix) only those crossovers where the
     crossover rotation that would be changed differs from its synchronised value by more than this amount

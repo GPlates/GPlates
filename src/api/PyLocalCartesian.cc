@@ -57,7 +57,7 @@ namespace GPlatesApi
 				std::vector<GPlatesMaths::Vector3D> &vectors,
 				bp::object vectors_object)
 		{
-			PythonExtractUtils::extract_iterable(vectors, vectors_object, "Expected a sequence of vectors");
+			PythonExtractUtils::extract_iterable(vectors, vectors_object, "Expected an iterable of vectors");
 		}
 
 		void
@@ -109,7 +109,7 @@ namespace GPlatesApi
 			PythonExtractUtils::extract_iterable(
 					magnitude_azimuth_inclinations,
 					magnitude_azimuth_inclination_tuple_sequence,
-					"Expected a sequence of (magnitude, azimuth, inclination)");
+					"Expected an iterable of (magnitude, azimuth, inclination)");
 
 			BOOST_FOREACH(bp::object magnitude_azimuth_inclination, magnitude_azimuth_inclinations)
 			{
@@ -546,7 +546,7 @@ export_local_cartesian()
 					"* To convert vectors that are each at a different location, use the "
 					"``convert_...`` functions (such as "
 					":meth:`convert_from_geocentric_to_north_east_down`) with a sequence of "
-					"locations and a sequence of vectors. This is faster than creating a "
+					"locations and an iterable of vectors. This is faster than creating a "
 					"*LocalCartesian* at each location.\n"
 					"\n"
 					"::\n"
@@ -615,7 +615,7 @@ export_local_cartesian()
 				"  :type vectors: iterable of Vector3D or sequence (x,y,z)\n"
 				"  :returns: list of local cartesian North/East/Down vectors\n"
 				"  :rtype: list of Vector3D\n"
-				"  :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths\n"
+				"  :raises ValueError: if *local_origins* and *vectors* have different lengths\n"
 				"\n"
 				"  Each of the *vectors* is converted in the local coordinate system located at "
 				"the origin with the same index in *local_origins*:\n"
@@ -730,7 +730,7 @@ export_local_cartesian()
 				"  :type vectors: iterable of Vector3D or sequence (x,y,z)\n"
 				"  :returns: list of geocentric vectors\n"
 				"  :rtype: list of Vector3D\n"
-				"  :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths\n"
+				"  :raises ValueError: if *local_origins* and *vectors* have different lengths\n"
 				"\n"
 				"  Each of the *vectors* is converted in the local coordinate system located at "
 				"the origin with the same index in *local_origins*:\n"
@@ -844,7 +844,7 @@ export_local_cartesian()
 				"  :type vectors: iterable of Vector3D or sequence (x,y,z)\n"
 				"  :returns: list of (magnitude, azimuth, inclination)\n"
 				"  :rtype: list[tuple[float, float, float]]\n"
-				"  :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths\n"
+				"  :raises ValueError: if *local_origins* and *vectors* have different lengths\n"
 				"\n"
 				"  Each of the *vectors* is converted in the local coordinate system located at "
 				"the origin with the same index in *local_origins*:\n"
@@ -964,7 +964,7 @@ export_local_cartesian()
 				"  :type local_coordinates: iterable of sequence (magnitude, azimuth, inclination)\n"
 				"  :returns: list of geocentric vectors\n"
 				"  :rtype: list of Vector3D\n"
-				"  :raises ValueError: if the sequences *local_origins* and *local_coordinates* have different lengths\n"
+				"  :raises ValueError: if *local_origins* and *local_coordinates* have different lengths\n"
 				"\n"
 				"  Each of the *local_coordinates* is converted in the local coordinate system "
 				"located at the origin with the same index in *local_origins*:\n"

@@ -1286,7 +1286,7 @@ namespace GPlatesApi
 		// because they are *input* iterators (ie, one pass only) and 'MultiPointOnSphere' expects
 		// forward iterators (it actually makes two passes over the points).
  		std::vector<GPlatesMaths::PointOnSphere> points_vector;
-		PythonExtractUtils::extract_iterable(points_vector, points, "Expected a sequence of points");
+		PythonExtractUtils::extract_iterable(points_vector, points, "Expected an iterable of points");
 
 		// With boost 1.42 we get the following compile error...
 		//   pointer_holder.hpp:145:66: error: invalid conversion from 'const void*' to 'void*'
@@ -1485,15 +1485,15 @@ export_multi_point_on_sphere()
 				"\n"
 				// Specific overload signature...
 				"__init__(points)\n"
-				"  Create a multi-point from a sequence of (x,y,z) or (latitude,longitude) points.\n"
+				"  Create a multi-point from an iterable of (x,y,z) or (latitude,longitude) points.\n"
 				"\n"
-				"  :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
+				"  :param points: An iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
 				"  :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude\n"
-				"  :raises InsufficientPointsForMultiPointConstructionError: if point sequence is empty\n"
+				"  :raises InsufficientPointsForMultiPointConstructionError: if *points* is empty\n"
 				"\n"
-				"  .. note:: The sequence must contain at least one point, otherwise "
+				"  .. note:: *points* must contain at least one point, otherwise "
 				"*InsufficientPointsForMultiPointConstructionError* will be raised.\n"
 				"\n"
 				"  The following example shows a few different ways to create a :class:`multi-point<MultiPointOnSphere>`:\n"
@@ -1731,7 +1731,7 @@ namespace GPlatesApi
 		// are *input* iterators (ie, one pass only) and 'PolylineOnSphere' expects forward iterators
 		// (they actually make two passes over the points).
  		std::vector<GPlatesMaths::PointOnSphere> points_vector;
-		PythonExtractUtils::extract_iterable(points_vector, points, "Expected a sequence of points");
+		PythonExtractUtils::extract_iterable(points_vector, points, "Expected an iterable of points");
 
 		// With boost 1.42 we get the following compile error...
 		//   pointer_holder.hpp:145:66: error: invalid conversion from 'const void*' to 'void*'
@@ -2242,7 +2242,7 @@ namespace GPlatesApi
 					interpolate_ratios,
 					interpolate_object,
 					"Expected an interpolate resolution (float) or "
-					"a sequence of interpolate ratios (eg, list or tuple of float)");
+					"an iterable of interpolate ratios (eg, list or tuple of float)");
 
 			// Each ratio must be in the range [0, 1] (which also rejects NaN).
 			for (const double &interpolate_ratio : interpolate_ratios)
@@ -2462,23 +2462,23 @@ export_polyline_on_sphere()
 				"\n"
 				// Specific overload signature...
 				"__init__(points)\n"
-				"  Create a polyline from a sequence of (x,y,z) or (latitude,longitude) points.\n"
+				"  Create a polyline from an iterable of (x,y,z) or (latitude,longitude) points.\n"
 				"\n"
-				"  :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
+				"  :param points: An iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
 				"  :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid\n"
 				"  :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude\n"
-				"  :raises InvalidPointsForPolylineConstructionError: if sequence has less than two points "
-				"or if any two points (adjacent in the *points* sequence) are antipodal to each other "
+				"  :raises InvalidPointsForPolylineConstructionError: if *points* has less than two points "
+				"or if any two points (adjacent in *points*) are antipodal to each other "
 				"(on opposite sides of the globe)\n"
 				"\n"
-				"  .. note:: The sequence must contain at least two points in order to be a valid "
+				"  .. note:: *points* must contain at least two points in order to be a valid "
 				"polyline, otherwise *InvalidPointsForPolylineConstructionError* will be raised.\n"
 				"\n"
 				"  During creation, a :class:`GreatCircleArc` is created between each adjacent pair of "
 				"points in *points* - see :meth:`get_segments`.\n"
 				"\n"
-				"  It is *not* an error for adjacent points in the sequence to be coincident. In this "
+				"  It is *not* an error for adjacent points in *points* to be coincident. In this "
 				"case each :class:`GreatCircleArc` between two such adjacent points will have zero length "
 				"(:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no "
 				"rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). "
@@ -2616,7 +2616,7 @@ export_polyline_on_sphere()
 				"  :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)\n"
 				"  :param interpolate: if a single number then *interpolate* is the interval spacing, in radians, "
 				"between *from_polyline* and *to_polyline* at which to generate interpolated polylines - "
-				"otherwise if a sequence of numbers (eg, list or tuple) then *interpolate* is the sequence of "
+				"otherwise if an iterable of numbers (eg, list or tuple) then those numbers are the "
 				"interpolate ratios, in the range [0,1], at which to generate interpolated polylines "
 				"(with 0 meaning *from_polyline* and 1 meaning *to_polyline*)\n"
 				"  :type interpolate: float, or iterable of float\n"
@@ -2643,7 +2643,7 @@ export_polyline_on_sphere()
 				"  :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type "
 				":class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)\n"
 				"  :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that "
-				"the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence "
+				"the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is an iterable "
 				"containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, "
 				"*maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN\n"
 				"\n"
@@ -2884,7 +2884,7 @@ namespace GPlatesApi
 		// (they actually make two passes over the points).
  		std::vector<GPlatesMaths::PointOnSphere> exterior_ring_points;
 		PythonExtractUtils::extract_iterable(
-				exterior_ring_points, exterior_ring, "Expected a sequence of exterior ring points");
+				exterior_ring_points, exterior_ring, "Expected an iterable of exterior ring points");
 
 		// Read the interior rings (if any).
 		// Compare the pointer: '!=' would call Python, which a numpy array answers element-wise.
@@ -2893,7 +2893,7 @@ namespace GPlatesApi
 			// Extract the interior rings.
 			std::vector<bp::object/*ring*/> interior_rings_seq;
 			PythonExtractUtils::extract_iterable(
-					interior_rings_seq, interior_rings, "Expected a sequence of interior rings");
+					interior_rings_seq, interior_rings, "Expected an iterable of interior rings");
 			const unsigned int num_interior_rings = interior_rings_seq.size();
 
 			// A vector of interior rings (each ring being a vector of points).
@@ -2911,7 +2911,7 @@ namespace GPlatesApi
 				// (they actually make two passes over the points).
  				std::vector<GPlatesMaths::PointOnSphere> &interior_ring_points = interior_rings_points[interior_ring_index];
 				PythonExtractUtils::extract_iterable(
-						interior_ring_points, interior_ring, "Expected a sequence of interior ring points");
+						interior_ring_points, interior_ring, "Expected an iterable of interior ring points");
 			}
 
 			polygon = GPlatesMaths::PolygonOnSphere::create(exterior_ring_points, interior_rings_points);
@@ -4070,11 +4070,11 @@ export_polygon_on_sphere()
 				// Specific overload signature...
 				"__init__(exterior_ring, [interior_rings])\n"
 				"  Create a polygon from an exterior ring and optional interior rings, where each ring "
-				"is a sequence of (x,y,z) or (latitude,longitude) points.\n"
+				"is an iterable of (x,y,z) or (latitude,longitude) points.\n"
 				"\n"
-				"  :param exterior_ring: Exterior ring sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
+				"  :param exterior_ring: Exterior ring as an iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).\n"
 				"  :type exterior_ring: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z).\n"
-				"  :param interior_rings: Optional sequence of interior rings where each ring is a sequence of "
+				"  :param interior_rings: Optional iterable of interior rings where each ring is an iterable of "
 				"(x,y,z) points, or (latitude,longitude) points (in degrees).\n"
 				"  :type interior_rings: iterable of rings (where ring is iterable of PointOnSphere or "
 				"LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)), or None\n"

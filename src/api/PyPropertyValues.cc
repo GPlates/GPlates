@@ -527,7 +527,7 @@ namespace GPlatesApi
 	{
 		if (!type_error_string)
 		{
-			type_error_string = "Expected a 'dict' or a sequence of (scalar type, sequence of scalar values) 2-tuples";
+			type_error_string = "Expected a 'dict' or a sequence of (scalar type, iterable of scalar values) 2-tuples";
 		}
 
 		// Extract the key/value pairs from a Python 'dict' or from a sequence of (key, value) tuples.
@@ -732,7 +732,7 @@ namespace GPlatesApi
 
 		// Attempt to extract the scalar values from Python.
 		GPlatesPropertyValues::GmlDataBlockCoordinateList::coordinates_type scalar_values;
-		PythonExtractUtils::extract_iterable(scalar_values, scalar_values_object, "Expected a sequence of float");
+		PythonExtractUtils::extract_iterable(scalar_values, scalar_values_object, "Expected an iterable of float");
 
 		// Make sure has the same number of scalar values as the *other* scalar types (if any).
 		//
@@ -867,7 +867,7 @@ export_gml_data_block()
 				"  Create a data block containing one or more :class:`scalar types<ScalarType>` and their "
 				"associated scalar values.\n"
 				"\n"
-				"  :param scalar_type_to_values_mapping: maps each scalar type to a sequence of scalar values\n"
+				"  :param scalar_type_to_values_mapping: maps each scalar type to an iterable of scalar values\n"
 				"  :type scalar_type_to_values_mapping: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples\n"
 				"  :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each "
 				":class:`scalar type<ScalarType>` is not mapped to the same number of scalar values.\n"
@@ -1616,7 +1616,7 @@ namespace GPlatesApi
 			{
 				PyErr_SetString(
 						PyExc_RuntimeError,
-						"A non-empty sequence of PropertyValue elements is required");
+						"A non-empty iterable of PropertyValue elements is required");
 				bp::throw_error_already_set();
 			}
 
@@ -1635,7 +1635,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				elements_vector,
 				elements,
-				"Expected a sequence of PropertyValue");
+				"Expected an iterable of PropertyValue");
 
 		return gpml_array_create_impl(elements_vector);
 	}
@@ -1709,15 +1709,15 @@ export_gpml_array()
 					bp::default_call_policies(),
 					(bp::arg("elements"))),
 			"__init__(elements)\n"
-			"  Create an array from a sequence of property value elements.\n"
+			"  Create an array from an iterable of property value elements.\n"
 			"\n"
-			"  :param elements: A sequence of :class:`PropertyValue` elements.\n"
+			"  :param elements: An iterable of :class:`PropertyValue` elements.\n"
 			"  :type elements: iterable of PropertyValue\n"
-			"  :raises RuntimeError: if sequence is empty\n"
+			"  :raises RuntimeError: if *elements* is empty\n"
 			"\n"
 			"  Note that all elements should have the same type (such as :class:`GmlTimePeriod`).\n"
 			"\n"
-			"  .. note:: The sequence of elements must **not** be empty (for technical implementation reasons), "
+			"  .. note:: *elements* must **not** be empty (for technical implementation reasons), "
 			"otherwise a *RuntimeError* exception will be thrown.\n"
 			"\n"
 			"  ::\n"
@@ -2197,7 +2197,7 @@ namespace GPlatesApi
 			{
 				PyErr_SetString(
 						PyExc_RuntimeError,
-						"A non-empty sequence of GpmlTimeSample elements is required");
+						"A non-empty iterable of GpmlTimeSample elements is required");
 				bp::throw_error_already_set();
 			}
 
@@ -2230,7 +2230,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				time_samples_vector,
 				time_samples,
-				"Expected a sequence of GpmlTimeSample");
+				"Expected an iterable of GpmlTimeSample");
 
 		return gpml_irregular_sampling_create_impl(time_samples_vector);
 	}
@@ -2373,7 +2373,7 @@ export_gpml_irregular_sampling()
 				", [interpolation_function]"
 #endif
 				")\n"
-				"  Create an irregularly sampled time-dependent property from a sequence of time samples."
+				"  Create an irregularly sampled time-dependent property from an iterable of time samples."
 				// Not including interpolation function since it is not really used (yet) in GPlates and hence
 				// is just extra baggage for the python API user (we can add it later though)...
 #if 0
@@ -2381,7 +2381,7 @@ export_gpml_irregular_sampling()
 #endif
 				"\n"
 				"\n"
-				"  :param time_samples: A sequence of :class:`GpmlTimeSample` elements, in any order "
+				"  :param time_samples: An iterable of :class:`GpmlTimeSample` elements, in any order "
 				"(they are sorted by time, from most recent to least recent).\n"
 				"  :type time_samples: iterable of GpmlTimeSample\n"
 				// Not including interpolation function since it is not really used (yet) in GPlates and hence
@@ -2390,9 +2390,9 @@ export_gpml_irregular_sampling()
 				"  :param interpolation_function: identifies function used to interpolate\n"
 				"  :type interpolation_function: an instance derived from GpmlInterpolationFunction\n"
 #endif
-				"  :raises RuntimeError: if time sample sequence is empty\n"
+				"  :raises RuntimeError: if *time_samples* is empty\n"
 				"\n"
-				"  .. note:: The sequence of time samples must **not** be empty (for technical implementation reasons), "
+				"  .. note:: *time_samples* must **not** be empty (for technical implementation reasons), "
 				"otherwise a *RuntimeError* exception will be thrown.\n"
 				"\n"
 				"  ::\n"
@@ -3405,7 +3405,7 @@ namespace GPlatesApi
 			{
 				PyErr_SetString(
 						PyExc_RuntimeError,
-						"A non-empty sequence of GpmlTimeWindow elements is required");
+						"A non-empty iterable of GpmlTimeWindow elements is required");
 				bp::throw_error_already_set();
 			}
 
@@ -3424,7 +3424,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				time_windows_vector,
 				time_windows,
-				"Expected a sequence of GpmlTimeWindow");
+				"Expected an iterable of GpmlTimeWindow");
 
 		return gpml_piecewise_aggregation_create_impl(time_windows_vector);
 	}
@@ -3518,13 +3518,13 @@ export_gpml_piecewise_aggregation()
 						bp::default_call_policies(),
 						(bp::arg("time_windows"))),
 				"__init__(time_windows)\n"
-				"  Create a piecewise-constant time-dependent property from a sequence of time windows.\n"
+				"  Create a piecewise-constant time-dependent property from an iterable of time windows.\n"
 				"\n"
-				"  :param time_windows: A sequence of :class:`GpmlTimeWindow` elements.\n"
+				"  :param time_windows: An iterable of :class:`GpmlTimeWindow` elements.\n"
 				"  :type time_windows: iterable of GpmlTimeWindow\n"
-				"  :raises RuntimeError: if time window sequence is empty\n"
+				"  :raises RuntimeError: if *time_windows* is empty\n"
 				"\n"
-				"  .. note:: The sequence of time windows must **not** be empty (for technical implementation reasons), "
+				"  .. note:: *time_windows* must **not** be empty (for technical implementation reasons), "
 				"otherwise a *RuntimeError* exception will be thrown.\n"
 				"\n"
 				"  ::\n"
@@ -4976,7 +4976,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				sections_vector,
 				sections,
-				"Expected a sequence of sections (GpmlTopologicalSection)");
+				"Expected an iterable of sections (GpmlTopologicalSection)");
 
 		return GPlatesPropertyValues::GpmlTopologicalLine::create(sections_vector);
 	}
@@ -5020,7 +5020,7 @@ export_gpml_topological_line()
 			"__init__(sections)\n"
 			"  Create a topological line made from topological sections.\n"
 			"\n"
-			"  :param sections: A sequence of :class:`GpmlTopologicalSection` elements\n"
+			"  :param sections: An iterable of :class:`GpmlTopologicalSection` elements\n"
 			"  :type sections: iterable of GpmlTopologicalSection\n"
 			"\n"
 			"  ::\n"
@@ -5156,7 +5156,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				boundary_sections_vector,
 				boundary_sections,
-				"Expected a sequence of boundary sections (GpmlTopologicalSection)");
+				"Expected an iterable of boundary sections (GpmlTopologicalSection)");
 
 		// Interior geometries are optional.
 		std::vector<GPlatesPropertyValues::GpmlPropertyDelegate::non_null_ptr_type> interiors_vector;
@@ -5166,7 +5166,7 @@ namespace GPlatesApi
 			PythonExtractUtils::extract_iterable(
 					interiors_vector,
 					interiors,
-					"Expected a sequence of interior geometries (GpmlPropertyDelegate)");
+					"Expected an iterable of interior geometries (GpmlPropertyDelegate)");
 		}
 
 		return GPlatesPropertyValues::GpmlTopologicalNetwork::create(boundary_sections_vector, interiors_vector);
@@ -5221,9 +5221,9 @@ export_gpml_topological_network()
 			"__init__(boundary_sections, [interiors=None])\n"
 			"  Create a topological network made from boundary topological sections and interior geometries.\n"
 			"\n"
-			"  :param boundary_sections: A sequence of :class:`GpmlTopologicalSection` elements\n"
+			"  :param boundary_sections: An iterable of :class:`GpmlTopologicalSection` elements\n"
 			"  :type boundary_sections: iterable of GpmlTopologicalSection\n"
-			"  :param interiors: A sequence of :class:`GpmlPropertyDelegate` elements\n"
+			"  :param interiors: An iterable of :class:`GpmlPropertyDelegate` elements\n"
 			"  :type interiors: iterable of GpmlPropertyDelegate\n"
 			"\n"
 			"  ::\n"
@@ -5355,7 +5355,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				exterior_sections_vector,
 				exterior_sections,
-				"Expected a sequence of exterior sections (GpmlTopologicalSection)");
+				"Expected an iterable of exterior sections (GpmlTopologicalSection)");
 
 		return GPlatesPropertyValues::GpmlTopologicalPolygon::create(exterior_sections_vector);
 	}
@@ -5399,7 +5399,7 @@ export_gpml_topological_polygon()
 			"__init__(exterior_sections)\n"
 			"  Create a topological polygon made from topological sections.\n"
 			"\n"
-			"  :param exterior_sections: A sequence of :class:`GpmlTopologicalSection` elements\n"
+			"  :param exterior_sections: An iterable of :class:`GpmlTopologicalSection` elements\n"
 			"  :type exterior_sections: iterable of GpmlTopologicalSection\n"
 			"\n"
 			"  ::\n"

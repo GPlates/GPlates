@@ -157,7 +157,7 @@ namespace GPlatesApi
 					"  :type x: " + element_type + "\n";
 			const std::string extend_docstring =
 					"extend(t)\n"
-					"  Add the elements in sequence *t* to the end.\n"
+					"  Add the elements in iterable *t* to the end.\n"
 					"\n"
 					"  :param t: the elements to add\n"
 					"  :type t: iterable of " + element_type + "\n";
@@ -644,7 +644,7 @@ namespace GPlatesApi
 			{
 				// Copy the new elements into a vector so we can count the number of new elements.
 				std::vector<element_type> new_elements;
-				PythonExtractUtils::extract_iterable(new_elements, v, "Expected a sequence of elements");
+				PythonExtractUtils::extract_iterable(new_elements, v, "Expected an iterable of elements");
 
 				const bp::slice slice_object = extract_slice;
 				boost::optional<bp::slice::range<iterator_type> >
@@ -966,7 +966,7 @@ namespace GPlatesApi
 			revisioned_vector_non_null_ptr_type concat_revisioned_vector = revisioned_vector->clone();
 
 			std::vector<element_type> new_elements;
-			PythonExtractUtils::extract_iterable(new_elements, sequence, "Expected a sequence of elements");
+			PythonExtractUtils::extract_iterable(new_elements, sequence, "Expected an iterable of elements");
 
 			// Insert the new elements.
 			concat_revisioned_vector->insert(
@@ -990,7 +990,7 @@ namespace GPlatesApi
 			revisioned_vector_non_null_ptr_type concat_revisioned_vector = revisioned_vector->clone();
 
 			std::vector<element_type> new_elements;
-			PythonExtractUtils::extract_iterable(new_elements, sequence, "Expected a sequence of elements");
+			PythonExtractUtils::extract_iterable(new_elements, sequence, "Expected an iterable of elements");
 
 			// Insert the new elements.
 			concat_revisioned_vector->insert(
@@ -1012,7 +1012,7 @@ namespace GPlatesApi
 			namespace bp = boost::python;
 
 			std::vector<element_type> new_elements;
-			PythonExtractUtils::extract_iterable(new_elements, sequence, "Expected a sequence of elements");
+			PythonExtractUtils::extract_iterable(new_elements, sequence, "Expected an iterable of elements");
 
 			// Insert the new elements.
 			revisioned_vector->insert(

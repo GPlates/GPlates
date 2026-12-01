@@ -287,7 +287,7 @@ namespace GPlatesApi
 
 		// Try a sequence of features next.
 		std::vector<GPlatesModel::FeatureHandle::non_null_ptr_type> features;
-		PythonExtractUtils::extract_iterable(features, feature_object, "Expected Feature or sequence of Feature's");
+		PythonExtractUtils::extract_iterable(features, feature_object, "Expected a Feature or an iterable of Feature");
 
 		for (GPlatesModel::FeatureHandle::non_null_ptr_type feature : features)
 		{
@@ -405,7 +405,7 @@ namespace GPlatesApi
 		}
 
 		const char *type_error_string = "Expected FeatureType, or FeatureId, or Feature, or predicate, "
-				"or a sequence of any combination of them";
+				"or an iterable of any combination of them";
 
 		// Try an iterable sequence next.
 		typedef std::vector<bp::object> feature_queries_seq_type;

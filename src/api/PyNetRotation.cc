@@ -197,7 +197,7 @@ namespace GPlatesApi
 			GPlatesAppLogic::NetRotationUtils::NetRotationCalculator::point_distribution_type &point_distribution,
 			bp::object point_distribution_object)
 	{
-		const char *type_error_string = "Expected either an integer or a sequence of (point, sample_area)";
+		const char *type_error_string = "Expected either an integer or an iterable of (point, sample_area)";
 
 		//
 		// First see if point distribution is an integer.
@@ -985,15 +985,15 @@ export_net_rotation()
 			"This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].\n"
 			"  :type velocity_delta_time_type: VelocityDeltaTimeType\n"
 			"  :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points "
-			"sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a "
+			"sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be an iterable of (point, sample_area) tuples where *point* is a "
 			"point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). "
 			"If nothing specified then defaults to a ``"
 			<< GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN << " x " << 2 * GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN <<
 			"`` uniformly spaced latitude-longitude points.\n"
 			"  :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
-			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.\n"
+			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.\n"
 			"\n"
-			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
+			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
 			"\n"
 			"  To create a net rotation snapshot (of a topological snapshot) calculated with a velocity delta of 1 Myr, and a grid of sample points with a spacing of two degrees:\n"
 			"  ::\n"
@@ -1136,15 +1136,15 @@ export_net_rotation()
 			"This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].\n"
 			"  :type velocity_delta_time_type: VelocityDeltaTimeType\n"
 			"  :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points "
-			"sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a "
+			"sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be an iterable of (point, sample_area) tuples where *point* is a "
 			"point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). "
 			"If nothing specified then defaults to a ``"
 			<< GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN << " x " << 2 * GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN <<
 			"`` uniformly spaced latitude-longitude points.\n"
 			"  :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
-			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.\n"
+			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.\n"
 			"\n"
-			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
+			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
 			"\n"
 			"  To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):"
 			"  ::\n"

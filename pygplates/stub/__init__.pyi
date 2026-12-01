@@ -907,7 +907,7 @@ class Feature:
         :type property_value: PropertyValue, or iterable of PropertyValue
         :param verify_information_model: whether to check the information model before adding (default) or not
         :type verify_information_model: VerifyInformationModel
-        :returns: the property added to the feature, or a ``list`` of properties added if *property_value* is a sequence of property values
+        :returns: the property added to the feature, or a ``list`` of properties added if *property_value* is an iterable of property values
         :rtype: Property, or list[Property]
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not a recognised property name or is not supported by the feature type, or if *property_value* does not have a property value type supported by *property_name*
 
@@ -1094,7 +1094,7 @@ class Feature:
 
         :param feature_type: the type of feature to create
         :type feature_type: FeatureType
-        :param geometry: the geometry (or geometries, or a coverage or a sequence of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
+        :param geometry: the geometry (or geometries, or a coverage or an iterable of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
         :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
         :type name: str, or iterable of str, or None
@@ -1168,7 +1168,7 @@ class Feature:
 
         :param feature_type: the type of feature to create
         :type feature_type: FeatureType
-        :param geometry: the geometry (or geometries, or a coverage or a sequence of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
+        :param geometry: the geometry (or geometries, or a coverage or an iterable of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
         :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
         :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
         :type name: str, or iterable of str, or None
@@ -2465,7 +2465,7 @@ class Feature:
         :type property_value: PropertyValue, or iterable of PropertyValue
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
-        :returns: the property set in the feature, or a ``list`` of properties set if *property_value* is a sequence of property values
+        :returns: the property set in the feature, or a ``list`` of properties set if *property_value* is an iterable of property values
         :rtype: Property, or list[Property]
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not a recognised property name or is not supported by the feature type, or if *property_name* does not support the number of property values in *property_value*, or if *property_value* does not have a property value type supported by *property_name*
 
@@ -2691,7 +2691,7 @@ class Feature:
 
         .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
-        .. note:: *geometry* can also be a coverage or sequence of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or a sequence of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
+        .. note:: *geometry* can also be a coverage or iterable of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or an iterable of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
 
            Set the velocity coverage on the default geometry:
            ::
@@ -3053,7 +3053,7 @@ class Feature:
         :type property_name: PropertyName, or None
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
-        :returns: the topological geometry property set in the feature, or a ``list`` of properties set if *topological_geometry* is a sequence
+        :returns: the topological geometry property set in the feature, or a ``list`` of properties set if *topological_geometry* is an iterable
         :rtype: Property, or list[Property]
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is specified but is not a recognised property name or is not supported by this feature's :class:`type<FeatureType>`
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and multiple topological geometries (if specified in *topological_geometry*) are not supported by *property_name* (or the default geometry property name if *property_name* not specified)
@@ -4834,7 +4834,7 @@ class GmlDataBlock(PropertyValue):
     def __init__(self, scalar_type_to_values_mapping: Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]) -> None:
         """Create a data block containing one or more :class:`scalar types<ScalarType>` and their associated scalar values.
 
-        :param scalar_type_to_values_mapping: maps each scalar type to a sequence of scalar values
+        :param scalar_type_to_values_mapping: maps each scalar type to an iterable of scalar values
         :type scalar_type_to_values_mapping: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples
         :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values.
 
@@ -5255,20 +5255,20 @@ class GpmlArray(PropertyValue):
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlArray* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlArray*
+    ``s += t``                  the *GpmlArray* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlArray*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -5301,15 +5301,15 @@ class GpmlArray(PropertyValue):
     def __iadd__(self, other: Any) -> Any: ...
 
     def __init__(self, elements: Iterable[PropertyValue]) -> None:
-        """Create an array from a sequence of property value elements.
+        """Create an array from an iterable of property value elements.
 
-        :param elements: A sequence of :class:`PropertyValue` elements.
+        :param elements: An iterable of :class:`PropertyValue` elements.
         :type elements: iterable of PropertyValue
-        :raises RuntimeError: if sequence is empty
+        :raises RuntimeError: if *elements* is empty
 
         Note that all elements should have the same type (such as :class:`GmlTimePeriod`).
 
-        .. note:: The sequence of elements must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
+        .. note:: *elements* must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
 
         ::
 
@@ -5342,7 +5342,7 @@ class GpmlArray(PropertyValue):
         """
 
     def extend(self, t: Iterable[PropertyValue]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`PropertyValue`
@@ -5530,20 +5530,20 @@ class GpmlIrregularSampling(PropertyValue):
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlIrregularSampling* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlIrregularSampling*
+    ``s += t``                  the *GpmlIrregularSampling* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlIrregularSampling*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -5584,13 +5584,13 @@ class GpmlIrregularSampling(PropertyValue):
     def __iadd__(self, other: Any) -> Any: ...
 
     def __init__(self, time_samples: Iterable[GpmlTimeSample]) -> None:
-        """Create an irregularly sampled time-dependent property from a sequence of time samples.
+        """Create an irregularly sampled time-dependent property from an iterable of time samples.
 
-        :param time_samples: A sequence of :class:`GpmlTimeSample` elements, in any order (they are sorted by time, from most recent to least recent).
+        :param time_samples: An iterable of :class:`GpmlTimeSample` elements, in any order (they are sorted by time, from most recent to least recent).
         :type time_samples: iterable of GpmlTimeSample
-        :raises RuntimeError: if time sample sequence is empty
+        :raises RuntimeError: if *time_samples* is empty
 
-        .. note:: The sequence of time samples must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
+        .. note:: *time_samples* must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
 
         ::
 
@@ -5626,7 +5626,7 @@ class GpmlIrregularSampling(PropertyValue):
         """
 
     def extend(self, t: Iterable[GpmlTimeSample]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`GpmlTimeSample`
@@ -6153,20 +6153,20 @@ class GpmlPiecewiseAggregation(PropertyValue):
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlPiecewiseAggregation* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlPiecewiseAggregation*
+    ``s += t``                  the *GpmlPiecewiseAggregation* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlPiecewiseAggregation*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -6211,13 +6211,13 @@ class GpmlPiecewiseAggregation(PropertyValue):
     def __iadd__(self, other: Any) -> Any: ...
 
     def __init__(self, time_windows: Iterable[GpmlTimeWindow]) -> None:
-        """Create a piecewise-constant time-dependent property from a sequence of time windows.
+        """Create a piecewise-constant time-dependent property from an iterable of time windows.
 
-        :param time_windows: A sequence of :class:`GpmlTimeWindow` elements.
+        :param time_windows: An iterable of :class:`GpmlTimeWindow` elements.
         :type time_windows: iterable of GpmlTimeWindow
-        :raises RuntimeError: if time window sequence is empty
+        :raises RuntimeError: if *time_windows* is empty
 
-        .. note:: The sequence of time windows must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
+        .. note:: *time_windows* must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be thrown.
 
         ::
 
@@ -6252,7 +6252,7 @@ class GpmlPiecewiseAggregation(PropertyValue):
         """
 
     def extend(self, t: Iterable[GpmlTimeWindow]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`GpmlTimeWindow`
@@ -6582,20 +6582,20 @@ class GpmlPropertyDelegateList:
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlPropertyDelegateList* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlPropertyDelegateList*
+    ``s += t``                  the *GpmlPropertyDelegateList* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlPropertyDelegateList*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -6671,7 +6671,7 @@ class GpmlPropertyDelegateList:
         """
 
     def extend(self, t: Iterable[GpmlPropertyDelegate]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`GpmlPropertyDelegate`
@@ -6869,20 +6869,20 @@ class GpmlTimeSampleList:
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlTimeSampleList* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlTimeSampleList*
+    ``s += t``                  the *GpmlTimeSampleList* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlTimeSampleList*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -6958,7 +6958,7 @@ class GpmlTimeSampleList:
         """
 
     def extend(self, t: Iterable[GpmlTimeSample]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`GpmlTimeSample`
@@ -7146,20 +7146,20 @@ class GpmlTimeWindowList:
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlTimeWindowList* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlTimeWindowList*
+    ``s += t``                  the *GpmlTimeWindowList* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlTimeWindowList*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -7235,7 +7235,7 @@ class GpmlTimeWindowList:
         """
 
     def extend(self, t: Iterable[GpmlTimeWindow]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`GpmlTimeWindow`
@@ -7310,7 +7310,7 @@ class GpmlTopologicalLine(PropertyValue):
     def __init__(self, sections: Iterable[GpmlTopologicalSection]) -> None:
         """Create a topological line made from topological sections.
 
-        :param sections: A sequence of :class:`GpmlTopologicalSection` elements
+        :param sections: An iterable of :class:`GpmlTopologicalSection` elements
         :type sections: iterable of GpmlTopologicalSection
 
         ::
@@ -7410,9 +7410,9 @@ class GpmlTopologicalNetwork(PropertyValue):
     def __init__(self, boundary_sections: Iterable[GpmlTopologicalSection], interiors: Iterable[GpmlPropertyDelegate] | None = None) -> None:
         """Create a topological network made from boundary topological sections and interior geometries.
 
-        :param boundary_sections: A sequence of :class:`GpmlTopologicalSection` elements
+        :param boundary_sections: An iterable of :class:`GpmlTopologicalSection` elements
         :type boundary_sections: iterable of GpmlTopologicalSection
-        :param interiors: A sequence of :class:`GpmlPropertyDelegate` elements
+        :param interiors: An iterable of :class:`GpmlPropertyDelegate` elements
         :type interiors: iterable of GpmlPropertyDelegate
 
         ::
@@ -7509,7 +7509,7 @@ class GpmlTopologicalPolygon(PropertyValue):
     def __init__(self, exterior_sections: Iterable[GpmlTopologicalSection]) -> None:
         """Create a topological polygon made from topological sections.
 
-        :param exterior_sections: A sequence of :class:`GpmlTopologicalSection` elements
+        :param exterior_sections: An iterable of :class:`GpmlTopologicalSection` elements
         :type exterior_sections: iterable of GpmlTopologicalSection
 
         ::
@@ -7693,20 +7693,20 @@ class GpmlTopologicalSectionList:
     ``for x in s``              iterates over the elements *x* of *s*
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
-    ``s += t``                  the *GpmlTopologicalSectionList* instance *s* is extended by sequence *t*
-    ``s + t``                   the concatenation of sequences *s* and *t* where either, or both, is a *GpmlTopologicalSectionList*
+    ``s += t``                  the *GpmlTopologicalSectionList* instance *s* is extended by iterable *t*
+    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlTopologicalSectionList*
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
     ``s[i:j]``                  slice of *s* from *i* to *j*
-    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the sequence *t* (the slice and *t* can be different lengths)
+    ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
     ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
     ``s.append(x)``             add element *x* to the end of *s*
-    ``s.extend(t)``             add the elements in sequence *t* to the end of *s*
+    ``s.extend(t)``             add the elements in iterable *t* to the end of *s*
     ``s.insert(i,x)``           insert element *x* at index *i* in *s*
     ``s.pop([i])``              removes the element at index *i* in *s* and returns it (defaults to last element)
     ``s.remove(x)``             removes the first element in *s* that equals *x* (raises ``ValueError`` if not found)
@@ -7782,7 +7782,7 @@ class GpmlTopologicalSectionList:
         """
 
     def extend(self, t: Iterable[GpmlTopologicalSection]) -> None:
-        """Add the elements in sequence *t* to the end.
+        """Add the elements in iterable *t* to the end.
 
         :param t: the elements to add
         :type t: iterable of :class:`GpmlTopologicalSection`
@@ -8278,7 +8278,7 @@ class LocalCartesian:
     There are two ways to convert:
 
     * To convert at one location, create a *LocalCartesian* there and use its ``from_...`` methods (such as :meth:`from_geocentric_to_north_east_down`), for as many vectors as needed.
-    * To convert vectors that are each at a different location, use the ``convert_...`` functions (such as :meth:`convert_from_geocentric_to_north_east_down`) with a sequence of locations and a sequence of vectors. This is faster than creating a *LocalCartesian* at each location.
+    * To convert vectors that are each at a different location, use the ``convert_...`` functions (such as :meth:`convert_from_geocentric_to_north_east_down`) with a sequence of locations and an iterable of vectors. This is faster than creating a *LocalCartesian* at each location.
 
     ::
 
@@ -8329,7 +8329,7 @@ class LocalCartesian:
         :type vectors: iterable of Vector3D or sequence (x,y,z)
         :returns: list of (magnitude, azimuth, inclination)
         :rtype: list[tuple[float, float, float]]
-        :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths
+        :raises ValueError: if *local_origins* and *vectors* have different lengths
 
         Each of the *vectors* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
@@ -8371,7 +8371,7 @@ class LocalCartesian:
         :type vectors: iterable of Vector3D or sequence (x,y,z)
         :returns: list of local cartesian North/East/Down vectors
         :rtype: list of Vector3D
-        :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths
+        :raises ValueError: if *local_origins* and *vectors* have different lengths
 
         Each of the *vectors* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
@@ -8413,7 +8413,7 @@ class LocalCartesian:
         :type local_coordinates: iterable of sequence (magnitude, azimuth, inclination)
         :returns: list of geocentric vectors
         :rtype: list of Vector3D
-        :raises ValueError: if the sequences *local_origins* and *local_coordinates* have different lengths
+        :raises ValueError: if *local_origins* and *local_coordinates* have different lengths
 
         Each of the *local_coordinates* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
@@ -8455,7 +8455,7 @@ class LocalCartesian:
         :type vectors: iterable of Vector3D or sequence (x,y,z)
         :returns: list of geocentric vectors
         :rtype: list of Vector3D
-        :raises ValueError: if the sequences *local_origins* and *vectors* have different lengths
+        :raises ValueError: if *local_origins* and *vectors* have different lengths
 
         Each of the *vectors* is converted in the local coordinate system located at the origin with the same index in *local_origins*:
         ::
@@ -8748,15 +8748,15 @@ class MultiPointOnSphere(GeometryOnSphere):
     def __init__(self, points: Iterable[PointOnSphere | LatLonPoint | Sequence[float]]) -> None:
         """A *MultiPointOnSphere* object can be constructed in more than one way...
 
-        Create a multi-point from a sequence of (x,y,z) or (latitude,longitude) points.
+        Create a multi-point from an iterable of (x,y,z) or (latitude,longitude) points.
 
-        :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
+        :param points: An iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).
         :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude
-        :raises InsufficientPointsForMultiPointConstructionError: if point sequence is empty
+        :raises InsufficientPointsForMultiPointConstructionError: if *points* is empty
 
-        .. note:: The sequence must contain at least one point, otherwise *InsufficientPointsForMultiPointConstructionError* will be raised.
+        .. note:: *points* must contain at least one point, otherwise *InsufficientPointsForMultiPointConstructionError* will be raised.
 
         The following example shows a few different ways to create a :class:`multi-point<MultiPointOnSphere>`:
         ::
@@ -9027,11 +9027,11 @@ class NetRotationModel:
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
-        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
+        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be an iterable of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
-        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.
 
-        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
+        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
         To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):  ::
 
@@ -9096,11 +9096,11 @@ class NetRotationSnapshot:
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
-        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
+        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be an iterable of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
-        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.
 
-        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
+        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
         To create a net rotation snapshot (of a topological snapshot) calculated with a velocity delta of 1 Myr, and a grid of sample points with a spacing of two degrees:
         ::
@@ -10393,7 +10393,7 @@ class PlatePartitioner:
 
         *geometry* is assumed to be at the reconstruction time of this plate partitioner (the time of the partitioning plates), and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with). It is *not* reconstructed before testing for overlap/intersection with the partitioning plates.
 
-        .. note:: Each element in *partitioned_inside_geometries* is a 2-tuple consisting of a partitioning :class:`ReconstructionGeometry` and a list of the :class:`geometry<GeometryOnSphere>` pieces partitioned into it (note that these pieces can come from multiple input geometries if *geometry* is a sequence). In contrast, *partitioned_outside_geometries* is simply a list of :class:`geometries<GeometryOnSphere>` outside all partitioning plates.
+        .. note:: Each element in *partitioned_inside_geometries* is a 2-tuple consisting of a partitioning :class:`ReconstructionGeometry` and a list of the :class:`geometry<GeometryOnSphere>` pieces partitioned into it (note that these pieces can come from multiple input geometries if *geometry* is an iterable). In contrast, *partitioned_outside_geometries* is simply a list of :class:`geometries<GeometryOnSphere>` outside all partitioning plates.
 
         A polygon geometry that intersects a partitioning plate is cut into polygons (with interior rings where needed), and the pieces outside one plate are cut by the next. A geometry that only touches a plate is not cut there. See :meth:`PolygonOnSphere.partition` for more details.
 
@@ -10740,11 +10740,11 @@ class PolygonOnSphere(GeometryOnSphere):
     def __init__(self, exterior_ring: Iterable[PointOnSphere | LatLonPoint | Sequence[float]], interior_rings: Iterable[Iterable[PointOnSphere | LatLonPoint | Sequence[float]]] | None = ...) -> None:
         """A *PolygonOnSphere* object can be constructed in more than one way...
 
-        Create a polygon from an exterior ring and optional interior rings, where each ring is a sequence of (x,y,z) or (latitude,longitude) points.
+        Create a polygon from an exterior ring and optional interior rings, where each ring is an iterable of (x,y,z) or (latitude,longitude) points.
 
-        :param exterior_ring: Exterior ring sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
+        :param exterior_ring: Exterior ring as an iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).
         :type exterior_ring: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z).
-        :param interior_rings: Optional sequence of interior rings where each ring is a sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
+        :param interior_rings: Optional iterable of interior rings where each ring is an iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).
         :type interior_rings: iterable of rings (where ring is iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)), or None
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude
@@ -11554,19 +11554,19 @@ class PolylineOnSphere(GeometryOnSphere):
     def __init__(self, points: Iterable[PointOnSphere | LatLonPoint | Sequence[float]]) -> None:
         """A *PolylineOnSphere* object can be constructed in more than one way...
 
-        Create a polyline from a sequence of (x,y,z) or (latitude,longitude) points.
+        Create a polyline from an iterable of (x,y,z) or (latitude,longitude) points.
 
-        :param points: A sequence of (x,y,z) points, or (latitude,longitude) points (in degrees).
+        :param points: An iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).
         :type points: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if any (x,y,z) is not unit magnitude
-        :raises InvalidPointsForPolylineConstructionError: if sequence has less than two points or if any two points (adjacent in the *points* sequence) are antipodal to each other (on opposite sides of the globe)
+        :raises InvalidPointsForPolylineConstructionError: if *points* has less than two points or if any two points (adjacent in *points*) are antipodal to each other (on opposite sides of the globe)
 
-        .. note:: The sequence must contain at least two points in order to be a valid polyline, otherwise *InvalidPointsForPolylineConstructionError* will be raised.
+        .. note:: *points* must contain at least two points in order to be a valid polyline, otherwise *InvalidPointsForPolylineConstructionError* will be raised.
 
         During creation, a :class:`GreatCircleArc` is created between each adjacent pair of points in *points* - see :meth:`get_segments`.
 
-        It is *not* an error for adjacent points in the sequence to be coincident. In this case each :class:`GreatCircleArc` between two such adjacent points will have zero length (:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). However if two such adjacent points are antipodal (on opposite sides of the globe) then InvalidPointsForPolylineConstructionError will be raised.
+        It is *not* an error for adjacent points in *points* to be coincident. In this case each :class:`GreatCircleArc` between two such adjacent points will have zero length (:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). However if two such adjacent points are antipodal (on opposite sides of the globe) then InvalidPointsForPolylineConstructionError will be raised.
 
         The following example shows a few different ways to create a :class:`polyline<PolylineOnSphere>`:
         ::
@@ -11773,7 +11773,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :type to_polyline: GeometryOnSphere
         :param rotation_pole: the rotation axis to interpolate around
         :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
-        :param interpolate: if a single number then *interpolate* is the interval spacing, in radians, between *from_polyline* and *to_polyline* at which to generate interpolated polylines - otherwise if a sequence of numbers (eg, list or tuple) then *interpolate* is the sequence of interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning *from_polyline* and 1 meaning *to_polyline*)
+        :param interpolate: if a single number then *interpolate* is the interval spacing, in radians, between *from_polyline* and *to_polyline* at which to generate interpolated polylines - otherwise if an iterable of numbers (eg, list or tuple) then those numbers are the interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning *from_polyline* and 1 meaning *to_polyline*)
         :type interpolate: float, or iterable of float
         :param minimum_latitude_overlap_radians: required amount of latitude overlap of polylines
         :type minimum_latitude_overlap_radians: float - defaults to zero
@@ -11788,7 +11788,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :returns: list of interpolated polylines - or ``None`` if polylines do not have overlapping latitude ranges or if maximum distance threshold exceeded or if either polyline is not a :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*)
         :rtype: list of PolylineOnSphere, or None
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
-        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, *maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN
+        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is an iterable containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, *maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN
 
         If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
 
@@ -16812,7 +16812,7 @@ class TopologicalModel:
     def reconstruct_geometry(self, geometry: MultiPointOnSphere | PointOnSphere | PolylineOnSphere | PolygonOnSphere | Iterable[PointOnSphere | LatLonPoint | Sequence[float]], initial_time: float | GeoTimeInstant, oldest_time: float | GeoTimeInstant | None = ..., youngest_time: float | GeoTimeInstant = 0, time_increment: float = 1, reconstruction_plate_id: int | None = ..., initial_scalars: Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]] | None = ..., deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints | None = ..., deformation_uses_natural_neighbour_interpolation: bool = True) -> ReconstructedGeometryTimeSpan:
         """Reconstruct a geometry (and optional scalars) over a time span.
 
-        :param geometry: The geometry to reconstruct (using topologies). Currently limited to a multipoint, or a point or sequence of points. A polyline or polygon is accepted as a sequence of its points (all the points of a polygon, including those of its interior rings), which are reconstructed as independent points. Reconstructing polylines and polygons as such is to be introduced in future.
+        :param geometry: The geometry to reconstruct (using topologies). Currently limited to a multipoint, or a point or iterable of points. A polyline or polygon is accepted as an iterable of its points (all the points of a polygon, including those of its interior rings), which are reconstructed as independent points. Reconstructing polylines and polygons as such is to be introduced in future.
         :type geometry: MultiPointOnSphere, or PointOnSphere, or PolylineOnSphere, or PolygonOnSphere, or iterable of points (where a point can be PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z))
         :param initial_time: The time that reconstruction by topologies starts at. If it's not one of the time slots (from *oldest_time* to *youngest_time* in steps of *time_increment*) then it's snapped to the nearest one, at a cost in accuracy: if *reconstruction_plate_id* is specified then the present-day *geometry* is rigidly rotated to that time slot's time (so it's correct for that time slot), otherwise *geometry* is treated as being at that time slot's time.
         :type initial_time: float or GeoTimeInstant
@@ -16824,7 +16824,7 @@ class TopologicalModel:
         :type time_increment: float
         :param reconstruction_plate_id: If specified then *geometry* is assumed to be a snapshot at present day, and this will rotate it to *initial_time*. If not specified then *geometry* is assumed to already be a snapshot at *initial_time* - this is the default.
         :type reconstruction_plate_id: int, or None
-        :param initial_scalars: optional mapping of scalar types to sequences of initial scalar values
+        :param initial_scalars: optional mapping of scalar types to iterables of initial scalar values
         :type initial_scalars: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples, or None
         :param deactivate_points: Specify how points are deactivated when reconstructed forward and/or backward in time, or specify ``None`` to disable deactivation of points (which is useful if you know your points are on continental crust where they're typically always active, as opposed to oceanic crust that is produced at mid-ocean ridges and consumed at subduction zones). Note that you can use your own class derived from :class:`ReconstructedGeometryTimeSpan.DeactivatePoints` or use the provided class :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`. Defaults to a default-constructed :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`.
         :type deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints or None
@@ -18726,13 +18726,13 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types - all features are used as input and output
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
-    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise, found in the same *rotation_features* (see below) - if nothing is specified then all crossovers         (in *rotation_features*) are synchronised
+    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional iterable of crossovers (in any order) to         synchronise, found in the same *rotation_features* (see below) - if nothing is specified then all crossovers         (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude,         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by         more than this amount
     :type crossover_threshold_degrees: float or None
 
-    :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` -         can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
+    :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` -         can also be ``None`` if *crossover_filter* is an iterable (since it then gets ignored)
     :type crossover_type_function: callable, or int (a CrossoverType value), or None
 
     :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value)         is appended for each filtered crossover - the appended tuples are sorted by crossover time - default is None
@@ -18740,7 +18740,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
 
     :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
-    :raises ValueError: if *crossover_filter* is a non-empty sequence of crossovers and *rotation_features* has         no features other than those loaded from filenames (so the crossovers can't have been found in them)
+    :raises ValueError: if *crossover_filter* is a non-empty iterable of crossovers and *rotation_features* has         no features other than those loaded from filenames (so the crossovers can't have been found in them)
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
     to another (fixed) plate at a particular geological time. Synchronising a crossover involves adjusting the finite rotations
@@ -18758,19 +18758,19 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     :class:`FeatureCollection` is used internally to read/write feature collections from/to those files.
 
     *crossover_filter* can optionally be used to limit (or specify) the crossovers to synchronise. It can either be a predicate function
-    (accepting a single crossover argument) or a sequence of crossovers. If *crossover_filter* is not specified then all
+    (accepting a single crossover argument) or an iterable of crossovers (eg, a list). If *crossover_filter* is not specified then all
     crossovers (found using :func:`find_crossovers` on *rotation_features*) will be synchronised. If *crossover_filter* is a
     predicate function then only those crossovers (found using :func:`find_crossovers` on *rotation_features*) that pass the
-    predicate test will be synchronised. If *crossover_filter* is a sequence of crossovers then only crossovers in that sequence will be
+    predicate test will be synchronised. If *crossover_filter* is an iterable of crossovers then only those crossovers will be
     synchronised (and you must ensure that both the young and old sequences in each crossover have at least one enabled time sample
     otherwise the crossover can't really be a crossover).
 
-    .. note:: A sequence of crossovers must have been found (eg, with :func:`find_crossovers`) in the same feature objects
+    .. note:: The crossovers in *crossover_filter* must have been found (eg, with :func:`find_crossovers`) in the same feature objects
        as *rotation_features*, since it is their time samples that are changed. A filename is loaded afresh by each call,
        so load a rotation file once (eg, as a :class:`FeatureCollection`) and pass it to both functions, rather than passing
        its filename to each. ``ValueError`` is raised if all of *rotation_features* are filenames.
 
-    .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
+    .. note:: *crossover_type_function* is ignored if *crossover_filter* is an iterable of crossovers (since the crossover types are already known).
 
     *crossover_threshold_degrees* can optionally be used to synchronise (fix) only those crossovers where the
     crossover rotation that would be changed differs from its synchronised value by more than this amount

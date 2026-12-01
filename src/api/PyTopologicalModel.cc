@@ -173,7 +173,7 @@ namespace GPlatesApi
 			// Attempt to extract a sequence of points.
 			std::vector<GPlatesMaths::PointOnSphere> points;
 			PythonExtractUtils::extract_iterable(points, geometry_object,
-					"Expected a point or a multipoint or a sequence of points");
+					"Expected a point or a multipoint or an iterable of points");
 
 			return GPlatesMaths::MultiPointOnSphere::create(points);
 		}
@@ -2293,7 +2293,7 @@ export_topological_model()
 				"  Reconstruct a geometry (and optional scalars) over a time span.\n"
 				"\n"
 				"  :param geometry: The geometry to reconstruct (using topologies). Currently limited to a "
-				"multipoint, or a point or sequence of points. A polyline or polygon is accepted as a sequence of its points "
+				"multipoint, or a point or iterable of points. A polyline or polygon is accepted as an iterable of its points "
 				"(all the points of a polygon, including those of its interior rings), which are reconstructed as independent points. "
 				"Reconstructing polylines and polygons as such is to be introduced in future.\n"
 				"  :type geometry: MultiPointOnSphere, or PointOnSphere, or PolylineOnSphere, or PolygonOnSphere, or iterable of points (where a point can be PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z))\n"
@@ -2316,7 +2316,7 @@ export_topological_model()
 				"  :param reconstruction_plate_id: If specified then *geometry* is assumed to be a snapshot at present day, and this will "
 				"rotate it to *initial_time*. If not specified then *geometry* is assumed to already be a snapshot at *initial_time* - this is the default.\n"
 				"  :type reconstruction_plate_id: int, or None\n"
-				"  :param initial_scalars: optional mapping of scalar types to sequences of initial scalar values\n"
+				"  :param initial_scalars: optional mapping of scalar types to iterables of initial scalar values\n"
 				"  :type initial_scalars: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples, or None\n"
 				"  :param deactivate_points: Specify how points are deactivated when reconstructed forward and/or backward in time, or "
 				"specify ``None`` to disable deactivation of points (which is useful if you know your points are on continental crust where "

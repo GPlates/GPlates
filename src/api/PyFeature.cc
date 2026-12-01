@@ -161,7 +161,7 @@ namespace GPlatesApi
 		{
 			type_error_string = "Expected a GeometryOnSphere, or a coverage - where a coverage is a "
 					"(GeometryOnSphere, scalar-values-dictionary) tuple and a scalar-values-dictionary is "
-					"a 'dict' or a sequence of (scalar type, sequence of scalar values) tuples";
+					"a 'dict' or a sequence of (scalar type, iterable of scalar values) tuples";
 		}
 
 		bp::extract<GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type> extract_geometry(geometry_or_coverage_object);
@@ -223,10 +223,10 @@ namespace GPlatesApi
 
 		if (!type_error_string)
 		{
-			type_error_string = "Expected a GeometryOnSphere, or a sequence of GeometryOnSphere, "
-					"or a coverage, or a sequence of coverages - where a coverage is a "
+			type_error_string = "Expected a GeometryOnSphere, or an iterable of GeometryOnSphere, "
+					"or a coverage, or an iterable of coverages - where a coverage is a "
 					"(GeometryOnSphere, scalar-values-dictionary) tuple and a scalar-values-dictionary is "
-					"a 'dict' or a sequence of (scalar type, sequence of scalar values) tuples";
+					"a 'dict' or a sequence of (scalar type, iterable of scalar values) tuples";
 		}
 
 		bp::extract<GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type> extract_geometry(geometries_or_coverages_object);
@@ -1766,7 +1766,7 @@ namespace GPlatesApi
 				property_name,
 				property_value_object,
 				verify_information_model,
-				"Expected a PropertyName and PropertyValue, or PropertyName and sequence of PropertyValue");
+				"Expected a PropertyName and PropertyValue, or PropertyName and iterable of PropertyValue");
 
 		bp::list properties = feature_handle_add_prepared_properties(feature_handle, top_level_properties);
 
@@ -1785,7 +1785,7 @@ namespace GPlatesApi
 			bp::object properties_object,
 			VerifyInformationModel::Value verify_information_model)
 	{
-		const char *type_error_string = "Expected a sequence of (PropertyName, PropertyValue(s))";
+		const char *type_error_string = "Expected an iterable of (PropertyName, PropertyValue(s))";
 
 		std::vector<bp::object> properties;
 		PythonExtractUtils::extract_iterable(properties, properties_object, type_error_string);
@@ -1921,7 +1921,7 @@ namespace GPlatesApi
 		}
 
 		const char *type_error_string = "Expected PropertyName, or Property, or predicate, "
-				"or a sequence of any combination of them";
+				"or an iterable of any combination of them";
 
 		// Try an iterable sequence next.
 		typedef std::vector<bp::object> property_queries_seq_type;
@@ -2092,7 +2092,7 @@ namespace GPlatesApi
 			bp::object property_value_object,
 			VerifyInformationModel::Value verify_information_model)
 	{
-		const char *type_error_string = "Expected a PropertyValue, or sequence of PropertyValue";
+		const char *type_error_string = "Expected a PropertyValue, or iterable of PropertyValue";
 
 		// 'property_value_object' is either a property value or a sequence of property values.
 		bp::extract<GPlatesModel::PropertyValue::non_null_ptr_type> extract_property_value(property_value_object);
@@ -2877,7 +2877,7 @@ namespace GPlatesApi
 		//   2) a sequence of topological geometries.
 		//
 
-		const char *type_error_string = "Expected a GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or a sequence of them";
+		const char *type_error_string = "Expected a GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or an iterable of them";
 
 		bp::extract<topological_geometry_property_value_type> extract_topological_geometry(topological_geometry_object);
 		if (extract_topological_geometry.check())
@@ -3294,7 +3294,7 @@ namespace GPlatesApi
 		// Attempt to extract a sequence of XsPropertyValueContentType.
 		static const QString content_type_error = QString("Expected a '") +
 				XsPropertyValueType::STRUCTURAL_TYPE.get_name().qstring() +
-				"' or a sequence of them";
+				"' or an iterable of them";
 		typedef std::vector<XsPropertyValueContentType> content_seq_type;
 		content_seq_type contents;
 		PythonExtractUtils::extract_iterable(contents, content_object, content_type_error.toStdString().c_str());
@@ -4329,7 +4329,7 @@ export_feature()
 				"\n"
 				"  :param feature_type: the type of feature to create\n"
 				"  :type feature_type: FeatureType\n"
-				"  :param geometry: the geometry (or geometries, or a coverage or a sequence of coverages - "
+				"  :param geometry: the geometry (or geometries, or a coverage or an iterable of coverages - "
 				"see :meth:`set_geometry` for the coverage forms) - "
 				"if geometry is not present-day geometry then the created feature will need to be reverse "
 				"reconstructed to present day (using either the *reverse_reconstruct* parameter or "
@@ -4640,7 +4640,7 @@ export_feature()
 				"\n"
 				"  :param feature_type: the type of feature to create\n"
 				"  :type feature_type: FeatureType\n"
-				"  :param geometry: the geometry (or geometries, or a coverage or a sequence of coverages - "
+				"  :param geometry: the geometry (or geometries, or a coverage or an iterable of coverages - "
 				"see :meth:`set_geometry` for the coverage forms) - "
 				"if geometry is not present-day geometry then the created feature will need to be reverse "
 				"reconstructed to present day (using either the *reverse_reconstruct* parameter or "
@@ -4967,7 +4967,7 @@ export_feature()
 				"  :param verify_information_model: whether to check the information model before adding (default) or not\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
 				"  :returns: the property added to the feature, or a ``list`` of properties added if "
-				"*property_value* is a sequence of property values\n"
+				"*property_value* is an iterable of property values\n"
 				"  :rtype: Property, or list[Property]\n"
 				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
 				"and *property_name* is not a recognised property name or is not supported by the feature type, "
@@ -5093,7 +5093,7 @@ export_feature()
 				"  :param verify_information_model: whether to check the information model before setting (default) or not\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
 				"  :returns: the property set in the feature, or a ``list`` of properties set if "
-				"*property_value* is a sequence of property values\n"
+				"*property_value* is an iterable of property values\n"
 				"  :rtype: Property, or list[Property]\n"
 				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
 				"and *property_name* is not a recognised property name or is not supported by the feature type, "
@@ -5356,9 +5356,9 @@ export_feature()
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.\n"
 				"\n"
-				"  .. note:: *geometry* can also be a coverage or sequence of coverages - where a coverage essentially "
+				"  .. note:: *geometry* can also be a coverage or iterable of coverages - where a coverage essentially "
 				"maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* "
-				"as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or a sequence of tuples) "
+				"as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or an iterable of tuples) "
 				"where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to "
 				"lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. "
 				"The number of scalar values, associated with each :class:`ScalarType` should be equal to the "
@@ -5636,7 +5636,7 @@ export_feature()
 				"  :param verify_information_model: whether to check the information model before setting (default) or not\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
 				"  :returns: the topological geometry property set in the feature, or a ``list`` of properties set "
-				"if *topological_geometry* is a sequence\n"
+				"if *topological_geometry* is an iterable\n"
 				"  :rtype: Property, or list[Property]\n"
 				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
 				"and *property_name* is specified but is not a recognised property name or is not supported by "

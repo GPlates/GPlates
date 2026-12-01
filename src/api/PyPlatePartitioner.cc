@@ -359,7 +359,7 @@ namespace GPlatesApi
 			PythonExtractUtils::extract_iterable(
 					geometries,
 					geometry_object,
-					"Expected a GeometryOnSphere, or a sequence of GeometryOnSphere");
+					"Expected a GeometryOnSphere, or an iterable of GeometryOnSphere");
 
 			geometry_inside_any_partitions = plate_partitioner.partition_geometries(
 					geometries,
@@ -884,7 +884,7 @@ export_plate_partitioner()
 				"  .. note:: Each element in *partitioned_inside_geometries* is a 2-tuple "
 				"consisting of a partitioning :class:`ReconstructionGeometry` and a list of the "
 				":class:`geometry<GeometryOnSphere>` pieces partitioned into it (note that these pieces "
-				"can come from multiple input geometries if *geometry* is a sequence). In contrast, "
+				"can come from multiple input geometries if *geometry* is an iterable). In contrast, "
 				"*partitioned_outside_geometries* is simply a list of :class:`geometries<GeometryOnSphere>` "
 				"outside all partitioning plates.\n"
 				"\n"

@@ -23,6 +23,10 @@ Most scripts start from one of five *model* classes, each built from files (or f
 
 The :ref:`pygplates_primer` explains the concepts behind them, and the :ref:`pygplates_sample_code` shows them solving common problems.
 
+Where a parameter's type is a *sequence* (eg, ``sequence of float``), pass something like a ``list`` or a ``tuple``, not an iterator or a generator: those can be read only once, and a function that needs a sequence raises ``TypeError`` for one.
+
+Where a parameter's type is an *iterable* (eg, ``iterable of float``), any iterable works, including a generator, so the data need not be built into a ``list`` first. For example, ``pygplates.PolylineOnSphere(read_points(file))``, with ``read_points`` a generator that yields points as it parses them.
+
 .. contents::
    :local:
    :depth: 2
