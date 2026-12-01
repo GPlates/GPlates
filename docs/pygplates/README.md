@@ -396,9 +396,12 @@ Each page - or each sub-example, on a page with several under a `.. contents::` 
 - **Details**: the walkthrough, quoting the script by fragment.
 - **Output**, only where the page has one: what the script printed on real geodata, kept as
   captured. It is never the fixtures' output.
-- **See also**: a bullet each for Primer, Reference and Sample code. Link only to Primer sections
-  that exist: pages on features, geometries, reconstruction, partitioning and velocities have no
-  Primer bullet until those sections are written.
+- **See also**: a bullet each for Primer, Reference and Sample code. The Primer bullet links the
+  Primer sections on the page's own subject: the specific section rather than its page or chapter,
+  and one for each subject that the page covers (two or three as a rule), not everything related.
+  Where the Primer links a sample page, that page's Primer bullet normally links the section back,
+  or a better section on the same subject. Link only to sections that exist: a missing label fails
+  the build.
 
 The samples use the model classes (`ReconstructSnapshot`, `PlatePartitioner`, `TopologicalModel`,
 ...) rather than `reconstruct()` and `partition_into_plates()`. The one page that calls

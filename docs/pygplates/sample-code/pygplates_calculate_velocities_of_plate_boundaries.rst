@@ -144,7 +144,8 @@ The plate ID and name of the plate itself come from its feature
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_resolved_topology_velocities`,
+  :ref:`pygplates_primer_reading_a_velocity`
 - Reference: :meth:`pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities`,
   :meth:`pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_features`,
   :class:`pygplates.ResolvedTopologicalNetwork`, :class:`pygplates.ResolvedTopologicalSharedSubSegment`,

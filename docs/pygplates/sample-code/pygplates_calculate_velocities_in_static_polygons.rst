@@ -220,6 +220,8 @@ than one where polygons only share a boundary, as static polygons do at present 
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_point_velocities_static_polygons`,
+  :ref:`pygplates_primer_partition_many_points`, :ref:`pygplates_primer_reading_a_velocity`
 - Reference: :class:`pygplates.ReconstructModel`, :meth:`pygplates.ReconstructSnapshot.get_point_velocities`,
   :meth:`pygplates.ReconstructSnapshot.get_point_locations`, :class:`pygplates.SortReconstructedStaticPolygons`,
   :class:`pygplates.ReconstructedFeatureGeometry`, :class:`pygplates.LocalCartesian`

@@ -180,7 +180,8 @@ pole and an angle of zero. An identity rotation has no pole of its own, since it
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_plate_reconstruction_hierarchy`, :ref:`pygplates_primer_equivalent_total_rotation`,
+- Primer: :ref:`pygplates_primer_plate_reconstruction_hierarchy`,
+  :ref:`pygplates_primer_reconstruction_trees`, :ref:`pygplates_primer_equivalent_total_rotation`,
   :ref:`pygplates_primer_relative_total_rotation`
 - Reference: :meth:`pygplates.RotationModel.get_reconstruction_tree`, :meth:`pygplates.ReconstructionTree.get_anchor_plate_edges`,
   :meth:`pygplates.ReconstructionTreeEdge.get_child_edges`

@@ -218,6 +218,8 @@ the two positions of that hole overlap.
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_polygon_set_operations`,
+  :ref:`pygplates_primer_reconstructed_feature_geometries`
 - Reference: :meth:`pygplates.PolygonOnSphere.intersection`, :meth:`pygplates.PolygonOnSphere.union`,
   :meth:`pygplates.PolygonOnSphere.difference`, :meth:`pygplates.PolygonOnSphere.symmetric_difference`,
   :meth:`pygplates.PolygonOnSphere.partition`, :meth:`pygplates.PolygonOnSphere.get_area`,

@@ -127,7 +127,7 @@ Output
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_resolved_topologies`, :ref:`pygplates_primer_boundary_sub_segments`
 - Reference: :meth:`pygplates.TopologicalSnapshot.get_resolved_topologies`, :class:`pygplates.ResolvedTopologicalBoundary`,
   :class:`pygplates.ResolvedTopologicalNetwork`, :class:`pygplates.ResolvedTopologicalSubSegment`,
   :meth:`pygplates.PolygonOnSphere.get_area`

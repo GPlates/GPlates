@@ -272,8 +272,8 @@ Output
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_equivalent_total_rotation`, :ref:`pygplates_primer_composing_finite_rotations`,
-  :ref:`pygplates_primer_plate_circuit_paths`
+- Primer: :ref:`pygplates_primer_adjusting_a_pole`, :ref:`pygplates_primer_rotation_sequences`,
+  :ref:`pygplates_primer_synchronising_crossovers`
 - Reference: :class:`pygplates.FeaturesFunctionArgument`, :meth:`pygplates.Feature.get_total_reconstruction_pole`,
   :meth:`pygplates.GpmlIrregularSampling.get_value`, :meth:`pygplates.GpmlIrregularSampling.set_value`,
   :func:`pygplates.synchronise_crossovers`, :class:`pygplates.ReconstructSnapshot`

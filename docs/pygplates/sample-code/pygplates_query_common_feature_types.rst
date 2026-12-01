@@ -754,6 +754,8 @@ Output
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_feature_convenience_methods`,
+  :ref:`pygplates_primer_rotation_sequences`
 - Reference: :class:`pygplates.Feature`, :class:`pygplates.FeatureCollection`, :class:`pygplates.FeatureType`,
   :meth:`pygplates.Feature.get_geometry`, :meth:`pygplates.Feature.get_geometries`,
   :meth:`pygplates.Feature.get_enumeration`, :meth:`pygplates.Feature.get_double`,

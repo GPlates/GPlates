@@ -125,6 +125,8 @@ Finally the position, speed and direction of each seed point are printed.
 See also
 """"""""
 
+- Primer: :ref:`pygplates_primer_reconstructed_feature_velocities`,
+  :ref:`pygplates_primer_reconstruct_types`, :ref:`pygplates_primer_reading_a_velocity`
 - Reference: :meth:`pygplates.ReconstructedMotionPath.get_reconstructed_seed_point_velocity`,
   :meth:`pygplates.ReconstructedFlowline.get_reconstructed_seed_point_velocity`,
   :class:`pygplates.ReconstructModel`, :class:`pygplates.ReconstructSnapshot`,

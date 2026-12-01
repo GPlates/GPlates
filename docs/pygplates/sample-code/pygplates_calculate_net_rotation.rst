@@ -124,7 +124,8 @@ If an accurate area is needed, it is better to calculate the
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_model`
+- Primer: :ref:`pygplates_primer_calculating_net_rotation`,
+  :ref:`pygplates_primer_reading_a_net_rotation`, :ref:`pygplates_primer_net_rotation_meaning`
 - Reference: :class:`pygplates.NetRotationModel`, :class:`pygplates.NetRotationSnapshot`, :class:`pygplates.NetRotation`,
   :class:`pygplates.TopologicalModel`
 - Sample code: :ref:`pygplates_calculate_net_rotation_from_point_samples`,

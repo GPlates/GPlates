@@ -1247,7 +1247,8 @@ topological features will differ for each run:
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topologies`
+- Primer: :ref:`pygplates_primer_topological_features`,
+  :ref:`pygplates_primer_topological_line_sections`, :ref:`pygplates_primer_topological_network`
 - Reference: :meth:`pygplates.Feature.create_topological_feature`, :meth:`pygplates.Feature.create_topological_network_feature`,
   :meth:`pygplates.GpmlTopologicalSection.create`, :meth:`pygplates.GpmlTopologicalSection.create_network_interior`,
   :class:`pygplates.GpmlTopologicalLine`, :class:`pygplates.GpmlTopologicalPolygon`, :class:`pygplates.GpmlTopologicalNetwork`

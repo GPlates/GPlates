@@ -285,6 +285,8 @@ The pieces outside all the plates are where the polygon extends beyond the topol
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_partition_past_time`, :ref:`pygplates_primer_partition_methods`,
+  :ref:`pygplates_primer_partition_geometry`, :ref:`pygplates_primer_polygon_partitioning`
 - Reference: :class:`pygplates.PlatePartitioner`, :meth:`pygplates.PlatePartitioner.partition_features`,
   :meth:`pygplates.PlatePartitioner.partition_geometry`, :class:`pygplates.PartitionMethod`,
   :class:`pygplates.PartitionReturn`, :class:`pygplates.PartitionProperty`,

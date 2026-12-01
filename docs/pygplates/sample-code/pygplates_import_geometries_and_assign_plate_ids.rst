@@ -510,6 +510,8 @@ partitioned into the static polygons, and written to a GPML file.
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_partition_features`,
+  :ref:`pygplates_primer_partition_into_plates_function`, :ref:`pygplates_primer_file_formats`
 - Reference: :func:`pygplates.partition_into_plates`, :class:`pygplates.PlatePartitioner`,
   :meth:`pygplates.Feature.set_geometry`, :class:`pygplates.FeatureCollection`, :meth:`pygplates.FeatureCollection.write`
 - Sample code: :ref:`pygplates_partition_features_into_plates`,
