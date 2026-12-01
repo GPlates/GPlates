@@ -609,9 +609,9 @@ sphere, since a point on the sphere cannot tell longitude 180 from -180:
    # [(5.11..., -180.0), (10.0, -170.0)]
 
 The type of the result depends on the type of geometry. A point gives a ``LatLonPoint`` and a
-multi-point gives a single wrapped multi-point, since neither can be cut. A polyline gives a *list* of wrapped
-polylines, and a polygon gives a *list* of wrapped polygons, with one entry if the geometry does not cross the date
-line. :meth:`~pygplates.DateLineWrapper.wrap` lists the methods of each wrapped type.
+multi-point gives a single :class:`pygplates.DateLineWrapper.LatLonMultiPoint`, since neither can be cut. A polyline
+gives a *list* of :class:`pygplates.DateLineWrapper.LatLonPolyline`, and a polygon gives a *list* of
+:class:`pygplates.DateLineWrapper.LatLonPolygon`, with one entry if the geometry does not cross the date line.
 
 Two options matter for maps:
 
@@ -626,8 +626,8 @@ Two options matter for maps:
   edge of the map is drawn as a straight line that cuts the corner.
 
 Since wrapping and tessellating both add points, each wrapped polyline and polygon can also say which of its points
-were in the original geometry (``get_is_original_point_flags()``). This is useful when only the original points
-should be drawn with a symbol.
+were in the original geometry (:meth:`~pygplates.DateLineWrapper.LatLonPolyline.get_is_original_point_flags`, and
+the same method of a ``LatLonPolygon``). This is useful when only the original points should be drawn with a symbol.
 
 
 .. _pygplates_primer_vectors:

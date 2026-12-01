@@ -285,42 +285,114 @@ class DateLineWrapper:
     """
 
     class LatLonMultiPoint:
+        """A multi-point wrapped by :meth:`DateLineWrapper.wrap`, with its points in latitude and longitude.
+
+        Wrapping a :class:`MultiPointOnSphere` gives one of these, whose longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. A *LatLonMultiPoint* cannot be created directly.
+        """
+
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             """Raises an exception
             This class cannot be instantiated from Python
             """
 
-        def get_points(self, *args: Any, **kwargs: Any) -> Any: ...
+        def get_points(self) -> list[LatLonPoint]:
+            """Returns the points of this multi-point, one for each point of the original multi-point, in the same order.
+
+            :rtype: list of LatLonPoint
+            """
 
     class LatLonPolygon:
+        """A polygon wrapped by :meth:`DateLineWrapper.wrap`, with its points in latitude and longitude.
+
+        Wrapping a :class:`PolygonOnSphere` gives a ``list`` of these: one polygon, or more than one if the dateline cuts it. Their longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. A *LatLonPolygon* cannot be created directly.
+
+        An interior ring that the dateline cuts becomes part of the exterior rings of the wrapped polygons. One that it doesn't cut is an interior ring of the wrapped polygon it is in.
+
+        .. note:: The first and last points of a ring (exterior or interior) are generally *not* the same, as in a :class:`PolygonOnSphere`.
+
+        .. versionchanged:: 0.36
+           Added :meth:`get_points`, :meth:`get_is_original_point_flags`, :meth:`get_number_of_interior_rings`, :meth:`get_interior_points` and :meth:`get_is_original_interior_point_flags`.
+        """
+
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             """Raises an exception
             This class cannot be instantiated from Python
             """
 
-        def get_exterior_points(self, *args: Any, **kwargs: Any) -> Any: ...
+        def get_exterior_points(self) -> list[LatLonPoint]:
+            """Returns the points of the exterior ring.
 
-        def get_interior_points(self, *args: Any, **kwargs: Any) -> Any: ...
+            :rtype: list of LatLonPoint
+            """
 
-        def get_is_original_exterior_point_flags(self, *args: Any, **kwargs: Any) -> Any: ...
+        def get_interior_points(self, interior_ring_index: int) -> list[LatLonPoint]:
+            """Returns the points of an interior ring.
 
-        def get_is_original_interior_point_flags(self, *args: Any, **kwargs: Any) -> Any: ...
+            :param interior_ring_index: the index of the interior ring
+            :type interior_ring_index: int
+            :rtype: list of LatLonPoint
+            :raises IndexError: if *interior_ring_index* is not less than :meth:`get_number_of_interior_rings`
+            """
 
-        def get_is_original_point_flags(self, *args: Any, **kwargs: Any) -> Any: ...
+        def get_is_original_exterior_point_flags(self) -> list[bool]:
+            """Returns whether each point of :meth:`get_exterior_points` is a point of the original polygon.
 
-        def get_number_of_interior_rings(self, *args: Any, **kwargs: Any) -> Any: ...
+            :returns: one flag for each point of :meth:`get_exterior_points` (the same length): ``True`` for a point of the original polygon, ``False`` for a point added by wrapping or tessellation
+            :rtype: list of bool
+            """
 
-        def get_points(self, *args: Any, **kwargs: Any) -> Any: ...
+        def get_is_original_interior_point_flags(self, interior_ring_index: int) -> list[bool]:
+            """Returns whether each point of :meth:`get_interior_points` is a point of the original polygon.
+
+            :param interior_ring_index: the index of the interior ring
+            :type interior_ring_index: int
+            :returns: one flag for each point of ``get_interior_points(interior_ring_index)`` (the same length): ``True`` for a point of the original polygon, ``False`` for a point added by wrapping or tessellation
+            :rtype: list of bool
+            :raises IndexError: if *interior_ring_index* is not less than :meth:`get_number_of_interior_rings`
+            """
+
+        def get_is_original_point_flags(self) -> list[bool]:
+            """Returns whether each point of :meth:`get_points` is a point of the original polygon.
+
+            :returns: one flag for each point of :meth:`get_points` (the same length): ``True`` for a point of the original polygon, ``False`` for a point added by wrapping or tessellation
+            :rtype: list of bool
+            """
+
+        def get_number_of_interior_rings(self) -> int:
+            """Returns the number of interior rings.
+
+            :rtype: int
+            """
+
+        def get_points(self) -> list[LatLonPoint]:
+            """Returns the points of all the rings: the exterior ring, then each interior ring in order of its index.
+
+            :rtype: list of LatLonPoint
+            """
 
     class LatLonPolyline:
+        """A polyline wrapped by :meth:`DateLineWrapper.wrap`, with its points in latitude and longitude.
+
+        Wrapping a :class:`PolylineOnSphere` gives a ``list`` of these: one polyline, or more than one if the dateline cuts it. Their longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. A *LatLonPolyline* cannot be created directly.
+        """
+
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             """Raises an exception
             This class cannot be instantiated from Python
             """
 
-        def get_is_original_point_flags(self, *args: Any, **kwargs: Any) -> Any: ...
+        def get_is_original_point_flags(self) -> list[bool]:
+            """Returns whether each point of :meth:`get_points` is a point of the original polyline.
 
-        def get_points(self, *args: Any, **kwargs: Any) -> Any: ...
+            :returns: one flag for each point of :meth:`get_points` (the same length): ``True`` for a point of the original polyline, ``False`` for a point added by wrapping or tessellation
+            :rtype: list of bool
+            """
+
+        def get_points(self) -> list[LatLonPoint]:
+            """Returns the points of this polyline.
+
+            :rtype: list of LatLonPoint
+            """
 
     def __eq__(self, other: object) -> bool: ...
 
@@ -358,66 +430,21 @@ class DateLineWrapper:
 
         :param geometry: the geometry to wrap
         :type geometry: GeometryOnSphere
-        :param tessellate_degrees: optional tessellation threshold (in degrees) - threshold is clamped to the range [0, 180] if specified (zero, negative or NaN means no tessellation)
-        :type tessellate_degrees: float or None
+        :param tessellate_degrees: the tessellation threshold (in degrees) of a polyline or polygon (see below) - zero, negative or NaN means no tessellation, and a positive threshold is clamped to the range [2.4e-6, 180]
+        :type tessellate_degrees: float, or None
+        :returns: the wrapped geometry, whose type depends on the type of *geometry* (see the table below)
         :rtype: LatLonPoint, or DateLineWrapper.LatLonMultiPoint, or list of DateLineWrapper.LatLonPolyline, or list of DateLineWrapper.LatLonPolygon
 
-        The following table maps the input geometry type to the return type:
+        =========================== ======================================================
+        *geometry*                  Returns
+        =========================== ======================================================
+        :class:`PointOnSphere`      a :class:`LatLonPoint`
+        :class:`MultiPointOnSphere` a :class:`DateLineWrapper.LatLonMultiPoint`
+        :class:`PolylineOnSphere`   a ``list`` of :class:`DateLineWrapper.LatLonPolyline`
+        :class:`PolygonOnSphere`    a ``list`` of :class:`DateLineWrapper.LatLonPolygon`
+        =========================== ======================================================
 
-        +-----------------------------+-------------------------------------------------+----------------------------------------------------------------------------+
-        | Input Geometry              | Returns                                         | Description                                                                |
-        +=============================+=================================================+============================================================================+
-        | :class:`PointOnSphere`      | :class:`LatLonPoint`                            | A single wrapped point.                                                    |
-        +-----------------------------+-------------------------------------------------+----------------------------------------------------------------------------+
-        | :class:`MultiPointOnSphere` | ``DateLineWrapper.LatLonMultiPoint``            | A single ``LatLonMultiPoint`` with the following methods:                  |
-        |                             |                                                 |                                                                            |
-        |                             |                                                 | - ``get_points()``: returns a ``list`` of :class:`LatLonPoint`             |
-        |                             |                                                 |   representing the wrapped points.                                         |
-        +-----------------------------+-------------------------------------------------+----------------------------------------------------------------------------+
-        | :class:`PolylineOnSphere`   | ``list`` of ``DateLineWrapper.LatLonPolyline``  | | A list of wrapped polylines.                                             |
-        |                             |                                                 | | Each ``LatLonPolyline`` has the following methods:                       |
-        |                             |                                                 |                                                                            |
-        |                             |                                                 | - ``get_points()``: returns a ``list`` of :class:`LatLonPoint`             |
-        |                             |                                                 |   representing the wrapped points of the ``LatLonPolyline``.               |
-        |                             |                                                 | - ``get_is_original_point_flags()``: returns a ``list`` of ``bool``        |
-        |                             |                                                 |   indicating whether each point in ``get_points()`` is an original point   |
-        |                             |                                                 |   from the input polyline. Newly added points due to dateline wrapping and |
-        |                             |                                                 |   tessellation will be ``False``. Note that both lists are the same length.|
-        +-----------------------------+-------------------------------------------------+----------------------------------------------------------------------------+
-        | :class:`PolygonOnSphere`    | ``list`` of ``DateLineWrapper.LatLonPolygon``   | | A list of wrapped polygons.                                              |
-        |                             |                                                 | | Each ``LatLonPolygon`` has the following methods:                        |
-        |                             |                                                 |                                                                            |
-        |                             |                                                 | - ``get_points()``: returns a ``list`` of :class:`LatLonPoint` representing|
-        |                             |                                                 |   all wrapped points of the ``LatLonPolygon`` starting with its exterior   |
-        |                             |                                                 |   ring and followed by all its interior rings if any (ordered by interior  |
-        |                             |                                                 |   ring indices).                                                           |
-        |                             |                                                 | - ``get_is_original_point_flags()``: returns a ``list`` of ``bool``        |
-        |                             |                                                 |   indicating whether each point in ``get_points()`` is an original point   |
-        |                             |                                                 |   from the input polygon. Newly added points due to dateline wrapping and  |
-        |                             |                                                 |   tessellation will be ``False``. Note that both lists are the same length.|
-        |                             |                                                 | - ``get_exterior_points``: similar to ``get_points()`` but only returns    |
-        |                             |                                                 |   points in the *exterior* ring.                                           |
-        |                             |                                                 | - ``get_is_original_exterior_point_flags()``: similar to                   |
-        |                             |                                                 |   ``get_is_original_point_flags()`` but only for the *exterior* ring.      |
-        |                             |                                                 |   Note that both ``get_exterior_points`` and                               |
-        |                             |                                                 |   ``get_is_original_exterior_point_flags()`` are the same length.          |
-        |                             |                                                 | - ``get_number_of_interior_rings()``: returns the number of interior rings.|
-        |                             |                                                 | - ``get_interior_points(interior_ring_index)``: similar to ``get_points()``|
-        |                             |                                                 |   but only returns points in the *interior* ring at the specified interior |
-        |                             |                                                 |   ring index (which must be less than ``get_number_of_interior_rings()``). |
-        |                             |                                                 | - ``get_is_original_interior_point_flags(interior_ring_index)``: similar to|
-        |                             |                                                 |   ``get_is_original_point_flags()`` but only for the *interior* ring at the|
-        |                             |                                                 |   specified interior ring index. Note that both                            |
-        |                             |                                                 |   ``get_interior_points(interior_ring_index)`` and                         |
-        |                             |                                                 |   ``get_is_original_interior_point_flags(interior_ring_index)`` are the    |
-        |                             |                                                 |   same length.                                                             |
-        |                             |                                                 |                                                                            |
-        |                             |                                                 | .. note:: The start and end points in a particular ring (exterior or       |
-        |                             |                                                 |    interior) are generally *not* the same. This is similar to              |
-        |                             |                                                 |    :class:`pygplates.PolygonOnSphere`.                                     |
-        +-----------------------------+-------------------------------------------------+----------------------------------------------------------------------------+
-
-        Note that, unlike points and multi-points, when wrapping an input polyline (or polygon) you can get more than one wrapped output polyline (or polygon) if it crosses the dateline.
+        A polyline or polygon that crosses the dateline is cut there, so it can give more than one wrapped polyline or polygon. A point or multi-point is never cut.
         ::
 
           date_line_wrapper = pygplates.DateLineWrapper(90.0)
@@ -447,7 +474,7 @@ class DateLineWrapper:
             for wrapped_point in wrapped_polygon.get_points():
               wrapped_point_lat_lon = wrapped_point.get_latitude(), wrapped_point.get_longitude()
 
-        And for polygons an equivalent alternative (to the above example) extracts each wrapped polygon's exterior and interior rings separately (rather than together):
+        The points of a wrapped polygon can also be taken one ring at a time:
         ::
 
           # Wrap a polygon to the range [-90, 270].
@@ -460,56 +487,38 @@ class DateLineWrapper:
               for wrapped_point in wrapped_polygon.get_interior_points(interior_ring_index):
                 wrapped_point_lat_lon = wrapped_point.get_latitude(), wrapped_point.get_longitude()
 
-        | If *tessellate_degrees* is specified then tessellation (of polylines and polygons) is also performed.
-        | Each :class:`segment<GreatCircleArc>` is then tessellated such that adjacent points are separated by no more than *tessellate_degrees* on the globe.
-        | This is useful both for geometries that cross the dateline and those that don't. It helps ensure each polyline or polygon does not deviate too much from the true path where each *great circle arc* segment can be curved in 2D map projection space (rather than a straight line segment).
-        | But it is **especially** useful for wrapped *polygons* in 2D map projections where the boundary of the projection is curved (such as *Mollweide*). Without tessellation the segment of the wrapped polygon along the boundary will be a straight line instead of curved to follow the map boundary.
+        If *tessellate_degrees* is positive, each :class:`segment<GreatCircleArc>` of a polyline or polygon is also tessellated, so that adjacent points are no more than *tessellate_degrees* apart on the globe (points and multi-points are not tessellated). The number of points grows as *tessellate_degrees* shrinks, without limit: 1e-4 gives about 100,000 points for every 10 degrees of a polyline.
+
+        Tessellation is useful whether or not a geometry crosses the dateline. A *great circle arc* segment is generally curved in a 2D map projection, and tessellating keeps a polyline or polygon close to that curve (rather than a straight line between its points). It is **especially** useful for wrapped *polygons* in a map projection whose boundary is curved (such as *Mollweide*): without it, the side of a wrapped polygon that runs along the map boundary is a straight line instead of following the boundary.
 
         Wrapping and tessellating a polyline and a polygon to a central meridian of 90 degrees:
         ::
 
           date_line_wrapper = pygplates.DateLineWrapper(90.0)
 
-          # Wrap a polyline to the range [-90, 270] and tessellate to at least 2 degrees.
+          # Wrap a polyline to the range [-90, 270], with points at most 2 degrees apart.
           polyline = pygplates.PolylineOnSphere(...)
           wrapped_and_tessellated_polylines = date_line_wrapper.wrap(polyline, 2.0)
           ...
 
-          # Wrap a polygon to the range [-90, 270] and tessellate to at least 2 degrees.
+          # Wrap a polygon to the range [-90, 270], with points at most 2 degrees apart.
           polygon = pygplates.PolygonOnSphere(...)
           wrapped_and_tessellated_polygons = date_line_wrapper.wrap(polygon, 2.0)
           ...
 
-        .. note:: *tessellate_degrees* is ignored for :class:`points<PointOnSphere>` and :class:`multi-points<MultiPointOnSphere>`.
-
-        | Wrapping (and tessellating) can introduce new points into the original polyline or polygon.
-        | In some cases it is desirable to know which points are original points and which are not.
-        | For example, if the original points in a polyline are decorated with point symbols in a 2D map rendering. Any newly introduced points (from wrapping/tessellating) should not be decorated.
-        | As such both ``LatLonPolyline`` and ``LatLonPolygon`` have methods to support this (see the above wrapped geometry table).
-
-        Determining whether points in a wrapped polyline are original polyline points:
+        Wrapping and tessellating add points to a polyline or polygon. To tell its original points from the added ones (for example, to draw a symbol at only the original points of a polyline on a 2D map), use :meth:`DateLineWrapper.LatLonPolyline.get_is_original_point_flags` or :meth:`DateLineWrapper.LatLonPolygon.get_is_original_point_flags`:
         ::
 
           date_line_wrapper = pygplates.DateLineWrapper()
 
-          # Wrap a polyline (and tessellate to at least 2 degrees).
+          # Wrap a polyline, with points at most 2 degrees apart.
           polyline = pygplates.PolylineOnSphere(...)
           wrapped_polylines = date_line_wrapper.wrap(polyline, 2.0)
           for wrapped_polyline in wrapped_polylines:
-            wrapped_points = wrapped_polyline.get_points()
-            is_original_point_flags = wrapped_polyline.get_is_original_point_flags()
-            for wrapped_point_index in range(len(wrapped_points)):
-              if is_original_point_flags[wrapped_point_index]:
-                wrapped_point_lat, wrapped_point_lon = wrapped_points[wrapped_point_index].to_lat_lon()
-
-        .. versionchanged:: 0.36
-           Added the following to *DateLineWrapper.LatLonPolygon*:
-
-           - get_points()
-           - get_is_original_point_flags()
-           - get_number_of_interior_rings()
-           - get_interior_points(interior_ring_index)
-           - get_is_original_interior_point_flags(interior_ring_index)
+            for wrapped_point, is_original_point in zip(
+                wrapped_polyline.get_points(), wrapped_polyline.get_is_original_point_flags()):
+              if is_original_point:
+                wrapped_point_lat, wrapped_point_lon = wrapped_point.to_lat_lon()
 
         .. versionchanged:: 0.41
          tessellation threshold is clamped to the range [0, 180] to avoid an exception.
