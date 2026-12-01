@@ -23,6 +23,7 @@ rate, strain and scalar values at each point.
 
    * :ref:`pygplates_reconstruct_strain_and_strain_rate`
    * :ref:`pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence`
+   * :ref:`pygplates_reconstruct_points_step_by_step_through_topologies`
 
 Usually features are reconstructed using a :class:`pygplates.ReconstructModel`, which relies only on the properties of
 the features (such as their reconstruction plate IDs) to reconstruct them to past geological times (see
@@ -95,9 +96,16 @@ Using topological reconstruction
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Topological reconstruction requires a :class:`pygplates.TopologicalModel` and a geometry. Currently the geometry can
-only be one or more points. :meth:`~pygplates.TopologicalModel.reconstruct_geometry` then generates a reconstructed
-history of snapshots of the geometry points, and associated quantities (like velocity), and returns it as a
+only be one or more points (a polyline or a polygon is accepted, but only as a sequence of its points).
+:meth:`~pygplates.TopologicalModel.reconstruct_geometry` then generates a reconstructed history of snapshots of the
+geometry points, and associated quantities (like velocity), and returns it as a
 :class:`pygplates.ReconstructedGeometryTimeSpan`.
+
+To take one time interval at a time instead, use :meth:`pygplates.TopologicalSnapshot.reconstruct_points`. It
+reconstructs many points at once from the time of a snapshot to another time, each with the plate or network of that
+snapshot that contains it. A script that calls it for each time interval in turn can act between the steps (to add
+points along the way, for example), but it gets positions only: no point is deactivated, and no history is kept. The
+sample code :ref:`pygplates_reconstruct_points_step_by_step_through_topologies` does this.
 
 The examples on this page use the two plates of :ref:`pygplates_primer_topological_features` (which explains them).
 The north plate and the trench do not move (plate 0), and the south plate moves north towards them (plate 801) and is
@@ -236,13 +244,14 @@ reconstructed from there. Without a reconstruction plate ID they do not move out
 You can also choose the time interval between reconstruction snapshots using the ``time_increment`` argument (which
 defaults to 1 Myr). The time increment, along with the oldest and youngest times, determines the time slots.
 
-.. note:: ``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``, otherwise ``ValueError``
-   is raised.
+.. note:: ``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``, and there can be at most
+   100,000 time slots, otherwise ``ValueError`` is raised.
 
 If you choose a large time increment then the snapshots will be spaced farther apart, and the resulting reconstruction
 accuracy will suffer. Another source of inaccuracy is that the initial time (of the initial geometry) is internally
 snapped to the nearest time slot. For these reasons the time increment defaults to 1 Myr (which is typically the
-smallest time resolution used in topological models).
+smallest time resolution used in topological models). A much smaller one is expensive, since the run time grows with
+the square of the number of time slots.
 
 .. _pygplates_primer_using_topological_reconstruction_reconstruction_plate_id:
 

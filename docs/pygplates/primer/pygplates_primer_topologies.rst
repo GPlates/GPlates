@@ -36,8 +36,8 @@ again at each reconstruction time, which is called *resolving* the topology:
    :ref:`pygplates_primer_boundary_sub_segments` for which end that is).
 #. The sub-segments are joined, end to end, into the resolved geometry.
 
-A section can also be a point feature. A point is not intersected with anything. It is joined to its neighbours by
-straight lines.
+A section can also be a polygon feature, whose exterior ring is used as a line, or a point feature. A point is not
+intersected with anything. It is joined to its neighbours by straight lines.
 
 There are three kinds of topological geometry, and the kind decides what the feature resolves to:
 
@@ -218,7 +218,8 @@ A topological snapshot can:
   :ref:`gaps and overlaps <pygplates_primer_topology_gaps_and_overlaps>`.
 * Find the resolved topology that contains each of many points (see :ref:`pygplates_primer_partition_many_points`),
   and the velocity (see :ref:`pygplates_primer_point_velocities_topologies`) and the strain rate (see
-  :ref:`pygplates_primer_strain_rate_methods`) at each.
+  :ref:`pygplates_primer_strain_rate_methods`) at each, and reconstruct the points to another time (see
+  :ref:`pygplates_primer_using_topological_reconstruction`).
 * Generate :ref:`pygplates_primer_plate_boundary_statistics` (such as convergence and divergence) along plate
   boundaries.
 * :ref:`Export <pygplates_primer_exporting_resolved_topologies>` its resolved topologies to files.
@@ -256,8 +257,9 @@ The examples from here on use the two plates of :ref:`pygplates_primer_topologic
   usually only a section of the others. The *resolve_topology_types* argument changes that. It is a combination of
   :class:`pygplates.ResolveTopologyType` values, such as
   ``pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary``.
-* **Which order.** Pass ``same_order_as_topological_features=True`` to get the order of the topological features
-  (across all the files). Do not rely on the order otherwise.
+* **Which order.** By default the list is grouped by type (lines, then plates, then networks), and each group is in
+  the order of its topological features (across all the files). Pass ``same_order_as_topological_features=True`` to
+  get the order of the topological features, whatever their types.
 * **Which objects are equal.** This only matters if you compare resolved topologies, or use them as keys of a
   ``dict``:
 
@@ -285,6 +287,8 @@ The three resolved classes have these methods in common (each link goes to the m
   is like the topological feature, but holds the resolved geometry. It is meant to be written to a file. Its geometry
   is at the reconstruction time and not at present day, so it must not be reconstructed again, or reverse
   reconstructed.
+* :meth:`~pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments` returns the parts of the sections that the
+  resolved geometry is made of (see :ref:`pygplates_primer_boundary_sub_segments`).
 * :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points` and
   :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities` are described in
   :ref:`pygplates_primer_resolved_topology_velocities`.
@@ -295,8 +299,9 @@ A resolved plate or network can also be asked about a point inside it, with
 :meth:`~pygplates.ResolvedTopologicalBoundary.get_point_strain_rate` and
 :meth:`~pygplates.ResolvedTopologicalBoundary.reconstruct_point`. With more than a few points it is quicker to ask the
 snapshot about all of them at once (see :ref:`pygplates_primer_partition_many_points`,
-:ref:`pygplates_primer_point_velocities_topologies` and :ref:`pygplates_primer_strain_rate_methods`). A network also
-has its rigid blocks and its triangulation (see :ref:`pygplates_primer_deformation`).
+:ref:`pygplates_primer_point_velocities_topologies`, :ref:`pygplates_primer_strain_rate_methods` and
+:ref:`pygplates_primer_using_topological_reconstruction`). A network also has its rigid blocks and its triangulation
+(see :ref:`pygplates_primer_deformation`).
 
 .. _pygplates_primer_boundary_sub_segments:
 
@@ -306,7 +311,9 @@ Boundary sub-segments
 A resolved topology remembers which part of each section it used. Each part is a
 :class:`pygplates.ResolvedTopologicalSubSegment`, returned by
 :meth:`pygplates.ResolvedTopologicalBoundary.get_boundary_sub_segments` for a plate or a network, and by
-:meth:`pygplates.ResolvedTopologicalLine.get_line_sub_segments` for a line:
+:meth:`pygplates.ResolvedTopologicalLine.get_line_sub_segments` for a line.
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments` returns the same list for all three, which
+saves testing the type in a loop over a mix of them. For the two plates:
 ::
 
    for resolved_topology in topological_snapshot.get_resolved_topologies():
@@ -504,12 +511,24 @@ Gaps and overlaps
 
    * :ref:`pygplates_detect_topology_gaps_and_overlaps`
 
-When the plates of a model cover the globe and fit together, every shared sub-segment is shared by exactly two
-resolved topologies, one on each side. A shared sub-segment with one topology has a gap, or another plate lying over
-it, on its other side. One with three or more has plates that overlap along it (a network laid over a plate is not
-an error, and is avoided by asking for one type with *resolve_topological_section_types*). So counting the sharing
-topologies finds the places where a model does not fit together. To
-see it, give the north plate its own copy of the trench, half a degree north of the one that the south plate uses:
+When the plates and networks of a model cover the globe and fit together, each side of every shared sub-segment has
+one plate on it, or one network, or one of each (a network usually lies over a plate). So count the plates, and the
+networks, on each side of each shared sub-segment, with
+:meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags` to tell the sides
+apart:
+
+* Two or more plates on one side, or two or more networks, *overlap*.
+* A side with neither has a *gap* beside it. The exception is a shared sub-segment that only networks share. Where a
+  network lies over a plate, the plate is on both sides of the network's edge but does not share it, so one side only
+  looks empty. Test a point just off that side with :meth:`pygplates.TopologicalSnapshot.get_point_locations`, which
+  searches every plate and network. The sample code above does this, and says how far off the point must be.
+
+Counting the sharing topologies without their sides is not enough. A trench whose overriding plate has a network lying
+over it is shared by three topologies, with nothing wrong. And a shared sub-segment with two plates, both on the same
+side, has an overlap on that side and a gap on the other.
+
+To see a gap, give the north plate its own copy of the trench, half a degree north of the one that the south plate
+uses:
 ::
 
    trench_copy = create_line(
@@ -524,22 +543,25 @@ see it, give the north plate its own copy of the trench, half a degree north of 
 
    for resolved_section in gap_snapshot.get_resolved_topological_sections(same_order_as_topological_features=True):
        for shared_sub_segment in resolved_section.get_shared_sub_segments():
+           # This model has no networks, so every sharing topology is a plate.
+           on_left_flags = shared_sub_segment.get_sharing_resolved_topology_on_left_flags()
            print(
                resolved_section.get_feature().get_name(),
-               len(shared_sub_segment.get_sharing_resolved_topologies()))
+               on_left_flags.count(True), 'on the left,', on_left_flags.count(False), 'on the right')
 
-   # Trench 1
-   # Trench copy 1
-   # North edge 1
-   # South edge 1
+   # Trench 0 on the left, 1 on the right
+   # Trench copy 1 on the left, 0 on the right
+   # North edge 0 on the left, 1 on the right
+   # South edge 1 on the left, 0 on the right
 
-Neither trench is shared by two plates any more, and the sliver between them belongs to no plate.
+The trench has no plate on its left (its north side), and the copy has none on its right. The sliver between them
+belongs to no plate.
 
-* **A regional model has an outer edge.** The north edge and the south edge above have one plate each, and that is
-  correct. Only in a global model does every count other than two point to a problem.
+* **A regional model has an outer edge.** The north edge and the south edge above each have a side with no plate, and
+  that is correct. Only in a global model is every such side a gap.
 * **Two identical lines look like a gap.** If each of two neighbouring plates uses its own copy of the same line then
-  each copy has one plate, as above, even though nothing is visibly wrong. The numbers are wrong, though. The length
-  of the boundary is counted twice,
+  each copy has a plate on one side only, as above, even though nothing is visibly wrong. The numbers are wrong,
+  though. The length of the boundary is counted twice,
   :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates` returns ``None`` along
   both copies, and :ref:`pygplates_primer_plate_boundary_statistics` has points along both copies, each with a plate
   on both sides (since a side that no sharing topology is on is searched for among all the resolved topologies).
@@ -568,6 +590,7 @@ Plate boundary statistics
 
    * :ref:`pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges`
    * :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones`
+   * :ref:`pygplates_find_distance_and_strain_rate_along_subduction_zones`
 
 :meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics` generates statistics at uniformly spaced
 points along the plate boundaries of a topological snapshot. For example, to generate statistics at points spaced 1
@@ -639,15 +662,9 @@ that is a topological line, the direction of the resolved line (in which a child
 :ref:`pygplates_primer_topological_features`, which goes from west to east:
 ::
 
-   stats_of_shared_sub_segments = topological_snapshot.calculate_plate_boundary_statistics(
+   trench_stats = topological_snapshot.calculate_plate_boundary_statistics(
        math.radians(5),
-       boundary_section_filter=pygplates.FeatureType.gpml_subduction_zone,
-       return_shared_sub_segment_dict=True)
-
-   # Visit the pieces of the trench from its start to its end. A piece too short to get a point is not in the dict.
-   trench_stats = []
-   for shared_sub_segment in trench_section.get_shared_sub_segments():
-       trench_stats.extend(stats_of_shared_sub_segments.get(shared_sub_segment, []))
+       boundary_section_filter=pygplates.FeatureType.gpml_subduction_zone)
 
    for stat in trench_stats:
        left_plate = stat.left_plate.located_in_resolved_boundary()
@@ -668,9 +685,10 @@ that is a topological line, the direction of the resolved line (in which a child
    # 139.9 1 North plate South plate 58.2 17
    # 145.5 359 North plate None nan nan
 
-* The result is one list of every point by default. With ``return_shared_sub_segment_dict=True`` it is a ``dict``
-  from each shared sub-segment to the list of its points, which run from the start of the piece to its end. That is
-  used here to get the points in order along the trench.
+* The result is one list of every point, section by section in the order of the sections' features (across all the
+  files), and along each section from its start to its end. So the points above go from west to east along the trench.
+  With ``return_shared_sub_segment_dict=True`` the result is a ``dict`` from each shared sub-segment to the list of
+  its points, in the same order. A piece that is too short to get a point is not in the ``dict``.
 * The normal points north (an azimuth near 0 or 360 degrees), towards the north plate on the left.
 * :attr:`~pygplates.PlateBoundaryStatistic.left_plate` and :attr:`~pygplates.PlateBoundaryStatistic.right_plate` are
   each a :class:`pygplates.TopologyPointLocation`. Each comes from the resolved topologies that share the boundary on

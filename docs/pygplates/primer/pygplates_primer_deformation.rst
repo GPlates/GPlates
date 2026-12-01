@@ -18,6 +18,11 @@ network. Two other pages take it from there:
    :local:
    :depth: 2
 
+.. note:: The following sample codes look inside deforming networks, and set rift parameters:
+
+   * :ref:`pygplates_query_network_triangulation_and_rigid_blocks`
+   * :ref:`pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters`
+
 
 .. _pygplates_primer_topological_network:
 
@@ -253,6 +258,12 @@ rift parameter or not, keeps its default value:
            rift_strain_rate_resolution=1e-16,          # default is 5e-17
            rift_edge_length_threshold_degrees=0.2))    # default is 0.1
 
+Each of these three parameters has a range: the stretching constant must be positive and at most 100, the strain rate
+resolution positive, and the edge length threshold from 0.001 to 180 degrees. A value outside its range raises
+``ValueError``, in ``create_topological_network_feature()`` and in ``pygplates.ResolveTopologyParameters()`` alike. A
+feature property that is out of range (in a file, say) is ignored when the network is resolved, as if the feature did
+not have it.
+
 Rift exponential stretching constant
 """"""""""""""""""""""""""""""""""""
 
@@ -277,6 +288,9 @@ For example, when :math:`C = 1.0`:
 
    strain\_rate(0) &= 0.58 \times strain\_rate \\
    strain\_rate(1) &= 1.58 \times strain\_rate
+
+A larger constant concentrates the stretching towards the rift axis, and a constant near zero gives an almost uniform
+strain rate across the rift.
 
 Rift strain rate resolution
 """""""""""""""""""""""""""

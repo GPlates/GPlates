@@ -787,6 +787,11 @@ There are three ways to change a sequence:
 samples, interpolated between the two nearest of them, and returns ``None`` outside that range. It skips disabled time
 samples, as a rotation model does. The pole it returns is a copy, so changing it does not change the sequence.
 
+Both ``get_value()`` and a rotation model rely on the time samples being in time order, from the youngest to the
+oldest. Creating a ``GpmlIrregularSampling`` sorts them, and ``set_value()`` keeps them sorted. Changing the time of a
+time sample with :meth:`pygplates.GpmlTimeSample.set_time`, or adding a time sample to the list yourself, does not, so
+sort the time samples afterwards.
+
 
 .. _pygplates_primer_adjusting_a_pole:
 
@@ -1122,13 +1127,18 @@ Things to know:
 
 * **Pass every rotation feature.** A crossover is synchronised using the plate circuit paths to both of its fixed
   plates, so the rotation features should be the whole rotation model, not only the sequences of the moving plate.
-* **Files are always written back.** If you pass rotation filenames then the rotation features are written back to
-  those files, even when no crossover was synchronised and even when the function returns ``False``. The whole file is
-  written again, so its layout can change where its rotations do not. Pass a :class:`pygplates.FeatureCollection` that
-  you have loaded when you want to decide that for yourself.
+* **Files are written back only if a crossover was synchronised.** If you pass rotation filenames then the rotation
+  features are written back to those files when at least one crossover was synchronised, whatever the function
+  returns. The whole file is written again, so its layout can change where its rotations do not. Pass a
+  :class:`pygplates.FeatureCollection` that you have loaded when you want to decide that for yourself.
 * **Unknown types fail.** The function returns ``False`` if any crossover has the type ``CrossoverType.unknown``. It
   still synchronises the others. With the default *crossover_type_function*, a rotation file that has no tags gives
   ``False`` and no rotation changes.
+* **So does a crossover with no plate circuit.** The new pole of a crossover is the rotation of its moving plate
+  relative to the fixed plate of the sequence that changes, by way of the sequence that is kept. Where no plate
+  circuit joins the two at the crossover time, the crossover is left as it is and the function returns ``False``. That
+  happens when the two fixed plates are not joined at that time, or when the sequence that is kept has only one
+  enabled time sample, which a rotation model ignores.
 * **Crossovers affect each other.** Synchronising one crossover usually affects older ones, so the function works from
   the youngest crossover to the oldest. A ``synch_young`` type changes younger poles, and so can put a crossover that
   was already synchronised out of step. So the function repeats until nothing changes. It gives up after 8 passes, and
@@ -1138,7 +1148,8 @@ Things to know:
   crossover pole of the sequence that would change differs from its synchronised value by more than that amount, in
   its latitude, its longitude or its angle.
 * **The results say what happened.** Each entry appended to *crossover_results* is a tuple of a crossover and a
-  :class:`pygplates.CrossoverResult` value.
+  :class:`pygplates.CrossoverResult` value. It is ``CrossoverResult.error`` for a crossover of unknown type, or with
+  no plate circuit.
 
 For example, with a rotation file that has no tags:
 ::
@@ -1155,10 +1166,14 @@ For example, with a rotation file that has no tags:
       crossover_type_function=pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys,
       crossover_results=crossover_results)
 
-  num_synchronised = sum(
-      1 for crossover, result in crossover_results
-      if result == pygplates.CrossoverResult.synchronised)
-  print(success, len(crossover_results), num_synchronised)     # True 133 111
+  results = [result for crossover, result in crossover_results]
+  print(len(results))                                                # 133
+  print(results.count(pygplates.CrossoverResult.synchronised))       # 103
+  print(results.count(pygplates.CrossoverResult.not_synchronised))   # 21 (already within the threshold)
+  print(results.count(pygplates.CrossoverResult.error))              # 9 (no plate circuit)
+
+  # The nine errors make the function return False, although it synchronised the others.
+  print(success)                                                     # False
 
   # The rotation features were changed, so rotations come from a new rotation model.
   rotation_model = pygplates.RotationModel(rotation_features)
