@@ -1633,6 +1633,46 @@ class VelocityTimeIntervalTestCase(unittest.TestCase):
                     for velocity in velocities:
                         self.assertAlmostEqual(velocity.get_magnitude(), expected_speed, places=6)
 
+    def test_half_stage_rotation_velocities_past_oldest_rotation(self):
+        # Past the oldest rotation of plate 1 (100 Ma), where no moved interval has a rotation of plate 1 at both
+        # ends, the velocity of a geometry reconstructed by half-stage rotation is zero, as for a plate. It was
+        # calculated over the unmoved interval, giving plate 1's whole total rotation (about 100 times too large).
+        # The velocity of a mid-ocean ridge, a flowline's seed point, and a topological line made from the ridge
+        # (the three ways a half-stage velocity is calculated).
+        mid_ocean_ridge_feature = pygplates.Feature.create_tectonic_section(
+            pygplates.FeatureType.gpml_mid_ocean_ridge,
+            pygplates.PolylineOnSphere([(0, 0), (0, 10)]),
+            left_plate=1,
+            right_plate=0,
+            reconstruction_method='HalfStageRotationVersion3')
+        flowline_feature = pygplates.Feature.create_flowline(
+            pygplates.PointOnSphere(0, 5), list(range(0, 121, 10)), left_plate=1, right_plate=0)
+        topological_line_feature = pygplates.Feature.create_topological_feature(
+            pygplates.FeatureType.gpml_unclassified_feature,
+            pygplates.GpmlTopologicalLine([
+                pygplates.GpmlTopologicalSection.create(mid_ocean_ridge_feature, topological_geometry_type=pygplates.GpmlTopologicalLine)]))
+        def speeds(reconstruction_time, velocity_delta_time_type):
+            reconstructed_ridge, = pygplates.ReconstructSnapshot(
+                mid_ocean_ridge_feature, self.rotation_model, reconstruction_time).get_reconstructed_geometries()
+            reconstructed_flowline, = pygplates.ReconstructSnapshot(
+                flowline_feature, self.rotation_model, reconstruction_time).get_reconstructed_geometries(pygplates.ReconstructType.flowline)
+            resolved_line, = pygplates.TopologicalSnapshot(
+                [topological_line_feature, mid_ocean_ridge_feature], self.rotation_model, reconstruction_time).get_resolved_topologies(
+                    pygplates.ResolveTopologyType.line)
+            return ([velocity.get_magnitude() for velocity in reconstructed_ridge.get_reconstructed_geometry_point_velocities(
+                        velocity_delta_time_type=velocity_delta_time_type)] +
+                    [reconstructed_flowline.get_reconstructed_seed_point_velocity(
+                        velocity_delta_time_type=velocity_delta_time_type).get_magnitude()] +
+                    [velocity.get_magnitude() for velocity in resolved_line.get_resolved_geometry_point_velocities(
+                        velocity_delta_time_type=velocity_delta_time_type)])
+        expected_speed = 0.5 * math.radians(1) * pygplates.Earth.mean_radius_in_kms
+        for velocity_delta_time_type in self.velocity_delta_time_types:
+            for speed in speeds(99.5, velocity_delta_time_type):
+                self.assertAlmostEqual(speed, expected_speed, places=6)
+            for reconstruction_time in (100.25, 101):
+                for speed in speeds(reconstruction_time, velocity_delta_time_type):
+                    self.assertEqual(speed, 0)
+
     def test_net_rotation(self):
         # A rigid plate (plate 1) covering the northern hemisphere, from a single polygon section.
         polygon_feature = pygplates.Feature.create_reconstructable_feature(

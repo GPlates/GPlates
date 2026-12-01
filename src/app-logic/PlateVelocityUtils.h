@@ -213,14 +213,14 @@ namespace GPlatesAppLogic
 		 * flowline).
 		 *
 		 * The time range is moved, as in @a calculate_stage_rotation, if either plate ID is not
-		 * found in the reconstruction tree at one end of it. But if either plate ID is not found at
-		 * one end of the moved range either then the unmoved range is returned (rather than no
-		 * velocity). A half-stage rotation counts a missing plate as the identity rotation, and
-		 * some mid-ocean ridges depend on that (see RotationUtils::get_stage_pole). So a plate ID
-		 * found at neither end of the unmoved range is ignored: it is the identity rotation at both
-		 * ends.
+		 * found in the reconstruction tree at one end of it. And if either plate ID is not found at
+		 * one end of the moved range either then none is returned, meaning a zero velocity (as
+		 * @a calculate_stage_rotation returns the identity rotation). A half-stage rotation counts a
+		 * missing plate as the identity rotation, and some mid-ocean ridges depend on that (see
+		 * RotationUtils::get_stage_pole). So a plate ID found at neither end of the unmoved range is
+		 * ignored: it is the identity rotation at both ends.
 		 */
-		std::pair<double, double>
+		boost::optional<std::pair<double, double>>
 		get_half_stage_rotation_velocity_time_range(
 				const GPlatesModel::integer_plate_id_type &left_plate_id,
 				const GPlatesModel::integer_plate_id_type &right_plate_id,

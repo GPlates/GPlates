@@ -424,7 +424,8 @@ namespace GPlatesAppLogic
 		 * flowline's seed point, as reconstructed by @a get_seed_point_rotation.
 		 *
 		 * The velocity time range is that of
-		 * PlateVelocityUtils::get_half_stage_rotation_velocity_time_range.
+		 * PlateVelocityUtils::get_half_stage_rotation_velocity_time_range, and if it has none then
+		 * the identity rotation is returned (a zero velocity).
 		 */
 		GPlatesMaths::FiniteRotation
 		calculate_seed_point_stage_rotation(

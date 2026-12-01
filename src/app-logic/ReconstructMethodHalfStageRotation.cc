@@ -585,7 +585,8 @@ GPlatesAppLogic::ReconstructMethodHalfStageRotation::reconstruct_feature_velocit
 
 	// If we can't get left/right plate IDs then use plate ID zero, since that's what
 	// RotationUtils::get_half_stage_rotation() (below) does.
-	const std::pair<double, double> time_range =
+	// If there's no time range then the velocity is zero.
+	const boost::optional<std::pair<double, double>> time_range =
 			PlateVelocityUtils::get_half_stage_rotation_velocity_time_range(
 					reconstruction_feature_properties.get_left_plate_id().get_value_or(0),
 					reconstruction_feature_properties.get_right_plate_id().get_value_or(0),
@@ -599,29 +600,44 @@ GPlatesAppLogic::ReconstructMethodHalfStageRotation::reconstruct_feature_velocit
 	get_present_day_feature_geometries(present_day_geometries);
 	BOOST_FOREACH(const Geometry &present_day_geometry, present_day_geometries)
 	{
-		// Get the half-stage rotation.
-		const GPlatesMaths::FiniteRotation finite_rotation_1 =
-				RotationUtils::get_half_stage_rotation(
-						time_range.second/*young*/,
-						reconstruction_feature_properties,
-						context.reconstruction_tree_creator);
-		const GPlatesMaths::FiniteRotation finite_rotation_2 =
-				RotationUtils::get_half_stage_rotation(
-						time_range.first/*old*/,
-						reconstruction_feature_properties,
-						context.reconstruction_tree_creator);
+		// Get the half-stage rotations at the young and old ends of the time range (if any).
+		boost::optional<GPlatesMaths::FiniteRotation> finite_rotation_1;
+		boost::optional<GPlatesMaths::FiniteRotation> finite_rotation_2;
+		boost::optional<GPlatesMaths::FiniteRotation> finite_rotation;
+		if (time_range)
+		{
+			finite_rotation_1 = RotationUtils::get_half_stage_rotation(
+					time_range->second/*young*/,
+					reconstruction_feature_properties,
+					context.reconstruction_tree_creator);
+			finite_rotation_2 = RotationUtils::get_half_stage_rotation(
+					time_range->first/*old*/,
+					reconstruction_feature_properties,
+					context.reconstruction_tree_creator);
 
-		// Use either the young or old half-stage rotations if the reconstruction time matches.
+			// Use either the young or old half-stage rotations if the reconstruction time matches.
+			if (GPlatesMaths::are_almost_exactly_equal(
+					reconstruction_time,
+					time_range->second/*young*/))
+			{
+				finite_rotation = finite_rotation_1;
+			}
+			else if (GPlatesMaths::are_almost_exactly_equal(
+					reconstruction_time,
+					time_range->first/*old*/))
+			{
+				finite_rotation = finite_rotation_2;
+			}
+		}
+
 		// Otherwise calculate a new half-stage rotation.
-		const GPlatesMaths::FiniteRotation finite_rotation =
-				GPlatesMaths::are_almost_exactly_equal(reconstruction_time, time_range.second/*young*/)
-				? finite_rotation_1
-				: (GPlatesMaths::are_almost_exactly_equal(reconstruction_time, time_range.first/*old*/)
-						? finite_rotation_2
-						: RotationUtils::get_half_stage_rotation(
-								reconstruction_time,
-								reconstruction_feature_properties,
-								context.reconstruction_tree_creator));
+		if (!finite_rotation)
+		{
+			finite_rotation = RotationUtils::get_half_stage_rotation(
+					reconstruction_time,
+					reconstruction_feature_properties,
+					context.reconstruction_tree_creator);
+		}
 
 		// NOTE: This is slightly dodgy because we will end up creating a MultiPointVectorField
 		// that stores a multi-point domain and a corresponding velocity field but the
@@ -632,7 +648,7 @@ GPlatesAppLogic::ReconstructMethodHalfStageRotation::reconstruct_feature_velocit
 
 		// Rotate the velocity domain.
 		// We do this even if the plate id is zero because the anchor plate might be non-zero.
-		velocity_domain = finite_rotation * velocity_domain;
+		velocity_domain = finite_rotation.get() * velocity_domain;
 
 		// Create an RFG purely for the purpose of representing the feature that generated the
 		// plate ID (ie, this feature).
@@ -666,13 +682,14 @@ GPlatesAppLogic::ReconstructMethodHalfStageRotation::reconstruct_feature_velocit
 		// Iterate over the domain points and calculate their velocities.
 		for ( ; domain_iter != domain_end; ++domain_iter, ++field_iter)
 		{
-			// Calculate the velocity.
-			const GPlatesMaths::Vector3D vector_xyz =
-					GPlatesMaths::calculate_velocity_vector(
+			// Calculate the velocity (zero if there's no time range).
+			const GPlatesMaths::Vector3D vector_xyz = time_range
+					? GPlatesMaths::calculate_velocity_vector(
 							*domain_iter,
-							finite_rotation_1,
-							finite_rotation_2,
-							time_range.first/*old*/ - time_range.second/*young*/);
+							finite_rotation_1.get(),
+							finite_rotation_2.get(),
+							time_range->first/*old*/ - time_range->second/*young*/)
+					: GPlatesMaths::Vector3D()/*zero*/;
 
 			*field_iter = MultiPointVectorField::CodomainElement(
 					vector_xyz,

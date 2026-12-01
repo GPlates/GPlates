@@ -645,7 +645,7 @@ GPlatesAppLogic::FlowlineUtils::calculate_seed_point_stage_rotation(
 	const double &velocity_delta_time,
 	VelocityDeltaTime::Type velocity_delta_time_type)
 {
-	const std::pair<double, double> time_range =
+	const boost::optional<std::pair<double, double>> time_range =
 		PlateVelocityUtils::get_half_stage_rotation_velocity_time_range(
 			left_plate_id,
 			right_plate_id,
@@ -653,17 +653,22 @@ GPlatesAppLogic::FlowlineUtils::calculate_seed_point_stage_rotation(
 			reconstruction_time,
 			velocity_delta_time,
 			velocity_delta_time_type);
+	if (!time_range)
+	{
+		// No velocity time range with the rotations it needs, so a zero velocity.
+		return GPlatesMaths::FiniteRotation::create_identity_rotation();
+	}
 
 	return GPlatesMaths::calculate_stage_rotation(
 		get_seed_point_rotation(
-			time_range.second/*young*/,
+			time_range->second/*young*/,
 			flowline_times,
 			spreading_start_time,
 			left_plate_id,
 			right_plate_id,
 			reconstruction_tree_creator),
 		get_seed_point_rotation(
-			time_range.first/*old*/,
+			time_range->first/*old*/,
 			flowline_times,
 			spreading_start_time,
 			left_plate_id,
