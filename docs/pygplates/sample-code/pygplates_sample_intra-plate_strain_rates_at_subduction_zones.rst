@@ -173,8 +173,8 @@ to see the strain rates inside the overriding plates along subduction zones.
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_plate_boundary_statistics`, :ref:`pygplates_primer_topological_network`,
-  :ref:`pygplates_primer_strain_rates_in_triangulation`
+- Primer: :ref:`pygplates_primer_plate_boundary_statistics`,
+  :ref:`pygplates_primer_plate_boundary_left_right`, :ref:`pygplates_primer_strain_rate_methods`
 - Reference: :meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics`, :class:`pygplates.PlateBoundaryStatistic`,
   :class:`pygplates.TopologyPointLocation`, :meth:`pygplates.ResolvedTopologicalNetwork.get_point_strain_rate`,
   :class:`pygplates.StrainRate`

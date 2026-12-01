@@ -189,7 +189,8 @@ The following two screenshots show a zoomed-in view of a gap and an overlap.
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_topology_gaps_and_overlaps`,
+  :ref:`pygplates_primer_shared_sub_segments`, :ref:`pygplates_primer_exporting_resolved_topologies`
 - Reference: :class:`pygplates.TopologicalModel`, :meth:`pygplates.TopologicalSnapshot.get_resolved_topological_sections`,
   :meth:`pygplates.ResolvedTopologicalSection.get_shared_sub_segments`,
   :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies`,

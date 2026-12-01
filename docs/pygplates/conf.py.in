@@ -338,7 +338,8 @@ html_static_path = ['@SPHINX_STATIC_DIR@']
 #
 # * 'enum.rst' is selected by the ':template:' option of the Enumerations block in
 #   'pygplates_reference.rst', because the default class template lists every method and attribute
-#   a Boost.Python enum inherits from 'int'.
+#   a Boost.Python enum inherits from 'int'. The 'Crossover' named tuple uses it too, for the
+#   members that 'namedtuple' generates.
 # * 'class.rst' replaces the default class template, adding the class attributes that Boost.Python
 #   leaves undocumented (see 'find_class_attributes').
 templates_path = ['_templates']

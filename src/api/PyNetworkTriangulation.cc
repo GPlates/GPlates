@@ -385,7 +385,9 @@ export_network_triangulation()
 					"  .. note:: This will be ``pygplates.StrainRate.zero`` if this triangle is *not* :attr:`deforming <is_in_deforming_region>`.\n"
 					"\n"
 					"  .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over "
-					"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n")
+					"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+					"\n"
+					"  .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.\n")
 			// Make hashable based on the Delaunay face handle.
 			.def("__hash__", &GPlatesApi::NetworkTriangulation::Triangle::hash)
 			.def(bp::self == bp::self)
@@ -460,7 +462,9 @@ export_network_triangulation()
 					"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 					"  :type earth_radius_in_kms: float\n"
 					"  :rtype: Vector3D\n"
-					"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n")
+					"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+					"\n"
+					"  .. seealso:: :ref:`pygplates_primer_velocities` in the *Primer* documentation.\n")
 			.add_property("strain_rate",
 					&GPlatesApi::NetworkTriangulation::Vertex::get_strain_rate,
 					"Return the strain rate at this vertex.\n"
@@ -468,7 +472,9 @@ export_network_triangulation()
 					"  :type: StrainRate\n"
 					"\n"
 					"  .. note:: This is the area-averaged strain rate of :attr:`deforming <NetworkTriangulation.Triangle.is_in_deforming_region>` "
-					"triangles incident to this vertex.\n")
+					"triangles incident to this vertex.\n"
+					"\n"
+					"  .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.\n")
 			// Make hashable based on the Delaunay vertex handle.
 			.def("__hash__", &GPlatesApi::NetworkTriangulation::Vertex::hash)
 			.def(bp::self == bp::self)

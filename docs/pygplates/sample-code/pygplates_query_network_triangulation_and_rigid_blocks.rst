@@ -276,8 +276,8 @@ Finally the vertices of the triangle are printed, with the three kinds of strain
 See also
 ++++++++
 
-- Primer: :ref:`pygplates_primer_topological_network`, :ref:`pygplates_primer_rigid_blocks`,
-  :ref:`pygplates_primer_network_triangulation`, :ref:`pygplates_primer_strain_rates_in_triangulation`
+- Primer: :ref:`pygplates_primer_rigid_blocks`, :ref:`pygplates_primer_network_triangulation`,
+  :ref:`pygplates_primer_strain_rates_in_triangulation`
 - Reference: :meth:`pygplates.ResolvedTopologicalNetwork.get_network_triangulation`,
   :meth:`pygplates.ResolvedTopologicalNetwork.get_rigid_blocks`, :class:`pygplates.NetworkTriangulation`,
   :class:`pygplates.NetworkTriangulation.Triangle`, :class:`pygplates.NetworkTriangulation.Vertex`,

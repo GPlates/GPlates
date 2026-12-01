@@ -194,7 +194,8 @@ The velocities are then converted, and added to the lists, as in the sample code
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_equivalent_total_rotation`, :ref:`pygplates_primer_equivalent_stage_rotation`
+- Primer: :ref:`pygplates_primer_reconstructed_feature_velocities`,
+  :ref:`pygplates_primer_what_is_a_velocity`, :ref:`pygplates_primer_reading_a_velocity`
 - Reference: :class:`pygplates.ReconstructSnapshot`,
   :meth:`pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities`,
   :meth:`pygplates.RotationModel.get_rotation`, :func:`pygplates.calculate_velocities`,

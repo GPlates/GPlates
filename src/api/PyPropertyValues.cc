@@ -189,7 +189,8 @@ export_property_value()
 					"* :class:`GpmlPiecewiseAggregation`\n"
 					"\n"
 					"You can use :meth:`get_value` to extract a value at a specific time "
-					"from a time-dependent wrapper.\n"
+					"from a time-dependent wrapper (see :ref:`pygplates_primer_time_dependent_properties` "
+					"in the *Primer* documentation).\n"
 					"\n"
 					"A property value can be deep copied using :meth:`clone`.\n",
 					bp::no_init)
@@ -1860,6 +1861,8 @@ export_gpml_constant_value()
 					":class:`GpmlPiecewiseAggregation` time-dependent wrapper types.\n"
 					"\n"
 					"A *GpmlConstantValue* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation.\n"
 					"\n"
 					".. versionchanged:: 0.42\n"
 					"   Added pickle support.\n",

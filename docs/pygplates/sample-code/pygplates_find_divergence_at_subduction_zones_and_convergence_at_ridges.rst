@@ -136,7 +136,8 @@ subduction zones are unexpectedly diverging.
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_plate_boundary_statistics`
+- Primer: :ref:`pygplates_primer_plate_boundary_statistics`,
+  :ref:`pygplates_primer_plate_boundary_obliquity`
 - Reference: :meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics`, :class:`pygplates.PlateBoundaryStatistic`,
   :meth:`pygplates.Feature.set_geometry`
 - Sample code: :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones`,

@@ -190,7 +190,8 @@ Finally, for each geometry, the script prints the numbers of ridge segments and 
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_relative_stage_rotation`, :ref:`pygplates_primer_composing_finite_rotations`
+- Primer: :ref:`pygplates_primer_relative_stage_rotation`,
+  :ref:`pygplates_primer_great_circle_arcs`, :ref:`pygplates_primer_vectors`
 - Reference: :meth:`pygplates.RotationModel.get_rotation`, :meth:`pygplates.FiniteRotation.get_euler_pole_and_angle`,
   :meth:`pygplates.PolylineOnSphere.get_segments`, :class:`pygplates.GreatCircleArc`,
   :meth:`pygplates.Vector3D.angle_between`

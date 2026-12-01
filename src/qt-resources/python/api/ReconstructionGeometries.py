@@ -77,7 +77,8 @@ def get_overriding_and_subducting_plates(
                     overriding_plate_id = overriding_plate.get_feature().get_reconstruction_plate_id()
                     subducting_plate_id = subducting_plate.get_feature().get_reconstruction_plate_id()
     
-    .. seealso:: :meth:`get_overriding_plate` and :meth:`get_subducting_plate`
+    .. seealso:: :meth:`get_overriding_plate` and :meth:`get_subducting_plate`, and
+       :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     
     .. versionadded:: 0.23
 
@@ -230,7 +231,8 @@ def get_overriding_plate(
                     overriding_plate, subduction_polarity = overriding_plate_and_polarity
                     overriding_plate_id = overriding_plate.get_feature().get_reconstruction_plate_id()
     
-    .. seealso:: :meth:`get_subducting_plate` and :meth:`get_overriding_and_subducting_plates`
+    .. seealso:: :meth:`get_subducting_plate` and :meth:`get_overriding_and_subducting_plates`, and
+       :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     
     .. versionadded:: 0.50
     """
@@ -360,7 +362,8 @@ def get_subducting_plate(
                     subducting_plate, subduction_polarity = subducting_plate_and_polarity
                     subducting_plate_id = subducting_plate.get_feature().get_reconstruction_plate_id()
     
-    .. seealso:: :meth:`get_overriding_plate` and :meth:`get_overriding_and_subducting_plates`
+    .. seealso:: :meth:`get_overriding_plate` and :meth:`get_overriding_and_subducting_plates`, and
+       :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     
     .. versionadded:: 0.30
 

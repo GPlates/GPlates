@@ -768,6 +768,8 @@ export_reconstructed_feature_geometry()
 				"\n"
 				"  .. seealso:: :func:`calculate_velocities`\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.50\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
 		.def(GPlatesApi::ObjectIdentityHashDefVisitor())
@@ -950,6 +952,10 @@ export_reconstructed_motion_path()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+				"\n"
+				"  This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_motion_path",
@@ -1168,6 +1174,10 @@ export_reconstructed_flowline()
 				"  :type earth_radius_in_kms: float\n"
 				"  :rtype: Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+				"\n"
+				"  This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_left_flowline",
@@ -1452,7 +1462,10 @@ export_resolved_topological_line()
 					"The geometry of a topological *line* feature resolved to a geological time.\n"
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used "
-					"to generate *ResolvedTopologicalLine* instances.\n",
+					"to generate *ResolvedTopologicalLine* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_resolved_topologies` and "
+					":ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -1527,6 +1540,8 @@ export_resolved_topological_line()
 				"  :rtype: list of Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a resolved topological line):\n"
 				"  ::\n"
 				"\n"
@@ -1537,6 +1552,8 @@ export_resolved_topological_line()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -2006,7 +2023,9 @@ export_resolved_topological_boundary()
 					"The geometry of a topological *boundary* feature resolved to a geological time.\n"
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used "
-					"to generate *ResolvedTopologicalBoundary* instances.\n",
+					"to generate *ResolvedTopologicalBoundary* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -2081,6 +2100,8 @@ export_resolved_topological_boundary()
 				"  :rtype: list of Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a resolved topological boundary):\n"
 				"  ::\n"
 				"\n"
@@ -2091,6 +2112,8 @@ export_resolved_topological_boundary()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -2267,6 +2290,8 @@ export_resolved_topological_boundary()
 				"\n"
 				"        # Point is *not* located in the resolved topological boundary.\n"
 				"        return None\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.49\n")
 		.def("get_point_strain_rate",
@@ -2754,7 +2779,10 @@ export_resolved_topological_network()
 					"The geometry of a topological *network* feature resolved to a geological time.\n"
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used "
-					"to generate *ResolvedTopologicalNetwork* instances.\n",
+					"to generate *ResolvedTopologicalNetwork* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_resolved_topologies` and "
+					":ref:`pygplates_primer_deformation` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -2855,6 +2883,8 @@ export_resolved_topological_network()
 				"  :rtype: list of Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a resolved topological network):\n"
 				"  ::\n"
 				"\n"
@@ -2865,6 +2895,8 @@ export_resolved_topological_network()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -3106,6 +3138,8 @@ export_resolved_topological_network()
 				"        # Point is *not* located in the resolved topological network.\n"
 				"        return None\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.49\n")
 		.def("get_point_strain_rate",
 				&GPlatesApi::resolved_topological_network_get_point_strain_rate,
@@ -3148,6 +3182,8 @@ export_resolved_topological_network()
 				"\n"
 				"  .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over "
 				"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.49\n")
 		.def("reconstruct_point",
@@ -3473,7 +3509,9 @@ export_resolved_topological_geometry_sub_segment()
 					"\n"
 					".. note:: | Each *ResolvedTopologicalSubSegment* instance belongs to a *single* resolved topology.\n"
 					"          | In contrast, a :class:`ResolvedTopologicalSharedSubSegment` instance can be shared "
-					"by one or more resolved topologies.\n",
+					"by one or more resolved topologies.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_boundary_sub_segments` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("get_resolved_feature",
@@ -3555,6 +3593,8 @@ export_resolved_topological_geometry_sub_segment()
 				"  :rtype: list of Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a sub-segment):\n"
 				"  ::\n"
 				"\n"
@@ -3565,6 +3605,8 @@ export_resolved_topological_geometry_sub_segment()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -3680,6 +3722,8 @@ export_resolved_topological_geometry_sub_segment()
 				"contributing to the final boundary topology depends on both reverse flags (of the child sub-segment and this sub-segment). "
 				"For example, if the child sub-segment was reversed in this sub-segment, and this sub-segment was reversed in the final "
 				"boundary, then the child sub-segment was not reversed in the final boundary.\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.22\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
@@ -4018,7 +4062,9 @@ export_resolved_topological_shared_sub_segment()
 					".. note:: | Each *ResolvedTopologicalSharedSubSegment* instance can be shared "
 					"by one or more resolved topologies.\n"
 					"          | In contrast, a :class:`ResolvedTopologicalSubSegment` instance "
-					"belongs to a *single* resolved topology.\n",
+					"belongs to a *single* resolved topology.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("get_resolved_feature",
@@ -4093,6 +4139,8 @@ export_resolved_topological_shared_sub_segment()
 				"  :rtype: list of Vector3D\n"
 				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
 				"\n"
+				"  Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.\n"
+				"\n"
 				"  To associate each velocity with its point (in a sub-segment):\n"
 				"  ::\n"
 				"\n"
@@ -4103,6 +4151,8 @@ export_resolved_topological_shared_sub_segment()
 				"\n"
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
+				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.\n"
 				"\n"
 				"  .. versionadded:: 0.50\n")
 		.def("get_resolved_geometry_point_features",
@@ -4272,6 +4322,8 @@ export_resolved_topological_shared_sub_segment()
 				"(of the child sub-segment and this shared sub-segment). For example, if the child sub-segment was reversed in this shared sub-segment, "
 				"and this shared sub-segment was reversed in a final boundary, then the child sub-segment was not reversed in that final boundary.\n"
 				"\n"
+				"  .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.\n"
+				"\n"
 				"  .. versionadded:: 0.22\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
 		.def(GPlatesApi::ObjectIdentityHashDefVisitor())
@@ -4422,7 +4474,9 @@ export_resolved_topological_section()
 					"\n"
 					":class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to "
 					"generate resolved topology *boundaries* (:class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`) "
-					"and *ResolvedTopologicalSection* instances.\n",
+					"and *ResolvedTopologicalSection* instances.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("get_topological_section_feature",

@@ -59,7 +59,25 @@ Functions to find and fix finite rotation crossovers (transitions of fixed plate
    pygplates.find_crossovers
    pygplates.synchronise_crossovers
 
-.. seealso:: :ref:`pygplates_primer_plate_reconstruction_hierarchy` and :ref:`pygplates_primer_working_with_finite_rotations` in the *Primer*,
+The crossover that they return or accept (see also :class:`pygplates.CrossoverType` and :class:`pygplates.CrossoverResult`):
+
+.. autosummary::
+   :nosignatures:
+   :toctree: generated
+   :template: autosummary/enum.rst
+
+   pygplates.Crossover
+
+Functions that determine the type of a crossover from a tag in a rotation file comment:
+
+.. autosummary::
+   :nosignatures:
+   :toctree: generated
+
+   pygplates.CrossoverTypeFunction
+
+.. seealso:: :ref:`pygplates_primer_plate_reconstruction_hierarchy`, :ref:`pygplates_primer_working_with_finite_rotations`,
+   :ref:`pygplates_primer_crossovers` and :ref:`pygplates_primer_modifying_rotations` in the *Primer*,
    and the sample code :ref:`pygplates_plate_rotation_hierarchy`, :ref:`pygplates_plate_circuits_to_anchored_plate` and :ref:`pygplates_modify_reconstruction_pole`.
 
 Reconstruction
@@ -101,7 +119,8 @@ All three above reconstructed feature types inherit from:
 
    pygplates.ReconstructionGeometry
 
-.. seealso:: The sample code :ref:`pygplates_reconstruct_regular_features`, :ref:`pygplates_reconstruct_motion_path_features` and
+.. seealso:: :ref:`pygplates_primer_reconstruction` in the *Primer*, and the sample code
+   :ref:`pygplates_reconstruct_regular_features`, :ref:`pygplates_reconstruct_motion_path_features` and
    :ref:`pygplates_reconstruct_flowline_features`.
 
 Topology
@@ -177,7 +196,10 @@ The following class contains the triangulation of the deforming region of a reso
 
    pygplates.NetworkTriangulation
 
-.. seealso:: :ref:`pygplates_primer_topologies` and :ref:`pygplates_primer_deformation` in the *Primer*, and the sample code
+.. seealso:: :ref:`pygplates_primer_topologies` (including :ref:`pygplates_primer_resolved_topologies`,
+   :ref:`pygplates_primer_shared_sub_segments` and :ref:`pygplates_primer_plate_boundary_statistics`),
+   :ref:`pygplates_primer_reconstruction_using_topologies` and :ref:`pygplates_primer_deformation` in the *Primer*,
+   and the sample code
    :ref:`pygplates_find_total_ridge_and_subduction_zone_lengths`, :ref:`pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies`,
    :ref:`pygplates_detect_topology_gaps_and_overlaps`, :ref:`pygplates_reconstruct_strain_and_strain_rate` and
    :ref:`pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence`.
@@ -221,7 +243,8 @@ Classes to calculate the net rotation of topological plates and deforming networ
    pygplates.NetRotationSnapshot
    pygplates.NetRotation
 
-.. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer*, and the sample code
+.. seealso:: :ref:`pygplates_primer_velocities`, :ref:`pygplates_primer_strain`, :ref:`pygplates_primer_net_rotation`
+   and :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer*, and the sample code
    :ref:`pygplates_calculate_velocities_by_plate_id`, :ref:`pygplates_calculate_velocities_in_dynamic_plates`,
    :ref:`pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges`,
    :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones` and :ref:`pygplates_calculate_net_rotation`.
@@ -237,14 +260,15 @@ Class to partition features and geometries into plates:
 
    pygplates.PlatePartitioner
 
-Function to partition into plates (the class above is preferred when partitioning at more than one time):
+Function to partition into plates (the class above is preferred when partitioning more than once with the same plates):
 
 .. autosummary::
    :toctree: generated
 
    pygplates.partition_into_plates
 
-.. seealso:: The sample code :ref:`pygplates_import_geometries_and_assign_plate_ids`.
+.. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer*, and the sample code
+   :ref:`pygplates_import_geometries_and_assign_plate_ids`.
 
 .. _feature:
 .. _feature-property:
@@ -289,7 +313,8 @@ String-like types that identify features, feature types, property names, scalar 
    pygplates.ScalarType
    pygplates.EnumerationType
 
-.. seealso:: The sample code :ref:`pygplates_load_and_save_feature_collections`, :ref:`pygplates_create_common_feature_types`,
+.. seealso:: :ref:`pygplates_primer_features` in the *Primer*, and the sample code
+   :ref:`pygplates_load_and_save_feature_collections`, :ref:`pygplates_create_common_feature_types`,
    :ref:`pygplates_query_common_feature_types` and :ref:`pygplates_create_topological_features`.
 
 .. _feature-property-value:
@@ -360,7 +385,8 @@ The following subset of property value classes represent the *topological* secti
 The following subset of property value classes are time-dependent wrappers.
 These are what enable the above :class:`property values<pygplates.PropertyValue>` to vary over geological time.
 
-.. note:: There is currently limited support for *time-dependent* properties.
+.. note:: There is currently limited support for *time-dependent* properties
+   (see :ref:`pygplates_primer_time_dependent_properties` in the *Primer*).
 
 .. autosummary::
    :nosignatures:
@@ -431,7 +457,8 @@ The following class wraps geometries to the dateline (so they can be drawn in a 
 
    pygplates.DateLineWrapper
 
-.. seealso:: The sample code :ref:`pygplates_find_nearest_feature_to_a_point`, :ref:`pygplates_find_features_overlapping_a_polygon`,
+.. seealso:: :ref:`pygplates_primer_geometries` in the *Primer*, and the sample code
+   :ref:`pygplates_find_nearest_feature_to_a_point`, :ref:`pygplates_find_features_overlapping_a_polygon`,
    :ref:`pygplates_find_overriding_plate_of_closest_subducting_line`, :ref:`pygplates_create_conjugate_isochrons_from_ridge` and
    :ref:`pygplates_split_isochron_into_ridges_and_transforms`.
 
@@ -446,6 +473,8 @@ A vector class, and conversions between global cartesian and local magnitude/azi
 
    pygplates.Vector3D
    pygplates.LocalCartesian
+
+.. seealso:: :ref:`pygplates_primer_vectors` in the *Primer*.
 
 Utility
 -------
@@ -472,6 +501,8 @@ Enumerated values accepted by (or returned from) the functions and methods above
    :template: autosummary/enum.rst
 
    pygplates.CoverageReturn
+   pygplates.CrossoverResult
+   pygplates.CrossoverType
    pygplates.FeatureReturn
    pygplates.FlattenLongitudeOverlaps
    pygplates.PartitionMethod

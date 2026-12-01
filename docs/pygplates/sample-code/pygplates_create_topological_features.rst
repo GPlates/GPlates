@@ -260,11 +260,14 @@ a feature, and this function then leaves that feature out.
    ``pygplates.PropertyReturn.first`` to reference the first one found.
 
 .. note:: The *reverse_order* argument of :meth:`pygplates.GpmlTopologicalSection.create` is not
-   needed (it can be left as its default, as it is here) if the topological sections always
-   intersect each other (or if they are points, which have no orientation). It is only used when a
-   line section does not intersect both of its neighbouring sections. It then determines the
-   orientation of the line section when the sections are joined together (known as
-   *rubber banding*).
+   needed (it can be left as its default, as it is here) for a line section that intersects both
+   of its neighbouring sections, or for a point, which has no orientation. It is only used when a
+   line section does not intersect both of its neighbouring sections. Where two neighbouring
+   sections do not intersect at all, it determines the orientation of the line section when the
+   sections are joined together (known as *rubber banding*). And where a line section intersects
+   only one of its neighbours (the first and the last section of a topological line have only
+   one), it decides which part of the section is kept. See the note in
+   :ref:`pygplates_primer_boundary_sub_segments`.
 
 
 .. _pygplates_create_topological_network_interiors:
@@ -1247,7 +1250,8 @@ topological features will differ for each run:
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topologies`
+- Primer: :ref:`pygplates_primer_topological_features`,
+  :ref:`pygplates_primer_topological_line_sections`, :ref:`pygplates_primer_topological_network`
 - Reference: :meth:`pygplates.Feature.create_topological_feature`, :meth:`pygplates.Feature.create_topological_network_feature`,
   :meth:`pygplates.GpmlTopologicalSection.create`, :meth:`pygplates.GpmlTopologicalSection.create_network_interior`,
   :class:`pygplates.GpmlTopologicalLine`, :class:`pygplates.GpmlTopologicalPolygon`, :class:`pygplates.GpmlTopologicalNetwork`
