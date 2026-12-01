@@ -2747,7 +2747,16 @@ GPlatesAppLogic::TopologyReconstruct::GeometryTimeSpan::interpolate_geometry_sam
 		interpolated_geometry_points[geometry_point_index] = interpolated_geometry_point;
 	}
 
-	return GeometrySample::create_swap(interpolated_geometry_points, pool_allocator);
+	// If we're accessing strain rates then they have just been interpolated, so mark them as initialised.
+	// Otherwise the first access would recalculate them at the interpolated positions, replacing the
+	// interpolated strain rate of every point located in a network.
+	//
+	// Note that, if we're not accessing strain rates, a later access does calculate them at the interpolated
+	// positions, but that doesn't happen since this sample is not stored (it is created for each request).
+	return GeometrySample::create_swap(
+			interpolated_geometry_points,
+			pool_allocator,
+			d_accessing_strain_rates != 0/*have_initialised_strain_rates*/);
 }
 
 

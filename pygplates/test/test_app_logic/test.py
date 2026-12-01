@@ -4257,6 +4257,30 @@ class TopologicalModelTestCase(unittest.TestCase):
             active_points(deactivate_points, earlier_initial_time, earlier_time_increment)
             self.assertEqual(active_points(deactivate_points, 20, 20), fresh)
 
+    def test_strain_rates_between_time_slots(self):
+        # Between two time slots, a point in a deforming network gets the strain rate interpolated between
+        # the two slots (it was recalculated at the interpolated position instead). The sample-code fixture
+        # has a network that deforms over these times (the unit tests' topologies are static).
+        topological_model = pygplates.TopologicalModel(
+                os.path.join(FIXTURES, 'sample-code', 'topologies.gpml'), self.rotation_model)
+        points = [(lat, lon) for lat in (6, 8, 10) for lon in (151, 153, 155)]
+        network, = topological_model.topological_snapshot(10).get_resolved_topologies(pygplates.ResolveTopologyType.network)
+        for point in points:
+            self.assertTrue(network.get_point_location(pygplates.PointOnSphere(point)).located_in_resolved_network_deforming_region())
+        time_span = topological_model.reconstruct_geometry(points, initial_time=10, oldest_time=12, youngest_time=8)
+        # Older and younger than the initial time (interpolated reconstructing backward and forward in time).
+        for older_time, younger_time, time in ((11, 10, 10.5), (10, 9, 9.25)):
+            older_rates = time_span.get_strain_rates(older_time)
+            younger_rates = time_span.get_strain_rates(younger_time)
+            rates = time_span.get_strain_rates(time)
+            interpolate = (older_time - time) / (older_time - younger_time)
+            for older_rate, younger_rate, rate in zip(older_rates, younger_rates, rates):
+                self.assertNotEqual(older_rate.get_dilatation_rate(), 0)
+                self.assertNotEqual(older_rate.get_dilatation_rate(), younger_rate.get_dilatation_rate())
+                expected_dilatation_rate = (
+                        (1 - interpolate) * older_rate.get_dilatation_rate() + interpolate * younger_rate.get_dilatation_rate())
+                self.assertAlmostEqual(rate.get_dilatation_rate() / expected_dilatation_rate, 1, places=9)
+
     def test_get_reconstructed_data(self):
         multipoint =  pygplates.MultiPointOnSphere([(0,0), (0,-30), (0,-60)])
         
