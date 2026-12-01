@@ -12703,9 +12703,11 @@ class PropertyValueVisitor:
 class ReconstructModel:
     """A history of reconstructed geometries over geological time.
 
+    .. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+
     A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
-    .. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+    .. note:: Do not modify the reconstructable features while a *ReconstructModel* is using them. The model does not copy them, but reconstructs them when it creates the snapshot at each time, and caches its snapshots, so a snapshot created before a change does not show it, and one created after it does. A change to the rotation features is not seen at all, as for a :class:`RotationModel`. Create a new *ReconstructModel* after modifying features. See :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
 
     .. versionadded:: 0.48
     """
@@ -15993,6 +15995,8 @@ class RotationModel:
 
     This class provides an easy way to query rotations in any of the four combinations of total/stage and equivalent/relative rotations using :meth:`get_rotation`. :class:`Reconstruction trees<ReconstructionTree>` can also be created at any instant of geological time and these are cached internally depending the *reconstruction_tree_cache_size* parameter passed to :meth:`__init__`. This cache size parameter controls the size of an internal least-recently-used cache of reconstruction trees (evicts least recently requested reconstruction tree when a new reconstruction time is requested that does not currently exist in the cache). This enables reconstruction trees associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache. This benefit also applies when querying rotations with :meth:`get_rotation` since it, in turn, requests reconstruction trees.
 
+    .. note:: A *RotationModel* reads the rotations of its rotation features when it is created, so modifying those features afterwards changes neither it nor a rotation model adapted from it. Create a new *RotationModel* after modifying them. See :ref:`pygplates_primer_modifying_rotations` in the *Primer* documentation.
+
     A *RotationModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
     .. versionchanged:: 0.42
@@ -16737,6 +16741,8 @@ class TopologicalModel:
     .. seealso:: :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
 
     A *TopologicalModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. note:: Do not modify the topological features while a *TopologicalModel* is using them. The model does not copy them, but caches what it resolves from them, so a snapshot created before a change does not show it, and one created after it may not either: a change to the geometry or plate ID of a section that the model has already used is never seen, nor is a feature added to a feature collection. A change to the rotation features is not seen at all, as for a :class:`RotationModel`. Create a new *TopologicalModel* after modifying features. See :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
 
     .. versionadded:: 0.30
 

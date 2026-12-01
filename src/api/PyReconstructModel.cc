@@ -413,9 +413,15 @@ export_reconstruct_model()
 					"ReconstructModel",
 					"A history of reconstructed geometries over geological time.\n"
 					"\n"
+					".. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
+					"\n"
 					"A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
-					".. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
+					".. note:: Do not modify the reconstructable features while a *ReconstructModel* is using them. The model does not "
+					"copy them, but reconstructs them when it creates the snapshot at each time, and caches its snapshots, so a snapshot "
+					"created before a change does not show it, and one created after it does. A change to the rotation features is not "
+					"seen at all, as for a :class:`RotationModel`. Create a new *ReconstructModel* after modifying features. "
+					"See :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
 					"\n"
 					".. versionadded:: 0.48\n",
 					// We need this (even though "__init__" is defined) since
