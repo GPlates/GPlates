@@ -116,7 +116,7 @@ Output
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_shared_sub_segments`, :ref:`pygplates_primer_distances`
 - Reference: :meth:`pygplates.TopologicalSnapshot.get_resolved_topological_sections`,
   :meth:`pygplates.ResolvedTopologicalSection.get_shared_sub_segments`,
   :meth:`pygplates.PolylineOnSphere.get_arc_length`, :class:`pygplates.Earth`

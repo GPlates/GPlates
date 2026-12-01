@@ -153,6 +153,8 @@ geometry of the feature is of interest.
 See also
 """"""""
 
+- Primer: :ref:`pygplates_primer_distances`,
+  :ref:`pygplates_primer_reconstructed_feature_geometries`
 - Reference: :class:`pygplates.ReconstructSnapshot`, :meth:`pygplates.ReconstructSnapshot.get_reconstructed_features`,
   :meth:`pygplates.GeometryOnSphere.distance`, :class:`pygplates.PointOnSphere`
 - Sample code: :ref:`pygplates_find_features_overlapping_a_polygon`,

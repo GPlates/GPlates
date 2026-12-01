@@ -169,7 +169,8 @@ is positive where the crust is extending and negative where it is contracting.
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_plate_boundary_statistics`, :ref:`pygplates_primer_topological_network`
+- Primer: :ref:`pygplates_primer_plate_boundary_statistics`,
+  :ref:`pygplates_primer_plate_boundary_left_right`, :ref:`pygplates_primer_strain_rate_methods`
 - Reference: :meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics`,
   :class:`pygplates.PlateBoundaryStatistic`, :class:`pygplates.ResolvedTopologicalSharedSubSegment`,
   :class:`pygplates.StrainRate`

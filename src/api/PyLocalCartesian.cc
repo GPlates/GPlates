@@ -560,7 +560,9 @@ export_local_cartesian()
 					"      local_origins, geocentric_vectors)\n"
 					"\n"
 					"Local cartesians are equality (``==``, ``!=``) comparable (but not hashable - "
-					"cannot be used as a key in a ``dict``).\n",
+					"cannot be used as a key in a ``dict``).\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_local_cartesian` in the *Primer* documentation.\n",
 					bp::init<
 						// There are from-python converters from LatLonPoint and sequence(latitude,longitude) and
 						// sequence(x,y,z) to PointOnSphere so they will also get matched by this...

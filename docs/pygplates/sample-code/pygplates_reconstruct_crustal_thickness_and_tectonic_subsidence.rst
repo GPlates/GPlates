@@ -135,7 +135,7 @@ Finally the script prints the position, crustal thickness, crustal stretching fa
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_using_topological_reconstruction`, :ref:`pygplates_primer_reconstructed_geometry_time_span_scalar_values`,
+- Primer: :ref:`pygplates_primer_using_topological_reconstruction`,
   :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors`,
   :ref:`pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence`
 - Reference: :meth:`pygplates.TopologicalModel.reconstruct_geometry`, :class:`pygplates.ReconstructedGeometryTimeSpan`,

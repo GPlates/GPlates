@@ -146,6 +146,8 @@ from the *distant past* to the *distant future*.
 See also
 """"""""
 
+- Primer: :ref:`pygplates_primer_creating_features`, :ref:`pygplates_primer_present_day_geometry`,
+  :ref:`pygplates_primer_what_reconstruction_does`
 - Reference: :meth:`pygplates.Feature.create_reconstructable_feature`, :class:`pygplates.ReconstructSnapshot`,
   :meth:`pygplates.Feature.get_left_plate`, :meth:`pygplates.Feature.get_right_plate`,
   :meth:`pygplates.Feature.get_valid_time`, :meth:`pygplates.FeatureCollection.write`

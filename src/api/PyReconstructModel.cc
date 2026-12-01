@@ -415,6 +415,8 @@ export_reconstruct_model()
 					"\n"
 					"A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
+					".. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
+					"\n"
 					".. versionadded:: 0.48\n",
 					// We need this (even though "__init__" is defined) since
 					// there is no publicly-accessible default constructor...

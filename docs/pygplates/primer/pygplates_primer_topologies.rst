@@ -3,934 +3,807 @@
 Topologies
 ----------
 
-This section covers topologies in pyGPlates.
+This section covers topologies in pyGPlates: what a topological feature is, resolving topologies at a reconstruction
+time, the resolved plates, networks and lines and the sub-segments that they are made of, the boundaries that they
+share, plate boundary statistics (with the left and right plate convention), and exporting resolved topologies.
+Reconstructing geometries through topologies over a span of time has a page of its own
+(:ref:`pygplates_primer_reconstruction_using_topologies`), and so has the deformation of a topological network
+(:ref:`pygplates_primer_deformation`).
 
 .. contents::
    :local:
-   :depth: 4
+   :depth: 2
+
+.. _pygplates_primer_topological_features:
+
+Topological features
+^^^^^^^^^^^^^^^^^^^^
+
+.. note:: The following sample code creates topological features:
+
+   * :ref:`pygplates_create_topological_features`
+
+The boundary of a plate is not stored as a polygon. A polygon that fits at one time is wrong a million years later,
+once the plates beside it have moved. Instead a *topological* feature lists the features whose lines make up the
+boundary (ridges, trenches, transforms and so on). These are its *topological sections*. The polygon is put together
+again at each reconstruction time, which is called *resolving* the topology:
+
+#. Each section is reconstructed to the reconstruction time, in its own way (by its own plate ID, for example).
+#. Each reconstructed section is intersected with the section before it and the section after it in the list. The part
+   between the two intersections is kept. It is the *sub-segment* of that section. The list of a polygon or a network
+   wraps around, so its last section is intersected with its first. The list of a topological line does not, so the
+   outer ends of its first and last sections are kept whole (see the note on *reverse_order* in
+   :ref:`pygplates_primer_boundary_sub_segments` for which end that is).
+#. The sub-segments are joined, end to end, into the resolved geometry.
+
+A section can also be a polygon feature, whose exterior ring is used as a line, or a point feature. A point is not
+intersected with anything. It is joined to its neighbours by straight lines.
+
+There are three kinds of topological geometry, and the kind decides what the feature resolves to:
+
+* A topological *line* (:class:`pygplates.GpmlTopologicalLine`) resolves to a
+  :class:`pygplates.ResolvedTopologicalLine`. It is a line that changes shape because its sections move differently,
+  such as a long trench. It is mostly used as a section of the other two kinds (see
+  :ref:`pygplates_primer_topological_line_sections`).
+* A topological *polygon* (:class:`pygplates.GpmlTopologicalPolygon`) resolves to a
+  :class:`pygplates.ResolvedTopologicalBoundary`. It is the boundary of a rigid plate.
+* A topological *network* (:class:`pygplates.GpmlTopologicalNetwork`) resolves to a
+  :class:`pygplates.ResolvedTopologicalNetwork`. It is a region that deforms (see
+  :ref:`pygplates_primer_deformation`).
+
+Some things follow from this that are easy to get wrong:
+
+* **A topology holds no coordinates.** It refers to its section features by their feature IDs. So the section features
+  must be given to the topological model along with the topologies, in the same file or in another one.
+* **The plate ID of a plate topology does not move its boundary.** The sections do that, each with its own plate ID.
+  The plate ID of the topology says how the *interior* moves. It is the plate ID behind the velocity of a point inside
+  the plate (see :ref:`pygplates_primer_point_velocities_topologies`), and the one assigned to features partitioned by
+  the plate (see :ref:`pygplates_primer_static_polygons_vs_topologies`).
+* **Resolving does not report problems.** A topology outside its valid time is not resolved. A section that cannot be
+  found, or is outside its own valid time, is left out, and the boundary is closed with the sections that remain. So
+  is a section whose feature ID belongs to more than one loaded feature, as happens when the same file is given
+  twice. If
+  they cannot make a polygon then there is no resolved topology at all. None of this raises an error, or prints a
+  warning (see :ref:`pygplates_primer_topology_gaps_and_overlaps` for how to look for it).
+
+The topologies in the :ref:`example files <pygplates_primer_example_files>` do not move, so most of the examples in
+this section use two small plates that do. They meet along a trench. The north plate and the trench do not move (plate
+0), and the south plate moves north towards them (plate 801). This is how they are arranged at 10 Ma (not to scale),
+the time that most of the examples resolve them at:
+::
+
+                                North edge
+                   +-----------------------------------+
+                   |            North plate            |
+                   |                                   |
+   ------+--- 1 ---+------------- 2 -------------+- 3 -+------   Trench, from west to east
+         |              South plate              |
+         |                                       |
+         +---------------------------------------+
+                        South edge
+
+The south edge moves with the south plate, and at 10 Ma it crosses the trench further west than the north edge does.
+So the two plates use different parts of the trench, and the trench is in three pieces. Piece 1 is part of the
+boundary of the south plate only, piece 2 is the boundary between the two plates, and piece 3 is part of the boundary
+of the north plate only. The ends of the trench beyond the pieces are not part of any boundary.
+
+Each plate has two sections, the trench and its own edge, which cross at both ends. The features are created as they
+are at present day, when the two edges cross the trench at almost the same places:
+::
+
+   import math
+   import pygplates
+
+   rotation_model = pygplates.RotationModel('rotations.rot')
+
+   def create_line(feature_type, name, plate_id, lat_lon_points):
+       return pygplates.Feature.create_reconstructable_feature(
+           feature_type,
+           pygplates.PolylineOnSphere(lat_lon_points),
+           name=name,
+           reconstruction_plate_id=plate_id)
+
+   def create_plate(name, plate_id, section_features):
+       sections = [
+           pygplates.GpmlTopologicalSection.create(
+               section_feature,
+               topological_geometry_type=pygplates.GpmlTopologicalPolygon)
+           for section_feature in section_features]
+       plate = pygplates.Feature.create_topological_feature(
+           pygplates.FeatureType.gpml_topological_closed_plate_boundary,
+           pygplates.GpmlTopologicalPolygon(sections),
+           name=name)
+       plate.set_reconstruction_plate_id(plate_id)
+       return plate
+
+   # The points of the trench go from west to east, and the overriding (north) plate is on the left of that direction.
+   trench = create_line(
+       pygplates.FeatureType.gpml_subduction_zone, 'Trench', 0,
+       [(-25, 105), (-25, 130), (-25, 155)])
+   trench.set_enumeration(pygplates.PropertyName.gpml_subduction_polarity, 'Left')
+   north_edge = create_line(
+       pygplates.FeatureType.gpml_unclassified_feature, 'North edge', 0,
+       [(-35, 112), (5, 115), (5, 145), (-35, 148)])
+   south_edge = create_line(
+       pygplates.FeatureType.gpml_unclassified_feature, 'South edge', 801,
+       [(-5, 112), (-50, 115), (-50, 145), (-5, 148)])
+
+   north_plate = create_plate('North plate', 0, [trench, north_edge])
+   south_plate = create_plate('South plate', 801, [trench, south_edge])
+
+   topological_features = [trench, north_edge, south_edge, north_plate, south_plate]
 
 .. _pygplates_primer_topological_model:
 
 Topological model
 ^^^^^^^^^^^^^^^^^
 
-A topological model is represented by a :class:`pygplates.TopologicalModel`.
-It can be created from topological features (in files, :class:`features <pygplates.Feature>` or
-:class:`feature collections <pygplates.FeatureCollection>`) and a rotation model (created from rotation files,
-:class:`features <pygplates.Feature>` or :class:`feature collections <pygplates.FeatureCollection>`):
+A :class:`pygplates.TopologicalModel` resolves topologies through time. It is created from topological features and a
+rotation model:
+
+* The topological features are the topologies and the features of their sections. They can be files,
+  :class:`features <pygplates.Feature>` or :class:`feature collections <pygplates.FeatureCollection>` (see
+  :ref:`pygplates_primer_features_function_argument`).
+* The rotation model is a :class:`pygplates.RotationModel`, or the rotation files, features or feature collections
+  that one is created from.
+
 ::
 
    rotation_model = pygplates.RotationModel('rotations.rot')
    topological_model = pygplates.TopologicalModel('topologies.gpml', rotation_model)
 
-.. note:: Alternatively you can just pass the rotation filenames (or features) directly into the topological model:
-   ::
+   # Alternatively, pass the rotation filenames (or features) directly into the topological model.
+   topological_model = pygplates.TopologicalModel('topologies.gpml', 'rotations.rot')
 
-      topological_model = pygplates.TopologicalModel('topologies.gpml', 'rotations.rot')
+The other arguments are optional:
 
-You can also control *how* topologies are resolved using :class:`pygplates.ResolveTopologyParameters` -
-currently these parameters only affect deforming networks.
-This is done by specifying the ``default_resolve_topology_parameters`` - see
-:ref:`pygplates_primer_strain_rate_clamping`, :ref:`pygplates_primer_strain_rate_smoothing` and
-:ref:`pygplates_primer_exponential_rift_stretching_profile` for more details.
+* *default_resolve_topology_parameters* controls *how* topologies are resolved, using a
+  :class:`pygplates.ResolveTopologyParameters`. Currently these parameters only affect deforming networks (see
+  :ref:`pygplates_primer_strain_rate_clamping`, :ref:`pygplates_primer_strain_rate_smoothing` and
+  :ref:`pygplates_primer_exponential_rift_stretching_profile`). The argument specifies them for all of the topological
+  features. To override the default parameters for one topological entry (eg, a file, a feature collection or a
+  feature), specify a 2-tuple of (topological entry, ``ResolveTopologyParameters``) instead of just the topological
+  entry.
+* *anchor_plate_id* is the anchor plate of everything that the model reconstructs: the sections of its topologies, and
+  the geometries that are reconstructed through them. It defaults to the default anchor plate of the rotation model
+  (or to zero, if the rotation model is given as files or features). A model keeps its anchor plate, so create another
+  model to use another anchor plate.
+* *topological_snapshot_cache_size* is the number of snapshots that the model keeps. By default it keeps every
+  snapshot that it creates (see :ref:`pygplates_primer_resolved_topologies` for what that affects).
 
-.. note:: You can also override the default parameters for each topological entry (eg, each file, feature collection or feature)
-   by specifying a 2-tuple (topological entry, :class:`pygplates.ResolveTopologyParameters`) instead of just the topological entry.
+Do not modify the features while a topological model is using them. The model does not copy them, and whether a
+snapshot shows a change depends on which snapshots the model created before the change. Create a new topological model
+after modifying features.
 
 A topological model can:
 
-* Create a :ref:`pygplates_primer_topological_snapshot` at a reconstruction time.
-* :ref:`pygplates_primer_topologically_reconstruct_geometries` over a time range.
+* Create a :ref:`topological snapshot <pygplates_primer_topological_snapshot>` at a reconstruction time, with
+  :meth:`~pygplates.TopologicalModel.topological_snapshot`. The rest of this page is about snapshots, and what they
+  hold.
+* Reconstruct geometries through its topologies over a time range, with
+  :meth:`~pygplates.TopologicalModel.reconstruct_geometry`. That is the subject of
+  :ref:`pygplates_primer_reconstruction_using_topologies`.
 
 .. _pygplates_primer_topological_snapshot:
 
 Topological snapshot
-""""""""""""""""""""
+^^^^^^^^^^^^^^^^^^^^
 
-A topological snapshot is represented by a :class:`pygplates.TopologicalSnapshot`.
-It can be created by resolving a :class:`pygplates.TopologicalModel` to a specific reconstruction time.
-For example, to create a topological snapshot for each reconstruction time from 0 to 1000Ma in 1Myr increments:
+A :class:`pygplates.TopologicalSnapshot` holds the topologies that were resolved at one reconstruction time. It is
+created by resolving a :class:`pygplates.TopologicalModel` to that time. For example, to create a topological snapshot
+for each reconstruction time from 0 to 100 Ma in 1 Myr increments:
 ::
 
-   for reconstruction_time in range(1000):
-      topological_snapshot = topological_model.topological_snapshot(reconstruction_time)
+   for reconstruction_time in range(101):
+       topological_snapshot = topological_model.topological_snapshot(reconstruction_time)
 
 Alternatively, a topological snapshot can be created directly from topological features and a rotation model
 (similar to :ref:`how a topological model is created <pygplates_primer_topological_model>`) and a reconstruction time:
 ::
 
-   for reconstruction_time in range(1000):
-      topological_snapshot = pygplates.TopologicalSnapshot('topologies.gpml', rotation_model, reconstruction_time)
+   for reconstruction_time in range(101):
+       topological_snapshot = pygplates.TopologicalSnapshot('topologies.gpml', rotation_model, reconstruction_time)
 
-.. note:: It is more efficient to generate snapshots from a :class:`pygplates.TopologicalModel` (rather than explicity using
-   ``pygplates.TopologicalSnapshot(...)``). This is because a topological model only needs to read/parse the input topological and
-   rotation features once, rather than at each time step. And also, the topological snapshots are cached internally within the
-   topological model, so requesting the same snapshot again (at the same reconstruction time) will not require the topologies to
-   be resolved again (at that reconstruction time).
+.. note:: It is more efficient to generate snapshots from a topological model than to create each one with
+   ``pygplates.TopologicalSnapshot(...)``, for two reasons. A topological model only needs to read and parse the input
+   topological and rotation features once, rather than at each time step. And it caches its topological snapshots
+   internally, so requesting the same snapshot again (at the same reconstruction time) does not require the topologies
+   to be resolved again.
 
 A topological snapshot can:
 
-* Generate :ref:`pygplates_primer_plate_boundary_statistics` (like convergence/divergence) along plate boundaries.
+* Return its :ref:`resolved topologies <pygplates_primer_resolved_topologies>`, and the
+  :ref:`sub-segments <pygplates_primer_boundary_sub_segments>` that each one is made of.
+* Return the :ref:`boundaries that they share <pygplates_primer_shared_sub_segments>`, which is also how to find
+  :ref:`gaps and overlaps <pygplates_primer_topology_gaps_and_overlaps>`.
+* Find the resolved topology that contains each of many points (see :ref:`pygplates_primer_partition_many_points`),
+  and the velocity (see :ref:`pygplates_primer_point_velocities_topologies`) and the strain rate (see
+  :ref:`pygplates_primer_strain_rate_methods`) at each, and reconstruct the points to another time (see
+  :ref:`pygplates_primer_using_topological_reconstruction`).
+* Generate :ref:`pygplates_primer_plate_boundary_statistics` (such as convergence and divergence) along plate
+  boundaries.
+* :ref:`Export <pygplates_primer_exporting_resolved_topologies>` its resolved topologies to files.
+
+The first two are covered in the sub-sections below, and the last two in the sections after them. A single function
+can be used in place of a snapshot (see :ref:`pygplates_primer_resolve_topologies_function`).
+
+.. _pygplates_primer_resolved_topologies:
+
+Resolved topologies
+"""""""""""""""""""
+
+.. note:: The following sample code uses resolved topologies:
+
+   * :ref:`pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies`
+
+The examples from here on use the two plates of :ref:`pygplates_primer_topological_features`, resolved at 10 Ma.
+:meth:`pygplates.TopologicalSnapshot.get_resolved_topologies` returns one object for each topology that was resolved:
+::
+
+   topological_model = pygplates.TopologicalModel(topological_features, rotation_model)
+   topological_snapshot = topological_model.topological_snapshot(10)
+
+   for resolved_topology in topological_snapshot.get_resolved_topologies():
+       resolved_boundary = resolved_topology.get_resolved_boundary()    # A pygplates.PolygonOnSphere.
+       print(
+           resolved_topology.get_feature().get_name(),
+           round(resolved_boundary.get_area() * pygplates.Earth.mean_radius_in_kms ** 2), 'square kms')
+
+   # North plate 11754097 square kms
+   # South plate 9785969 square kms
+
+* **Which types.** By default the list holds each :class:`pygplates.ResolvedTopologicalBoundary` and
+  :class:`pygplates.ResolvedTopologicalNetwork`. A :class:`pygplates.ResolvedTopologicalLine` is left out, since it is
+  usually only a section of the others. The *resolve_topology_types* argument changes that. It is a combination of
+  :class:`pygplates.ResolveTopologyType` values, such as
+  ``pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary``.
+* **Which order.** By default the list is grouped by type (lines, then plates, then networks), and each group is in
+  the order of its topological features (across all the files). Pass ``same_order_as_topological_features=True`` to
+  get the order of the topological features, whatever their types.
+* **Which objects are equal.** This only matters if you compare resolved topologies, or use them as keys of a
+  ``dict``:
+
+  * Compare with ``==``, not ``is``. Each call returns new Python objects, but two objects for the same resolved
+    topology are equal, and have the same hash, whichever methods returned them.
+  * Objects from different snapshots are never equal, even if both snapshots resolved the same features at the same
+    time. Nor are objects from different models, or from separate calls of :func:`pygplates.resolve_topologies`.
+  * A topological model returns the same snapshot each time it is asked for the same time, so objects from two such
+    calls are equal. The exception is a model created with the *topological_snapshot_cache_size* argument. It keeps
+    only that number of snapshots, so asking again for a time can give a new snapshot, whose objects are not equal to
+    the earlier ones.
+
+  The same rules apply to sub-segments and shared sub-segments (:ref:`pygplates_primer_shared_sub_segments` has one
+  more rule for shared sub-segments).
+
+The three resolved classes have these methods in common (each link goes to the method of one of the three):
+
+* :meth:`~pygplates.ResolvedTopologicalBoundary.get_feature` returns the topological feature. Its name, plate ID and
+  feature type come from there.
+* :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry` returns the resolved geometry. It is a polygon
+  for a plate and for a network, where it is also called
+  :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_boundary`, and a polyline for a line, where it is also
+  called :meth:`~pygplates.ResolvedTopologicalLine.get_resolved_line`.
+* :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_feature` returns a new feature, with a new feature ID. It
+  is like the topological feature, but holds the resolved geometry. It is meant to be written to a file. Its geometry
+  is at the reconstruction time and not at present day, so it must not be reconstructed again, or reverse
+  reconstructed.
+* :meth:`~pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments` returns the parts of the sections that the
+  resolved geometry is made of (see :ref:`pygplates_primer_boundary_sub_segments`).
+* :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points` and
+  :meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities` are described in
+  :ref:`pygplates_primer_resolved_topology_velocities`.
+
+A resolved plate or network can also be asked about a point inside it, with
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_point_location`,
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_point_velocity`,
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_point_strain_rate` and
+:meth:`~pygplates.ResolvedTopologicalBoundary.reconstruct_point`. With more than a few points it is quicker to ask the
+snapshot about all of them at once (see :ref:`pygplates_primer_partition_many_points`,
+:ref:`pygplates_primer_point_velocities_topologies`, :ref:`pygplates_primer_strain_rate_methods` and
+:ref:`pygplates_primer_using_topological_reconstruction`). A network also has its rigid blocks and its triangulation
+(see :ref:`pygplates_primer_deformation`).
+
+.. _pygplates_primer_boundary_sub_segments:
+
+Boundary sub-segments
+"""""""""""""""""""""
+
+A resolved topology remembers which part of each section it used. Each part is a
+:class:`pygplates.ResolvedTopologicalSubSegment`, returned by
+:meth:`pygplates.ResolvedTopologicalBoundary.get_boundary_sub_segments` for a plate or a network, and by
+:meth:`pygplates.ResolvedTopologicalLine.get_line_sub_segments` for a line.
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments` returns the same list for all three, which
+saves testing the type in a loop over a mix of them. For the two plates:
+::
+
+   for resolved_topology in topological_snapshot.get_resolved_topologies():
+       print(resolved_topology.get_feature().get_name())
+       for sub_segment in resolved_topology.get_boundary_sub_segments():
+           print(
+               '  ', sub_segment.get_feature().get_name(),
+               sub_segment.was_geometry_reversed_in_topology(),
+               [(round(lat, 1), round(lon, 1)) for lat, lon in sub_segment.get_resolved_geometry().to_lat_lon_list()])
+
+   # North plate
+   #    Trench True [(-25.5, 112.9), (-25.0, 130.0), (-25.5, 147.1)]
+   #    North edge False [(-25.5, 112.9), (5.0, 115.0), (5.0, 145.0), (-25.5, 147.1)]
+   # South plate
+   #    Trench True [(-25.3, 109.5), (-25.0, 130.0), (-25.5, 145.2)]
+   #    South edge False [(-25.3, 109.5), (-54.8, 110.5), (-54.9, 144.1), (-25.5, 145.2)]
+
+* **The points keep the order of the section.** The trench goes from west to east in both plates, as its feature does.
+  :meth:`~pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology` says whether the boundary runs
+  through the sub-segment the other way. To walk around a boundary, reverse the points of each sub-segment that has
+  the flag set, for example with ``pygplates.PolylineOnSphere(sub_segment.get_resolved_geometry()[::-1])``.
+* **One section, a different sub-segment in each plate.** The trench is a section of both plates, but each plate has
+  its own sub-segment of it, for the part of the trench that it uses. The two parts are different (see the diagram in
+  :ref:`pygplates_primer_topological_features`), which is why the trench starts and ends at different points in the
+  two plates above.
+* **Three geometries, one feature.** :meth:`~pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry` is the
+  part that was used. :meth:`~pygplates.ResolvedTopologicalSubSegment.get_topological_section_geometry` is the whole
+  section, reconstructed. :meth:`~pygplates.ResolvedTopologicalSubSegment.get_feature` is the feature of the section,
+  whose geometry is the whole section at *present day*. Use
+  :meth:`~pygplates.ResolvedTopologicalSubSegment.get_resolved_feature` for a feature that holds only the part that
+  was used, at the reconstruction time.
+* **A crossing point is in both sub-segments.** So it appears twice in a row in the resolved boundary, and in the
+  lists described in :ref:`pygplates_primer_resolved_topology_velocities`.
+
+.. note:: The *reverse_order* argument of :meth:`pygplates.GpmlTopologicalSection.create` is ignored for a section
+   that crosses both of its neighbours, since the two crossings say which way the boundary runs through it. It
+   matters for every other section:
+
+   * A section that crosses only one neighbour keeps the part on one side of that crossing, and *reverse_order*
+     decides which. That is the case for the first and the last section of every topological line. With the default
+     (``False``) the section is followed in the order of its points, so the first section of a line keeps the part
+     *before* the crossing, and the last section the part *after* it. The trench line in
+     :ref:`pygplates_primer_topological_line_sections` relies on both of its lines going from west to east. Had its
+     western line gone from east to west, it would have needed ``reverse_order=True``, and without it all but the
+     short stub beyond the crossing is silently lost.
+   * Two neighbouring sections that do not cross at all are joined by a straight line from the end of one to the
+     start of the other, known as a *rubber band*, and *reverse_order* decides which end is which. A sub-segment's
+     geometry then has an extra point at each joined end, halfway along the rubber band. The resolved boundary does
+     not have those points.
+
+.. _pygplates_primer_shared_sub_segments:
+
+Shared sub-segments
+"""""""""""""""""""
+
+.. note:: The following sample codes use shared sub-segments:
+
+   * :ref:`pygplates_find_total_ridge_and_subduction_zone_lengths`
+   * :ref:`pygplates_find_overriding_plate_of_closest_subducting_line`
+
+Each resolved plate lists its own sub-segments, so a boundary between two plates is listed twice, once by each of
+them. Adding up the trench lengths of every plate would count most trenches twice. The answer is to look at the
+boundaries from the side of the *sections*. :meth:`pygplates.TopologicalSnapshot.get_resolved_topological_sections`
+returns a :class:`pygplates.ResolvedTopologicalSection` for each section feature that is part of a boundary. It
+divides the part of the section that was used into pieces, such that the same resolved topologies share the whole of a
+piece. Each piece is a :class:`pygplates.ResolvedTopologicalSharedSubSegment`:
+::
+
+   resolved_sections = topological_snapshot.get_resolved_topological_sections(
+       same_order_as_topological_features=True)
+   for resolved_section in resolved_sections:
+       print(resolved_section.get_feature().get_name())
+       for shared_sub_segment in resolved_section.get_shared_sub_segments():
+           length_in_kms = (shared_sub_segment.get_resolved_geometry().get_arc_length() *
+                            pygplates.Earth.mean_radius_in_kms)
+           sharing_names = [
+               resolved_topology.get_feature().get_name()
+               for resolved_topology in shared_sub_segment.get_sharing_resolved_topologies()]
+           print(
+               '  ', round(length_in_kms), sharing_names,
+               shared_sub_segment.get_sharing_resolved_topology_on_left_flags())
+
+   # Trench
+   #    334 ['South plate'] [False]
+   #    3258 ['South plate', 'North plate'] [False, True]
+   #    191 ['North plate'] [True]
+   # North edge
+   #    10112 ['North plate'] [False]
+   # South edge
+   #    8673 ['South plate'] [True]
+
+* The trench has three pieces, because the two plates use different parts of it. They are the pieces numbered 1 to 3
+  in the diagram of :ref:`pygplates_primer_topological_features`. Only the middle piece is a boundary between the two
+  plates. The pieces go from the start of the section to its end, and each keeps the point order of the section.
+* Each part of each section appears once. So the length of trench in this model is the total of the three pieces,
+  3783 km. Adding up the trench sub-segments of the two plates gives 7040 km.
+* :meth:`~pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags` has a flag for
+  each sharing topology. It says whether that topology is on the left of the piece, when following its points. The
+  north plate is on the left of the trench here, since the trench goes from west to east.
+  :meth:`~pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_geometry_reversal_flags` has the
+  flags that :meth:`pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology` returns for the
+  sub-segments.
+* The *resolve_topological_section_types* argument decides which resolved topologies count as sharing: plates,
+  networks or (by default) both. A line has no boundary, so
+  :class:`pygplates.ResolveTopologyType.line <pygplates.ResolveTopologyType>` raises ``ValueError`` there. A piece
+  that is returned for one choice never compares equal to a piece that is returned for another, so use pieces of the
+  default choice to look up the ``dict`` in :ref:`pygplates_primer_plate_boundary_left_right`.
+
+The flags are what is needed to tell the overriding plate from the subducting plate. A subduction zone feature says
+which side its overriding plate is on, in its ``gpml:subductionPolarity`` property, and
+:meth:`~pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates` puts the two together:
+::
+
+   trench_section = resolved_sections[0]
+   for shared_sub_segment in trench_section.get_shared_sub_segments():
+       plates = shared_sub_segment.get_overriding_and_subducting_plates()
+       if plates:
+           overriding_plate, subducting_plate = plates
+           print(overriding_plate.get_feature().get_name(), subducting_plate.get_feature().get_name())
+       else:
+           print(None)
+
+   # None                       Only the south plate uses this piece.
+   # North plate South plate
+   # None                       Only the north plate uses this piece.
+
+It returns ``None`` unless there is exactly one plate on each side (a network laid over a plate counts with it), and
+``None`` if the polarity of the feature is not ``'Left'`` or ``'Right'``.
+
+.. _pygplates_primer_topological_line_sections:
+
+Topological lines as sections
+"""""""""""""""""""""""""""""
+
+A section of a plate can itself be a topological line. Here the trench is made of two lines that cross, and the two
+plates use the topological line in place of the single trench feature:
+::
+
+   trench_west = create_line(
+       pygplates.FeatureType.gpml_subduction_zone, 'Trench west', 0, [(-24, 105), (-26, 132)])
+   trench_east = create_line(
+       pygplates.FeatureType.gpml_subduction_zone, 'Trench east', 0, [(-26, 128), (-24, 155)])
+   trench_line = pygplates.Feature.create_topological_feature(
+       pygplates.FeatureType.gpml_subduction_zone,
+       pygplates.GpmlTopologicalLine([
+           pygplates.GpmlTopologicalSection.create(line, topological_geometry_type=pygplates.GpmlTopologicalLine)
+           for line in (trench_west, trench_east)]),
+       name='Trench line')
+
+   line_snapshot = pygplates.TopologicalSnapshot(
+       [trench_west, trench_east, trench_line, north_edge, south_edge,
+        create_plate('North plate', 0, [trench_line, north_edge]),
+        create_plate('South plate', 801, [trench_line, south_edge])],
+       rotation_model,
+       10)
+
+   for resolved_topology in line_snapshot.get_resolved_topologies():
+       for sub_segment in resolved_topology.get_boundary_sub_segments():
+           child_sub_segments = sub_segment.get_sub_segments()    # None unless the section is a topological line.
+           print(
+               resolved_topology.get_feature().get_name(),
+               sub_segment.get_feature().get_name(),
+               type(sub_segment.get_topological_section()).__name__,
+               [child.get_feature().get_name() for child in child_sub_segments] if child_sub_segments else None)
+
+   # North plate Trench line ResolvedTopologicalLine ['Trench west', 'Trench east']
+   # North plate North edge ReconstructedFeatureGeometry None
+   # South plate Trench line ResolvedTopologicalLine ['Trench west', 'Trench east']
+   # South plate South edge ReconstructedFeatureGeometry None
+
+* The line is resolved first, and then it is used as a section like any other. Its sub-segment in a plate has
+  *child* sub-segments, one for each part of the line that the plate uses.
+  :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_sub_segments` does the same for a shared sub-segment.
+* A plate ID on a topological line feature does not move the line, since each of its sections moves by itself (and
+  the line above has none). For the plate ID at some place along the line, ask the feature of the child sub-segment
+  there.
+  :attr:`pygplates.PlateBoundaryStatistic.boundary_feature` is that feature, at each point of
+  :ref:`pygplates_primer_plate_boundary_statistics`.
+* A child has its own reversal flag, relative to the line, and the line's sub-segment has one relative to the
+  boundary. Both are needed to know which way a child runs in the boundary.
+* The subduction polarity is the exception.
+  :meth:`~pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates` reads it from the
+  feature of the shared sub-segment, which is the topological line and not a child. (A child can run either way along
+  the line, so its left and right are not those of the line.) The trench line above has no polarity, so the method
+  returns ``None`` for it.
+* The resolved line itself is only in the list from :meth:`pygplates.TopologicalSnapshot.get_resolved_topologies` when
+  :class:`pygplates.ResolveTopologyType.line <pygplates.ResolveTopologyType>` is asked for.
+
+.. _pygplates_primer_topology_gaps_and_overlaps:
+
+Gaps and overlaps
+"""""""""""""""""
+
+.. note:: The following sample code looks for gaps and overlaps:
+
+   * :ref:`pygplates_detect_topology_gaps_and_overlaps`
+
+When the plates and networks of a model cover the globe and fit together, each side of every shared sub-segment has
+one plate on it, or one network, or one of each (a network usually lies over a plate). So count the plates, and the
+networks, on each side of each shared sub-segment, with
+:meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags` to tell the sides
+apart:
+
+* Two or more plates on one side, or two or more networks, *overlap*.
+* A side with neither has a *gap* beside it. The exception is a shared sub-segment that only networks share. Where a
+  network lies over a plate, the plate is on both sides of the network's edge but does not share it, so one side only
+  looks empty. Test a point just off that side with :meth:`pygplates.TopologicalSnapshot.get_point_locations`, which
+  searches every plate and network. The sample code above does this, and says how far off the point must be.
+
+Counting the sharing topologies without their sides is not enough. A trench whose overriding plate has a network lying
+over it is shared by three topologies, with nothing wrong. And a shared sub-segment with two plates, both on the same
+side, has an overlap on that side and a gap on the other.
+
+To see a gap, give the north plate its own copy of the trench, half a degree north of the one that the south plate
+uses:
+::
+
+   trench_copy = create_line(
+       pygplates.FeatureType.gpml_subduction_zone, 'Trench copy', 0,
+       [(-24.5, 105), (-24.5, 130), (-24.5, 155)])
+   gap_snapshot = pygplates.TopologicalSnapshot(
+       [trench, trench_copy, north_edge, south_edge,
+        create_plate('North plate', 0, [trench_copy, north_edge]),
+        south_plate],
+       rotation_model,
+       10)
+
+   for resolved_section in gap_snapshot.get_resolved_topological_sections(same_order_as_topological_features=True):
+       for shared_sub_segment in resolved_section.get_shared_sub_segments():
+           # This model has no networks, so every sharing topology is a plate.
+           on_left_flags = shared_sub_segment.get_sharing_resolved_topology_on_left_flags()
+           print(
+               resolved_section.get_feature().get_name(),
+               on_left_flags.count(True), 'on the left,', on_left_flags.count(False), 'on the right')
+
+   # Trench 0 on the left, 1 on the right
+   # Trench copy 1 on the left, 0 on the right
+   # North edge 0 on the left, 1 on the right
+   # South edge 1 on the left, 0 on the right
+
+The trench has no plate on its left (its north side), and the copy has none on its right. The sliver between them
+belongs to no plate.
+
+* **A regional model has an outer edge.** The north edge and the south edge above each have a side with no plate, and
+  that is correct. Only in a global model is every such side a gap.
+* **Two identical lines look like a gap.** If each of two neighbouring plates uses its own copy of the same line then
+  each copy has a plate on one side only, as above, even though nothing is visibly wrong. The numbers are wrong,
+  though. The length of the boundary is counted twice,
+  :meth:`~pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates` returns ``None`` along
+  both copies, and :ref:`pygplates_primer_plate_boundary_statistics` has points along both copies, each with a plate
+  on both sides (since a side that no sharing topology is on is searched for among all the resolved topologies).
+* **A missing section is a different problem.** Without the north edge, the north plate above still resolves, from
+  the trench alone, as a sliver along it:
+  ::
+
+     sliver_snapshot = pygplates.TopologicalSnapshot([trench, north_plate], rotation_model, 10)
+     sliver = sliver_snapshot.get_resolved_topologies()[0]
+     print(
+         len(sliver.get_boundary_sub_segments()),
+         round(sliver.get_resolved_boundary().get_area() * pygplates.Earth.mean_radius_in_kms ** 2))
+
+     # 1 628151       One sub-segment, and about a twentieth of the area of the north plate.
+
+  Comparing the sub-segments of a resolved topology with the sections of its feature, or its area with the area at a
+  neighbouring time, finds these. A topology that is missing from the resolved topologies altogether, at a time
+  inside its valid time, could not make a polygon.
 
 .. _pygplates_primer_plate_boundary_statistics:
 
 Plate boundary statistics
-'''''''''''''''''''''''''
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. note:: The following sample codes use plate boundary statistics:
 
    * :ref:`pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges`
    * :ref:`pygplates_sample_intra-plate_strain_rates_at_subduction_zones`
+   * :ref:`pygplates_find_distance_and_strain_rate_along_subduction_zones`
 
-Statistics at uniformly spaced points along plate boundaries can be generated from a topological snapshot using
-:meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics`.
-For example, to generate statistics at points spaced 1 degree apart (along all plate boundaries):
+:meth:`pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics` generates statistics at uniformly spaced
+points along the plate boundaries of a topological snapshot. For example, to generate statistics at points spaced 1
+degree apart (along all plate boundaries):
 ::
 
    uniform_point_spacing_radians = math.radians(1)
    plate_boundary_stats = topological_snapshot.calculate_plate_boundary_statistics(uniform_point_spacing_radians)
 
-You can also restrict which plate boundaries to generate points along.
-For example, to generate points only along subduction zones and mid-ocean ridges:
+You can also restrict which plate boundaries to generate points along, using the *boundary_section_filter* argument.
+It can be a feature type, or a list of feature types. For example, to generate points only along subduction zones and
+mid-ocean ridges:
 ::
 
    plate_boundary_stats = topological_snapshot.calculate_plate_boundary_statistics(
-         uniform_point_spacing_radians,
-         boundary_section_filter = [pygplates.FeatureType.gpml_subduction_zone,
-                                    pygplates.FeatureType.gpml_mid_ocean_ridge])
+       uniform_point_spacing_radians,
+       boundary_section_filter=[
+           pygplates.FeatureType.gpml_subduction_zone,
+           pygplates.FeatureType.gpml_mid_ocean_ridge])
 
-...or even define your own criteria as a filter function accepting a single argument of type :class:`pygplates.ResolvedTopologicalSection`
-and returning ``True`` if uniform points should be generated along that boundary section. For example, the equivalent of the above
-example (generating points only along subduction zones and mid-ocean ridges) would be:
+It can also be a function, to define your own criteria. The function accepts a single argument of type
+:class:`pygplates.ResolvedTopologicalSection`, and returns ``True`` if uniform points should be generated along that
+boundary section. For example, the equivalent of the above example (generating points only along subduction zones and
+mid-ocean ridges) would be:
 ::
 
    def boundary_section_filter_function(resolved_topological_section):
-      feature_type = resolved_topological_section.get_feature().get_feature_type()
-      return (feature_type == pygplates.FeatureType.gpml_subduction_zone or
-              feature_type == pygplates.FeatureType.gpml_mid_ocean_ridge)
-   
+       feature_type = resolved_topological_section.get_feature().get_feature_type()
+       return (feature_type == pygplates.FeatureType.gpml_subduction_zone or
+               feature_type == pygplates.FeatureType.gpml_mid_ocean_ridge)
+
    plate_boundary_stats = topological_snapshot.calculate_plate_boundary_statistics(
-         uniform_point_spacing_radians,
-         boundary_section_filter = boundary_section_filter_function)
+       uniform_point_spacing_radians,
+       boundary_section_filter=boundary_section_filter_function)
 
-.. note:: You can also group uniform points with the :class:`shared sub-segment <pygplates.ResolvedTopologicalSharedSubSegment>`
-   they came from by setting :meth:`return_shared_sub_segment_dict <pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics>` to ``True``.
+.. note:: You can also group the uniform points with the
+   :class:`shared sub-segment <pygplates.ResolvedTopologicalSharedSubSegment>` that they came from, by setting the
+   *return_shared_sub_segment_dict* argument to ``True`` (see :ref:`pygplates_primer_plate_boundary_left_right`).
 
-Each point gets its own statistic represented by a :class:`pygplates.PlateBoundaryStatistic`.
-For example, to query the uniformly spaced point locations and their convergence velocity magnitudes and obliquities:
+Each point gets its own statistic, represented by a :class:`pygplates.PlateBoundaryStatistic`. For example, to query
+the locations of the uniformly spaced points, and their convergence velocity magnitudes and obliquities:
 ::
 
    for stat in plate_boundary_stats:
-      boundary_point = stat.boundary_point
-      if convergence_velocity is not None:  # make sure the left and right plates exist
-         convergence_velocity_magnitude = stat.convergence_velocity_magnitude
-         convergence_velocity_obliquity = stat.convergence_velocity_obliquity
+       boundary_point = stat.boundary_point
+       if stat.convergence_velocity is not None:  # make sure the left and right plates exist
+           convergence_velocity_magnitude = stat.convergence_velocity_magnitude
+           convergence_velocity_obliquity = stat.convergence_velocity_obliquity
 
-There are many other :class:`statistics <pygplates.PlateBoundaryStatistic>` such as plate *boundary* velocity, plate boundary *normal* direction,
-left and right plate velocities, left and right plate identifiers (ie, which plate, or deforming network, is left and right of the point)
-and distance to the ends of the boundary section (containing the point).
+There are many other statistics, such as:
 
-.. _pygplates_primer_topologically_reconstruct_geometries:
+* the plate *boundary* velocity, and the plate boundary *normal* direction,
+* the left and right plate velocities, and the left and right plate strain rates,
+* the left and right plate identifiers (ie, which plate, or deforming network, is left and right of the point), and
+* the distance to the ends of the boundary section (containing the point).
 
-Topologically reconstruct geometries
-""""""""""""""""""""""""""""""""""""
+.. _pygplates_primer_plate_boundary_left_right:
 
-.. note:: The following sample codes use topological reconstruction:
+Left and right plates
+"""""""""""""""""""""
 
-   * :ref:`pygplates_reconstruct_strain_and_strain_rate`
-   * :ref:`pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence`
-
-Usually features are reconstructed using :class:`pygplates.ReconstructModel`, which relies only on the properties of the features
-(such as their reconstruction plate IDs) to reconstruct them to past geological times.
-
-An alternative approach is to use topologies (topological closed plate polygons and networks) to reconstruct an initial geometry.
-In this case it is the topological plates and networks that determine how the geometry moves over time.
-In other words, the geometry rigidly rotates when it is in rigid plates and deforms when it is in deforming networks.
-
-.. contents::
-   :local:
-   :depth: 2
-
-.. _pygplates_primer_what_is_topological_reconstruction:
-
-What is topological reconstruction?
-'''''''''''''''''''''''''''''''''''
-
-Topological reconstruction is an incremental process whereby each point in an initial geometry is reconstructed over a time period by dividing
-that time period into a series of smaller time intervals. Within each time interval, the geometry at the start of the interval is reconstructed
-to the end of the interval using the resolved topologies (at the start of the interval). This incremental reconstruction is performed iteratively
-over the full time period to obtain a history of reconstruction snapshots (of the geometry), with each snapshot occupying a time slot.
-
-For each new time interval, the resolved topologies can change, such as plates splitting/merging and deforming networks appearing/disappearing.
-So at the start of each time interval, each point of the geometry is tested to see which topological plate or network it lies within
-(with higher priority given to networks since they typically overlay the rigid plates). Then each point is reconstructed over the time interval
-using the topological plate (see :meth:`pygplates.ResolvedTopologicalBoundary.reconstruct_point`) or topological network
-(see :meth:`pygplates.ResolvedTopologicalNetwork.reconstruct_point`) that the point lies within.
-
-.. _pygplates_primer_what_is_topological_reconstruction_reconstruction_plate_id:
-
-Reconstruction plate ID
-***********************
-
-Since topological reconstruction is peformed using topologies, no feature properties are needed (in contrast with non-topological reconstruction
-using :class:`pygplates.ReconstructModel`). However, if a geometry point does not intersect any resolved topologies during a time interval then an
-optional reconstruction plate ID is used to *rigidly* reconstruct it over that time interval. And if a reconstruction plate ID was not provided then
-the point does not move over that time interval.
-
-.. note:: Some geometry points can fail to intersect topologies if the topologies are regional (instead of global), or if there are cracks
-   between adjacent topologies (due to the way they were built).
-
-.. _pygplates_primer_what_is_topological_reconstruction_deactivating_points:
-
-Deactivating points
-*******************
-
-The history of reconstruction snapshots covers a time range from an oldest time to a youngest time. And the initial geometry is provided at an
-initial time (that can be inside or outside that time range). Hence an initial geometry can be topologically reconstructed forward in time, or
-backward in time, or both, depending on where the initial time is in relation to the oldest and youngest times.
-
-Initially all geometry points are active at the *initial time*, but can get progressively deactivated as they are topologically reconstructed
-*away* from the initial time. When a point is deactivated it becomes inactive and is no longer topologically reconstructed for subsequent
-time slots (*further* from the initial time). When reconstructed *forward* in time, points on oceanic crust get deactivated as they are subducted.
-And when reconstructed *backward* in time, they get deactivated as they reach their time of appearance (at a mid-ocean ridge).
-
-.. _pygplates_primer_using_topological_reconstruction:
-
-Using topological reconstruction
-''''''''''''''''''''''''''''''''
-
-Topological reconstruction requires a :class:`pygplates.TopologicalModel` and a geometry. Currently the geometry can only be one or more points.
-Then :meth:`pygplates.TopologicalModel.reconstruct_geometry` can be used to generate a reconstructed history of snapshots of the geometry points,
-and associated quantities (like velocity), that are stored in the returned :class:`pygplates.ReconstructedGeometryTimeSpan`.
-For example, to topologically reconstruct points from their initial positions at 100 Ma to present day, in increments of 1 Myr:
+The points are generated along the :ref:`shared sub-segments <pygplates_primer_shared_sub_segments>`, so in a model
+that fits together each part of each boundary gets its points once, with a plate on each side. A sub-segment that
+only networks share gets no points unless ``include_network_boundaries=True``. *Left* and *right* are the two sides
+when following
+the points of the shared sub-segment. That is the direction of the geometry of the section's feature or, for a section
+that is a topological line, the direction of the resolved line (in which a child sub-segment can run either way).
+:attr:`pygplates.PlateBoundaryStatistic.boundary_normal` points to the left. For the trench of
+:ref:`pygplates_primer_topological_features`, which goes from west to east:
 ::
 
-   # Convert from latitudes and longitudes to a list of pygplates.PointOnSphere.
-   lats = [...]  # point latitudes
-   lons = [...]  # point longitudes
-   points = [pygplates.PointOnSphere(lat, lon) for lat, lon in zip(lats, lons)]
+   trench_stats = topological_snapshot.calculate_plate_boundary_statistics(
+       math.radians(5),
+       boundary_section_filter=pygplates.FeatureType.gpml_subduction_zone)
 
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points,
-         initial_time=100)
+   for stat in trench_stats:
+       left_plate = stat.left_plate.located_in_resolved_boundary()
+       right_plate = stat.right_plate.located_in_resolved_boundary()
+       print('{:.1f} {:.0f} {} {} {:.1f} {:.0f}'.format(
+           stat.boundary_point.to_lat_lon()[1],
+           math.degrees(stat.boundary_normal_azimuth),
+           left_plate.get_feature().get_name() if left_plate else None,
+           right_plate.get_feature().get_name() if right_plate else None,
+           stat.convergence_velocity_signed_magnitude,
+           math.degrees(stat.convergence_velocity_obliquity)))
 
-The returned :class:`pygplates.ReconstructedGeometryTimeSpan` contains 101 reconstructed snapshots of the initial geometry in its history.
-You can use it to query the reconstructed geometry at any reconstruction time. For example, to query the reconstructed points at 50 Ma:
+   # 112.3 2 None South plate nan nan
+   # 117.8 360 North plate South plate 64.7 25
+   # 123.4 357 North plate South plate 63.7 26
+   # 128.9 355 North plate South plate 62.3 26
+   # 134.4 3 North plate South plate 60.5 16
+   # 139.9 1 North plate South plate 58.2 17
+   # 145.5 359 North plate None nan nan
+
+* The result is one list of every point, section by section in the order of the sections' features (across all the
+  files), and along each section from its start to its end. So the points above go from west to east along the trench.
+  With ``return_shared_sub_segment_dict=True`` the result is a ``dict`` from each shared sub-segment to the list of
+  its points, in the same order. A piece that is too short to get a point is not in the ``dict``.
+* The normal points north (an azimuth near 0 or 360 degrees), towards the north plate on the left.
+* :attr:`~pygplates.PlateBoundaryStatistic.left_plate` and :attr:`~pygplates.PlateBoundaryStatistic.right_plate` are
+  each a :class:`pygplates.TopologyPointLocation`. Each comes from the resolved topologies that share the boundary on
+  that side of the point: the network if a network shares the boundary there, and otherwise the plate. A network
+  shares a boundary only if the boundary line is also one of the sections of the network's own boundary. A network
+  that merely overlaps the boundary is not returned (the plate is). To find one, give points to
+  :meth:`pygplates.TopologicalSnapshot.get_point_locations`, which returns a network in preference to a plate that it
+  lies over (see :ref:`pygplates_primer_partition_many_points`). On a side where no topology shares the boundary, the
+  plate or network just beside the boundary is returned, if there is one.
+* The first and last points are on the pieces of the trench that only one plate uses. With no plate on one side,
+  :meth:`~pygplates.TopologyPointLocation.not_located_in_resolved_topology` is ``True`` for that side, its velocity
+  and the convergence velocity are ``None``, and the numbers that depend on them are ``float('nan')``. Test those with
+  ``math.isnan()``, since a NaN is not equal to anything, itself included.
+* Swapping the order of the trench's points swaps left and right, and turns the normal to point south. The convergence
+  values stay the same, as the next section explains.
+
+.. _pygplates_primer_plate_boundary_obliquity:
+
+Convergence and obliquity
+"""""""""""""""""""""""""
+
+:attr:`pygplates.PlateBoundaryStatistic.convergence_velocity` is the velocity of the right plate relative to the left
+plate, which is the right plate's velocity minus the left plate's (see :ref:`pygplates_primer_velocity_anchor_plate`).
+Every *obliquity* is the angle from the boundary normal (:attr:`~pygplates.PlateBoundaryStatistic.boundary_normal`) to
+a velocity. It is positive clockwise (looking down on the globe), and in the range :math:`[-\pi, \pi]`:
 ::
 
-   reconstructed_points = reconstructed_geometry_time_span.get_geometry_points(50)
+       normal (towards the left plate)
+          ^
+          |   /  velocity
+          |  /
+          | /    obliquity = +30 degrees
+          |/
+   -------+-------> direction of the boundary
+      (right plate on this side)
 
-   if reconstructed_points:
-      # Convert from a list of pygplates.PointOnSphere to a list of (latitude, longitude) tuples.
-      reconstructed_lat_lons = [point.to_lat_lon() for point in reconstructed_points]
+* An obliquity between -90 and 90 degrees means that the velocity points towards the left plate. For
+  :attr:`~pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity`, the obliquity of the convergence velocity,
+  that is the right plate closing on the left plate, so the plates are *converging*. Beyond 90 degrees they are
+  *diverging*.
+* :attr:`~pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude` puts that in one number. It is
+  positive when converging and negative when diverging.
+  :attr:`~pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude` is never negative.
+* :attr:`~pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal` is the magnitude times the cosine of the
+  obliquity, which is the rate of closing across the boundary (negative when opening).
+  :attr:`~pygplates.PlateBoundaryStatistic.convergence_velocity_parallel` is the magnitude times the sine, which is
+  the rate of slip along it.
+* Convergence does not depend on the direction of the line. Swapping the two plates negates the convergence velocity,
+  and the normal turns around with it, so the angle between them does not change.
+* The velocity of one plate is a different matter.
+  :attr:`~pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity` within 90 degrees of zero means that the
+  left plate is moving away from the boundary. For
+  :attr:`~pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity` it means that the right plate is moving
+  towards the boundary.
+* :attr:`~pygplates.PlateBoundaryStatistic.boundary_velocity` is the velocity of the boundary line itself, from the
+  feature of the section at that point. It is how fast a trench advances or retreats.
+* An obliquity is zero when its velocity is zero.
 
-.. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span` for more details on querying reconstruction snapshots.
-
-.. _pygplates_primer_using_topological_reconstruction_time_spans:
-
-Time spans
-**********
-
-The time span of snapshots is determined by the oldest and youngest times.
-
-In the above example, points were reconstructed *forward* in time (from 100 Ma to present day).
-So the oldest time was 100 Ma and the youngest was 0 Ma.
-
-You can also reconstruct *backward* in time. For example, to reconstruct from present day to 100 Ma, in increments of 1 Myr:
+At the fourth point above, the south plate moves at 62.3 km/Myr, 26 degrees clockwise of the normal, and the north
+plate and the trench do not move:
 ::
 
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points,
-         initial_time=0,
-         oldest_time=100)
+   stat = trench_stats[3]
+   print(stat.left_plate_velocity_magnitude, stat.boundary_velocity_magnitude)    # 0.0 0.0
+   print(round(stat.right_plate_velocity_magnitude, 1))                           # 62.3
+   print(round(stat.convergence_velocity_orthogonal, 1))                          # 55.8 towards the trench
+   print(round(stat.convergence_velocity_parallel, 1))                            # 27.7 along it
 
-...where we needed to explicitly specify ``oldest_time`` because otherwise it defaults to ``initial_time`` (which in this example is present day).
+.. note:: Velocities are in kilometres per million years, and over the 1 Myr up to the reconstruction time, unless
+   the arguments described in :ref:`pygplates_primer_velocity_units` and
+   :ref:`pygplates_primer_velocity_time_interval` say otherwise.
 
-.. note:: Even though the reconstruction is *backward* in time, the oldest and youngest times are still 100 Ma and 0 Ma, respectively.
+.. _pygplates_primer_exporting_resolved_topologies:
 
-In the above cases, the youngest time defaults to present day. However you can explicitly set it using the ``youngest_time`` argument.
-For example, if you only want a history of snapshots from 100 Ma to 50 Ma (instead of 100 Ma to present day):
+Exporting resolved topologies
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+:meth:`pygplates.TopologicalSnapshot.export_resolved_topologies` writes the resolved topologies to a file, and
+:meth:`~pygplates.TopologicalSnapshot.export_resolved_topological_sections` writes the shared sub-segments. The file
+format comes from the filename extension (``.shp``, ``.geojson`` or ``.json``, ``.gmt`` and ``.xy``):
 ::
 
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points,
-         initial_time=0,
-         oldest_time=100,
-         youngest_time=50)
+   topological_snapshot.export_resolved_topologies('resolved_topologies_10Ma.geojson')
+   topological_snapshot.export_resolved_topological_sections('resolved_sections_10Ma.geojson')
 
-It's also possible to reconstruct both *forward* and *backward* in time. This happens when the initial time is *between* the oldest and youngest times.
-For example, if the initial points are at 50 Ma but you want a time range of snapshots from 100 Ma to present day:
+* The files hold geometries at the reconstruction time. Like any reconstruction export, they are for plotting, and
+  should not be loaded back as features to reconstruct (see
+  :ref:`pygplates_primer_exporting_reconstructed_geometries`). GPML is not an export format here. To write resolved
+  features to a ``.gpml`` file, put the feature that each resolved topology returns from
+  :meth:`pygplates.ResolvedTopologicalBoundary.get_resolved_feature` in a :class:`pygplates.FeatureCollection` and
+  write that. The sample code :ref:`pygplates_detect_topology_gaps_and_overlaps` does so with the features of shared
+  sub-segments (:meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature`).
+* Both methods take the types to export, as :meth:`~pygplates.TopologicalSnapshot.get_resolved_topologies` and
+  :meth:`~pygplates.TopologicalSnapshot.get_resolved_topological_sections` do, and both write in the order of the
+  topological features.
+* A section that came from a topological line is written as its child sub-segments, each with the properties of its
+  own feature. Pass ``export_topological_line_sub_segments=False`` to write one geometry, with the properties of the
+  topological line.
+
+.. _pygplates_primer_resolve_topologies_function:
+
+The resolve_topologies function
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+:func:`pygplates.resolve_topologies` resolves at one time in one call. It either writes files or appends to lists,
+depending on whether it is given filenames or lists:
 ::
 
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points,
-         initial_time=50,
-         oldest_time=100)
-
-In this case, the initial points are reconstructed both *forward* in time from 50 Ma to present day **and** *backward* in time from 50 Ma to 100 Ma
-(in order to generate all snapshots from 100 Ma to present day).
-
-You can also choose the time interval between reconstruction snapshots using the ``time_increment`` argument (which defaults to 1 Myr).
-The time increment, along with the oldest and youngest times, determine the time slots.
-
-.. note:: ``oldest_time - youngest_time`` must be an integer multiple of ``time_increment``.
-
-If you choose a large time increment then the snapshots will be spaced farther apart and the resulting reconstruction accuracy will suffer.
-Another source of inaccuracy is due to the initial time of the initial geometry being internally snapped to the nearest time slot.
-For these reasons the time increment defaults to 1 Myr (which is typically the smallest time resolution used in topological models).
-
-.. _pygplates_primer_using_topological_reconstruction_reconstruction_plate_id:
-
-Reconstruction plate ID
-***********************
-
-In the above cases, the geometry is already in the correct position at the initial time. In other words, the geometry is a snapshot at the initial time.
-For example, it could be uniform points spread across the entire globe at the initial time (and we want to see where they end up at other times).
-So we did **not** specify the ``reconstruction_plate_id`` argument.
-
-However if the geometry is a *present day* geometry localised to a specific plate (and the initial time is in the past) then specifying a
-reconstruction plate ID will reconstruct it to the initial time (to become the snapshot at the initial time, before topologically reconstruction into
-the other snapshots proceeds). For example, if the geometry represents its present day position on plate 701 (and we're reconstructing *forward* in time
-from 100 Ma to present day) then:
-::
-
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points_at_present_day,
-         initial_time=100,
-         reconstruction_plate_id=701)
-
-...will first rigidly reconstruct ``points_at_present_day`` from present day to 100 Ma using plate ``701``, and then topologically reconstruct them
-from 100 Ma to present day (generating snapshots at 1 Myr intervals).
-
-.. note:: ``reconstruction_plate_id`` also has other purposes. For example, when
-   :ref:`generating the history of snapshots <pygplates_primer_what_is_topological_reconstruction_reconstruction_plate_id>` and when
-   :ref:`querying geometry points <pygplates_primer_reconstructed_geometry_time_span_geometry_points>`.
-
-.. _pygplates_primer_using_topological_reconstruction_deactivating_points:
-
-Deactivating points
-*******************
-
-By default, geometry points can get progressively deactivated when they are topologically reconstructed away from the initial time.
-This is useful for points on *oceanic* crust because that crust can get subducted, and it is typically younger than continental crust.
-Therefore, oceanic points will get deactivated as they are subducted going *forward* in time and deactivated as they reach their time of appearance
-(at mid-ocean ridges) going *backward* in time. This is the default behaviour and works for both oceanic and continental crust.
-
-To disable this ability you can explicitly set the ``deactivate_points`` argument to ``None``. Then the points will always remain active.
-This can be used (but is not necessary) when the points are all within the interior of *continents* (where crust exists at present day and has existed
-for a long time). For example, to reconstruct *continental* points forward in time from 100 Ma to present day (without attempting to deactivate any):
-::
-
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points,
-         initial_time=100,
-         deactivate_points=None)
-
-You can also change *how* points are deactivated, by either:
-
-* changing the parameters of the *default* deactivation algorithm, or
-* implementing your own deactivation algorithm.
-
-The *default* deactivation algorithm is implemented in :class:`pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`.
-
-To use the *default* parameters of the *default* deactivation algorithm you don't need to specify the ``deactivate_points`` argument.
-For example, you can just call:
-::
-
-   topological_model.reconstruct_geometry(
-         points,
-         initial_time=100)
-
-...since that is equivalent to calling:
-::
-
-   topological_model.reconstruct_geometry(
-         points,
-         initial_time=100,
-         deactivate_points=pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints())
-
-However, you can change the parameters of the *default* deactivation algorithm.
-For example, when reconstructing *oceanic* points (forward in time from 100 Ma to present day):
-::
-
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         points,
-         initial_time=100,
-         deactivate_points=pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints(
-               # Choose our own parameters that are different than the defaults...
-               threshold_velocity_delta = 0.9, # cms/yr
-               threshold_distance_to_boundary = 15, # kms/myr
-               deactivate_points_that_fall_outside_a_network = True))
-
-You can also implement your own deactivation algorithm by implementing your own class that inherits from
-:class:`pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints` and overrides its
-:meth:`deactivate method <pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate>`.
-
-.. note:: This is what the *default* deactivation algorithm does.
-   In other words, the :class:`DefaultDeactivatePoints <pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints>` class
-   inherits from the :class:`DeactivatePoints <pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints>` class.
-
-.. seealso:: :class:`pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints` for more details.
-
-.. _pygplates_primer_reconstructed_geometry_time_span:
-
-Reconstructed geometry time span
-''''''''''''''''''''''''''''''''
-
-A :class:`pygplates.ReconstructedGeometryTimeSpan` contains a history of reconstruction snapshots generated by :meth:`pygplates.TopologicalModel.reconstruct_geometry`.
-
-Each snapshot stores the following quantities:
-
-* :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`
-* :ref:`pygplates_primer_reconstructed_geometry_time_span_velocities`
-* :ref:`pygplates_primer_reconstructed_geometry_time_span_topology_locations`
-* :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates`
-* :ref:`pygplates_primer_reconstructed_geometry_time_span_strains`
-* :ref:`pygplates_primer_reconstructed_geometry_time_span_scalar_values`
-
-  * :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors`
-  * :ref:`pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence`
-
-The history of snapshots is stored in time slots defined by :meth:`pygplates.ReconstructedGeometryTimeSpan.get_time_span` whose time range is
-determined by the *oldest_time* and *youngest_time* arguments of :meth:`pygplates.TopologicalModel.reconstruct_geometry`.
-For example, to iterate over the *stored* history of :ref:`reconstructed geometry points <pygplates_primer_reconstructed_geometry_time_span_geometry_points>`
-(from oldest time to youngest time):
-::
-
-   oldest_time, youngest_time, time_increment, num_time_slots = reconstructed_geometry_time_span.get_time_span()
-   for time_slot in range(num_time_slots):
-      reconstruction_time = oldest_time - time_slot * time_increment
-      reconstructed_points = reconstructed_geometry_time_span.get_geometry_points(reconstruction_time)
-
-However, you can query the snapshots at any *arbitrary* reconstruction time, it does not have to match a time slot.
-And it can be outside the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of snapshots
-(although typically you would generate a time range that contains all desired reconstruction times).
-For times not matching a time slot, the behaviour is defined separately for each snapshot quantity.
-
-For example, to iterate over the reconstructed geometry points at 1Myr intervals (from oldest time to youngest time)
-*regardless* of the time slot intervals (which could be larger than 1Myr):
-::
-
-   oldest_time, youngest_time, _, _ = reconstructed_geometry_time_span.get_time_span()
-   reconstruction_time = oldest_time
-   while reconstruction_time >= youngest_time:
-      reconstructed_points = reconstructed_geometry_time_span.get_geometry_points(reconstruction_time)
-      reconstruction_time -= 1.0
-
-When querying the various quantities in a snapshot (such as points or their velocities), each query has a ``return_inactive_points`` argument.
-It defaults to ``False`` so that only quantities associated with *active* points are returned. However, if you set it to ``True`` then
-quantities associated with both *active* and *inactive* points are returned. Each inactive point will have a value of ``None``
-(since quantities cannot be calculated at inactive points). This can be useful when you need to keep track of points and their quantities
-over time, since you can use point indices (an integer index into an array of points) which is not possible otherwise. For example, to find the maximum
-:ref:`velocity <pygplates_primer_reconstructed_geometry_time_span_velocities>` of each point (in a geometry) over the time range of the snapshots:
-::
-
-   import numpy as np
-
-   # The number of initial points in the geometry (initially all points are active).
-   num_initial_points = len(initial_points)
-
-   # A NumPy array of zeros (one for each point).
-   # This will later get updated with the max velocity of each point (in the same order as the points).
-   max_point_velocities = np.zeros(num_initial_points)
-
-   # Topologically reconstruct the initial points from 100 Ma to present day (at 1 Myr intervals).
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(initial_points, initial_time=100)
-
-   # Iterate over the time slots (100, 99, ..., 1, 0 Ma).
-   oldest_time, youngest_time, time_increment, num_time_slots = reconstructed_geometry_time_span.get_time_span()
-   for time_slot in range(num_time_slots):
-      reconstruction_time = oldest_time - time_slot * time_increment
-
-      # Get the velocity at each point (for each inactive point it will be 'None').
-      reconstructed_velocities = reconstructed_geometry_time_span.get_velocities(
-            reconstruction_time,
-            return_inactive_points=True)
-      
-      # If all points are inactive (in the current time slot) then 'reconstructed_velocities' itself will be 'None'.
-      #
-      # Note: If it is 'None' then you could potentially finish here (because once all points are deactivated
-      #       they can't be reactivated). However this depends on the order you visit the time slots. It's only
-      #       possible if you start at the initial time (slot) which in our case happens to be the oldest time
-      #       (since we're reconstructing *forward* in time from 100 Ma to present day).
-      if reconstructed_velocities:
-         # Iterate over all the points (some might be inactive).
-         for point_index in range(num_initial_points):
-            velocity = reconstructed_velocities[point_index]
-            # If the current point is active (in the current time slot) then it will have a velocity.
-            if velocity is not None:
-               # See if velocity is the maximum for the current point over all time slots visited so far.
-               velocity_magnitude = velocity.get_magnitude()
-               if velocity_magnitude > max_point_velocities[point_index]:
-                  max_point_velocities[point_index] = velocity_magnitude
-   
-   # Print out the maximum velocity of each geometry point.
-   for point_index in range(num_initial_points):
-      lat, lon = initial_points[point_index].to_lat_lon()
-      velocity_magnitude = max_point_velocities[point_index]
-      print('Max velocity of point initially at lon/lat ({}, {}) is {} km/myr'.format(lon, lat, velocity_magnitude))
-
-...where we've associated a (maximum) velocity with each initial geometry point (such that the maximum velocity, and initial position,
-of any geometry point can be found using its ``point_index``).
-
-.. _pygplates_primer_reconstructed_geometry_time_span_geometry_points:
-
-Geometry points
-***************
-
-The reconstructed geometry points at a reconstruction time can be queried using :meth:`pygplates.ReconstructedGeometryTimeSpan.get_geometry_points`:
-::
-
-   reconstructed_points = reconstructed_geometry_time_span.get_geometry_points(reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if reconstructed_points:
-      ...
-
-If the requested reconstruction time matches a time slot in the :meth:`time span <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` then
-the geometry points of the snapshot in that time slot are returned.
-
-If the requested reconstruction time is *within* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots,
-but does not match a time slot, then the geometry points in the time slot (of the two time slots nearest the reconstruction time) that is closest
-to the initial time (specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`) will be incrementally reconstructed (away from the initial time)
-to the requested reconstruction time using :meth:`pygplates.ResolvedTopologicalBoundary.reconstruct_point` or :meth:`pygplates.ResolvedTopologicalNetwork.reconstruct_point`
-(depending on which plate/network in the time slot each active point lies within). And those reconstructed points will be returned.
-
-.. note:: The returned geometry points will have the same active status as the time slot they're incrementally reconstructed *from*.
-   In other words, if a point is active in the source time slot then it'll also be active in the returned geometry points.
-
-If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the
-reconstruction plate ID specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry` will be used to *rigidly* reconstruct the geometry points from
-the oldest time slot (if the requested reconstruction time is older), or from the youngest time slot (if the requested reconstruction time is younger),
-to the requested reconstruction time. And those reconstructed points will be returned.
-
-.. note:: The active status of the returned points will be the same as those in the oldest or youngest time slot. Which means there can still be active geometry points
-   when the reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots.
-
-.. note:: If no reconstruction plate ID was specified then there will be no rigid rotation, and so the geometry points from the oldest or youngest time slot will
-   effectively be returned. However typically you would generate a time range that contains all desired reconstruction times (so this situation would not typically occur).
-
-.. note:: The reconstruction plate ID can also be used when the requested reconstruction time is *inside* the time range and some geometry points are
-   *outside* all resolved topologies (and hence cannot be reconstructed by the topologies). This can happen if the topologies are regional (instead of global)
-   or if there are cracks between adjacent topologies (due to the way they were built).
-
-In all cases, if *none* of the geometry points are active at the reconstruction time then ``None`` will be returned.
-
-.. _pygplates_primer_reconstructed_geometry_time_span_topology_locations:
-
-Topology locations
-******************
-
-A :class:`topology location <pygplates.TopologyPointLocation>` identifies the resolved topology boundary or network that contains a reconstructed geometry point,
-or identifies no resolved topologies if the point does not intersect any.
-
-The topology location of each reconstructed geometry point at a reconstruction time can be queried using :meth:`pygplates.ReconstructedGeometryTimeSpan.get_topology_point_locations`:
-::
-
-   reconstructed_topology_locations = reconstructed_geometry_time_span.get_topology_point_locations(reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if reconstructed_topology_locations:
-      ...
-
-A topology location is returned for each geometry point that is *active at the requested reconstruction time*
-(see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`). If *none* of the points are active then ``None`` will be returned. 
-
-If the requested reconstruction time is *within* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots
-then the returned topology locations are those of the geometry points in the time slot (of the two time slots nearest the reconstruction time)
-that is closest to the initial time (specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`).
-
-.. note:: The topology locations are at the time of the time slot (rather than the reconstruction time) because topologies are only resolved at the time slots.
-
-If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the returned
-topology locations identify no resolved topologies. In other words, :meth:`pygplates.TopologyPointLocation.not_located_in_resolved_topology` will return ``True``
-for each geometry point. This is because topologies are *not* resolved outside the time range.
-
-.. seealso:: :meth:`pygplates.ResolvedTopologicalBoundary.get_point_location` and :meth:`pygplates.ResolvedTopologicalNetwork.get_point_location`
-
-.. _pygplates_primer_reconstructed_geometry_time_span_velocities:
-
-Velocities
-**********
-
-The velocities of reconstructed geometry points at a reconstruction time can be queried using :meth:`pygplates.ReconstructedGeometryTimeSpan.get_velocities`:
-::
-
-   reconstructed_velocities = reconstructed_geometry_time_span.get_velocities(reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if reconstructed_velocities:
-      ...
-
-A velocity is calculated for each geometry point that is *active at the requested reconstruction time*
-(see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`). If *none* of the points are active then ``None`` will be returned. 
-
-If the requested reconstruction time is *within* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots
-then the returned velocities are calculated at the geometry points in the time slot (of the two time slots nearest the reconstruction time)
-that is closest to the initial time (specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`).
-
-.. note:: The velocities are calculated at the time of the time slot (rather than the reconstruction time), and at the positions of the active geometry points
-   in the time slot (rather than the geometry points at the reconstruction time - see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`).
-   So, this is more like a nearest neighbour interpolation (rather than a linear interpolation) of the two nearest time slots.
-   This is done since velocities are calculated using topologies, which are only resolved at the time slots, and the active status of velocities
-   needs to be synchronised with the geometry points.
-
-The velocities are determined by the topologies (rigid plates and deforming networks) resolved at the time of the time slot using
-:meth:`pygplates.ResolvedTopologicalBoundary.get_point_velocity` or :meth:`pygplates.ResolvedTopologicalNetwork.get_point_velocity`
-(depending on which plate/network in the time slot each active point lies within).
-
-If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the
-returned velocities are determined by the reconstruction plate ID specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`, and they're calculated
-at the positions of the active geometry points at the reconstruction time (see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`).
-
-.. note:: If no reconstruction plate ID was specified then the velocities will be zero.
-
-.. note:: The reconstruction plate ID can also be used when the requested reconstruction time is *inside* the time range and some geometry points are
-   *outside* all resolved topologies (and hence their velocities cannot be determined by the topologies). This can happen if the topologies are regional
-   (instead of global) or if there are cracks between adjacent topologies (due to the way they were built).
-
-.. _pygplates_primer_reconstructed_geometry_time_span_strain_rates:
-
-Strain rates
-************
-
-The :class:`strain rates <pygplates.StrainRate>` of reconstructed geometry points at a reconstruction time can be queried using
-:meth:`pygplates.ReconstructedGeometryTimeSpan.get_strain_rates`:
-::
-
-   reconstructed_strain_rates = reconstructed_geometry_time_span.get_strain_rates(reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if reconstructed_strain_rates:
-      ...
-
-A strain rate is returned for each geometry point that is *active at the requested reconstruction time*
-(see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`). If *none* of the points are active then ``None`` will be returned. 
-
-If the requested reconstruction time is *within* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots
-then the returned strain rates are interpolated between the two time slots nearest the reconstruction time.
-
-.. note:: The time slot *further* from the initial time (specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`) might have deactivated
-   some points from the time slot *closer* to the initial time (see :ref:`pygplates_primer_what_is_topological_reconstruction_deactivating_points`).
-   For these points the strain rate is not interpolated (instead it's obtained from the time slot *closer* to the initial time).
-
-The strain rates in time slots are determined by the topologies (rigid plates and deforming networks) resolved at the time of the time slot using
-:meth:`pygplates.ResolvedTopologicalBoundary.get_point_strain_rate` or :meth:`pygplates.ResolvedTopologicalNetwork.get_point_strain_rate`
-(depending on which plate/network in the time slot each active point lies within). And the strain rate will be zero for each geometry point (in a time slot)
-that is *not* within a deforming network.
-
-If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the
-returned strain rates will be zero (no deformation).
-
-.. _pygplates_primer_reconstructed_geometry_time_span_strains:
-
-Strains
-*******
-
-The :class:`strains <pygplates.Strain>` of reconstructed geometry points at a reconstruction time can be queried using
-:meth:`pygplates.ReconstructedGeometryTimeSpan.get_strains`:
-::
-
-   reconstructed_strains = reconstructed_geometry_time_span.get_strains(reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if reconstructed_strains:
-      ...
-
-A strain is returned for each geometry point that is *active at the requested reconstruction time*
-(see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`). If *none* of the points are active then ``None`` will be returned. 
-
-If the requested reconstruction time is *within* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots
-then the returned strains are interpolated between the two time slots nearest the reconstruction time.
-
-.. note:: The time slot *further* from the initial time (specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`) might have deactivated
-   some points from the time slot *closer* to the initial time (see :ref:`pygplates_primer_what_is_topological_reconstruction_deactivating_points`).
-   For these points the strain is not interpolated (instead it's obtained from the time slot *closer* to the initial time).
-
-The strain of each geometry point is generated (in the time slots) by accumulating its strain rates *forward* in time, over the
-:meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots, using :meth:`pygplates.Strain.accumulate`.
-The initial strain of each active geometry point in the oldest time slot will be the *identity* strain (since deformation has not yet occurred).
-And the accumulated strain of a geometry point will only change (going forward in time) if the point undergoes deformation
-(ie, is in a deforming network in one or more time slots).
-
-If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the
-returned strains will be identity strains (no deformation) if the requested reconstruction time is older than the oldest time slot, and will be the
-accumulated strains of the youngest time slot if the requested reconstruction time is younger than the youngest time slot (since strains do not accumulate
-outside the time range of the snapshots because strain rates are zero there).
-
-.. _pygplates_primer_reconstructed_geometry_time_span_scalar_values:
-
-Scalar values
-*************
-
-Each geometry point can have one or more scalar values.
-And each scalar value (per point) is associated with a :class:`scalar type <pygplates.ScalarType>`.
-
-Each scalar *type* belongs to one of two categories:
-
-*  *Built-in scalar types*: whose scalar values *change* over time due to deformation
-
-   These are:
-
-   * ``pygplates.ScalarType.gpml_crustal_thickness`` - see :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors`
-   * ``pygplates.ScalarType.gpml_crustal_stretching_factor`` - see :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors`
-   * ``pygplates.ScalarType.gpml_crustal_thinning_factor`` - see :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors`
-   * ``pygplates.ScalarType.gpml_tectonic_subsidence`` - see :ref:`pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence`
-
-   Scalar values for these scalar types are always available.
-   
-   And their initial scalar values have default values (at the initial time).
-   Hence the *initial_scalars* argument of :meth:`pygplates.TopologicalModel.reconstruct_geometry` does not need to be specified.
-
-*  *User-defined scalar types*: whose scalar values are *constant* over time
-
-   .. note:: Even though these scalar values are constant (over time) they still get deactivated when their associated
-      geometry points get deactivated.
-
-   These can be any :class:`pygplates.ScalarType` that you define.
-   They are simply a way to associate your own data with the reconstructed geometry points.
-
-   Scalar values for these scalar types are *only* available if you define them
-   (using the *initial_scalars* argument of :meth:`pygplates.TopologicalModel.reconstruct_geometry`).
-   For example:
-   ::
-
-      # Define your own scalar types.
-      my_scalar_type_0 = pygplates.ScalarType.create_gpml('MyScalarType_0')
-      my_scalar_type_1 = pygplates.ScalarType.create_gpml('MyScalarType_1')
-
-      # Define associated scalar values (one per geometry point per scalar type).
-      my_scalar_type_0_values = [...]
-      my_scalar_type_1_values = [...]
-
-      reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-            initial_points,
-            initial_time = 100,
-            # dict with two entries (each entry mapping a scalar type to its scalar values)...
-            initial_scalars = { my_scalar_type_0 : my_scalar_type_0_values, my_scalar_type_1 : my_scalar_type_1_values })
-
-   .. note:: The *built-in scalar types* are still available when *user-defined scalar types* are defined.
-
-The scalar values of each reconstructed geometry point at a reconstruction time can be queried using
-:meth:`pygplates.ReconstructedGeometryTimeSpan.get_scalar_values`. By default this will return a ``dict`` mapping *all* scalar types
-(built-in and any user-defined) to their scalar values. For example:
-::
-
-   # Get all active scalar values (associated with all built-in and user-defined scalar types).
-   active_scalar_values = reconstructed_geometry_time_span.get_scalar_values(reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if active_scalar_values:
-      
-      # Extract the scalar values associated with the built-in scalar types.
-      crustal_thicknesses_in_kms = active_scalar_values[pygplates.ScalarType.gpml_crustal_thickness]
-      crustal_stretching_factors = active_scalar_values[pygplates.ScalarType.gpml_crustal_stretching_factor]
-      crustal_thinning_factors = active_scalar_values[pygplates.ScalarType.gpml_crustal_thinning_factor]
-      tectonic_subsidences = active_scalar_values[pygplates.ScalarType.gpml_tectonic_subsidence]
-
-      # Extract the scalar values associated with the user-defined scalar types.
-      my_active_scalar_values_0 = active_scalar_values[my_scalar_type_0]
-      my_active_scalar_values_1 = active_scalar_values[my_scalar_type_1]
-
-.. note:: Alternatively, you can specify a scalar type directly to :meth:`pygplates.ReconstructedGeometryTimeSpan.get_scalar_values`.
-   For example:
-   ::
-   
-      my_active_scalar_values_0 = reconstructed_geometry_time_span.get_scalar_values(
-            reconstruction_time,
-            my_scalar_type_0)
-
-A scalar value (per scalar type) is returned for each geometry point that is *active at the requested reconstruction time*
-(see :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points`). If *none* of the points are active then ``None`` will be returned. 
-
-If the requested reconstruction time is *within* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots
-then the returned scalar values are those of the geometry points in the time slot (of the two time slots nearest the reconstruction time)
-that is closest to the initial time (specified in :meth:`pygplates.TopologicalModel.reconstruct_geometry`).
-
-.. note:: This is at the time of the time slot (rather than the reconstruction time), so this is more like a nearest neighbour interpolation
-   (rather than a linear interpolation) of the two nearest time slots. This only matters for built-in scalar types since user-defined
-   scalar types are constant over time.
-
-If the requested reconstruction time is *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots then the
-returned scalar values will be from the oldest time slot (if the requested reconstruction time is older) or from the youngest time slot
-(if the requested reconstruction time is younger).
-
-.. _pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors:
-
-Crustal thickness factors
-*************************
-
-The crustal thickness factor :math:`F(t) = \frac{T(t)}{T(t_{initial})}` measures the ratio of the crustal thickness
-at a reconstruction time :math:`T(t)` to the initial crustal thickness at the initial time :math:`T(t_{initial})`.
-It is only calculated internally, and always has a value of ``1.0`` at the initial time (:math:`F(t_{initial}) = 1.0`).
-
-Publicly, there are three built-in :ref:`scalar values <pygplates_primer_reconstructed_geometry_time_span_scalar_values>`
-that depend on the internal crustal thickness factor :math:`F(t)`:
-
-*  *Crustal thickness* (in kms): :math:`T(t)`
-
-   The crustal thickness is calculated as:
-
-   :math:`T(t) = F(t) \, T(t_{initial})`
-
-   By default, the initial crustal thickness :math:`T(t_{initial})` is ``40`` kms.
-   But you can specify a different value for each initial geometry point:
-   ::
-
-      # Specify one initial crustal thickness (in kms) per initial point.
-      initial_crustal_thicknesses_in_kms = [...]
-
-      reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-            initial_points,
-            initial_time = 100,
-            # dict with a single entry that maps the crustal thickness scalar type to initial values...
-            initial_scalars = { pygplates.ScalarType.gpml_crustal_thickness : initial_crustal_thicknesses_in_kms })
-   
-   The crustal thicknesses can be queried at any reconstruction time using
-   :meth:`pygplates.ReconstructedGeometryTimeSpan.get_crustal_thicknesses`:
-   ::
-
-      reconstructed_crustal_thicknesses_in_kms = reconstructed_geometry_time_span.get_crustal_thicknesses(
-            reconstruction_time)
-
-      # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-      if reconstructed_crustal_thicknesses_in_kms:
-         ...
-
-   .. note:: This is the equivalent of:
-      ::
-      
-         reconstructed_crustal_thicknesses_in_kms = reconstructed_geometry_time_span.get_scalar_values(
-               reconstruction_time,
-               pygplates.ScalarType.gpml_crustal_thickness)
-         ...
-
-*  *Crustal stretching factor*: :math:`\beta(t) = \frac{T(t_{initial})}{T(t)}`
-
-   By default, the initial crustal stretching factor :math:`\beta(t_{initial})` is ``1``.
-   And so the crustal stretching factor is calculated as:
-
-   :math:`\beta(t) = \frac{1}{F(t)}`
-
-   But you can specify a different :math:`\beta(t_{initial})` value for *each* initial geometry point:
-   ::
-
-      # Specify one initial crustal stretching factor per initial point.
-      initial_crustal_stretching_factors = [...]
-
-      reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-            initial_points,
-            initial_time = 100,
-            # dict with a single entry that maps the crustal stretching factor scalar type to initial values...
-            initial_scalars = { pygplates.ScalarType.gpml_crustal_stretching_factor : initial_crustal_stretching_factors })
-
-   ...where each crustal stretching factor is then calculated as:
-
-   :math:`\beta(t) = \frac{\beta(t_{initial})}{F(t)}`
-   
-   The crustal stretching factors can be queried at any reconstruction time using
-   :meth:`pygplates.ReconstructedGeometryTimeSpan.get_crustal_stretching_factors`:
-   ::
-
-      reconstructed_crustal_stretching_factors = reconstructed_geometry_time_span.get_crustal_stretching_factors(
-            reconstruction_time)
-
-      # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-      if reconstructed_crustal_stretching_factors:
-         ...
-
-   .. note:: This is the equivalent of:
-      ::
-      
-         reconstructed_crustal_stretching_factors = reconstructed_geometry_time_span.get_scalar_values(
-               reconstruction_time,
-               pygplates.ScalarType.gpml_crustal_stretching_factor)
-         ...
-
-*  *Crustal thinning factor*: :math:`\gamma(t) = 1 - \frac{T(t)}{T(t_{initial})}`
-
-   By default, the initial crustal thinning factor :math:`\gamma(t_{initial})` is ``0``.
-   And so the crustal thinning factor is calculated as:
-
-   :math:`\gamma(t) = 1 - F(t)`
-
-   But you can specify a different :math:`\gamma(t_{initial})` value for *each* initial geometry point:
-   ::
-
-      # Specify one initial crustal thinning factor per initial point.
-      initial_crustal_thinning_factors = [...]
-
-      reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-            initial_points,
-            initial_time = 100,
-            # dict with a single entry that maps the crustal thinning factor scalar type to initial values...
-            initial_scalars = { pygplates.ScalarType.gpml_crustal_thinning_factor : initial_crustal_thinning_factors })
-
-   ...where each crustal thinning factor is then calculated as:
-
-   :math:`\gamma(t) = 1 - (1 - \gamma(t_{initial})) \, F(t)`
-   
-   The crustal thinning factors can be queried at any reconstruction time using
-   :meth:`pygplates.ReconstructedGeometryTimeSpan.get_crustal_thinning_factors`:
-   ::
-
-      reconstructed_crustal_thinning_factors = reconstructed_geometry_time_span.get_crustal_thinning_factors(
-            reconstruction_time)
-
-      # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-      if reconstructed_crustal_thinning_factors:
-         ...
-
-   .. note:: This is the equivalent of:
-      ::
-      
-         reconstructed_crustal_thinning_factors = reconstructed_geometry_time_span.get_scalar_values(
-               reconstruction_time,
-               pygplates.ScalarType.gpml_crustal_thinning_factor)
-         ...
-
-.. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_scalar_values`, for more details on how scalar values are queried when the
-   requested reconstruction time is *inside* or *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots.
-
-.. _pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence:
-
-Tectonic subsidence
-*******************
-
-Tectonic subsidence is one of the built-in :ref:`scalar values <pygplates_primer_reconstructed_geometry_time_span_scalar_values>` that evolves over time due to deformation.
-By default, the initial tectonic subsidence (at the initial time) is zero for each geometry point.
-However you can optionally specify your own initial tectonic subsidence values (using the *initial_scalars* argument of :meth:`pygplates.TopologicalModel.reconstruct_geometry`):
-::
-
-   # Specify one initial tectonic subsidence value (in kms) per initial point.
-   initial_tectonic_subsidences_in_kms = [...]
-
-   reconstructed_geometry_time_span = topological_model.reconstruct_geometry(
-         initial_points,
-         initial_time = 100,
-         # dict with a single entry that maps the tectonic subsidence scalar type to initial values...
-         initial_scalars = { pygplates.ScalarType.gpml_tectonic_subsidence : initial_tectonic_subsidences_in_kms })
-
-.. note:: The default (zero tectonic subsidence at the initial time) does not require the ``initial_scalars`` argument to be specified.
-
-The tectonic subsidence of each reconstructed geometry point at any reconstruction time can then be queried using
-:meth:`pygplates.ReconstructedGeometryTimeSpan.get_tectonic_subsidences`:
-::
-
-   reconstructed_tectonic_subsidences_in_kms = reconstructed_geometry_time_span.get_tectonic_subsidences(
-         reconstruction_time)
-
-   # If none of the points are active at 'reconstruction_time' then this will be 'None'.
-   if reconstructed_tectonic_subsidences_in_kms:
-      ...
-
-.. note:: This is the equivalent of:
-   ::
-   
-      reconstructed_tectonic_subsidences_in_kms = reconstructed_geometry_time_span.get_scalar_values(
-            reconstruction_time,
-            pygplates.ScalarType.gpml_tectonic_subsidence)
-      ...
-
-.. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_scalar_values`, for more details on how scalar values are queried when the
-   requested reconstruction time is *inside* or *outside* the :meth:`time range <pygplates.ReconstructedGeometryTimeSpan.get_time_span>` of the snapshots.
+   resolved_topologies = []
+   resolved_sections = []
+   pygplates.resolve_topologies(
+       topological_features, rotation_model, resolved_topologies, 10, resolved_sections)
+   print(len(resolved_topologies), len(resolved_sections))    # 2 3
+
+The lists are appended to, and not cleared first. Both are in the order of the topological features. The function
+reads its files, and builds a rotation model if it is not given one, each time it is called. So prefer a
+:class:`pygplates.TopologicalModel` when resolving at more than one time: it reads its input once, and it keeps the
+snapshots that it has made.

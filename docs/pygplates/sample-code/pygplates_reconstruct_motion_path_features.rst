@@ -259,6 +259,8 @@ output is only from 90Ma to 50Ma.
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_motion_paths`, :ref:`pygplates_primer_reconstruct_types`,
+  :ref:`pygplates_primer_exporting_reconstructed_geometries`
 - Reference: :class:`pygplates.ReconstructModel`, :meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries`,
   :meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries`,
   :class:`pygplates.ReconstructedMotionPath`

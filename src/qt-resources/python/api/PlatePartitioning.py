@@ -203,131 +203,60 @@ def plate_partitioner_partition_features(
     :raises TypeError: if *properties_to_copy* is an iterator (rather than a sequence such as a list)
     
     The features in *features* are tested for overlap/intersection with the partitioning plates using the partition method
-    specified by *partition_method*. With *PartitionMethod.split_into_plates*, a geometry's scalar coverage is carried to
-    its pieces (each piece with a coverage in a feature of its own), as GPlates' Assign Plate IDs does. Properties are copied from the partitioning plate features to the
-    features partitioned by them as specified by *properties_to_copy* (by default this is only the reconstruction plate ID).
+    specified by *partition_method* (see :class:`PartitionMethod`). With *PartitionMethod.split_into_plates*, a
+    geometry's scalar coverage is carried to its pieces (each piece with a coverage in a feature of its own), as GPlates'
+    Assign Plate IDs does. Properties are copied from the partitioning plate features to the features partitioned by them as
+    specified by *properties_to_copy* (by default this is only the reconstruction plate ID). Nothing is copied to the
+    unpartitioned features (those outside all partitioning plates).
 
     A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
     that contains the reconstruction time: it is then partitioned like a constant geometry, and its pieces set as constant
-    geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned (with
-    *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with nothing to
-    partition (such as no geometry) is returned unpartitioned.
+    geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned
+    (with *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with
+    nothing to partition (such as no geometry) is returned unpartitioned.
     
     .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
     
-    So while the partitioning polygons are reconstructed/resolved to the reconstruction time before testing for overlap/intersection,
-    the geometries in the features to be partitioned (*features*) are not since they effectively represent a snapshot of the features at the reconstruction time.
-    In other words the features to be partitioned effectively contain geometry at the reconstruction time (rather than present day) and hence they are *not* reconstructed
-    to the reconstruction time before testing for overlap/intersection with the partitioning plates (even if they already happen to have a reconstruction plate ID property).
-    Likewise they are assumed to be in the reference frame of the anchor plate of this plate partitioner (the *anchor_plate_id* it was created with),
-    since that is the frame of the partitioning plates. After properties are copied, each partitioned feature is reverse reconstructed to present day
-    using the rotation model and anchor plate of this plate partitioner (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
+    *properties_to_copy* is either a sequence, each of whose entries is a :class:`PartitionProperty` value or a :class:`PropertyName`
+    (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
+    :class:`feature type<FeatureType>` supports it), or a single callable (function) that copies the properties itself.
+    The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned. A property is copied
+    whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
     
-    To partition features at present day (and assign reconstruction plate IDs) and write them to a new file:
-    ::
-
-        plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-        features = plate_partitioner.partition_features('features_to_partition.gpml')
-        
-        feature_collection = pygplates.FeatureCollection(features)
-        feature_collection.write('partitioned_and_unpartitioned_features.gpml')
+    .. note:: If a property in the sequence cannot be copied into a feature (eg, because the property is not supported by the feature's type)
+       then that copy is silently ignored.
     
-    *partition_method* specifies how the features are to be partitioned by the partitioning plates.
-    
-    See :class:`PartitionMethod` for a description of each value.
+    The geometries in *features* are assumed to be at the reconstruction time of this plate partitioner (rather than at present day),
+    and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with), since that is the frame of the
+    partitioning plates. So they are *not* reconstructed before testing for overlap/intersection with the partitioning plates (even if
+    their features already have a reconstruction plate ID). After properties are copied, each partitioned feature is reverse reconstructed
+    to present day (using the rotation model and anchor plate of this plate partitioner), which also sets its geometry import time to
+    that reconstruction time (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
     
     .. note:: VirtualGeomagneticPole features (of :class:`type<FeatureType>` ``FeatureType.gpml_virtual_geomagnetic_pole``) ignore *partition_method*
        since these features are always partitioned using the average sample site position (``PropertyName.gpml_average_sample_site_position``).
        The pole position (``PropertyName.gpml_pole_position``) is not used during the partitioning.
     
-    To assign reconstruction plate IDs to features using the most overlapping partitioning plate:
-    ::
-
-        plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-        features = plate_partitioner.partition_features(
-                'features_to_partition.gpml',
-                partition_method = pygplates.PartitionMethod.most_overlapping_plate)
-    
-    *properties_to_copy* specifies the properties to copy from the partitioning features to the features that are being partitioned.
-    
-    *properties_to_copy* is a sequence whose entries are any of the :class:`PartitionProperty` values, or a :class:`PropertyName` (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's :class:`feature type<FeatureType>` supports it). A property is copied whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
-    
-    .. note:: If a property cannot copied into a feature (eg, because the property is not supported the feature's type) then that copy is silently ignored.
-    
-    To copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-    ::
-
-        plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-        features = plate_partitioner.partition_features(
-                'features_to_partition.gpml',
-                properties_to_copy = [
-                    pygplates.PartitionProperty.reconstruction_plate_id,
-                    pygplates.PartitionProperty.valid_time_period,
-                    pygplates.PropertyName.gml_name])
-    
-    *properties_to_copy* can also be a single callable (function):
-    
-    +----------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                               | Description                                                                      |
-    +====================================================+==================================================================================+
-    | Arbitrary callable (function)                      | A callable accepting the following arguments:                                    |
-    |                                                    |                                                                                  |
-    |                                                    | - the partitioning :class:`feature<Feature>`                                     |
-    |                                                    | - the :class:`feature<Feature>` being partitioned                                |
-    |                                                    |                                                                                  |
-    |                                                    | This can be used to write your own implementation for copying properties.        |
-    +----------------------------------------------------+----------------------------------------------------------------------------------+
-    
-    An alternative way to copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
+    To assign reconstruction plate IDs and valid time periods using the most overlapping partitioning plate, and then
+    reset the reconstruction plate ID (to zero) of the features that are outside all partitioning plates:
     ::
     
-        def properties_to_copy_func(partitioning_feature, feature):
-            # If a property cannot be set on the feature (eg, because not supported by feature type)
-            # then don't copy that property (ie, do nothing if pygplates.InformationModelError is raised).
-            try:
-                feature.set_reconstruction_plate_id(partitioning_feature.get_reconstruction_plate_id())
-            except pygplates.InformationModelError:
-                pass
-                
-            begin, end = partitioning_feature.get_valid_time()
-            try:
-                feature.set_valid_time(begin, end)
-            except pygplates.InformationModelError:
-                pass
-                
-            try:
-                feature.set_name(partitioning_feature.get_name())
-            except pygplates.InformationModelError:
-                pass
-                
-            except pygplates.InformationModelError:
-                pass
-        
-        
-        plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-        features = plate_partitioner.partition_features(
-                'features_to_partition.gpml',
-                properties_to_copy = properties_to_copy_func)
-    
-    *partition_return* specifies how the features are to be partitioned by the partitioning plates. This applies regardless of the value of *partition_method*.
-    
-    See :class:`PartitionReturn` for the return value that each value selects.
-    
-    To reset the reconstruction plate ID (to zero) for all unpartitioned features (features that did not intersect any partitioning plates):
-    ::
-
         plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
         partitioned_features, unpartitioned_features = plate_partitioner.partition_features(
                 'features_to_partition.gpml',
+                properties_to_copy = [
+                    pygplates.PartitionProperty.reconstruction_plate_id,
+                    pygplates.PartitionProperty.valid_time_period],
+                partition_method = pygplates.PartitionMethod.most_overlapping_plate,
                 partition_return = pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
-        
+    
         for unpartitioned_feature in unpartitioned_features:
             unpartitioned_feature.set_reconstruction_plate_id(0)
     
-    ...this is useful when the features to be partitioned already have reconstruction plate IDs but
-    they are deemed to be incorrect. By resetting them to zero we ensure the unpartitioned features remain stationary
-    and do not reconstruct incorrectly over geological time. Any partitioned features will get a new plate ID.
-
+        pygplates.FeatureCollection(partitioned_features + unpartitioned_features).write('partitioned_features.gpml')
+    
+    .. seealso:: :ref:`pygplates_primer_partition_features` and :ref:`pygplates_primer_partition_past_time` in the *Primer* documentation.
+    
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ \
     (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -616,170 +545,12 @@ def partition_into_plates(
     :raises PartitionError: if cutting a feature's geometry by a partitioning plate finds no consistent result
     :raises TypeError: if *properties_to_copy* is an iterator (rather than a sequence such as a list)
     
-    The features in *features_to_partition* are tested for overlap/intersection with the partitioning plates using the partition method
-    specified by *partition_method*. Properties are copied from the partitioning plate features to the
-    features partitioned by them as specified by *properties_to_copy* (by default this is only the reconstruction plate ID).
-
-    A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
-    that contains the reconstruction time: it is then partitioned like a constant geometry, and its pieces set as constant
-    geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned (with
-    *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with nothing to
-    partition (such as no geometry) is returned unpartitioned.
+    The features in *features_to_partition* are tested for overlap/intersection with the partitioning plates, and properties are
+    copied from the partitioning plate features to the features partitioned by them.
     
-    .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
-    
-    The partitioning plates are generated internally by :func:`reconstructing any regular geological features<reconstruct>`
-    and :func:`resolving any topological features<resolve_topologies>` in *partitioning_features* using the rotation model and
-    optional reconstruction time.
-    
-    .. note:: Only those reconstructed/resolved geometries that contain a *polygon* boundary are actually used for partitioning.
-       For :func:`resolved topologies<resolve_topologies>` this includes :class:`ResolvedTopologicalBoundary` and
-       :class:`ResolvedTopologicalNetwork`. For :func:`reconstructed geometries<reconstruct>`, a :class:`ReconstructedFeatureGeometry`
-       is only included if its reconstructed geometry is a :class:`PolygonOnSphere`.
-    
-    So while the partitioning polygons are reconstructed/resolved to the reconstruction time before testing for overlap/intersection,
-    the geometries in the features to be partitioned (*features_to_partition*) are not since they effectively represent a snapshot of the features at the reconstruction time.
-    In other words the features to be partitioned effectively contain geometry at the reconstruction time (rather than present day) and hence they are *not* reconstructed
-    to the reconstruction time before testing for overlap/intersection with the partitioning plates (even if they already happen to have a reconstruction plate ID property).
-    Likewise they are assumed to be in the reference frame of the anchor plate (*anchor_plate_id*), since that is the frame of the partitioning plates.
-    After properties are copied, each partitioned feature is reverse reconstructed to present day using the rotation model and anchor plate
-    (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
-    
-    To partition features at present day (and assign reconstruction plate IDs) and write them to a new file:
+    This is a convenience function that creates a :class:`PlatePartitioner` and calls :meth:`PlatePartitioner.partition_features` on it.
+    It is equivalent to:
     ::
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml')
-        
-        feature_collection = pygplates.FeatureCollection(features)
-        feature_collection.write('partitioned_and_unpartitioned_features.gpml')
-    
-    *partition_method* specifies how the features are to be partitioned by the partitioning plates.
-    
-    See :class:`PartitionMethod` for a description of each value.
-    
-    .. note:: VirtualGeomagneticPole features (of :class:`type<FeatureType>` ``FeatureType.gpml_virtual_geomagnetic_pole``) ignore *partition_method*
-       since these features are always partitioned using the average sample site position (``PropertyName.gpml_average_sample_site_position``).
-       The pole position (``PropertyName.gpml_pole_position``) is not used during the partitioning.
-    
-    To assign reconstruction plate IDs to features using the most overlapping partitioning plate:
-    ::
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                partition_method = pygplates.PartitionMethod.most_overlapping_plate)
-    
-    *properties_to_copy* specifies the properties to copy from the partitioning features to the features that are being partitioned.
-    
-    *properties_to_copy* is a sequence whose entries are any of the :class:`PartitionProperty` values, or a :class:`PropertyName` (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's :class:`feature type<FeatureType>` supports it). A property is copied whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
-    
-    .. note:: If a property cannot copied into a feature (eg, because the property is not supported the feature's type) then that copy is silently ignored.
-    
-    To copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-    ::
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                properties_to_copy = [
-                    pygplates.PartitionProperty.reconstruction_plate_id,
-                    pygplates.PartitionProperty.valid_time_period,
-                    pygplates.PropertyName.gml_name])
-    
-    *properties_to_copy* can also be a single callable (function):
-    
-    +----------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                               | Description                                                                      |
-    +====================================================+==================================================================================+
-    | Arbitrary callable (function)                      | A callable accepting the following arguments:                                    |
-    |                                                    |                                                                                  |
-    |                                                    | - the partitioning :class:`feature<Feature>`                                     |
-    |                                                    | - the :class:`feature<Feature>` being partitioned                                |
-    |                                                    |                                                                                  |
-    |                                                    | This can be used to write your own implementation for copying properties.        |
-    +----------------------------------------------------+----------------------------------------------------------------------------------+
-    
-    An alternative way to copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-    ::
-    
-        def properties_to_copy_func(partitioning_feature, feature):
-            # If a property cannot be set on the feature (eg, because not supported by feature type)
-            # then don't copy that property (ie, do nothing if pygplates.InformationModelError is raised).
-            try:
-                feature.set_reconstruction_plate_id(partitioning_feature.get_reconstruction_plate_id())
-            except pygplates.InformationModelError:
-                pass
-                
-            begin, end = partitioning_feature.get_valid_time()
-            try:
-                feature.set_valid_time(begin, end)
-            except pygplates.InformationModelError:
-                pass
-                
-            try:
-                feature.set_name(partitioning_feature.get_name())
-            except pygplates.InformationModelError:
-                pass
-                
-            except pygplates.InformationModelError:
-                pass
-        
-        
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                properties_to_copy = properties_to_copy_func)
-    
-    
-    *partition_return* specifies how the features are to be partitioned by the partitioning plates. This applies regardless of the value of *partition_method*.
-    
-    See :class:`PartitionReturn` for the return value that each value selects.
-    
-    To reset the reconstruction plate ID (to zero) for all unpartitioned features (features that did not intersect any partitioning plates):
-    ::
-
-        partitioned_features, unpartitioned_features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                partition_return = pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
-        
-        for unpartitioned_feature in unpartitioned_features:
-            unpartitioned_feature.set_reconstruction_plate_id(0)
-    
-    ...this is useful when the features to be partitioned already have reconstruction plate IDs but
-    they are deemed to be incorrect. By resetting them to zero we ensure the unpartitioned features remain stationary
-    and do not reconstruct incorrectly over geological time. Any partitioned features will get a new plate ID.
-    
-    *sort_partitioning_plates* determines the order in which the partitioning plates are searched.
-    See :class:`SortPartitioningPlates` for the sorting criteria of each value (and why the order matters when plates overlap).
-    
-    .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
-      then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter
-      (eg, ``pygplates.partition_into_plates(..., sort_partitioning_plates=None)``).
-      
-      This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*
-      (since this always gives deterministic partitioning results).
-    
-    
-    When partitioning many *points* into topological plates and networks, sorting by plate *area* is faster
-    (and still deterministic since resolved topologies do not tend to overlap):
-    ::
-    
-        features = pygplates.partition_into_plates(...,
-            sort_partitioning_plates=pygplates.SortPartitioningPlates.by_partition_type_then_plate_area)
-    
-    .. seealso:: :meth:`PlatePartitioner.partition_features`
-    
-       :func:`partition_into_plates` is a convenience function that essentially uses
-       :meth:`PlatePartitioner.partition_features` in the following way:
-       ::
     
         def partition_into_plates(
                 partitioning_features,
@@ -798,7 +569,31 @@ def partition_into_plates(
                     sliver_width_threshold_radians)
 
             return plate_partitioner.partition_features(features_to_partition, properties_to_copy, partition_method, partition_return)
-
+    
+    So see :class:`PlatePartitioner` for *partitioning_features*, *rotation_model*, *reconstruction_time*,
+    *sort_partitioning_plates*, *anchor_plate_id* and *sliver_width_threshold_radians*, and see
+    :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
+    
+    .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
+    
+    .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
+       then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter
+       (eg, ``pygplates.partition_into_plates(..., sort_partitioning_plates=None)``).
+       This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*.
+    
+    To partition features at present day (and assign reconstruction plate IDs) and write them to a new file:
+    ::
+    
+        features = pygplates.partition_into_plates(
+                'static_polygons.gpml',
+                'rotations.rot',
+                'features_to_partition.gpml')
+    
+        feature_collection = pygplates.FeatureCollection(features)
+        feature_collection.write('partitioned_and_unpartitioned_features.gpml')
+    
+    .. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer* documentation.
+    
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ \
     (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.

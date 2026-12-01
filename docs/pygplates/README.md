@@ -108,6 +108,9 @@ The docstrings are hand-written in the C++ sources under `src/api/` and in the P
 files under `src/qt-resources/python/api/`. **Both** are compiled into the module, so a
 convention or style sweep has to cover both.
 
+Write "pyGPlates" in the middle of a sentence and "PyGPlates" as the first word of a sentence,
+paragraph, bullet, note or table cell, in the docstrings and on the narrative pages alike.
+
 ### Signature and body
 
 Autodoc cannot introspect a Boost.Python function, so the **first line of the docstring is the
@@ -291,11 +294,66 @@ restricts or defaults to. Exceptions take their docstring from
 `src/qt-resources/python/api/ArgumentErrors.py` names and documents). Both are listed in the
 *Enumerations* and *Exceptions* sections of `pygplates_reference.rst`; the enumerations use the custom autosummary template
 `_templates/autosummary/enum.rst`, because the default class template would list every method
-that a Boost.Python enum inherits from `int`.
+that a Boost.Python enum inherits from `int`. The pure-Python `CrossoverType` and `CrossoverResult`
+(classes of integer constants in `Crossovers.py`) follow the same pattern: a class docstring with
+the table of values, and an entry in the *Enumerations* section. The `Crossover` named tuple uses
+the same template, so that its page shows the table of fields in its docstring and not what
+`namedtuple` generates.
 
 Pure-Python API files (`src/qt-resources/python/api/*.py`) are exec'd into the `pygplates`
 module namespace, so every module-level name they define becomes a public attribute of
 `pygplates`. Alias imports with a leading underscore (`import itertools as _itertools`).
+
+## Links in Primer prose
+
+These rules are for the prose of the Primer pages (`primer/*.rst`); docstrings keep the conventions
+above. A *sub-section* here is the text under one heading, down to the next heading of any level.
+The rules apply to every Primer page.
+
+1. **Link every pyGPlates name at its first mention in each sub-section**, whether or not it is
+   the subject of the sentence. Do not link a repeat in the same sub-section: write it as an
+   inline literal.
+2. **A link displays the name, in one of two forms.**
+   - The first mention is the full name:
+     `` :meth:`pygplates.TopologicalSnapshot.get_resolved_topologies` ``.
+   - A later link in the same sub-section, once the class is clear from the text, uses the short
+     `~` form, which displays the last part only:
+     `` :meth:`~pygplates.TopologicalSnapshot.get_point_locations` `` reads `get_point_locations()`.
+   - In running prose, a list of the members of one class gives the first in full and the rest
+     short. In a bulleted list (or a table) whose lead-in names the class, every item uses the
+     short form, so that the items look alike.
+   - There is no partially qualified form (`TopologicalSnapshot.get_point_locations()`).
+   - The one exception: prose may be the text of a link to a **class** when it names that class's
+     concept, as in "a `` :class:`topology location <pygplates.TopologyPointLocation>` ``" or "the
+     `` :class:`strain rates <pygplates.StrainRate>` `` of the points". Keep it to that. A method or
+     an attribute is always linked by its name, since the name tells the reader more than prose
+     would: "make a copy with `` :meth:`pygplates.Feature.clone` ``", not "make a
+     `` :meth:`copy <pygplates.Feature.clone>` ``".
+3. **An unqualified method name that means a member of a class named earlier is a short link**, not
+   a literal. The link shows the reader its owner. (A second mention of the same method is a
+   repeat, and so a literal.)
+4. **Inline literals stay for what is code but not a pyGPlates name**: arguments and keyword values
+   (``` ``export_topological_line_sub_segments=False`` ```), expressions
+   (``` ``pygplates.TopologicalSnapshot(...)`` ```), attributes of the variables of an example, and
+   Python's own names (``` ``None`` ```, ``` ``math.isnan()`` ```).
+5. **Tables** may use the short form throughout, to keep the columns narrow.
+
+A class constant that has an entry of its own on its class's page is linked like any other name,
+with `:attr:`: `` :attr:`pygplates.ScalarType.gpml_crustal_thickness` ``, or
+`` :attr:`~pygplates.ScalarType.gpml_crustal_thickness` `` in the short form. The constants of the
+classes defined in C++ have one (`pygplates.FeatureType.gpml_coastline`,
+`pygplates.PropertyName.gpml_reconstruction_plate_id`, `pygplates.Earth.mean_radius_in_kms`,
+`pygplates.StrainRate.zero`, `pygplates.PointOnSphere.north_pole`). A name that has no entry of its
+own, such as an enumeration value (`pygplates.ResolveTopologyType.line`) or a value of
+`CrossoverType` or `CrossoverResult` (which list their values in a table, as an enumeration does),
+links to its class with the name as the text:
+`` :class:`pygplates.SortPartitioningPlates.by_plate_id <pygplates.SortPartitioningPlates>` ``.
+In the short form the text is the last part alone. When unsure, look for the name's entry on its
+class's page. A constructor is linked the same way, to `__init__`:
+`` :meth:`pygplates.ResolveTopologyParameters() <pygplates.ResolveTopologyParameters.__init__>` ``.
+
+Check the built page after changing links: an unresolved `:class:` or `:meth:` is not a build
+error (`nitpicky` is off), it just renders without a link.
 
 ## Sample code
 
@@ -344,9 +402,12 @@ Each page - or each sub-example, on a page with several under a `.. contents::` 
 - **Details**: the walkthrough, quoting the script by fragment.
 - **Output**, only where the page has one: what the script printed on real geodata, kept as
   captured. It is never the fixtures' output.
-- **See also**: a bullet each for Primer, Reference and Sample code. Link only to Primer sections
-  that exist: pages on features, geometries, reconstruction, partitioning and velocities have no
-  Primer bullet until those sections are written.
+- **See also**: a bullet each for Primer, Reference and Sample code. The Primer bullet links the
+  Primer sections on the page's own subject: the specific section rather than its page or chapter,
+  and one for each subject that the page covers (two or three as a rule), not everything related.
+  Where the Primer links a sample page, that page's Primer bullet normally links the section back,
+  or a better section on the same subject. Link only to sections that exist: a missing label fails
+  the build.
 
 The samples use the model classes (`ReconstructSnapshot`, `PlatePartitioner`, `TopologicalModel`,
 ...) rather than `reconstruct()` and `partition_into_plates()`. The one page that calls
@@ -371,7 +432,7 @@ the generator if it is cut from real data) rather than special-casing the test.
 The test lays two more directories over the shared fixtures. `fixtures/sample-code/` holds files for
 every sample that must differ from the unit tests' files of the same name: its `topologies.gpml` has
 a ridge that diverges and a trench that converges at every time the samples visit, and a deforming
-network (with a rigid block in it) that overlays a plate and stretches from 30 Ma to present day,
+network (with a rigid block in it) that overlays a plate and stretches from 30.5 Ma to present day,
 where the unit tests' one has only unclassified sections on plates that do not move. The comments
 in the generator say what a sample can rely on there. `fixtures/sample-code/<script>/`
 holds files for one script: one whose page reproduces its own input in full
@@ -435,8 +496,9 @@ undocumented. `autodoc_default_options` supplies the defaults instead:
 - `'show-inheritance': True` — show base classes.
 
 Two autosummary templates, in `_templates/autosummary/`, change the defaults: `enum.rst` (selected
-by the Enumerations block of `pygplates_reference.rst`) leaves out the members an enum inherits
-from `int`, and `class.rst` adds the class attributes (see *Class attributes* above).
+by the Enumerations block of `pygplates_reference.rst`, and for `Crossover`; see *What goes in a
+docstring and what goes in the Primer* above) leaves out the members an enum inherits from `int`,
+and `class.rst` adds the class attributes (see *Class attributes* above).
 
 ### Adding, removing or renaming classes and functions
 

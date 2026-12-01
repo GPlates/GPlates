@@ -100,7 +100,27 @@ class CoverageReturn(int):
     values: ClassVar[dict[int, CoverageReturn]]
 
 class Crossover(NamedTuple):
-    """Crossover(type, time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id, young_crossover_rotation_sequence, old_crossover_rotation_sequence)
+    """A named tuple describing the change of a moving plate from one fixed plate to another at a geological time.
+
+    Crossovers are returned by :func:`find_crossovers`. *Young* means after the crossover (more recent, smaller time values)
+    and *old* means before the crossover (less recent, larger time values).
+
+    =================================== ================================ ==============
+    Name                                Type                             Description
+    =================================== ================================ ==============
+    *type*                              int                              How to synchronise the crossover. One of the values of :class:`CrossoverType`.
+    *time*                              float                            The crossover time.
+    *moving_plate_id*                   int                              The moving plate ID.
+    *young_crossover_fixed_plate_id*    int                              The fixed plate ID after (younger than) the crossover.
+    *old_crossover_fixed_plate_id*      int                              The fixed plate ID before (older than) the crossover.
+    *young_crossover_rotation_sequence* list of :class:`GpmlTimeSample`  The *enabled* time samples of the rotation sequence after (younger than) the crossover, ordered from young to old. The last sample is at the crossover time.
+    *old_crossover_rotation_sequence*   list of :class:`GpmlTimeSample`  The *enabled* time samples of the rotation sequence before (older than) the crossover, ordered from young to old. The first sample is at the crossover time.
+    =================================== ================================ ==============
+
+    Each sequence has at least one time sample, and each time sample contains a :class:`GpmlFiniteRotation`.
+    The time samples belong to the rotation features, so changing one changes its rotation feature.
+
+    .. seealso:: :ref:`pygplates_primer_crossovers` in the *Primer* documentation.
     """
     type: Any
     time: Any
@@ -111,6 +131,23 @@ class Crossover(NamedTuple):
     old_crossover_rotation_sequence: Any
 
 class CrossoverResult:
+    """What :func:`synchronise_crossovers` did with a crossover.
+
+    A value is the second element of each tuple appended to the *crossover_results* argument of
+    :func:`synchronise_crossovers`. The values are integers.
+
+    ================================= ==============
+    Value                             Description
+    ================================= ==============
+    CrossoverResult.error             The crossover could not be processed: its type is ``CrossoverType.unknown``, or there is no plate circuit from the moving plate to the fixed plate being synchronised at the crossover time.
+    CrossoverResult.synchronised      The crossover was synchronised: one of its rotation sequences was changed.
+    CrossoverResult.not_synchronised  The crossover did not need synchronising. Its two rotation sequences already matched at the crossover time, to within the *crossover_threshold_degrees* if that was specified.
+    CrossoverResult.ignored           The crossover was ignored because its type is ``CrossoverType.ignore``.
+    ================================= ==============
+
+    .. seealso:: :ref:`pygplates_primer_synchronising_crossovers` in the *Primer* documentation.
+    """
+
     error: ClassVar[int]
 
     ignored: ClassVar[int]
@@ -120,6 +157,25 @@ class CrossoverResult:
     synchronised: ClassVar[int]
 
 class CrossoverType:
+    """How a crossover is synchronised: which of its two rotation sequences is changed to match the other.
+
+    A value is found in the *type* of a :class:`Crossover`, and is accepted (or returned) by the *crossover_type_function*
+    argument of :func:`find_crossovers` and :func:`synchronise_crossovers`. The values are integers.
+
+    ============================================== ==============
+    Value                                          Description
+    ============================================== ==============
+    CrossoverType.unknown                          The type is not known. The crossover cannot be synchronised, and :func:`synchronise_crossovers` reports it as an error.
+    CrossoverType.ignore                           The crossover is left as it is.
+    CrossoverType.synch_old_crossover_and_stages   Every finite rotation in the *old* crossover sequence is changed, such that the old sequence matches the young sequence at the crossover time and keeps its *stage* rotations. The young crossover sequence is not changed.
+    CrossoverType.synch_old_crossover_only         Only the finite rotation at the crossover time in the *old* crossover sequence is changed. The older finite rotations of that sequence, and the young crossover sequence, are not changed.
+    CrossoverType.synch_young_crossover_and_stages Every finite rotation in the *young* crossover sequence is changed, such that the young sequence matches the old sequence at the crossover time and keeps its *stage* rotations. The old crossover sequence is not changed. This can result in a non-zero finite rotation at present day if the young sequence includes present day.
+    CrossoverType.synch_young_crossover_only       Only the finite rotation at the crossover time in the *young* crossover sequence is changed. The younger finite rotations of that sequence, and the old crossover sequence, are not changed.
+    ============================================== ==============
+
+    .. seealso:: :ref:`pygplates_primer_crossover_types` in the *Primer* documentation.
+    """
+
     ignore: ClassVar[int]
 
     synch_old_crossover_and_stages: ClassVar[int]
@@ -133,22 +189,89 @@ class CrossoverType:
     unknown: ClassVar[int]
 
 class CrossoverTypeFunction:
+    """Functions that determine the :class:`type<CrossoverType>` of a crossover from a tag in a rotation file comment.
+
+    Each is a static method that can be passed as the *crossover_type_function* argument of :func:`find_crossovers`
+    and :func:`synchronise_crossovers`. Each looks for one of the following tags in the description (the comment
+    in a rotation file) of the *young* crossover pole, which is the last time sample in the young crossover sequence:
+
+    =========== ==============
+    Tag         Crossover type
+    =========== ==============
+    ``@xo_ig``  ``CrossoverType.ignore``
+    ``@xo_ys``  ``CrossoverType.synch_old_crossover_and_stages``
+    ``@xo_yf``  ``CrossoverType.synch_old_crossover_only``
+    ``@xo_os``  ``CrossoverType.synch_young_crossover_and_stages``
+    ``@xo_of``  ``CrossoverType.synch_young_crossover_only``
+    =========== ==============
+
+    The functions differ only in the type they return when no tag is found.
+
+    You can also write your own function. It accepts the same six arguments and returns a :class:`CrossoverType` value.
+
+    .. seealso:: :ref:`pygplates_primer_crossover_types` in the *Primer* documentation.
+    """
+
     @staticmethod
-    def type_from_xo_tags_in_comment(crossover_time: Any, moving_plate_id: Any, young_crossover_fixed_plate_id: Any, old_crossover_fixed_plate_id: Any, young_crossover_rotation_sequence: Any, old_crossover_rotation_sequence: Any) -> Any:
-        """Extracts the crossover type using the @xo_ys, @xo_yf, @xo_os and @xo_of tags in the
-        comment/description field of the 'young' crossover pole.
+    def type_from_xo_tags_in_comment(crossover_time: float, moving_plate_id: int, young_crossover_fixed_plate_id: int, old_crossover_fixed_plate_id: int, young_crossover_rotation_sequence: list[GpmlTimeSample], old_crossover_rotation_sequence: list[GpmlTimeSample]) -> int:
+        """Return the crossover type of the tag in the description of the young crossover pole, or ``CrossoverType.unknown`` if there is no tag.
+
+        :param crossover_time: the crossover time
+        :type crossover_time: float
+        :param moving_plate_id: the moving plate ID
+        :type moving_plate_id: int
+        :param young_crossover_fixed_plate_id: the fixed plate ID after (younger than) the crossover
+        :type young_crossover_fixed_plate_id: int
+        :param old_crossover_fixed_plate_id: the fixed plate ID before (older than) the crossover
+        :type old_crossover_fixed_plate_id: int
+        :param young_crossover_rotation_sequence: the enabled time samples after (younger than) the crossover
+        :type young_crossover_rotation_sequence: list[GpmlTimeSample]
+        :param old_crossover_rotation_sequence: the enabled time samples before (older than) the crossover
+        :type old_crossover_rotation_sequence: list[GpmlTimeSample]
+        :returns: a :class:`CrossoverType` value
+        :rtype: int
+
+        This is the default *crossover_type_function* of :func:`find_crossovers` and :func:`synchronise_crossovers`.
         """
 
     @staticmethod
-    def type_from_xo_tags_in_comment_default_xo_ig(crossover_time: Any, moving_plate_id: Any, young_crossover_fixed_plate_id: Any, old_crossover_fixed_plate_id: Any, young_crossover_rotation_sequence: Any, old_crossover_rotation_sequence: Any) -> Any:
-        """Extracts the crossover type using the @xo_ys, @xo_yf, @xo_os and @xo_of tags in the
-        comment/description field of the 'young' crossover pole, and defaults to @xo_ig if not found.
+    def type_from_xo_tags_in_comment_default_xo_ig(crossover_time: float, moving_plate_id: int, young_crossover_fixed_plate_id: int, old_crossover_fixed_plate_id: int, young_crossover_rotation_sequence: list[GpmlTimeSample], old_crossover_rotation_sequence: list[GpmlTimeSample]) -> int:
+        """Return the crossover type of the tag in the description of the young crossover pole, or ``CrossoverType.ignore`` if there is no tag.
+
+        :param crossover_time: the crossover time
+        :type crossover_time: float
+        :param moving_plate_id: the moving plate ID
+        :type moving_plate_id: int
+        :param young_crossover_fixed_plate_id: the fixed plate ID after (younger than) the crossover
+        :type young_crossover_fixed_plate_id: int
+        :param old_crossover_fixed_plate_id: the fixed plate ID before (older than) the crossover
+        :type old_crossover_fixed_plate_id: int
+        :param young_crossover_rotation_sequence: the enabled time samples after (younger than) the crossover
+        :type young_crossover_rotation_sequence: list[GpmlTimeSample]
+        :param old_crossover_rotation_sequence: the enabled time samples before (older than) the crossover
+        :type old_crossover_rotation_sequence: list[GpmlTimeSample]
+        :returns: a :class:`CrossoverType` value
+        :rtype: int
         """
 
     @staticmethod
-    def type_from_xo_tags_in_comment_default_xo_ys(crossover_time: Any, moving_plate_id: Any, young_crossover_fixed_plate_id: Any, old_crossover_fixed_plate_id: Any, young_crossover_rotation_sequence: Any, old_crossover_rotation_sequence: Any) -> Any:
-        """Extracts the crossover type using the @xo_ys, @xo_yf, @xo_os and @xo_of tags in the
-        comment/description field of the 'young' crossover pole, and defaults to @xo_ys if not found.
+    def type_from_xo_tags_in_comment_default_xo_ys(crossover_time: float, moving_plate_id: int, young_crossover_fixed_plate_id: int, old_crossover_fixed_plate_id: int, young_crossover_rotation_sequence: list[GpmlTimeSample], old_crossover_rotation_sequence: list[GpmlTimeSample]) -> int:
+        """Return the crossover type of the tag in the description of the young crossover pole, or ``CrossoverType.synch_old_crossover_and_stages`` if there is no tag.
+
+        :param crossover_time: the crossover time
+        :type crossover_time: float
+        :param moving_plate_id: the moving plate ID
+        :type moving_plate_id: int
+        :param young_crossover_fixed_plate_id: the fixed plate ID after (younger than) the crossover
+        :type young_crossover_fixed_plate_id: int
+        :param old_crossover_fixed_plate_id: the fixed plate ID before (older than) the crossover
+        :type old_crossover_fixed_plate_id: int
+        :param young_crossover_rotation_sequence: the enabled time samples after (younger than) the crossover
+        :type young_crossover_rotation_sequence: list[GpmlTimeSample]
+        :param old_crossover_rotation_sequence: the enabled time samples before (older than) the crossover
+        :type old_crossover_rotation_sequence: list[GpmlTimeSample]
+        :returns: a :class:`CrossoverType` value
+        :rtype: int
         """
 
 class DateLineWrapper:
@@ -157,6 +280,8 @@ class DateLineWrapper:
     The motivation for this class is to remove horizontal lines when polylines and polygons are displayed in 2D map projections. The horizontal lines occur when the longitude of two adjacent points change from approximately ``-180`` degrees to ``180`` degrees (or vice versa) causing the line segment between the adjacent points to take the long path right across the map display instead of the short path.
 
     Date line wrapping avoids this by splitting a polyline/polygon into multiple polylines/polygons at the dateline.
+
+    .. seealso:: :ref:`pygplates_primer_date_line_wrapping` in the *Primer* documentation.
     """
 
     class LatLonMultiPoint:
@@ -712,6 +837,8 @@ class Feature:
 
     A *Feature* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_features` in the *Primer* documentation.
+
     .. versionchanged:: 0.40
        Can index a property in feature *f* with ``f[i]``.
 
@@ -883,9 +1010,7 @@ class Feature:
               left_plate=201,
               right_plate=701)
 
-        If *seed_geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry.
-
-        Create a flowline feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry):
+        If *seed_geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`):
         ::
 
           seed_geometry_at_50Ma = pygplates.MultiPointOnSphere([...])
@@ -897,32 +1022,9 @@ class Feature:
               right_plate=701,
               reverse_reconstruct=(rotation_model, 50))
 
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
+        .. note:: This function sets the reconstruction method to 'HalfStageRotationVersion3', but a flowline is always reconstructed that way (spreading from its geometry import time, which reverse reconstructing sets), whatever its reconstruction method.
 
-          flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
-          flowline_feature.set_geometry(seed_geometry_at_50Ma)
-          flowline_feature.set_times([0, 10, 20, 30, 40])
-          flowline_feature.set_valid_time(50, 0)
-          flowline_feature.set_left_plate(201)
-          flowline_feature.set_right_plate(701)
-          flowline_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          pygplates.reverse_reconstruct(flowline_feature, rotation_model, 50)
-
-          # ...or...
-
-          flowline_feature = pygplates.Feature(pygplates.FeatureType.gpml_flowline)
-          flowline_feature.set_times([0, 10, 20, 30, 40])
-          flowline_feature.set_valid_time(50, 0)
-          flowline_feature.set_left_plate(201)
-          flowline_feature.set_right_plate(701)
-          flowline_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          flowline_feature.set_geometry(
-              seed_geometry_at_50Ma,
-              reverse_reconstruct=(rotation_model, 50))
-
-        .. note:: In the above example we called :meth:`set_reconstruction_method` only because :meth:`create_flowline` does. A flowline is always reconstructed like 'HalfStageRotationVersion3' (spreading from its geometry import time, which reverse reconstructing sets), whatever its reconstruction method.
+        .. seealso:: :ref:`pygplates_primer_flowlines` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 1.1
            Sets the geometry import time, and the flowline spreads from it (previously from its youngest time, as a flowline without a geometry import time still does, so existing flowlines stay where they were). A flowline is also reconstructed at times younger than its youngest time (previously only between its youngest and oldest times), and its two halves start at the seed point even when the left and right plates don't coincide at its geometry import time.
@@ -971,9 +1073,7 @@ class Feature:
               relative_plate=201,
               reconstruction_plate_id=701)
 
-        If *seed_geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry.
-
-        Create a motion path feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry):
+        If *seed_geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`):
         ::
 
           seed_geometry_at_50Ma = pygplates.MultiPointOnSphere([...])
@@ -985,28 +1085,7 @@ class Feature:
               reconstruction_plate_id=701,
               reverse_reconstruct=(rotation_model, 50))
 
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
-
-          motion_path_feature = pygplates.Feature(pygplates.FeatureType.gpml_motion_path)
-          motion_path_feature.set_geometry(seed_geometry_at_50Ma)
-          motion_path_feature.set_times([0, 10, 20, 30, 40])
-          motion_path_feature.set_valid_time(50, 0)
-          motion_path_feature.set_relative_plate(201)
-          motion_path_feature.set_reconstruction_plate_id(701)
-          pygplates.reverse_reconstruct(motion_path_feature, rotation_model, 50)
-
-          # ...or...
-
-          motion_path_feature = pygplates.Feature(pygplates.FeatureType.gpml_motion_path)
-          motion_path_feature.set_times([0, 10, 20, 30, 40])
-          motion_path_feature.set_valid_time(50, 0)
-          motion_path_feature.set_relative_plate(201)
-          motion_path_feature.set_reconstruction_plate_id(701)
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          motion_path_feature.set_geometry(
-              seed_geometry_at_50Ma,
-              reverse_reconstruct=(rotation_model, 50))
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
         """
 
     @staticmethod
@@ -1063,9 +1142,7 @@ class Feature:
               valid_time=(600, pygplates.GeoTimeInstant.create_distant_future()),
               reconstruction_plate_id=802)
 
-        If *geometry* is not present-day geometry (see isochron example below) then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry.
-
-        Create an isochron feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry but instead the geometry of the mid-ocean ridge that the isochron came from at the isochron's time of appearance):
+        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`). For example, an isochron created from the geometry of its mid-ocean ridge at the isochron's time of appearance:
         ::
 
           time_of_appearance = 600
@@ -1079,39 +1156,7 @@ class Feature:
               conjugate_plate_id=701,
               reverse_reconstruct=(rotation_model, time_of_appearance))
 
-          # ...or...
-
-          isochron_feature = pygplates.Feature.create_reconstructable_feature(
-              pygplates.FeatureType.gpml_isochron,
-              geometry_at_time_of_appearance,
-              name='SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON',
-              valid_time=(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future()),
-              reconstruction_plate_id=201,
-              conjugate_plate_id=701)
-          pygplates.reverse_reconstruct(isochron_feature, rotation_model, time_of_appearance)
-
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
-
-          isochron_feature = pygplates.Feature(pygplates.FeatureType.gpml_isochron)
-          isochron_feature.set_geometry(geometry_at_time_of_appearance)
-          isochron_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON')
-          isochron_feature.set_valid_time(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future())
-          isochron_feature.set_reconstruction_plate_id(201)
-          isochron_feature.set_conjugate_plate_id(701)
-          pygplates.reverse_reconstruct(isochron_feature, rotation_model, time_of_appearance)
-
-          # ...or...
-
-          isochron_feature = pygplates.Feature(pygplates.FeatureType.gpml_isochron)
-          isochron_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON')
-          isochron_feature.set_valid_time(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future())
-          isochron_feature.set_reconstruction_plate_id(201)
-          isochron_feature.set_conjugate_plate_id(701)
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          isochron_feature.set_geometry(
-              geometry_at_time_of_appearance,
-              reverse_reconstruct=(rotation_model, time_of_appearance))
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.29
            The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
@@ -1157,9 +1202,7 @@ class Feature:
 
         This function calls :meth:`set_geometry`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_reconstruction_plate_id`, :meth:`set_conjugate_plate_id`, :meth:`set_left_plate`, :meth:`set_right_plate` and :meth:`add`.
 
-        If *geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry. This is usually the case for features that are reconstructed using half-stage rotations (see *reconstruction_method*) since it is typically much easier to specify the geometry at the time of appearance (as opposed to present-day). The mid-ocean ridge example below demonstrates this.
-
-        Create a mid-ocean ridge feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry but instead the geometry of the mid-ocean ridge at its time of appearance):
+        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`). This is usually the case for features reconstructed using half-stage rotations (see *reconstruction_method*), such as a mid-ocean ridge, since it is much easier to specify the geometry at its time of appearance:
         ::
 
           time_of_appearance = 55.9
@@ -1175,32 +1218,9 @@ class Feature:
               reconstruction_method='HalfStageRotationVersion3',
               reverse_reconstruct=(rotation_model, time_of_appearance))
 
-        The previous example is the equivalent of the following (note that the :func:`reverse reconstruction<reverse_reconstruct>` is done *after* the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):
-        ::
+        The :meth:`geometry import time<set_geometry_import_time>` is also set to the time that the geometry is reverse reconstructed from, which is the time that a mid-ocean ridge with a version 3 half-stage rotation starts spreading from.
 
-          mid_ocean_ridge_feature = pygplates.Feature(pygplates.FeatureType.gpml_mid_ocean_ridge)
-          mid_ocean_ridge_feature.set_geometry(geometry_at_time_of_appearance)
-          mid_ocean_ridge_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA')
-          mid_ocean_ridge_feature.set_valid_time(time_of_appearance, time_of_disappearance)
-          mid_ocean_ridge_feature.set_left_plate(201)
-          mid_ocean_ridge_feature.set_right_plate(701)
-          mid_ocean_ridge_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          pygplates.reverse_reconstruct(mid_ocean_ridge_feature, rotation_model, time_of_appearance)
-
-          # ...or...
-
-          mid_ocean_ridge_feature = pygplates.Feature(pygplates.FeatureType.gpml_mid_ocean_ridge)
-          mid_ocean_ridge_feature.set_name('SOUTH ATLANTIC, SOUTH AMERICA-AFRICA')
-          mid_ocean_ridge_feature.set_valid_time(time_of_appearance, time_of_disappearance)
-          mid_ocean_ridge_feature.set_left_plate(201)
-          mid_ocean_ridge_feature.set_right_plate(701)
-          mid_ocean_ridge_feature.set_reconstruction_method('HalfStageRotationVersion3')
-          # Set geometry and reverse reconstruct *after* other feature properties have been set.
-          mid_ocean_ridge_feature.set_geometry(
-              geometry_at_time_of_appearance,
-              reverse_reconstruct=(rotation_model, time_of_appearance))
-
-        In the examples above the :meth:`geometry import time<set_geometry_import_time>` is internally set to `time_of_appearance` (either due to the `reverse_reconstruct` arguments or the :meth:`reverse_reconstruct` function). This is so the ridge geometry at the time of appearance is correctly reverse-reconstructed (which is especially important for mid-ocean ridges with version 3 half-stage rotations where the spreading start time is the geometry import time).
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.29
            The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
@@ -1259,7 +1279,7 @@ class Feature:
 
         .. note:: Unlike the subduction zone we set a plate ID on the topological boundary because it represents a rigid plate and the plate ID can be used when assigning plate IDs to other feature geometries.
 
-        .. seealso:: :meth:`create_reconstructable_feature`
+        .. seealso:: :meth:`create_reconstructable_feature`, and :ref:`pygplates_primer_topological_features` in the *Primer* documentation.
 
         .. versionadded:: 0.24
         """
@@ -2297,6 +2317,8 @@ class Feature:
         ...although it is much easier to use :class:`RotationModel`.
 
         .. seealso:: :meth:`set_total_reconstruction_pole`
+
+        .. seealso:: :ref:`pygplates_primer_rotation_sequences` in the *Primer* documentation.
         """
 
     def get_valid_time(self, default: tuple[float, float] | None = ...) -> tuple[float, float] | Any:
@@ -2648,7 +2670,7 @@ class Feature:
               unclassified_geometries,
               pygplates.PropertyName.gpml_unclassified_geometry)
 
-        If *geometry* is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is *present day* geometry. This is usually the case for features that are reconstructed using half-stage rotations since it is typically much easier to specify the geometry at the geological time at which the feature is digitised (as opposed to present-day) as the following example demonstrates:
+        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`), and only *after* the properties that determine how this feature is reconstructed (such as its reconstruction plate ID) have been set. For example, a mid-ocean ridge digitised at a past geological time:
         ::
 
           time_of_digitisation = 50
@@ -2665,7 +2687,9 @@ class Feature:
           mid_ocean_ridge_feature.set_geometry(ridge_geometry_at_digitisation_time)
           pygplates.reverse_reconstruct(mid_ocean_ridge_feature, rotation_model, time_of_digitisation)
 
-        In the examples above the :meth:`geometry import time<set_geometry_import_time>` is internally set to `time_of_digitisation` (either due to the `reverse_reconstruct` argument or the :meth:`reverse_reconstruct` function). This is so the ridge geometry at digitisation time is correctly reverse-reconstructed (which is especially important for mid-ocean ridges with version 3 half-stage rotations where the spreading start time is the geometry import time).
+        In both examples the :meth:`geometry import time<set_geometry_import_time>` is also set to *time_of_digitisation*.
+
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. note:: *geometry* can also be a coverage or sequence of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or a sequence of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
 
@@ -3144,25 +3168,9 @@ class FeatureCollection:
       coastline_feature_collection = pygplates.FeatureCollection(coastline_features)
       coastline_feature_collection.write('coastlines.gpml')
 
-    The following *feature collection* file formats are currently supported:
+    The format of a file is determined by its filename extension. GPML (``.gpml``, or compressed as ``.gpmlz`` or ``.gpml.gz``) is the only format that stores every feature type and property. The other formats are PLATES4 line (``.dat``, ``.pla``) and rotation (``.rot``), GPlates rotation (``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage (``.gpkg``), OGR GMT (``.gmt``), GMT xy (``.xy``, write only) and GMAP Virtual Geomagnetic Poles (``.vgp``, read only).
 
-    =============================== ======================= ============== =================
-    File Format                     Filename Extension      Supports Read  Supports Write
-    =============================== ======================= ============== =================
-    GPlates Markup Language         '.gpml'                 Yes            Yes
-    Compressed GPML                 '.gpmlz' or '.gpml.gz'  Yes            Yes
-    PLATES4 line                    '.dat' or '.pla'        Yes            Yes
-    PLATES4 rotation                '.rot'                  Yes            Yes
-    GPlates rotation                '.grot'                 Yes            Yes
-    ESRI Shapefile                  '.shp'                  Yes            Yes
-    GeoJSON                         '.geojson' or '.json'   Yes            Yes
-    GeoPackage                      '.gpkg'                 Yes            Yes
-    OGR GMT                         '.gmt'                  Yes            Yes
-    GMT xy                          '.xy'                   No             Yes
-    GMAP Virtual Geomagnetic Poles  '.vgp'                  Yes            No
-    =============================== ======================= ============== =================
-
-    In the future, support will be added to enable users to implement and register readers/writers for other file formats (or their own non-standard file formats).
+    .. seealso:: :ref:`pygplates_primer_file_formats` in the *Primer* documentation, for what each format stores.
 
     The following operations for accessing the features are supported:
 
@@ -4343,7 +4351,7 @@ class FlattenLongitudeOverlaps(int):
       FlattenLongitudeOverlaps.use_to   Copy the *to_polyline* points over the overlapping *from_polyline* points.
       ================================= ==============
 
-      .. seealso:: :meth:`PolylineOnSphere.rotation_interpolate` for a diagram of longitude flattening.
+      .. seealso:: :meth:`PolylineOnSphere.rotation_interpolate`, and :ref:`pygplates_primer_rotation_interpolation` in the *Primer* documentation for a diagram of longitude flattening.
     """
     no: ClassVar[FlattenLongitudeOverlaps]
     use_from: ClassVar[FlattenLongitudeOverlaps]
@@ -4387,7 +4395,7 @@ class GeoTimeInstant:
       time20Ma = pygplates.GeoTimeInstant(20)
       # assert(time20Ma > time10Ma)
       # assert(20 > time10Ma)
-      # assert(20 > time10Ma.get_value()
+      # assert(20 > time10Ma.get_value())
       # assert(time20Ma > 10)
       # assert(time20Ma.get_value() > 10)
       # assert(time20Ma.get_value() > time10Ma.get_value())
@@ -4398,6 +4406,8 @@ class GeoTimeInstant:
       # assert(20 < pygplates.GeoTimeInstant.create_distant_past())
 
     A *GeoTimeInstant* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_geological_time` in the *Primer* documentation.
 
     .. versionchanged:: 0.42
        Added pickle support.
@@ -4514,6 +4524,8 @@ class GeometryOnSphere:
     * :class:`MultiPointOnSphere`
     * :class:`PolylineOnSphere`
     * :class:`PolygonOnSphere`
+
+    .. seealso:: :ref:`pygplates_primer_geometries` in the *Primer* documentation.
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -4609,6 +4621,8 @@ class GeometryOnSphere:
                   return_closest_positions=True,
                   return_closest_indices=True,
                   other_geometry_is_solid=True)
+
+        .. seealso:: :ref:`pygplates_primer_distances` in the *Primer* documentation.
 
         .. versionchanged:: 0.41
          distance threshold is clamped to the range [0, PI] to avoid an exception.
@@ -5399,6 +5413,8 @@ class GpmlConstantValue(PropertyValue):
     If a property is created without a time-dependent wrapper where one is expected, or vice versa, then you can still save it to a GPML file and a subsequent read of that file will attempt to correct the property when it is created during the reading phase (by the GPML file format reader). This usually works for the simpler :class:`GpmlConstantValue` time-dependent wrapper but does not always work for the more advanced :class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation` time-dependent wrapper types.
 
     A *GpmlConstantValue* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation.
 
     .. versionchanged:: 0.42
        Added pickle support.
@@ -8251,6 +8267,8 @@ class LocalCartesian:
           local_origins, geocentric_vectors)
 
     Local cartesians are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
+
+    .. seealso:: :ref:`pygplates_primer_local_cartesian` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -8798,7 +8816,9 @@ class MultiPointOnSphere(GeometryOnSphere):
 class NetRotation:
     """Net rotation of regional or global crust.
 
-    NetRotations support addition ``net_rotation = net_rotation1 + net_rotation2`` and ``net_rotation += other_net_rotation``.
+    A net rotation holds the sum of the contributions of its sample points, and the area that they cover. So NetRotations support addition ``net_rotation = net_rotation1 + net_rotation2`` and ``net_rotation += other_net_rotation``, and the result is normalised by the combined area.
+
+    .. seealso:: :ref:`pygplates_primer_net_rotation` in the *Primer* documentation.
 
     NetRotations are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` when compared) and are not hashable (cannot be used as a key in a ``dict``). This stems from the fact that two NetRotations can have equivalent finite rotations but can cover different :meth:`areas<get_area>`.
 
@@ -8980,28 +9000,11 @@ class NetRotationModel:
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
-        :param point_distribution: Can be an integer `N` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an `N x 2N` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a `180 x 360` uniformly spaced latitude-longitude points.
+        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
 
-        The `total net rotation <https://doi.org/10.1016/j.epsl.2009.12.055>`_ of all resolved topologies in a snapshot (:meth:`NetRotationModel.net_rotation_snapshot`) is:
-
-        .. math::
-
-           \boldsymbol \omega_{net} = \frac{3}{8\pi} \sum_i \int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i
-
-        ...where :math:`\sum_i` is the summation over all resolved topologies, and :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is the rotation rate vector for resolved topology :math:`i` at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`). Note that if a deforming network overlaps a rigid plate then only the deforming network contributes to the total net rotation (in the overlap region).
-
-        The surface integrals are approximated by sampling at points distributed across the surface of the globe. So it's helpful to think of a *single* integral over the entire globe (rather than a separate integral for each topology) and then approximate that as a summation over points:
-
-        .. math::
-
-           \boldsymbol \omega_{net} &= \frac{3}{8\pi} \int \boldsymbol r \times (\boldsymbol \omega(\boldsymbol r) \times \boldsymbol r) \, dS\\
-                                      &\approx \frac{3}{8\pi} \sum_p (\boldsymbol r_p \times (\boldsymbol \omega(\boldsymbol r_p) \times \boldsymbol r_p)) \, dS_p
-
-        ...where the summation is over all locations :math:`\boldsymbol r_p` in the point distribution :math:`p`, and :math:`dS_p` is the surface area contributed at location :math:`\boldsymbol r_p` (where :math:`\sum_p dS_p \approx 4\pi`), and :math:`\boldsymbol \omega(\boldsymbol r_p)` is the rotation rate vector contributed by whichever resolved topology happens to intersect location :math:`\boldsymbol r_p` (with preference given to deforming networks when they overlap rigid plates).
-
-        The point distribution used to calculate net rotation can be controlled with the *point_distribution* parameter. If *point_distribution* is an integer `N` then a uniform latitude-longitude grid of `N x 2N` points is used. Otherwise *point_distribution* can be a sequence of (point, sample area) representing an arbitrary user-specified distribution of points (and their sample areas). For example, if you have a distribution that is uniformly spaced on the surface of the sphere then the sample area will be the same for each point (ie, :math:`4\pi` steradians divided by the total number of points). If nothing is specified for *point_distribution* then a uniform latitude-longitude grid of `180 x 360` points is used.
+        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
         To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):  ::
 
@@ -9009,25 +9012,9 @@ class NetRotationModel:
               topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
           net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(0)
 
-        ...which is equivalent to the following code that explicitly specifies a point distribution:  ::
-
-          point_distribution = []
-          num_samples_along_meridian = 180
-          delta_in_degrees = 180.0 / num_samples_along_meridian
-          delta_in_radians = math.radians(delta_in_degrees)
-          for lat_index in range(num_samples_along_meridian):
-              lat = -90.0 + (lat_index + 0.5) * delta_in_degrees
-              # The cosine is because points near the North/South poles are closer together (latitude parallel small circle radius).
-              sample_area_radians = math.cos(math.radians(lat)) * delta_in_radians * delta_in_radians
-              for lon_index in range(2*num_samples_along_meridian):
-                  lon = -180.0 + (lon_index + 0.5) * delta_in_degrees
-                  point_distribution.append(((lat, lon), sample_area_radians))
-
-          net_rotation_model = pygplates.NetRotationModel(
-              topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution)
-          net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(0)
-
         .. note:: The anchor plate is that of the specified topological model (see :meth:`TopologicalModel.get_anchor_plate_id`).
+
+        .. seealso:: :ref:`pygplates_primer_net_rotation` in the *Primer* documentation.
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -9082,52 +9069,21 @@ class NetRotationSnapshot:
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
         :type velocity_delta_time_type: VelocityDeltaTimeType
-        :param point_distribution: Can be an integer `N` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an `N x 2N` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a `180 x 360` uniformly spaced latitude-longitude points.
+        :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be a sequence of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty sequence.
 
-        The `total net rotation <https://doi.org/10.1016/j.epsl.2009.12.055>`_ of all resolved topologies in this snapshot is:
+        Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or a sequence of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
-        .. math::
-
-           \boldsymbol \omega_{net} = \frac{3}{8\pi} \sum_i \int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i
-
-        ...where :math:`\sum_i` is the summation over all resolved topologies, and :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is the rotation rate vector for resolved topology :math:`i` at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`). Note that if a deforming network overlaps a rigid plate then only the deforming network contributes to the total net rotation (in the overlap region).
-
-        The surface integrals are approximated by sampling at points distributed across the surface of the globe. So it's helpful to think of a *single* integral over the entire globe (rather than a separate integral for each topology) and then approximate that as a summation over points:
-
-        .. math::
-
-           \boldsymbol \omega_{net} &= \frac{3}{8\pi} \int \boldsymbol r \times (\boldsymbol \omega(\boldsymbol r) \times \boldsymbol r) \, dS\\
-                                      &\approx \frac{3}{8\pi} \sum_p (\boldsymbol r_p \times (\boldsymbol \omega(\boldsymbol r_p) \times \boldsymbol r_p)) \, dS_p
-
-        ...where the summation is over all locations :math:`\boldsymbol r_p` in the point distribution :math:`p`, and :math:`dS_p` is the surface area contributed at location :math:`\boldsymbol r_p` (where :math:`\sum_p dS_p \approx 4\pi`), and :math:`\boldsymbol \omega(\boldsymbol r_p)` is the rotation rate vector contributed by whichever resolved topology happens to intersect location :math:`\boldsymbol r_p` (with preference given to deforming networks when they overlap rigid plates).
-
-        The point distribution used to calculate net rotation can be controlled with the *point_distribution* parameter. If *point_distribution* is an integer `N` then a uniform latitude-longitude grid of `N x 2N` points is used. Otherwise *point_distribution* can be a sequence of (point, sample area) representing an arbitrary user-specified distribution of points (and their sample areas). For example, if you have a distribution that is uniformly spaced on the surface of the sphere then the sample area will be the same for each point (ie, :math:`4\pi` steradians divided by the total number of points). If nothing is specified for *point_distribution* then a uniform latitude-longitude grid of `180 x 360` points is used.
-
-        To create a net rotation snapshot (of a topological snapshot) at 0Ma calculated with a velocity delta from 1Ma (to 0Ma):  ::
+        To create a net rotation snapshot (of a topological snapshot) calculated with a velocity delta of 1 Myr, and a grid of sample points with a spacing of two degrees:
+        ::
 
           net_rotation_snapshot = pygplates.NetRotationSnapshot(
-              topological_snapshot, 0, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
-
-        ...which is equivalent to the following code that explicitly specifies a point distribution:  ::
-
-          point_distribution = []
-          num_samples_along_meridian = 180
-          delta_in_degrees = 180.0 / num_samples_along_meridian
-          delta_in_radians = math.radians(delta_in_degrees)
-          for lat_index in range(num_samples_along_meridian):
-              lat = -90.0 + (lat_index + 0.5) * delta_in_degrees
-              # The cosine is because points near the North/South poles are closer together (latitude parallel small circle radius).
-              sample_area_radians = math.cos(math.radians(lat)) * delta_in_radians * delta_in_radians
-              for lon_index in range(2*num_samples_along_meridian):
-                  lon = -180.0 + (lon_index + 0.5) * delta_in_degrees
-                  point_distribution.append(((lat, lon), sample_area_radians))
-
-          net_rotation_snapshot = pygplates.NetRotationSnapshot(
-              topological_snapshot, 0, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t, point_distribution)
+              topological_snapshot, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t, 90)
 
         .. note:: The anchor plate is that of the specified topological snapshot (see :meth:`TopologicalSnapshot.get_anchor_plate_id`).
+
+        .. seealso:: :ref:`pygplates_primer_net_rotation` in the *Primer* documentation.
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -9139,7 +9095,7 @@ class NetRotationSnapshot:
     def __setstate__(self, state: Any) -> None: ...
 
     def get_net_rotation(self, resolved_topology: ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None = ...) -> NetRotation | dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation] | None:
-        r"""Return the net rotation of the specified resolved topology (or a net rotation for each topology as a ``dict``).
+        """Return the net rotation of the specified resolved topology (or a net rotation for each topology as a ``dict``).
 
         :param resolved_topology: Optional resolved topology to retrieve net rotation for. If not specified then net rotations for all resolved boundaries and networks that **contribute net rotation** are returned (returned as a ``dict``).
         :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork, or None
@@ -9149,15 +9105,9 @@ class NetRotationSnapshot:
 
         .. note:: Any resolved boundary or network that did not intersect any sample points (see *point_distribution* in :meth:`__init__`) will **not contribute net rotation**. And if a contributing :class:`resolved boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` then ``0`` will be used.
 
-        The net rotation of resolved topology :math:`i` (rigid plate or deforming network) is:
+        The net rotation of a resolved topology is its contribution to the :meth:`total net rotation<get_total_net_rotation>`, normalised by the area of its own sample points. It is not the rotation of the plate. For example, the net rotation of a rigid plate that is small, and far from its rotation pole, is up to one and a half times as fast as the plate rotates.
 
-        .. math::
-
-           \boldsymbol \omega_{i \, net} = \frac{\int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i}{\frac{2}{3} \int \, dS_i}
-
-        ...where :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\int dS_i` is its surface area, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is its rotation rate vector at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`).
-
-        .. note:: The net rotation for individual topologies (rigid plates and deforming networks) can differ from those exported by GPlates 2.4 and older. This is because GPlates <= 2.4 calculated a topology's normalisation factor as :math:`\frac{1}{\int \cos(latitude)^2 \, dS_i}` whereas pyGPlates (and GPlates > 2.4) calculate it as :math:`\frac{1}{\frac{2}{3} \int \, dS_i}` to avoid any variation with latitude. Both give the same total normalization of :math:`\frac{3}{8\pi}` when integrated over the *entire* globe and hence result in the same :meth:`total net rotation<NetRotationSnapshot.get_total_net_rotation>` over all topologies. However they will give different results for an individual topology (ie, integrated over only the rigid plate or deforming network). Equatorial topologies will now have a higher net rotation (and topologies nearer the poles will have a lower net rotation).
+        .. note:: The net rotations of individual topologies can differ from those exported by GPlates 2.4 and older, which normalised them differently.
 
         To iterate over the resolved topologies that **contribute net rotation** in this snapshot and print out their individual net rotations:
         ::
@@ -9177,7 +9127,7 @@ class NetRotationSnapshot:
 
         The ``dict`` is in the same order as that loop: the resolved boundaries, and then the resolved networks, of the :meth:`topological snapshot<get_topological_snapshot>`.
 
-        .. seealso:: :meth:`get_total_net_rotation`
+        .. seealso:: :meth:`get_total_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.
 
         .. versionchanged:: 1.1
            The ``dict`` is in the order of the resolved topologies (previously the order could change from one run to the next).
@@ -9192,17 +9142,11 @@ class NetRotationSnapshot:
         """
 
     def get_total_net_rotation(self) -> NetRotation:
-        r"""Return the total net rotation over all resolved topologies in this snapshot.
+        """Return the total net rotation over all resolved topologies in this snapshot.
 
         :rtype: NetRotation
 
-        The `total net rotation <https://doi.org/10.1016/j.epsl.2009.12.055>`_ of all resolved topologies in this snapshot is:
-
-        .. math::
-
-           \boldsymbol \omega_{net} = \frac{3}{8\pi} \sum_i \int \boldsymbol r \times (\boldsymbol \omega_i(\boldsymbol r) \times \boldsymbol r) \, dS_i
-
-        ...where :math:`\sum_i` is the summation over all resolved topologies, and :math:`\int ... dS_i` is integration over the surface area of resolved topology :math:`i`, and :math:`\boldsymbol \omega_i(\boldsymbol r)` is the rotation rate vector for resolved topology :math:`i` at location :math:`\boldsymbol r`. For a rigid plate this is just a constant :math:`\boldsymbol \omega_i(\boldsymbol r) = \boldsymbol \omega_i`, but for a deforming network this varies spatially across the network (hence the dependency on :math:`\boldsymbol r`). Note that if a deforming network overlaps a rigid plate then only the deforming network contributes to the total net rotation (in the overlap region).
+        The total is the net rotation of the area covered by the resolved topologies that contribute net rotation (see :meth:`get_net_rotation`), since it is normalised by the area of the sample points inside them. That is the area of the entire globe only if the resolved topologies cover the entire globe.
 
         ::
 
@@ -9218,7 +9162,7 @@ class NetRotationSnapshot:
 
         .. note:: If a :class:`resolved topological boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` then ``0`` will be used.
 
-        .. seealso:: :meth:`get_net_rotation`
+        .. seealso:: :meth:`get_net_rotation`, and :ref:`pygplates_primer_net_rotation_meaning` in the *Primer* documentation.
         """
 
 class NetworkTriangulation:
@@ -9301,6 +9245,8 @@ class NetworkTriangulation:
             .. note:: This will be ``pygplates.StrainRate.zero`` if this triangle is *not* :attr:`deforming <is_in_deforming_region>`.
 
             .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+
+            .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.
             """
 
     class Vertex:
@@ -9348,6 +9294,8 @@ class NetworkTriangulation:
             :type earth_radius_in_kms: float
             :rtype: Vector3D
             :raises ValueError: if *velocity_delta_time* is negative or zero.
+
+            .. seealso:: :ref:`pygplates_primer_velocities` in the *Primer* documentation.
             """
 
         @property
@@ -9364,6 +9312,8 @@ class NetworkTriangulation:
             :type: StrainRate
 
             .. note:: This is the area-averaged strain rate of :attr:`deforming <NetworkTriangulation.Triangle.is_in_deforming_region>` triangles incident to this vertex.
+
+            .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.
             """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -9462,6 +9412,8 @@ class PartitionMethod(int):
       PartitionMethod.split_into_plates      Split each feature into the partitioning plates, and into unpartitioned parts that are outside all partitioning plates (if the plates do not have global coverage). For example, a feature that overlaps two plates is cloned twice, each clone getting the part of the original geometry inside its plate, and any part outside all plates becomes a third clone containing the unpartitioned geometry. The partitioned clones have properties copied from their partitioning plate features (as determined by *properties_to_copy*); the unpartitioned clone has none copied.
       PartitionMethod.most_overlapping_plate Do not split the feature; instead assign it to the single partitioning plate that most overlaps its geometry. A feature that overlaps two plates is cloned once with its geometry unmodified. Overlap is measured by the area of polygon geometry inside each plate, then by the length of polyline geometry, then by the number of points (for a multi-point or point), and multiple geometries in one feature are treated as one composite geometry. (Before pyGPlates 1.1 a polygon was measured by its outline's length.) The clone has properties copied from the most overlapping plate feature (as determined by *properties_to_copy*) if it overlaps any plate, otherwise none.
       ====================================== ==============
+
+      .. seealso:: :ref:`pygplates_primer_partition_methods` in the *Primer* documentation.
     """
     split_into_plates: ClassVar[PartitionMethod]
     most_overlapping_plate: ClassVar[PartitionMethod]
@@ -9481,6 +9433,8 @@ class PartitionProperty(int):
       PartitionProperty.valid_time_begin        Only the *begin* time of the partitioning feature's valid time period is copied (the *end* time is unchanged). If the *begin* time is later than (has a smaller value than) the *end* time then it is set to the *end* time. There is no equivalent way to specify this using a :class:`PropertyName`.
       PartitionProperty.valid_time_end          Only the *end* time of the partitioning feature's valid time period is copied (the *begin* time is unchanged). If the *end* time is earlier than (has a larger value than) the *begin* time then it is set to the *begin* time. There is no equivalent way to specify this using a :class:`PropertyName`.
       ========================================= ==============
+
+      .. seealso:: :ref:`pygplates_primer_partition_properties` in the *Primer* documentation.
     """
     reconstruction_plate_id: ClassVar[PartitionProperty]
     valid_time_period: ClassVar[PartitionProperty]
@@ -9499,6 +9453,8 @@ class PartitionReturn(int):
       PartitionReturn.separate_partitioned_and_unpartitioned A 2-tuple whose first element is a ``list`` of the partitioned :class:`features <Feature>` and whose second element is a ``list`` of the unpartitioned features.
       PartitionReturn.partitioned_groups_and_unpartitioned   A 2-tuple whose first element is a ``list`` of partitioned groups and whose second element is a ``list`` of the unpartitioned features. Each partitioned group is a 2-tuple of a :class:`partitioning plate <ReconstructionGeometry>` and a ``list`` of the features partitioned by that plate.
       ====================================================== ==============
+
+      .. seealso:: :ref:`pygplates_primer_partition_return` in the *Primer* documentation.
     """
     combined_partitioned_and_unpartitioned: ClassVar[PartitionReturn]
     separate_partitioned_and_unpartitioned: ClassVar[PartitionReturn]
@@ -9512,7 +9468,7 @@ class PickleBytes:
 class PlateBoundaryStatistic:
     r"""Statistics at a point *on* a plate boundary.
 
-      .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.
+      .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation (including :ref:`pygplates_primer_plate_boundary_left_right` and :ref:`pygplates_primer_plate_boundary_obliquity`).
 
       **Obliquity.** Every *obliquity* attribute is the angle (in radians) of a velocity vector relative to the :attr:`boundary normal <boundary_normal>`, which points towards the *left* plate (the plate on the left when following the vertices of the :attr:`shared sub-segment <shared_sub_segment>` that the boundary point is on). It is in the range :math:`[-\pi, \pi]`, with positive values representing clockwise angles (and negative values counter-clockwise). So :math:`\lvert obliquity \rvert < \frac{\pi}{2}` means the vector points towards the left plate and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` means it points towards the right plate.
 
@@ -9798,7 +9754,7 @@ class PlateBoundaryStatistic:
 
           convergence_velocity_signed_magnitude = plate_boundary_stat.convergence_velocity_magnitude
           if (not math.isnan(convergence_velocity_signed_magnitude) and
-              abs(plate_boundary_stat.convergence_obliquity) > math.pi/2):
+              abs(plate_boundary_stat.convergence_velocity_obliquity) > math.pi/2):
               convergence_velocity_signed_magnitude = -convergence_velocity_signed_magnitude
 
         .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
@@ -10178,7 +10134,7 @@ class PlateBoundaryStatistic:
         To see if the :attr:`boundary point <boundary_point>` is on a rubber band:
         ::
 
-          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 ||
+          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or
                                plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)
 
         .. seealso:: :attr:`distance_from_start_of_topological_section`
@@ -10195,7 +10151,7 @@ class PlateBoundaryStatistic:
         To see if the :attr:`boundary point <boundary_point>` is on a rubber band:
         ::
 
-          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 ||
+          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or
                                plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)
 
         .. seealso:: :attr:`distance_to_end_of_topological_section`
@@ -10203,6 +10159,10 @@ class PlateBoundaryStatistic:
 
 class PlatePartitioner:
     """Partition features or geometries into plates.
+
+    A plate partitioner holds a set of partitioning plates (reconstructed static polygons, resolved topological boundaries and resolved topological networks) at a single reconstruction time.
+
+    .. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -10220,11 +10180,6 @@ class PlatePartitioner:
         The *sort_partitioning_plates* parameter determines the order in which the partitioning plates are searched. See :class:`SortPartitioningPlates` for the sorting criteria of each value, and why the order matters when plates overlap.
 
         .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them) then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter (eg, ``pygplates.PlatePartitioner(..., sort_partitioning_plates=None)``). This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id* (since this always gives deterministic partitioning results).
-
-        When partitioning many *points* into topological plates and networks, sorting by plate *area* is faster (and still deterministic since resolved topologies do not tend to overlap):
-        ::
-
-          plate_partitioner = pygplates.PlatePartitioner(..., sort_partitioning_plates=pygplates.SortPartitioningPlates.by_partition_type_then_plate_area)
 
         A cut can leave slivers: pieces of a polygon only metres wide, where its outline was digitised along a plate boundary. A piece narrower than *sliver_width_threshold_radians* (twice its area over its perimeter, on a sphere of unit radius) is dropped, so that it is not assigned the neighbouring plate. The default, ten times the distance within which two outlines count as touching, is ``1.4142e-5`` radians (about 90 metres on the Earth); zero turns this off, so that the pieces cover the polygon exactly:
         ::
@@ -10330,130 +10285,59 @@ class PlatePartitioner:
         :raises TypeError: if *properties_to_copy* is an iterator (rather than a sequence such as a list)
 
         The features in *features* are tested for overlap/intersection with the partitioning plates using the partition method
-        specified by *partition_method*. With *PartitionMethod.split_into_plates*, a geometry's scalar coverage is carried to
-        its pieces (each piece with a coverage in a feature of its own), as GPlates' Assign Plate IDs does. Properties are copied from the partitioning plate features to the
-        features partitioned by them as specified by *properties_to_copy* (by default this is only the reconstruction plate ID).
+        specified by *partition_method* (see :class:`PartitionMethod`). With *PartitionMethod.split_into_plates*, a
+        geometry's scalar coverage is carried to its pieces (each piece with a coverage in a feature of its own), as GPlates'
+        Assign Plate IDs does. Properties are copied from the partitioning plate features to the features partitioned by them as
+        specified by *properties_to_copy* (by default this is only the reconstruction plate ID). Nothing is copied to the
+        unpartitioned features (those outside all partitioning plates).
 
         A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
         that contains the reconstruction time: it is then partitioned like a constant geometry, and its pieces set as constant
-        geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned (with
-        *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with nothing to
-        partition (such as no geometry) is returned unpartitioned.
+        geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned
+        (with *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with
+        nothing to partition (such as no geometry) is returned unpartitioned.
 
         .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
 
-        So while the partitioning polygons are reconstructed/resolved to the reconstruction time before testing for overlap/intersection,
-        the geometries in the features to be partitioned (*features*) are not since they effectively represent a snapshot of the features at the reconstruction time.
-        In other words the features to be partitioned effectively contain geometry at the reconstruction time (rather than present day) and hence they are *not* reconstructed
-        to the reconstruction time before testing for overlap/intersection with the partitioning plates (even if they already happen to have a reconstruction plate ID property).
-        Likewise they are assumed to be in the reference frame of the anchor plate of this plate partitioner (the *anchor_plate_id* it was created with),
-        since that is the frame of the partitioning plates. After properties are copied, each partitioned feature is reverse reconstructed to present day
-        using the rotation model and anchor plate of this plate partitioner (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
+        *properties_to_copy* is either a sequence, each of whose entries is a :class:`PartitionProperty` value or a :class:`PropertyName`
+        (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
+        :class:`feature type<FeatureType>` supports it), or a single callable (function) that copies the properties itself.
+        The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned. A property is copied
+        whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
 
-        To partition features at present day (and assign reconstruction plate IDs) and write them to a new file:
-        ::
+        .. note:: If a property in the sequence cannot be copied into a feature (eg, because the property is not supported by the feature's type)
+           then that copy is silently ignored.
 
-            plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-            features = plate_partitioner.partition_features('features_to_partition.gpml')
-
-            feature_collection = pygplates.FeatureCollection(features)
-            feature_collection.write('partitioned_and_unpartitioned_features.gpml')
-
-        *partition_method* specifies how the features are to be partitioned by the partitioning plates.
-
-        See :class:`PartitionMethod` for a description of each value.
+        The geometries in *features* are assumed to be at the reconstruction time of this plate partitioner (rather than at present day),
+        and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with), since that is the frame of the
+        partitioning plates. So they are *not* reconstructed before testing for overlap/intersection with the partitioning plates (even if
+        their features already have a reconstruction plate ID). After properties are copied, each partitioned feature is reverse reconstructed
+        to present day (using the rotation model and anchor plate of this plate partitioner), which also sets its geometry import time to
+        that reconstruction time (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
 
         .. note:: VirtualGeomagneticPole features (of :class:`type<FeatureType>` ``FeatureType.gpml_virtual_geomagnetic_pole``) ignore *partition_method*
            since these features are always partitioned using the average sample site position (``PropertyName.gpml_average_sample_site_position``).
            The pole position (``PropertyName.gpml_pole_position``) is not used during the partitioning.
 
-        To assign reconstruction plate IDs to features using the most overlapping partitioning plate:
-        ::
-
-            plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-            features = plate_partitioner.partition_features(
-                    'features_to_partition.gpml',
-                    partition_method = pygplates.PartitionMethod.most_overlapping_plate)
-
-        *properties_to_copy* specifies the properties to copy from the partitioning features to the features that are being partitioned.
-
-        *properties_to_copy* is a sequence whose entries are any of the :class:`PartitionProperty` values, or a :class:`PropertyName` (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's :class:`feature type<FeatureType>` supports it). A property is copied whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
-
-        .. note:: If a property cannot copied into a feature (eg, because the property is not supported the feature's type) then that copy is silently ignored.
-
-        To copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-        ::
-
-            plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-            features = plate_partitioner.partition_features(
-                    'features_to_partition.gpml',
-                    properties_to_copy = [
-                        pygplates.PartitionProperty.reconstruction_plate_id,
-                        pygplates.PartitionProperty.valid_time_period,
-                        pygplates.PropertyName.gml_name])
-
-        *properties_to_copy* can also be a single callable (function):
-
-        +----------------------------------------------------+----------------------------------------------------------------------------------+
-        | Type                                               | Description                                                                      |
-        +====================================================+==================================================================================+
-        | Arbitrary callable (function)                      | A callable accepting the following arguments:                                    |
-        |                                                    |                                                                                  |
-        |                                                    | - the partitioning :class:`feature<Feature>`                                     |
-        |                                                    | - the :class:`feature<Feature>` being partitioned                                |
-        |                                                    |                                                                                  |
-        |                                                    | This can be used to write your own implementation for copying properties.        |
-        +----------------------------------------------------+----------------------------------------------------------------------------------+
-
-        An alternative way to copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-        ::
-
-            def properties_to_copy_func(partitioning_feature, feature):
-                # If a property cannot be set on the feature (eg, because not supported by feature type)
-                # then don't copy that property (ie, do nothing if pygplates.InformationModelError is raised).
-                try:
-                    feature.set_reconstruction_plate_id(partitioning_feature.get_reconstruction_plate_id())
-                except pygplates.InformationModelError:
-                    pass
-
-                begin, end = partitioning_feature.get_valid_time()
-                try:
-                    feature.set_valid_time(begin, end)
-                except pygplates.InformationModelError:
-                    pass
-
-                try:
-                    feature.set_name(partitioning_feature.get_name())
-                except pygplates.InformationModelError:
-                    pass
-
-                except pygplates.InformationModelError:
-                    pass
-
-
-            plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
-            features = plate_partitioner.partition_features(
-                    'features_to_partition.gpml',
-                    properties_to_copy = properties_to_copy_func)
-
-        *partition_return* specifies how the features are to be partitioned by the partitioning plates. This applies regardless of the value of *partition_method*.
-
-        See :class:`PartitionReturn` for the return value that each value selects.
-
-        To reset the reconstruction plate ID (to zero) for all unpartitioned features (features that did not intersect any partitioning plates):
+        To assign reconstruction plate IDs and valid time periods using the most overlapping partitioning plate, and then
+        reset the reconstruction plate ID (to zero) of the features that are outside all partitioning plates:
         ::
 
             plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
             partitioned_features, unpartitioned_features = plate_partitioner.partition_features(
                     'features_to_partition.gpml',
+                    properties_to_copy = [
+                        pygplates.PartitionProperty.reconstruction_plate_id,
+                        pygplates.PartitionProperty.valid_time_period],
+                    partition_method = pygplates.PartitionMethod.most_overlapping_plate,
                     partition_return = pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
 
             for unpartitioned_feature in unpartitioned_features:
                 unpartitioned_feature.set_reconstruction_plate_id(0)
 
-        ...this is useful when the features to be partitioned already have reconstruction plate IDs but
-        they are deemed to be incorrect. By resetting them to zero we ensure the unpartitioned features remain stationary
-        and do not reconstruct incorrectly over geological time. Any partitioned features will get a new plate ID.
+            pygplates.FeatureCollection(partitioned_features + unpartitioned_features).write('partitioned_features.gpml')
+
+        .. seealso:: :ref:`pygplates_primer_partition_features` and :ref:`pygplates_primer_partition_past_time` in the *Primer* documentation.
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_     (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -10505,6 +10389,8 @@ class PlatePartitioner:
           polyline_inside_length_in_kms = polyline_inside_length * pygplates.Earth.mean_radius_in_kms
 
         .. seealso:: :meth:`PolygonOnSphere.partition`
+
+        .. seealso:: :ref:`pygplates_primer_partition_geometry` in the *Primer* documentation.
         """
 
     def partition_point(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> ReconstructionGeometry | None:
@@ -10527,6 +10413,8 @@ class PlatePartitioner:
               partitioning_plate_id = reconstructed_static_polygon.get_feature().get_reconstruction_plate_id()
 
         .. seealso:: :meth:`PolygonOnSphere.is_point_in_polygon`
+
+        .. seealso:: :ref:`pygplates_primer_partition_many_points` in the *Primer* documentation.
         """
 
 class PointOnSphere(GeometryOnSphere):
@@ -10759,6 +10647,8 @@ class PolygonOnSphere(GeometryOnSphere):
 
     A *PolygonOnSphere* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_polygons` in the *Primer* documentation.
+
     .. versionchanged:: 0.36
        :meth:`get_points<GeometryOnSphere.get_points>` and :meth:`get_segments` now include points and segments from interior rings (as do the operations listed in the table above).
 
@@ -10964,6 +10854,8 @@ class PolygonOnSphere(GeometryOnSphere):
         Together with :meth:`intersection`, this partitions this polygon by *other_polygon*: ``other_polygon.partition(polygon, inside, outside)`` adds the polygons returned by ``polygon.difference(other_polygon)`` to *outside*. So if the two polygons are apart, or only touch, this polygon itself is returned. Where *other_polygon* lies inside this polygon, the difference has a hole.
 
         See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
+
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
 
         .. versionadded:: 1.1
         """
@@ -11293,6 +11185,8 @@ class PolygonOnSphere(GeometryOnSphere):
               if area > 0:
                   print(area * pygplates.Earth.mean_radius_in_kms**2)
 
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
+
         .. versionadded:: 1.1
         """
 
@@ -11388,6 +11282,8 @@ class PolygonOnSphere(GeometryOnSphere):
                   continental_polygon.partition(current_oceanic_polyline, partitioned_geometries_outside=oceanic_polylines)
 
           # The final result is in 'oceanic_polylines'.
+
+        .. seealso:: :ref:`pygplates_primer_polygon_partitioning` in the *Primer* documentation.
         """
 
     def symmetric_difference(self, other_polygon: PolygonOnSphere, sliver_width_threshold_radians: float | None = ...) -> list[PolygonOnSphere]:
@@ -11405,6 +11301,8 @@ class PolygonOnSphere(GeometryOnSphere):
         The region is the two differences, ``polygon.difference(other_polygon)`` and ``other_polygon.difference(polygon)``, merged where they share an edge: two polygons that share an edge without overlapping give one polygon, their union. As for :meth:`union`, a result whose outer ring would enclose more than a hemisphere raises :class:`PartitionError`.
 
         See :meth:`intersection` for the polygons' validity, for polygons whose rings cross, and for slivers.
+
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
 
         .. versionadded:: 1.1
         """
@@ -11497,6 +11395,8 @@ class PolygonOnSphere(GeometryOnSphere):
         ::
 
           merged_polygons = polygon.union(other_polygon)
+
+        .. seealso:: :ref:`pygplates_primer_polygon_set_operations` in the *Primer* documentation.
 
         .. versionadded:: 1.1
         """
@@ -11837,7 +11737,7 @@ class PolylineOnSphere(GeometryOnSphere):
 
     @staticmethod
     def rotation_interpolate(from_polyline: GeometryOnSphere, to_polyline: GeometryOnSphere, rotation_pole: PointOnSphere | LatLonPoint | Sequence[float], interpolate: float | Iterable[float], minimum_latitude_overlap_radians: float = 0, maximum_latitude_non_overlap_radians: float = 0, maximum_distance_threshold_radians: float | None = ..., flatten_longitude_overlaps: FlattenLongitudeOverlaps = FlattenLongitudeOverlaps.no, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere] | None:
-        r"""Interpolates between two polylines about a rotation pole.
+        """Interpolates between two polylines about a rotation pole.
 
         :param from_polyline: the polyline to interpolate *from*
         :type from_polyline: GeometryOnSphere
@@ -11862,115 +11762,21 @@ class PolylineOnSphere(GeometryOnSphere):
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
         :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1]
 
-        If *interpolate* is a single number then it is the distance interval spacing, in radians, between *from_polyline* and *to_polyline* at which to generate interpolated polylines. Also modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines.
+        If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
 
-        If *interpolate* is a sequence of numbers (eg, list or tuple) then it is the sequence of interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning *from_polyline* and 1 meaning *to_polyline* and values between meaning interpolated polylines).
-
-        The points in the returned polylines are ordered from closest (latitude) to *rotation_pole* to furthest (which may be different than the order in the original polylines). The modified versions of polylines *from_polyline* and *to_polyline*, and hence all interpolated polylines, have monotonically decreasing latitudes (in North pole reference frame of *rotation_pole*) starting with the northmost polyline end-point and (monotonically) decreasing southward such that subsequent points have latitudes lower than, or equal to, all previous points as shown in the following diagram:
-        ::
-
-           /|
-          / |
-         /  |                       ___
-            |                          |
-            | /|                       |
-            |/ |                       |__
-               |                          |
-               |           ===>           |
-               | /|                       |
-               |/ |                       |__
-                  |                          |
-                   \                          \
-                    \                          \
-                     |                          |
-                     | /                        |
-                     |/                         |__
-
-        The modified versions of polylines *from_polyline* and *to_polyline* are also clipped to have a common overlapping latitude range (with a certain amount of non-overlapping allowed if *max_latitude_non_overlap_radians* is non-zero).
-
-        *minimum_latitude_overlap_radians* specifies the amount that *from_polyline* and *to_polyline* must overlap in latitude (North pole reference frame of *rotation_pole*), otherwise ``None`` is returned. Note that this also means if the range of latitudes of either polyline is smaller than the minimum overlap then ``None`` is returned. The following diagram shows the original latitude overlapping polylines on the left and the resultant interpolated polylines on the right clipped to the latitude overlapping range (in *rotation_pole* reference frame):
-        ::
-
-          |_
-            |
-            |         |                         |    |    |
-            |_        |_          ===>          |_   |_   |_
-              |         |                         |    |    |
-              |         |                         |    |    |
-                        |_
-                          |
-
-        However problems can arise if *rotation_pole* is placed such that one, or both, the original polylines (*from_polyline* and *to_polyline*) strongly overlaps itself (in *rotation_pole* reference frame) causing the monotonically-decreasing-latitude requirement to severely distort its geometry. The following diagram shows the original polylines in the top of the diagram and the resultant interpolated polylines in the bottom of the diagram:
-        ::
-
-                                       \
-                                        \
-                   ______                \
-              ____|      |____            \
-           __|                |__          \
-          /                      \          \
-                                  \          \
-                                   |          |
-                                   |          |
-                                   |          |
-
-                       ||
-                       ||
-                       \/
-
-          ______________________________
-                                  \     \    \
-                                   |     |    |
-                                   |     |    |
-                                   |     |    |
-
-        If *maximum_latitude_non_overlap_radians* is non-zero then an extra range of non-overlapping latitudes at the North and South (in *rotation_pole* reference frame) of *from_polyline* and *to_polyline* is allowed. The following diagram shows the original latitude overlapping polylines on the left and the resultant interpolated polylines on the right with a limited amount of non-overlapping interpolation from the North end of one polyline and from the South end of the other (in *rotation_pole* reference frame):
-        ::
-
-            |
-            |
-            |                                   |
-            |                                   |    |
-            |         |                         |    |    |
-            |_        |_          ===>          |_   |_   |_
-              |         |                         |    |    |
-              |         |                         |    |    |
-                        |                              |    |
-                        |                                   |
-                        |
-                        |
-
-        If *flatten_longitude_overlaps* is *FlattenLongitudeOverlaps.use_from* or *FlattenLongitudeOverlaps.use_to* then this function ensures the longitudes of each point pair of *from_polyline* and *to_polyline* (in North pole reference frame of *rotation_pole*) at the same latitude don't overlap. For those point pairs where overlap occurs, the points in *from_polyline* are copied to the corresponding (same latitude) points in *to_polyline* if *FlattenLongitudeOverlaps.use_from* is used (and vice versa if *FlattenLongitudeOverlaps.use_to* is used). This essentially removes or flattens overlaps in longitude. The following diagram shows the original longitude overlapping polylines on the left and the resultant interpolated polylines on the right (in *rotation_pole* reference frame) after longitude flattening with *FlattenLongitudeOverlaps.use_from*:
-        ::
-
-           from     to
-             \     /                             \  |  /
-              \   /                               \ | /
-               \ /                                 \|/
-                .                                   .
-               / \                                   \
-              /   \                                   \
-             /     \                                   \
-            |       |                                   |
-            |       |           ===>                    |
-            |       |                                   |
-             \     /                                   /
-              \   /                                   /
-               \ /                                   /
-                .                                   .
-               / \                                 /|\
-              /   \                               / | \
-             /     \                             /  |  \
-            /       \                           /   |   \
+        The points in the returned polylines are ordered from closest (latitude) to *rotation_pole* to furthest (which may be different than the order in the original polylines). And the returned polylines are clipped to the range of latitudes that *from_polyline* and *to_polyline* have in common (in North pole reference frame of *rotation_pole*), extended by up to *maximum_latitude_non_overlap_radians* at each end.
 
         Returns ``None`` if:
 
-        * the polylines do not overlap by at least *minimum_latitude_overlap_radians* radians (where North pole is *rotation_axis*), or
-        * any corresponding pair of points (same latitude) of the polylines are separated by a distance of more than *max_distance_threshold_radians* (if specified).
+        * the polylines do not overlap in latitude by at least *minimum_latitude_overlap_radians* (which is also the case if the range of latitudes of either polyline is smaller than that), or
+        * any corresponding pair of points (same latitude) of the polylines are separated by a distance of more than *maximum_distance_threshold_radians* (if specified), or
+        * either polyline is not a :class:`PolylineOnSphere` and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*.
 
         .. note:: All returned polylines have the same number of points.
 
         .. note:: Corresponding points in returned polylines (points at same indices) have the same latitude (in North pole reference frame of *rotation_pole*) except those points in the non-overlapping latitude ranges (if *maximum_latitude_non_overlap_radians* is specified).
+
+        .. seealso:: :ref:`pygplates_primer_rotation_interpolation` in the *Primer* documentation, for how the polylines are interpolated and what each optional argument is for.
 
         To interpolate polylines with a spacing of 2 minutes (with a minimum required latitude overlap of 1 degree and with an allowed latitude non-overlap of up to 3 degrees and with no distance threshold and with no longitude overlaps flattened):
         ::
@@ -11982,7 +11788,7 @@ class PolylineOnSphere(GeometryOnSphere):
         ::
 
           interpolated_polylines = pygplates.PolylineOnSphere.rotation_interpolate(
-              from_polyline, to_polyline, rotation_pole, range(0, 1.01, 0.1), math.radians(1), math.radians(3))
+              from_polyline, to_polyline, rotation_pole, [0.1 * i for i in range(11)], math.radians(1), math.radians(3))
 
         An easy way to test whether two polylines can possibly be interpolated without actually interpolating anything is to specify an empty list of interpolate ratios:
         ::
@@ -12083,6 +11889,8 @@ class PrincipalAngleType(int):
       ================================ ==============
 
       .. note:: Regardless of the value, the direction of the *minimum* principal axis is always an **anti-clockwise** rotation of :math:`\frac{\pi}{2}` radians (90 degrees) of the *major* principal axis (observed from above the globe).
+
+      .. seealso:: :ref:`pygplates_primer_reading_a_strain` in the *Primer* documentation.
     """
     major_south: ClassVar[PrincipalAngleType]
     major_east: ClassVar[PrincipalAngleType]
@@ -12506,7 +12314,7 @@ class PropertyValue:
     * :class:`GpmlIrregularSampling`
     * :class:`GpmlPiecewiseAggregation`
 
-    You can use :meth:`get_value` to extract a value at a specific time from a time-dependent wrapper.
+    You can use :meth:`get_value` to extract a value at a specific time from a time-dependent wrapper (see :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation).
 
     A property value can be deep copied using :meth:`clone`.
     """
@@ -12619,6 +12427,8 @@ class PropertyValue:
           gpml_finite_rotation_20Ma = total_reconstruction_pole.get_value(20)
           if gpml_finite_rotation_20Ma:
             print('Interpolated finite rotation at 20Ma:', gpml_finite_rotation_20Ma.get_finite_rotation())
+
+        .. seealso:: :ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation.
         """
 
 class PropertyValueVisitor:
@@ -12867,6 +12677,8 @@ class ReconstructModel:
 
     A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+
     .. versionadded:: 0.48
     """
 
@@ -12950,6 +12762,8 @@ class ReconstructSnapshot:
 
     A *ReconstructSnapshot* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
+    .. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+
     .. versionadded:: 0.48
     """
 
@@ -13019,6 +12833,8 @@ class ReconstructSnapshot:
         OGR GMT                         '.gmt'
         GMT xy                          '.xy'
         =============================== =======================
+
+        .. note:: If the export format is ESRI Shapefile then the shapefile attributes of the reconstructable features are only retained in the exported file if there is a single reconstructable feature collection (or file) - see :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
 
         .. note:: Reconstructed geometries are exported in the order of their respective reconstructable features (see :meth:`constructor<__init__>`). This includes the order across any reconstructable feature collections/files.
         """
@@ -13105,6 +12921,8 @@ class ReconstructSnapshot:
                   ...
 
         .. note:: It is more efficient to call ``reconstruct_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and point locations than it is to call both ``reconstruct_snapshot.get_point_velocities(points)`` and ``reconstruct_snapshot.get_point_locations(points)``.
+
+        .. seealso:: :ref:`pygplates_primer_point_velocities_static_polygons` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -13289,6 +13107,8 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
 
         .. seealso:: :func:`calculate_velocities`
 
+        .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -13401,6 +13221,10 @@ class ReconstructedFlowline(ReconstructionGeometry):
         :type earth_radius_in_kms: float
         :rtype: Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
+
+        This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.
+
+        .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -13807,6 +13631,10 @@ class ReconstructedMotionPath(ReconstructionGeometry):
         :rtype: Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
+        This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).
+
+        .. seealso:: :ref:`pygplates_primer_reconstructed_feature_velocities` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -13851,7 +13679,7 @@ class ReconstructionGeometry:
 class ReconstructionTree:
     """Represents the plate-reconstruction hierarchy of total reconstruction poles at an instant in geological time.
 
-    See :ref:`pygplates_primer_plate_reconstruction_hierarchy` in the *Primer* documentation.
+    See :ref:`pygplates_primer_plate_reconstruction_hierarchy` and :ref:`pygplates_primer_reconstruction_trees` in the *Primer* documentation.
 
     Total rotations are handled by the methods :meth:`get_equivalent_total_rotation` and :meth:`get_relative_total_rotation`.
 
@@ -13992,7 +13820,7 @@ class ReconstructionTree:
 
         If the *anchored* plate of both reconstruction trees differs then *DifferentAnchoredPlatesInReconstructionTreesError* is raised. In this situation you can instead use :meth:`get_relative_stage_rotation` and set its *fixed_plate_id* parameter to the *anchored* plate that you want.
 
-        If there is no plate circuit path from *plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         The only real advantage of this function over :meth:`get_relative_stage_rotation` is it is a bit faster when the *fixed* plate is the *anchored* plate.
 
@@ -14032,7 +13860,7 @@ class ReconstructionTree:
 
         The *total* in the method name indicates that the rotation is also relative to *present day*.
 
-        If there is no plate circuit path from *plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This method essentially does the following:
         ::
@@ -14090,7 +13918,7 @@ class ReconstructionTree:
 
         .. note:: This function, unlike :meth:`get_equivalent_stage_rotation`, will still work correctly if the *anchored* plate of both reconstruction trees differ (not that this is usually the case - just that it's allowed).
 
-        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate (in either reconstruction tree) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This function essentially does the following:
         ::
@@ -14130,9 +13958,9 @@ class ReconstructionTree:
 
         The *total* in the method name indicates that the rotation is also relative to *present day*.
 
-        If *fixed_plate_id* is the *anchored* plate then this method gives the same result as :meth:`get_equivalent_total_rotation`. Another way to calculate this result is to create a new *ReconstructionTree* using *fixed_plate_id* as the *anchored* plate. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for a description of some subtle differences between these two approaches.
+        If *fixed_plate_id* is the *anchored* plate then this method gives the same result as :meth:`get_equivalent_total_rotation`. Another way to calculate this result is to create a new *ReconstructionTree* using *fixed_plate_id* as the *anchored* plate. See :ref:`pygplates_primer_plates_missing_from_tree` for a description of some subtle differences between these two approaches.
 
-        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *fixed_plate_id* or *moving_plate_id* to the anchor plate then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This method essentially does the following:
         ::
@@ -14154,7 +13982,7 @@ class ReconstructionTreeBuilder:
     def insert_total_reconstruction_pole(self, *args: Any, **kwargs: Any) -> Any: ...
 
 class ReconstructionTreeEdge:
-    """A reconstruction tree edge represents a moving/fixed plate pair in the graph of the plate-reconstruction hierarchy. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` in the *Primer* documentation.
+    """A reconstruction tree edge represents a moving/fixed plate pair in the graph of the plate-reconstruction hierarchy. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` and :ref:`pygplates_primer_reconstruction_trees` in the *Primer* documentation.
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -14425,6 +14253,8 @@ class ResolveTopologyType(int):
       ResolveTopologyType.boundary Topological closed plate boundaries, which resolve to :class:`ResolvedTopologicalBoundary` objects.
       ResolveTopologyType.network  Topological deforming networks, which resolve to :class:`ResolvedTopologicalNetwork` objects.
       ============================ ==============
+
+      .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
     """
     line: ClassVar[ResolveTopologyType]
     boundary: ClassVar[ResolveTopologyType]
@@ -14436,6 +14266,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
     """The geometry of a topological *boundary* feature resolved to a geological time.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate *ResolvedTopologicalBoundary* instances.
+
+    .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -14608,6 +14440,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
               # Point is *not* located in the resolved topological boundary.
               return None
 
+        .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.
+
         .. versionadded:: 0.49
         """
 
@@ -14681,6 +14515,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :rtype: list of Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a resolved topological boundary):
         ::
 
@@ -14691,6 +14527,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -14760,6 +14598,8 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
     """The geometry of a topological *line* feature resolved to a geological time.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate *ResolvedTopologicalLine* instances.
+
+    .. seealso:: :ref:`pygplates_primer_resolved_topologies` and :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -14898,6 +14738,8 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
         :rtype: list of Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a resolved topological line):
         ::
 
@@ -14908,6 +14750,8 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -14938,6 +14782,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
     """The geometry of a topological *network* feature resolved to a geological time.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate *ResolvedTopologicalNetwork* instances.
+
+    .. seealso:: :ref:`pygplates_primer_resolved_topologies` and :ref:`pygplates_primer_deformation` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15112,6 +14958,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
 
+        .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.
+
         .. versionadded:: 0.49
         """
 
@@ -15162,6 +15010,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
               # Point is *not* located in the resolved topological network.
               return None
+
+        .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.
 
         .. versionadded:: 0.49
         """
@@ -15250,6 +15100,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :rtype: list of Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a resolved topological network):
         ::
 
@@ -15260,6 +15112,8 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -15363,6 +15217,8 @@ class ResolvedTopologicalSection:
               | :class:`ResolvedTopologicalLine` is excluded since it does not have a *boundary*.
 
     :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies` can be used to generate resolved topology *boundaries* (:class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`) and *ResolvedTopologicalSection* instances.
+
+    .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15455,6 +15311,8 @@ class ResolvedTopologicalSharedSubSegment:
 
     .. note:: | Each *ResolvedTopologicalSharedSubSegment* instance can be shared by one or more resolved topologies.
               | In contrast, a :class:`ResolvedTopologicalSubSegment` instance belongs to a *single* resolved topology.
+
+    .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15543,7 +15401,8 @@ class ResolvedTopologicalSharedSubSegment:
                         overriding_plate_id = overriding_plate.get_feature().get_reconstruction_plate_id()
                         subducting_plate_id = subducting_plate.get_feature().get_reconstruction_plate_id()
 
-        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_subducting_plate`
+        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_subducting_plate`, and
+           :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
 
         .. versionadded:: 0.23
 
@@ -15609,7 +15468,8 @@ class ResolvedTopologicalSharedSubSegment:
                         overriding_plate, subduction_polarity = overriding_plate_and_polarity
                         overriding_plate_id = overriding_plate.get_feature().get_reconstruction_plate_id()
 
-        .. seealso:: :meth:`get_subducting_plate` and :meth:`get_overriding_and_subducting_plates`
+        .. seealso:: :meth:`get_subducting_plate` and :meth:`get_overriding_and_subducting_plates`, and
+           :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -15676,6 +15536,8 @@ class ResolvedTopologicalSharedSubSegment:
         :rtype: list of Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a sub-segment):
         ::
 
@@ -15686,6 +15548,8 @@ class ResolvedTopologicalSharedSubSegment:
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -15780,6 +15644,8 @@ class ResolvedTopologicalSharedSubSegment:
 
         .. note:: Each child sub-segment has its own :meth:`reverse flag<ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology>` indicating whether it was reversed when contributing to this shared sub-segment. And this shared sub-segment also has a :meth:`reverse flag<get_sharing_resolved_topology_geometry_reversal_flags>`, for each final boundary topology that shares it, which determines whether this shared sub-segment was reversed when contributing to each final boundary topology. So whether a child sub-segment was effectively reversed when contributing to a final boundary topology depends on both reverse flags (of the child sub-segment and this shared sub-segment). For example, if the child sub-segment was reversed in this shared sub-segment, and this shared sub-segment was reversed in a final boundary, then the child sub-segment was not reversed in that final boundary.
 
+        .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
+
         .. versionadded:: 0.22
         """
 
@@ -15838,7 +15704,8 @@ class ResolvedTopologicalSharedSubSegment:
                         subducting_plate, subduction_polarity = subducting_plate_and_polarity
                         subducting_plate_id = subducting_plate.get_feature().get_reconstruction_plate_id()
 
-        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_overriding_and_subducting_plates`
+        .. seealso:: :meth:`get_overriding_plate` and :meth:`get_overriding_and_subducting_plates`, and
+           :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
 
         .. versionadded:: 0.30
 
@@ -15889,6 +15756,8 @@ class ResolvedTopologicalSubSegment:
 
     .. note:: | Each *ResolvedTopologicalSubSegment* instance belongs to a *single* resolved topology.
               | In contrast, a :class:`ResolvedTopologicalSharedSubSegment` instance can be shared by one or more resolved topologies.
+
+    .. seealso:: :ref:`pygplates_primer_boundary_sub_segments` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -15983,6 +15852,8 @@ class ResolvedTopologicalSubSegment:
         :rtype: list of Vector3D
         :raises ValueError: if *velocity_delta_time* is negative or zero.
 
+        Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
+
         To associate each velocity with its point (in a sub-segment):
         ::
 
@@ -15993,6 +15864,8 @@ class ResolvedTopologicalSubSegment:
 
           for point, velocity in points_and_velocities:
             ...
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topology_velocities` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -16031,6 +15904,8 @@ class ResolvedTopologicalSubSegment:
               sub_segment_plate_id = sub_segment.get_feature().get_reconstruction_plate_id()
 
         .. note:: Each child sub-segment has its own :meth:`reverse flag<was_geometry_reversed_in_topology>` indicating whether it was reversed when contributing to this sub-segment. And this sub-segment also has a :meth:`reverse flag<was_geometry_reversed_in_topology>` which determines whether it was reversed when contributing to the final boundary topology. So whether a child sub-segment was effectively reversed when contributing to the final boundary topology depends on both reverse flags (of the child sub-segment and this sub-segment). For example, if the child sub-segment was reversed in this sub-segment, and this sub-segment was reversed in the final boundary, then the child sub-segment was not reversed in the final boundary.
+
+        .. seealso:: :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
 
         .. versionadded:: 0.22
         """
@@ -16221,6 +16096,8 @@ class RotationModel:
 
         If the reconstruction tree for the specified reconstruction time and anchored plate id is currently in the internal cache then it is returned, otherwise a new reconstruction tree is created and stored in the cache (after evicting the reconstruction tree associated with the least recently requested reconstruction time and anchored plate id if necessary).
 
+        .. seealso:: :ref:`pygplates_primer_reconstruction_trees` in the *Primer* documentation.
+
         .. versionchanged:: 0.26
            *anchor_plate_id* no longer defaults to zero (see *default_anchor_plate_id* in :meth:`constructor<__init__>`).
         """
@@ -16252,7 +16129,7 @@ class RotationModel:
 
         If *fixed_plate_id* is not specified then it defaults to *anchor_plate_id* (which itself defaults to the *default* anchor plate id specified in :meth:`constructor<__init__>`). Normally it is sufficient to specify *fixed_plate_id* (for a relative rotation) and leave *anchor_plate_id* as its default. However if there is no plate circuit path from the default anchor plate to either *moving_plate_id* or *fixed_plate_id*, but there is a path from *fixed_plate_id* to *moving_plate_id*, then the correct result will require setting *anchor_plate_id* to *fixed_plate_id*. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for an overview of plate circuit paths.
 
-        If there is no plate circuit path from *moving_plate_id* (and optionally *fixed_plate_id*) to the anchor plate (at times *to_time* and optionally *from_time*) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plate_reconstruction_hierarchy` for details on how a plate id can go missing and how to work around it.
+        If there is no plate circuit path from *moving_plate_id* (and optionally *fixed_plate_id*) to the anchor plate (at times *to_time* and optionally *from_time*) then an :meth:`identity rotation<FiniteRotation.create_identity_rotation>` is returned if *use_identity_for_missing_plate_ids* is ``True``, otherwise ``None`` is returned. See :ref:`pygplates_primer_plates_missing_from_tree` for details on how a plate id can go missing and how to work around it.
 
         This method essentially does the following:
         ::
@@ -16437,6 +16314,8 @@ class SortPartitioningPlates(int):
       .. note:: To leave the partitioning plates in their original order, explicitly pass ``None`` (omitting the argument selects the default).
 
       Partitioning *points* is faster when plates are sorted by area, because a point is more likely to be found in a large plate first, letting the remaining plates be skipped. Since resolved topologies do not tend to overlap, sorting them by area (rather than by plate ID) still gives deterministic results (though less robustly, since editing a plate's geometry changes its area but not its plate ID), so *by_partition_type_then_plate_area* is a good choice when partitioning many points into topological plates and networks.
+
+      .. seealso:: :ref:`pygplates_primer_partition_sort_order` in the *Primer* documentation.
     """
     by_partition_type: ClassVar[SortPartitioningPlates]
     by_partition_type_then_plate_id: ClassVar[SortPartitioningPlates]
@@ -16468,94 +16347,11 @@ class SortReconstructedStaticPolygons(int):
 class Strain:
     r"""The strain at a particular location (parcel of crust) is tracked over time and represents the accumulated deformation undergone by that parcel of crust.
 
-    The strain is represented internally by the deformation *gradient* :math:`\boldsymbol F`, which is a tensor that transforms a direction :math:`\hat{\boldsymbol N}` in the initial configuration (eg, at a time before deformation began) to a direction :math:`\hat{\boldsymbol n}` in the current configuration (eg, at a time during or after deformation), and stretches it by a factor of :math:`\Lambda`:
+    The strain is stored as the deformation gradient tensor :math:`\boldsymbol F`, in spherical polar coordinates with the radial dimension ignored. It transforms a direction in the *initial* configuration (at a time before deformation began) to a direction in the *current* configuration, and stretches it. The initial direction is in the local South-East coordinate system at the location that the parcel of crust occupied initially, and the current direction is in the local South-East coordinate system at the location that it occupies currently.
 
-    .. math::
+    The strain is the identity strain where there has been no deformation.
 
-       \hat{\boldsymbol n} \Lambda = \boldsymbol F \cdot \hat{\boldsymbol N}
-
-    .. note:: :math:`\hat{\boldsymbol N}` is a 2D unit vector direction in the local South-East coordinate system at a location (:math:`\Theta, \Phi`) that a point occupies at the *initial* time. :math:`\hat{\boldsymbol n}` is a 2D unit vector direction in the local South-East coordinate system at a *new* location (:math:`\theta, \phi`) that the same point now occupies at the *current* time (eg, it has moved as its tectonic plate rotates/deforms). For example, if an initial South direction transforms  to an Eastwards direction then :math:`\hat{\boldsymbol N} = (1, 0)` and :math:`\hat{\boldsymbol n} = (0, 1)`.
-
-    The *Lagrangian* deformation tensor :math:`\boldsymbol C` is defined in terms of the deformation gradient tensor :math:`\boldsymbol F`:
-
-    .. math::
-
-       \boldsymbol C = \boldsymbol{F}^T \cdot \boldsymbol F
-
-    ...and determines the stretch factor :math:`\Lambda_{(\hat{\boldsymbol N})}` given a direction :math:`\hat{\boldsymbol N}` in the *initial* configuration:
-
-    .. math::
-
-       \Lambda_{(\hat{\boldsymbol N})} = \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}
-
-    The *Eulerian* deformation tensor :math:`\boldsymbol c` is also defined in terms of the deformation gradient tensor :math:`\boldsymbol F`:
-
-    .. math::
-
-       \boldsymbol c = (\boldsymbol{F}^{-1})^T \cdot \boldsymbol{F}^{-1}
-
-    ...and determines the stretch factor :math:`\Lambda_{(\hat{\boldsymbol n})}` given a direction :math:`\hat{\boldsymbol n}` in the *current* configuration:
-
-    .. math::
-
-       \frac{1}{\Lambda_{(\hat{\boldsymbol n})}} = \sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}
-
-    .. note:: These stretch factors (:math:`\Lambda_{(\hat{\boldsymbol N})}` and :math:`\Lambda_{(\hat{\boldsymbol n})}`) are stretches along the surface direction, not the depth direction (as is the case with crustal thinning). Although surface stretch is used to determine crustal thinning (obtained by passing ``pygplates.ScalarType.gpml_crustal_stretching_factor`` to :meth:`ReconstructedGeometryTimeSpan.get_scalar_values` returned by :meth:`TopologicalModel.reconstruct_geometry`).
-
-    The *normal* strain is the change in length per unit *initial* length in a given direction, and is the stretch factor minus one. For a direction :math:`\hat{\boldsymbol N}` in the *initial* configuration, the normal strain is:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol N})} &= \Lambda_{(\hat{\boldsymbol N})} - 1\\
-                                   &= \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}} - 1
-
-    And for a direction :math:`\hat{\boldsymbol n}` in the *current* configuration, the normal strain is:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol n})} &= \Lambda_{(\hat{\boldsymbol n})} - 1\\
-                                   &= \frac{1}{\sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}} - 1
-
-    The *Lagrangian* finite strain tensor :math:`\boldsymbol E` is defined in terms of the *Lagrangian* deformation tensor :math:`\boldsymbol C`:
-
-    .. math::
-
-       \boldsymbol E = \frac{1}{2} (\boldsymbol C - \boldsymbol I)
-
-    ...and it's called a *strain tensor* because for very small strains the normal strain :math:`e_{(\hat{\boldsymbol N})}` can be approximated as:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol N})} \simeq \hat{\boldsymbol N} \cdot \boldsymbol E \cdot \hat{\boldsymbol N}
-
-    The *Eulerian* finite strain tensor :math:`\boldsymbol e` is defined in terms of the *Eulerian* deformation tensor :math:`\boldsymbol c`:
-
-    .. math::
-
-       \boldsymbol e = \frac{1}{2} (\boldsymbol I - \boldsymbol c)
-
-    ...and for very small strains the normal strain :math:`e_{(\hat{\boldsymbol n})}` can be approximated as:
-
-    .. math::
-
-       e_{(\hat{\boldsymbol n})} \simeq \frac{\hat{\boldsymbol n} \cdot \boldsymbol e \cdot \hat{\boldsymbol n}}{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}
-
-    The *angle* :math:`\alpha` between two directions in the *current* configuration that were originally in the directions :math:`\hat{\boldsymbol N}_1` and :math:`\hat{\boldsymbol N}_2` in the *initial* configuration is given by:
-
-    .. math::
-
-       \cos{\alpha} = \frac{\hat{\boldsymbol N}_1 \cdot \boldsymbol C \cdot \hat{\boldsymbol N}_2}{\Lambda_{(\hat{\boldsymbol N}_1)} \Lambda_{(\hat{\boldsymbol N}_2)}}
-
-    ...and the *angle* :math:`A` between two directions in the *initial* configuration that are currently in the directions :math:`\hat{\boldsymbol n}_1` and :math:`\hat{\boldsymbol n}_2` in the *current* configuration is given by:
-
-    .. math::
-
-       \cos{A} = \Lambda_{(\hat{\boldsymbol n}_1)} \Lambda_{(\hat{\boldsymbol n}_2)} (\hat{\boldsymbol n}_1 \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_2)
-
-    References:
-
-    - Malvern, L. E. (1969). `Introduction to the mechanics of a continuous medium. <http://books.google.com/books?id=IIMpAQAAMAAJ>`_ Prentice-Hall.
-    - Mase, G.T., Smelser, R.E., & Mase, G.E. (2010). `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ (3rd ed.). CRC Press.
+    .. seealso:: :ref:`pygplates_primer_strain` in the *Primer* documentation, which includes :ref:`the mathematics of strain<pygplates_primer_strain_mathematics>`.
 
     Strains are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
@@ -16637,7 +16433,7 @@ class Strain:
         :type previous_strain_rate: StrainRate
         :param current_strain_rate: the *current* strain rate
         :type current_strain_rate: StrainRate
-        :param time_increment: the time increment to accumulate strain over (in units of :math:`second^{-1}`)
+        :param time_increment: the time increment to accumulate strain over (in units of :math:`second`)
         :type time_increment: float
         :returns: the *current* strain (accumulated from *previous* strain)
         :rtype: Strain
@@ -16657,27 +16453,11 @@ class Strain:
               previous_strain = current_strain
               previous_strain_rate = current_strain_rate
 
-        Strain is accumulated by integrating the ordinary differential equation defining the rate of change of the deformation gradient :math:`\boldsymbol F` in terms of the :meth:`spatial gradients of velocity <StrainRate.get_velocity_spatial_gradient>` :math:`\boldsymbol L`:
+        Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. *time_increment* is positive going forward in time, from the previous strain to the current strain.
 
-        .. math::
+        .. note:: The strain rates multiplied by *time_increment* must stay small (well below one). Once a strain rate times half of *time_increment* passes about one, the scheme gives a non-physical strain (with :math:`\det \boldsymbol F` not positive).
 
-           \dot{\boldsymbol F} = \boldsymbol L \cdot \boldsymbol F
-
-        ...which is approximated using the central differencing scheme over a time increment :math:`\Delta t`:
-
-        .. math::
-
-           \frac{\boldsymbol{F}_{t + \Delta t} - \boldsymbol{F}}{\Delta t} = \frac{\boldsymbol{L}_{t + \Delta t} \boldsymbol{F}_{t + \Delta t} + \boldsymbol{L}_{t} \boldsymbol{F}_{t}}{2}
-
-        ...which rearranges to become (in matrix form, with identity matrix :math:`\boldsymbol I`):
-
-        .. math::
-
-           \boldsymbol{F}_{t + \Delta t} = (\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})^{-1} (\boldsymbol I + \boldsymbol{L}_{t} \frac{\Delta t}{2}) \boldsymbol{F}_{t}
-
-        ...where :math:`\Delta t` is *time_increment*, :math:`\boldsymbol{L}_{t}` is *previous_strain_rate*, :math:`\boldsymbol{L}_{t + \Delta t}` is *current_strain_rate*, :math:`\boldsymbol{F}_{t}` is *previous_strain* and :math:`\boldsymbol{F}_{t + \Delta t}` is returned by this function.
-
-        .. note:: The strain rates multiplied by *time_increment* must stay small (well below one). This scheme multiplies :math:`\det \boldsymbol F` by :math:`\det(\boldsymbol I + \boldsymbol{L}_{t} \frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})`, which changes sign once a strain rate times :math:`\frac{\Delta t}{2}` passes about one, giving a non-physical strain (with :math:`\det \boldsymbol F` not positive).
+        .. seealso:: :ref:`pygplates_primer_strain_accumulation` in the *Primer* documentation.
         """
 
     def get_deformation_gradient(self) -> tuple[float, float, float, float]:
@@ -16700,19 +16480,15 @@ class Strain:
 
         The dilatation is the increase (if positive) or decrease (if negative) of crustal area with respect to the original area in the initial configuration (eg, at a time before deformation began).
 
-        The dilatation is defined as the determinant of the :meth:`deformation gradient tensor <get_deformation_gradient>` :math:`\boldsymbol F` minus one. So if we define :math:`A` as the original area of a parcel of crust in the initial configuration, then the dilatation is given by:
+        The dilatation is the absolute value of the determinant of the :meth:`deformation gradient tensor <get_deformation_gradient>` :math:`\boldsymbol F` minus one. If :math:`A` is the original area of a parcel of crust in the initial configuration then:
 
         .. math::
 
-           \frac{\Delta A}{A} = \det \boldsymbol F - 1
+           \frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1
 
-        .. note:: This actually returns :math:`|\det \boldsymbol F| - 1`, which is the same since :math:`\det \boldsymbol F` is positive physically (and always is for a strain :meth:`created <__init__>`, or :meth:`accumulated <accumulate>` with a small enough strain rate and time increment).
+        .. note:: The absolute value makes no difference in practice, since :math:`\det \boldsymbol F` is positive physically (and always is for a strain :meth:`created <__init__>`, or :meth:`accumulated <accumulate>` with a small enough strain rate and time increment).
 
-        .. seealso::
-
-           Chapter 4.11 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ for a derivation of the change in volume. We ignore the radial dimension, hence volume becomes area.
-
-        .. note:: The dilatation is *invariant* with respect to the local coordinate axes (South and East) since :math:`\det \boldsymbol F` is the *third invariant* of :math:`\boldsymbol F` (see Chapter 3.6 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_).
+        .. seealso:: :ref:`pygplates_primer_strain_mathematics` in the *Primer* documentation.
         """
 
     def get_principal_strain(self, principal_angle_type: PrincipalAngleType = PrincipalAngleType.major_south) -> tuple[float, float, float]:
@@ -16725,27 +16501,7 @@ class Strain:
 
         See :class:`PrincipalAngleType` for how each value defines the angle (and the direction of the *minimum* principal axis).
 
-        The principal strains are the maximum and minimum strains that occur along the principal axes (where shear strain is zero). The principal axes are the coordinate axes rotated anti-clockwise (when observed from above the globe) by an angle :math:`\alpha` which is defined in terms of the *Eulerian* deformation tensor :math:`\boldsymbol c` (see :class:`Strain`):
-
-        .. math::
-
-           \tan{2 \alpha} = \frac{2 c_{\theta\phi}}{c_{\theta\theta} - c_{\phi\phi}}
-
-        Then the two perpendicular principal strain directions are (in the local South-East coordinate system):
-
-        .. math::
-
-           \hat{\boldsymbol n}_{(1)} &= (\cos \alpha, \sin \alpha)\\
-           \hat{\boldsymbol n}_{(2)} &= (-\sin \alpha, \cos \alpha)
-
-        ...and the two principal strains are determined by (see :class:`Strain`):
-
-        .. math::
-
-           e_{(1)} &= \Lambda_{(1)} - 1 &= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(1)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(1)}}} - 1\\
-           e_{(2)} &= \Lambda_{(2)} - 1 &= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(2)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(2)}}} - 1
-
-        .. note:: This function returns principal *strains*. To get the principal *stretches* simply add one since :math:`\Lambda_{(i)} = 1 + e_{(i)}` (see :class:`Strain`).
+        The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the *current* location. A principal *stretch* is a principal strain plus one.
 
         .. note:: If :math:`\det \boldsymbol F` is not positive (which can only happen if strain was :meth:`accumulated <accumulate>` with too large a strain rate and time increment) then ``(0, 0, 0)`` is returned.
 
@@ -16760,6 +16516,8 @@ class Strain:
           max_stretch = 1 + max_strain
           min_stretch = 1 + min_strain
           major_azimuth_degrees = math.degrees(major_azimuth_radians)
+
+        .. seealso:: :ref:`pygplates_primer_reading_a_strain` in the *Primer* documentation.
         """
 
     identity: ClassVar[Strain]
@@ -16767,65 +16525,11 @@ class Strain:
 class StrainRate:
     r"""The strain rate at a particular location (parcel of crust) represents the rate at which deformation occurs at that parcel of crust.
 
-    The strain rate is represented internally by the spatial gradients of velocity :math:`\boldsymbol L` (in units of :math:`second^{-1}`) calculated in `spherical polar coordinates <https://www.brown.edu/Departments/Engineering/Courses/En221/Notes/Polar_Coords/Polar_Coords.htm>`_ (ignoring radial dimension):
+    The strain rate is stored as the spatial gradients of velocity :math:`\boldsymbol L` (in units of :math:`second^{-1}`), in spherical polar coordinates with the radial dimension ignored. Its elements are in the local South-East coordinate system at the location (:math:`\theta` is co-latitude and :math:`\phi` is longitude). It can be returned as :math:`\boldsymbol L` (:meth:`get_velocity_spatial_gradient`), as the rate-of-deformation tensor :math:`\boldsymbol D` that is the symmetric part of :math:`\boldsymbol L` (:meth:`get_rate_of_deformation`), or as a single number that does not depend on the direction of the coordinate axes (:meth:`get_dilatation_rate`, :meth:`get_total_strain_rate` and :meth:`get_strain_rate_style`).
 
-    .. math::
+    The strain rate is zero at a location inside a rigid plate.
 
-       \boldsymbol L &= \boldsymbol v \boldsymbol \nabla\\
-       \begin{bmatrix} L_{\theta\theta} & L_{\theta\phi} \\ L_{\phi\theta} & L_{\phi\phi} \end{bmatrix} &= \begin{bmatrix} \frac{1}{R} \frac{\partial v_\theta}{\partial \theta} & \frac{1}{R \, \sin{\theta}} \frac{\partial v_\theta}{\partial \phi} - \cot{\theta} \frac{v_\phi}{R}\\ \frac{1}{R} \frac{\partial v_\phi}{\partial \theta} & \frac{1}{R \, \sin{\theta}} \frac{\partial v_\phi}{\partial \phi} + \cot{\theta} \frac{v_\theta}{R}\end{bmatrix}
-
-    ...where :math:`\boldsymbol v = (v_\theta, v_\phi)` is the velocity (in :math:`m / s`) in the local South-East coordinate system at a location (:math:`\theta, \phi`), and :math:`R` is the :class:`Earth mean radius<Earth>` (in :math:`m`).
-
-    .. note:: | The velocity spatial gradient :math:`\boldsymbol L` is calculated at an arbitrary location in a deforming network using the following procedure:
-
-              | For each triangle in a deforming network's triangulation, an :math:`\boldsymbol L` is calculated using velocities at the triangle's three vertices (and, in the above gradient calculation, :math:`\cot{\theta}`, :math:`v_\theta` and :math:`v_\phi` are calculated at the triangle's centroid location). Then each vertex in the entire triangulation is assigned an :math:`\boldsymbol L` that is an area-weighted average of :math:`\boldsymbol L`'s from faces incident to the vertex. Finally, :math:`\boldsymbol L` at the arbitrary location is either assigned the :math:`\boldsymbol L` of the triangle containing the location, or calculated using barycentric or natural neighbour interpolation of the :math:`\boldsymbol L`'s from nearby vertices (depending on the :attr:`strain rate smoothing parameter <ResolveTopologyParameters.strain_rate_smoothing>` used to resolve the :class:`deforming network <ResolvedTopologicalNetwork>`).
-
-    The spatial gradients of velocity tensor (:math:`\boldsymbol L`) can be decomposed into the rate-of-deformation tensor (:math:`\boldsymbol D`) and the vorticity (or spin) tensor (:math:`\boldsymbol W`):
-
-    .. math::
-
-       \boldsymbol L &= \boldsymbol D + \boldsymbol W\\
-       \boldsymbol D &= \frac{\boldsymbol L + \boldsymbol{L}^T}{2}\\
-       \boldsymbol W &= \frac{\boldsymbol L - \boldsymbol{L}^T}{2}
-
-    ...where :math:`D_{\theta\phi} = D_{\phi\theta}` (since the rate-of-deformation tensor :math:`\boldsymbol D` is symmetric).
-
-    If :math:`\Lambda` is the stretch factor along current direction :math:`\hat{\boldsymbol n}` then the *rate of stretching per unit stretch* is given by:
-
-    .. math::
-
-       \frac{\dot{\Lambda}}{\Lambda} = \hat{\boldsymbol n} \cdot \boldsymbol D \cdot \hat{\boldsymbol n}
-
-    ...where :math:`\hat{\boldsymbol n}` is a 2D unit vector in the local South-East coordinate system at a location (:math:`\theta, \phi`).
-
-    So that means, in the local South direction (ie, :math:`\hat{\boldsymbol n} = (1,0)`) the *rate of stretching per unit stretch* is :math:`D_{\theta\theta}`, and  in the local East direction (ie, :math:`\hat{\boldsymbol n} = (0,1)`) it is :math:`D_{\phi\phi}`. These are the *diagonal* elements of :math:`\boldsymbol D`.
-
-    The *rate of change of angle* :math:`\alpha` between two current directions :math:`\hat{\boldsymbol n}_1` and :math:`\hat{\boldsymbol n}_2` is given by:
-
-    .. math::
-
-       -\dot{\alpha} = \hat{\boldsymbol n}_1 \cdot 2 \boldsymbol D \cdot \hat{\boldsymbol n}_2
-
-    The *shear rate* is commonly defined as half the *rate of change of angle* between two directions that are currently *perpendicular*. And if those directions are aligned with the local coordinate system (ie, :math:`\hat{\boldsymbol n}_1 = (1,0)` and :math:`\hat{\boldsymbol n}_2 = (0,1)`) then the *shear rate* is :math:`D_{\phi\theta}` (which is the same as :math:`D_{\theta\phi}` since :math:`\boldsymbol D` is symmetric). So the symmetric *off-diagonal* elements represent the shear rate between the local coordinate axes (between South and East).
-
-    .. note:: The derivative of the Lagrangian finite strain tensor :math:`\boldsymbol E` (see :class:`Strain`) is related to the rate-of-deformation tensor :math:`\boldsymbol D` (and the deformation gradient tensor :math:`\boldsymbol F` - see :class:`Strain`):
-
-              .. math::
-
-                 \dot{\boldsymbol E} = \boldsymbol{F}^T \cdot \boldsymbol D \cdot \boldsymbol F
-
-              And so the *rate of stretching per unit stretch* :math:`\frac{\dot{\Lambda}_{(\hat{\boldsymbol N})}}{\Lambda_{(\hat{\boldsymbol N})}}` can be specified using a direction :math:`\hat{\boldsymbol N}` in the *initial* configuration (eg, at a time before deformation began):.
-
-              .. math::
-
-                 \frac{\dot{\Lambda}_{(\hat{\boldsymbol N})}}{\Lambda_{(\hat{\boldsymbol N})}} = \frac{\hat{\boldsymbol N} \cdot \dot{\boldsymbol E} \cdot \hat{\boldsymbol N}}{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}
-
-              ...rather than using a direction :math:`\hat{\boldsymbol n}` in the *current* configuration with :math:`\frac{\dot{\Lambda}_{(\hat{\boldsymbol n})}}{\Lambda_{(\hat{\boldsymbol n})}} = \hat{\boldsymbol n} \cdot \boldsymbol D \cdot \hat{\boldsymbol n}`. Note that :math:`\boldsymbol C` is the Lagrangian deformation tensor (see :class:`Strain`).
-
-    References:
-
-    - Malvern, L. E. (1969). `Introduction to the mechanics of a continuous medium. <http://books.google.com/books?id=IIMpAQAAMAAJ>`_ Prentice-Hall.
-    - Mase, G.T., Smelser, R.E., & Mase, G.E. (2010). `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ (3rd ed.). CRC Press.
+    .. seealso:: :ref:`pygplates_primer_strain` in the *Primer* documentation, which includes :ref:`the mathematics of strain rate<pygplates_primer_strain_rate_mathematics>`.
 
     Strain rates are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
@@ -16898,19 +16602,13 @@ class StrainRate:
 
         The dilatation rate is the rate of increase (if positive) or decrease (if negative) of crustal area per unit area at the current location (at which this strain rate was calculated).
 
-        The dilatation rate is defined as the `trace` of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D` (sum of its diagonal elements). So if we define :math:`A` as the area of a parcel of crust at the current location, then the dilatation rate is the *rate of change of area per unit area*, and is given by:
+        The dilatation rate is the trace of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D`. If :math:`A` is the area of a parcel of crust at the current location then:
 
         .. math::
 
-           \frac{\dot{A}}{A} = trace(\boldsymbol D)
+           \frac{\dot{A}}{A} = trace(\boldsymbol D) = D_{\theta\theta} + D_{\phi\phi}
 
-        .. seealso::
-
-           Chapter 4.11 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_ for a derivation of the material derivative of volume. We ignore the radial dimension, hence volume becomes area.
-
-        .. note:: The dilatation rate is *invariant* with respect to the local coordinate axes (South and East) since :math:`trace(\boldsymbol D)` is the *first invariant* of :math:`\boldsymbol D` (see Chapter 3.6 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_).
-
-        .. note:: As :class:`shown for the rate-of-deformation tensor<StrainRate>` :math:`\boldsymbol D`, the *rate of stretching per unit stretch* along the local coordinate South and East axes are the *diagonal* elements :math:`D_{\theta\theta}` and :math:`D_{\phi\phi}` (which are included in :math:`trace(\boldsymbol D)`). And the *off-diagonal* elements determine the instantaneous shear rate which does not affect expansion/contraction (and is excluded from :math:`trace(\boldsymbol D))`.
+        .. seealso:: :ref:`pygplates_primer_strain_rate_mathematics` in the *Primer* documentation.
         """
 
     def get_rate_of_deformation(self) -> tuple[float, float, float, float]:
@@ -16931,28 +16629,20 @@ class StrainRate:
 
         :rtype: float
 
-        The strain rate *style* is a way to represent the type of deformation. The approach used here is from *Kreemer, C., G. Blewitt, and E. C. Klein (2014),* `A geodetic plate motion and Global Strain Rate Model <https://10.1002/2014GC005407>`_, which defines *strain rate style* as:
-
-        .. math::
-
-           \frac{\dot{\varepsilon}_{(1)} + \dot{\varepsilon}_{(2)}}{max(\lvert \dot{\varepsilon}_{(1)} \rvert, \lvert \dot{\varepsilon}_{(2)} \rvert)}
-
-        ...and is equivalent to:
+        The strain rate *style* is that of *Kreemer, C., G. Blewitt, and E. C. Klein (2014),* `A geodetic plate motion and Global Strain Rate Model <https://doi.org/10.1002/2014GC005407>`_:
 
         .. math::
 
            \frac{D_{(1)} + D_{(2)}}{max(\lvert D_{(1)} \rvert, \lvert D_{(2)} \rvert)}
 
-        ..where :math:`D_{(1)}` and :math:`D_{(2)}` are the principal values of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D`.
+        ...where :math:`D_{(1)}` and :math:`D_{(2)}` are the principal values of the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` :math:`\boldsymbol D`.
 
-        A value of `-1` represents contraction (eg, pure reverse faulting), `0` represents pure strike-slip faulting and `1` represents extension (eg, pure normal faulting).
+        A value of ``-1`` represents contraction (eg, pure reverse faulting), ``0`` represents pure strike-slip faulting and ``1`` represents extension (eg, pure normal faulting).
 
-        .. warning:: | If the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` is zero (ie, no deformation) then `NaN` (zero divided by zero) will be returned.
-                     | Also, the returned value is **not** clamped to the range `[-1, 1]` when *both* principal values are non-zero and have the same sign.
+        .. warning:: | If the :meth:`rate-of-deformation tensor<get_rate_of_deformation>` is zero (ie, no deformation) then ``NaN`` (zero divided by zero) will be returned.
+                     | Also, the returned value is **not** clamped to the range ``[-1, 1]`` when *both* principal values are non-zero and have the same sign.
 
-        .. note:: The strain rate *style* is *invariant* with respect to the local coordinate axes (South and East) since it uses the principal values of :math:`\boldsymbol D`.
-
-        .. note:: A similar measure for *style* is to divide :meth:`dilatation rate<get_dilatation_rate>` by :meth:`total strain rate<get_total_strain_rate>`. This is equivalent to :math:`\frac{trace(\boldsymbol D)}{\sqrt{trace(\boldsymbol{D}^2)}}` which is also *invariant* with respect to the local coordinate axes (South and East).
+        .. seealso:: :ref:`pygplates_primer_strain_rate_mathematics` in the *Primer* documentation.
         """
 
     def get_total_strain_rate(self) -> float:
@@ -16970,7 +16660,7 @@ class StrainRate:
 
         ...where :math:`D_{\phi\theta} = D_{\theta\phi}` since :math:`\boldsymbol D` is symmetric
 
-        .. note:: The total strain rate is *invariant* with respect to the local coordinate axes (South and East) since :math:`\sqrt{trace(\boldsymbol{D}^2)}` is invariant. This is because it is a function of the *second invariant*: :math:`\frac{1}{2} \left[trace(\boldsymbol{D})^2 - trace(\boldsymbol{D}^2)\right]` and the *first invariant*: :math:`trace(\boldsymbol D)` (see Chapter 3.6 in `Continuum Mechanics for Engineers <https://doi.org/10.1201/9781420085396>`_).
+        .. seealso:: :ref:`pygplates_primer_strain_rate_mathematics` in the *Primer* documentation.
         """
 
     def get_velocity_spatial_gradient(self) -> tuple[float, float, float, float]:
@@ -17274,6 +16964,8 @@ class TopologicalSnapshot:
 
         .. note:: Resolved topological sections are exported in the same order as that of their respective topological features (see :meth:`constructor<__init__>`) and the order across topological feature collections (if any) is also retained.
 
+        .. seealso:: :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.
+
         .. versionchanged:: 0.33
            Added *export_topological_line_sub_segments* argument.
 
@@ -17306,6 +16998,8 @@ class TopologicalSnapshot:
         =============================== =======================
 
         .. note:: Resolved topologies are exported in the same order as that of their respective topological features (see :meth:`constructor<__init__>`) and the order across topological feature collections (if any) is also retained.
+
+        .. seealso:: :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -17381,12 +17075,14 @@ class TopologicalSnapshot:
               strain_rate = strain_rates[point_index]
               topology_point_location = topology_point_locations[point_index]
 
-              if strain_rate:  # if point is inside a resolved boundary or network
+              if strain_rate is not None:  # if point is inside a resolved boundary or network
                   ...
 
         .. note:: It is more efficient to call ``topological_snapshot.get_point_strain_rates(points, return_point_locations=True)`` to get both strain rates and point locations than it is to call both ``topological_snapshot.get_point_strain_rates(points)`` and ``topological_snapshot.get_point_locations(points)``.
 
         .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+
+        .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.
 
         .. versionadded:: 0.50
         """
@@ -17434,6 +17130,8 @@ class TopologicalSnapshot:
 
         .. note:: It is more efficient to call ``topological_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and point locations than it is to call both ``topological_snapshot.get_point_velocities(points)`` and ``topological_snapshot.get_point_locations(points)``.
 
+        .. seealso:: :ref:`pygplates_primer_point_velocities_topologies` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -17457,6 +17155,8 @@ class TopologicalSnapshot:
 
         .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topological sections are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. Otherwise they are in the order they are first found along the boundaries of the resolved topologies (resolved boundaries first, then networks).
 
+        .. seealso:: :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation.
+
         .. versionchanged:: 1.1
            Without sorting, the order no longer changes from one run to the next.
         """
@@ -17473,6 +17173,8 @@ class TopologicalSnapshot:
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
         .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. Otherwise they are grouped by type (lines, then boundaries, then networks), and each type is in the order of its topological features.
+
+        .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
         """
 
     def get_rotation_model(self) -> RotationModel:
@@ -18012,7 +17714,11 @@ class VelocityDeltaTimeType(int):
       VelocityDeltaTimeType.t_plus_minus_half_delta_t From :math:`t + \delta t / 2` to :math:`t - \delta t / 2` - the interval is centred on the reconstruction time.
       =============================================== ==============
 
+      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). This includes either plate of a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), and the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval, except for a geometry reconstructed by half-stage rotation: its velocity is then calculated over the interval that was not moved, and should not be relied on.
+
       .. note:: Geological time increases into the past, so :math:`t + \delta t` is *older* than :math:`t`.
+
+      .. seealso:: :ref:`pygplates_primer_velocity_time_interval` in the *Primer* documentation.
     """
     t_plus_delta_t_to_t: ClassVar[VelocityDeltaTimeType]
     t_to_t_minus_delta_t: ClassVar[VelocityDeltaTimeType]
@@ -18033,6 +17739,8 @@ class VelocityUnits(int):
       ======================== ==============
 
       .. note:: 1 centimetre per year is 10 kilometres per million years.
+
+      .. seealso:: :ref:`pygplates_primer_velocity_units` in the *Primer* documentation.
     """
     kms_per_my: ClassVar[VelocityUnits]
     cms_per_yr: ClassVar[VelocityUnits]
@@ -18408,6 +18116,8 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | S
     :rtype: list of Vector3D
     :raises ValueError: if *time_interval_in_my* is negative or zero.
 
+    The *domain_points* should be the positions of the points at the time that *finite_rotation* rotates to (such as reconstructed positions, rather than present day positions).
+
     Calculating velocities (in cms/yr) of all points in a :class:`ReconstructedFeatureGeometry` (generated by :class:`ReconstructModel`, :class:`ReconstructSnapshot` or :func:`reconstruct`):
     ::
 
@@ -18429,6 +18139,8 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | S
 
     .. note:: | Velocities can be converted from global cartesian vectors to local ``(magnitude, azimuth, inclination)`` coordinates using :meth:`pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination`.
               | See the :ref:`pygplates_calculate_velocities_by_plate_id` sample code.
+
+    .. seealso:: :ref:`pygplates_primer_what_is_a_velocity` in the *Primer* documentation.
     """
 
 def convert_lat_lon_point_to_point_on_sphere(*args: Any, **kwargs: Any) -> Any: ...
@@ -18436,7 +18148,7 @@ def convert_lat_lon_point_to_point_on_sphere(*args: Any, **kwargs: Any) -> Any: 
 def convert_point_on_sphere_to_lat_lon_point(*args: Any, **kwargs: Any) -> Any: ...
 
 def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], crossover_filter: Callable[[Crossover], Any] | None = None, crossover_type_function: Callable[..., Any] | int = ...) -> list[Crossover]:
-    r"""Find crossovers in rotation features.
+    """Find crossovers in rotation features.
 
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
@@ -18444,146 +18156,31 @@ def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | F
     :param crossover_filter: A predicate function to determine which crossovers to return
     :type crossover_filter: callable (accepting single Crossover argument), or None
 
-    :param crossover_type_function: A function that determines a crossover's type, or one of the         *CrossoverType* enumerated values, or *CrossoverTypeFunction.type_from_xo_tags_in_comment* if using default         scheme for determining crossover type (see below) - default is *CrossoverTypeFunction.type_from_xo_tags_in_comment*
+    :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type - a function accepts the arguments         (crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id,         young_crossover_rotation_sequence, old_crossover_rotation_sequence) and returns a :class:`CrossoverType` value -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment`
     :type crossover_type_function: callable, or int (a CrossoverType value)
 
-    :returns: A time-sorted list, from most recent (youngest) to least recent (oldest), of crossover named-tuple 'Crossover' (see table below)
+    :returns: A list of crossovers sorted by time, from most recent (youngest) to least recent (oldest)
     :rtype: list[Crossover]
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-    to another (fixed) plate at a particular geological time.
-
-    A crossover is represented as a named-tuple 'Crossover' with the following named elements:
-
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | Name                                | Type                                | Description                                                                         |
-    +=====================================+=====================================+=====================================================================================+
-    | *type*                              | int                                 | One of the enumerated values of *CrossoverType* (see table below).                  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *time*                              | float                               | The crossover time.                                                                 |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *moving_plate_id*                   | int                                 | The moving plate ID.                                                                |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_fixed_plate_id*    | int                                 | The fixed plate ID after (younger than) the crossover.                              |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_fixed_plate_id*      | int                                 | The fixed plate ID before (older than) the crossover.                               |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_rotation_sequence* | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations after (younger than) the crossover. |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_rotation_sequence*   | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations before (older than) the crossover.  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-
-    .. note:: Younger means more recent (smaller time values) and older means less recent (larger time values).
-
-    .. note:: Both the young and old crossover rotation sequences will each have at least one enabled time sample. And the disabled time samples are not included.
-
-    .. note:: The returned list of crossovers is sorted by time from most recent (younger) to least recent (older).
-       The returned list is also optionally filtered if *crossover_filter* is specified.
+    to another (fixed) plate at a particular geological time. It is found where the youngest *enabled* time sample of one
+    rotation sequence, and the oldest *enabled* time sample of another, have the same time and the same moving plate ID
+    but different fixed plate IDs.
 
     A rotation feature has a :class:`feature type<FeatureType>` of `total reconstruction sequence
     <http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence>`_ and contains a time sequence
     of :class:`finite rotations<GpmlFiniteRotation>` (see :meth:`total reconstruction pole<Feature.get_total_reconstruction_pole>`)
-    for a specific fixed/moving plate pair. Each crossover essentially returns information of the
-    :meth:`total reconstruction pole<Feature.get_total_reconstruction_pole>` for the rotation feature after the crossover and
-    for the rotation feature before the crossover, as well as the time and type of the crossover - note that both rotation features will have the same
-    moving plate ID but differing fixed plate IDs. In some cases a single moving/fixed rotation sequence is separated
-    into two (or more) rotation features in the rotation file. In this case a crossover will return all :class:`finite rotations<GpmlFiniteRotation>`
-    in the sequence (ie, correspond to more than one feature before and/or after the crossover).
+    for a specific fixed/moving plate pair. In some cases a single moving/fixed rotation sequence is separated
+    into two (or more) rotation features in the rotation file. These are joined, so each rotation sequence of
+    a :class:`Crossover` can contain the time samples of more than one rotation feature.
 
-    .. note:: Modifying the rotation sequences in the returned crossovers will modify the :class:`finite rotations<GpmlFiniteRotation>`
+    .. note:: Modifying the time samples in the returned crossovers will modify the :class:`finite rotations<GpmlFiniteRotation>`
        in the rotation features. This is what happens if the returned crossovers are passed into :func:`synchronise_crossovers`.
        The modified rotation features can then be used to create a new :class:`RotationModel` with updated rotations.
 
     If any rotation filenames are specified then this method uses :class:`FeatureCollection` internally to read the rotation files.
 
-    *CrossoverType* supports the following enumeration values:
-
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | Value                                              | Description                                                   |
-    +====================================================+===============================================================+
-    | *CrossoverType.unknown*                            | The crossover is of unknown type                              |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.ignore*                             | The crossover will be ignored                                 |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*     | All finite rotations in the *old* crossover                   |
-    |                                                    | sequence will be synchronised (such that old *stage*          |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *young* crossover sequence are preserved.                     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*           | Only the crossover finite rotation in the *old* crossover     |
-    |                                                    | sequence will be synchronised (such that the older            |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *young* crossover sequence are preserved.              |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*   | All finite rotations in the *young* crossover                 |
-    |                                                    | sequence will be synchronised (such that *young* stage        |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *old* crossover sequence are preserved.                       |
-    |                                                    | **Note:** This can result in non-zero finite rotations at     |
-    |                                                    | present day if the younger sequence includes present day.     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*         | Only the crossover finite rotation in the *young* crossover   |
-    |                                                    | sequence will be synchronised (such that the younger          |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *old* crossover sequence are preserved.                |
-    +----------------------------------------------------+---------------------------------------------------------------+
-
-    *crossover_type_function* supports the following arguments:
-
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                                             | Description                                                                      |
-    +==================================================================+==================================================================================+
-    | Arbitrary callable (function)                                    | A callable accepting the following arguments:                                    |
-    |                                                                  |                                                                                  |
-    |                                                                  | - crossover_time                                                                 |
-    |                                                                  | - moving_plate_id                                                                |
-    |                                                                  | - young_crossover_fixed_plate_id                                                 |
-    |                                                                  | - old_crossover_fixed_plate_id                                                   |
-    |                                                                  | - young_crossover_rotation_sequence                                              |
-    |                                                                  | - old_crossover_rotation_sequence                                                |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and returning a *CrossoverType* enumerated value.                             |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment               | A callable (with same arguments as arbitrary callable) that                      |
-    |                                                                  | uses the comment/description field of the *young* crossover                      |
-    |                                                                  | pole to determine the crossover type according to the                            |
-    |                                                                  | presence of the following strings/tags:                                          |
-    |                                                                  |                                                                                  |
-    |                                                                  | - \@xo_ig : *CrossoverType.ignore*                                               |
-    |                                                                  | - \@xo_ys : *CrossoverType.synch_old_crossover_and_stages*                       |
-    |                                                                  | - \@xo_yf : *CrossoverType.synch_old_crossover_only*                             |
-    |                                                                  | - \@xo_os : *CrossoverType.synch_young_crossover_and_stages*                     |
-    |                                                                  | - \@xo_of : *CrossoverType.synch_young_crossover_only*                           |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and if none of those tags are present then the crossover                      |
-    |                                                                  | type is *CrossoverType.unknown*.                                                 |
-    |                                                                  |                                                                                  |
-    |                                                                  | This is the default for *crossover_type_function*.                               |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.synch_old_crossover_and_stages* if no tags     |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ig | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.ignore* if no tags                             |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.unknown*                                          | All crossovers will be of type *CrossoverType.unknown*.                          |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.ignore*                                           | All crossovers will be of type *CrossoverType.ignore*.                           |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*                   | All crossovers will be of type *CrossoverType.synch_old_crossover_and_stages*.   |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*                         | All crossovers will be of type *CrossoverType.synch_old_crossover_only*.         |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*                 | All crossovers will be of type *CrossoverType.synch_young_crossover_and_stages*. |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*                       | All crossovers will be of type *CrossoverType.synch_young_crossover_only*.       |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-
-    Find all crossovers in a rotation file where crossover types are determined by '\@xo_' tags
+    Find all crossovers in a rotation file where crossover types are determined by ``@xo_`` tags
     in the young crossover description/comment:
     ::
 
@@ -18592,20 +18189,24 @@ def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | F
           print('Crossover time: %f' % crossover.time)
           print('Crossover moving plate ID: %d' % crossover.moving_plate_id)
           print('Crossover younger fixed plate ID: %d' % crossover.young_crossover_fixed_plate_id)
-          print('Crossover older fixed ID: %d' % crossover.old_crossover_fixed_plate_id)
-          young_rotation = crossover.young_crossover_rotation_sequence[-1].get_value().get_finite_rotation()
-          old_rotation = crossover.old_crossover_rotation_sequence[0].get_value().get_finite_rotation()
-          print('Crossover younger finite rotation: %s' % (young_rotation.get_lat_lon_euler_pole_and_angle_degrees(),))
-          print('Crossover older finite rotation: %s' % (old_rotation.get_lat_lon_euler_pole_and_angle_degrees(),))
+          print('Crossover older fixed plate ID: %d' % crossover.old_crossover_fixed_plate_id)
+          print('Crossover younger pole (lat, lon) and angle: %f, %f, %f' %
+              crossover.young_crossover_rotation_sequence[-1].get_value()
+                  .get_finite_rotation().get_lat_lon_euler_pole_and_angle_degrees())
+          print('Crossover older pole (lat, lon) and angle: %f, %f, %f' %
+              crossover.old_crossover_rotation_sequence[0].get_value()
+                  .get_finite_rotation().get_lat_lon_euler_pole_and_angle_degrees())
 
     Find crossovers affecting moving plate 801 assuming all crossovers are of type
-    *CrossoverType.synch_old_crossover_and_stages*:
+    ``CrossoverType.synch_old_crossover_and_stages``:
     ::
 
       crossovers_801 = pygplates.find_crossovers(
           rotation_feature_collection,
           lambda crossover: crossover.moving_plate_id==801,
           pygplates.CrossoverType.synch_old_crossover_and_stages)
+
+    .. seealso:: :ref:`pygplates_primer_crossovers` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_
@@ -18650,170 +18251,12 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
     :raises PartitionError: if cutting a feature's geometry by a partitioning plate finds no consistent result
     :raises TypeError: if *properties_to_copy* is an iterator (rather than a sequence such as a list)
 
-    The features in *features_to_partition* are tested for overlap/intersection with the partitioning plates using the partition method
-    specified by *partition_method*. Properties are copied from the partitioning plate features to the
-    features partitioned by them as specified by *properties_to_copy* (by default this is only the reconstruction plate ID).
+    The features in *features_to_partition* are tested for overlap/intersection with the partitioning plates, and properties are
+    copied from the partitioning plate features to the features partitioned by them.
 
-    A time-dependent geometry (in a :class:`GpmlPiecewiseAggregation`) is partitioned only if it has a single time window
-    that contains the reconstruction time: it is then partitioned like a constant geometry, and its pieces set as constant
-    geometry. Any other time-dependent geometry is not partitioned, and is kept unchanged on every feature returned (with
-    *PartitionMethod.most_overlapping_plate*, only the geometries partitioned decide the plate). A feature with nothing to
-    partition (such as no geometry) is returned unpartitioned.
-
-    .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
-
-    The partitioning plates are generated internally by :func:`reconstructing any regular geological features<reconstruct>`
-    and :func:`resolving any topological features<resolve_topologies>` in *partitioning_features* using the rotation model and
-    optional reconstruction time.
-
-    .. note:: Only those reconstructed/resolved geometries that contain a *polygon* boundary are actually used for partitioning.
-       For :func:`resolved topologies<resolve_topologies>` this includes :class:`ResolvedTopologicalBoundary` and
-       :class:`ResolvedTopologicalNetwork`. For :func:`reconstructed geometries<reconstruct>`, a :class:`ReconstructedFeatureGeometry`
-       is only included if its reconstructed geometry is a :class:`PolygonOnSphere`.
-
-    So while the partitioning polygons are reconstructed/resolved to the reconstruction time before testing for overlap/intersection,
-    the geometries in the features to be partitioned (*features_to_partition*) are not since they effectively represent a snapshot of the features at the reconstruction time.
-    In other words the features to be partitioned effectively contain geometry at the reconstruction time (rather than present day) and hence they are *not* reconstructed
-    to the reconstruction time before testing for overlap/intersection with the partitioning plates (even if they already happen to have a reconstruction plate ID property).
-    Likewise they are assumed to be in the reference frame of the anchor plate (*anchor_plate_id*), since that is the frame of the partitioning plates.
-    After properties are copied, each partitioned feature is reverse reconstructed to present day using the rotation model and anchor plate
-    (see :func:`reverse_reconstruct`). Unpartitioned features are not reverse reconstructed.
-
-    To partition features at present day (and assign reconstruction plate IDs) and write them to a new file:
+    This is a convenience function that creates a :class:`PlatePartitioner` and calls :meth:`PlatePartitioner.partition_features` on it.
+    It is equivalent to:
     ::
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml')
-
-        feature_collection = pygplates.FeatureCollection(features)
-        feature_collection.write('partitioned_and_unpartitioned_features.gpml')
-
-    *partition_method* specifies how the features are to be partitioned by the partitioning plates.
-
-    See :class:`PartitionMethod` for a description of each value.
-
-    .. note:: VirtualGeomagneticPole features (of :class:`type<FeatureType>` ``FeatureType.gpml_virtual_geomagnetic_pole``) ignore *partition_method*
-       since these features are always partitioned using the average sample site position (``PropertyName.gpml_average_sample_site_position``).
-       The pole position (``PropertyName.gpml_pole_position``) is not used during the partitioning.
-
-    To assign reconstruction plate IDs to features using the most overlapping partitioning plate:
-    ::
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                partition_method = pygplates.PartitionMethod.most_overlapping_plate)
-
-    *properties_to_copy* specifies the properties to copy from the partitioning features to the features that are being partitioned.
-
-    *properties_to_copy* is a sequence whose entries are any of the :class:`PartitionProperty` values, or a :class:`PropertyName` (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's :class:`feature type<FeatureType>` supports it). A property is copied whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
-
-    .. note:: If a property cannot copied into a feature (eg, because the property is not supported the feature's type) then that copy is silently ignored.
-
-    To copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-    ::
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                properties_to_copy = [
-                    pygplates.PartitionProperty.reconstruction_plate_id,
-                    pygplates.PartitionProperty.valid_time_period,
-                    pygplates.PropertyName.gml_name])
-
-    *properties_to_copy* can also be a single callable (function):
-
-    +----------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                               | Description                                                                      |
-    +====================================================+==================================================================================+
-    | Arbitrary callable (function)                      | A callable accepting the following arguments:                                    |
-    |                                                    |                                                                                  |
-    |                                                    | - the partitioning :class:`feature<Feature>`                                     |
-    |                                                    | - the :class:`feature<Feature>` being partitioned                                |
-    |                                                    |                                                                                  |
-    |                                                    | This can be used to write your own implementation for copying properties.        |
-    +----------------------------------------------------+----------------------------------------------------------------------------------+
-
-    An alternative way to copy/assign reconstruction plate ID, valid time period and name from the partitioning features to their associated partitioned features:
-    ::
-
-        def properties_to_copy_func(partitioning_feature, feature):
-            # If a property cannot be set on the feature (eg, because not supported by feature type)
-            # then don't copy that property (ie, do nothing if pygplates.InformationModelError is raised).
-            try:
-                feature.set_reconstruction_plate_id(partitioning_feature.get_reconstruction_plate_id())
-            except pygplates.InformationModelError:
-                pass
-
-            begin, end = partitioning_feature.get_valid_time()
-            try:
-                feature.set_valid_time(begin, end)
-            except pygplates.InformationModelError:
-                pass
-
-            try:
-                feature.set_name(partitioning_feature.get_name())
-            except pygplates.InformationModelError:
-                pass
-
-            except pygplates.InformationModelError:
-                pass
-
-
-        features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                properties_to_copy = properties_to_copy_func)
-
-
-    *partition_return* specifies how the features are to be partitioned by the partitioning plates. This applies regardless of the value of *partition_method*.
-
-    See :class:`PartitionReturn` for the return value that each value selects.
-
-    To reset the reconstruction plate ID (to zero) for all unpartitioned features (features that did not intersect any partitioning plates):
-    ::
-
-        partitioned_features, unpartitioned_features = pygplates.partition_into_plates(
-                'static_polygons.gpml',
-                'rotations.rot',
-                'features_to_partition.gpml',
-                partition_return = pygplates.PartitionReturn.separate_partitioned_and_unpartitioned)
-
-        for unpartitioned_feature in unpartitioned_features:
-            unpartitioned_feature.set_reconstruction_plate_id(0)
-
-    ...this is useful when the features to be partitioned already have reconstruction plate IDs but
-    they are deemed to be incorrect. By resetting them to zero we ensure the unpartitioned features remain stationary
-    and do not reconstruct incorrectly over geological time. Any partitioned features will get a new plate ID.
-
-    *sort_partitioning_plates* determines the order in which the partitioning plates are searched.
-    See :class:`SortPartitioningPlates` for the sorting criteria of each value (and why the order matters when plates overlap).
-
-    .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
-      then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter
-      (eg, ``pygplates.partition_into_plates(..., sort_partitioning_plates=None)``).
-
-      This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*
-      (since this always gives deterministic partitioning results).
-
-
-    When partitioning many *points* into topological plates and networks, sorting by plate *area* is faster
-    (and still deterministic since resolved topologies do not tend to overlap):
-    ::
-
-        features = pygplates.partition_into_plates(...,
-            sort_partitioning_plates=pygplates.SortPartitioningPlates.by_partition_type_then_plate_area)
-
-    .. seealso:: :meth:`PlatePartitioner.partition_features`
-
-       :func:`partition_into_plates` is a convenience function that essentially uses
-       :meth:`PlatePartitioner.partition_features` in the following way:
-       ::
 
         def partition_into_plates(
                 partitioning_features,
@@ -18832,6 +18275,30 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
                     sliver_width_threshold_radians)
 
             return plate_partitioner.partition_features(features_to_partition, properties_to_copy, partition_method, partition_return)
+
+    So see :class:`PlatePartitioner` for *partitioning_features*, *rotation_model*, *reconstruction_time*,
+    *sort_partitioning_plates*, *anchor_plate_id* and *sliver_width_threshold_radians*, and see
+    :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
+
+    .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
+
+    .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
+       then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter
+       (eg, ``pygplates.partition_into_plates(..., sort_partitioning_plates=None)``).
+       This is because not specifying anything defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*.
+
+    To partition features at present day (and assign reconstruction plate IDs) and write them to a new file:
+    ::
+
+        features = pygplates.partition_into_plates(
+                'static_polygons.gpml',
+                'rotations.rot',
+                'features_to_partition.gpml')
+
+        feature_collection = pygplates.FeatureCollection(features)
+        feature_collection.write('partitioned_and_unpartitioned_features.gpml')
+
+    .. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_     (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -18928,11 +18395,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     .. note:: | When exporting to a file, the filename extension of *reconstructed_geometries* determines the export file format.
               | If the export format is ESRI Shapefile then the shapefile attributes from *reconstructable_features* will only be retained in the exported shapefile if there is a single reconstructable feature collection (where *reconstructable_features* is a single feature collection or file, or sequence containing a single feature collection or file). This is because shapefile attributes from multiple input feature collections are not easily combined into a single output shapefile (due to different attribute field names).
 
-    .. note:: *reconstructable_features* can be a :class:`FeatureCollection` or a filename or a :class:`Feature` or a sequence of :class:`features<Feature>`, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
-
-    .. note:: *rotation_model* can be either a :class:`RotationModel` or a rotation :class:`FeatureCollection` or a rotation filename or a sequence (eg, ``list`` or ``tuple``) containing rotation :class:`FeatureCollection` instances or filenames (or a mixture of both). When a :class:`RotationModel` is not specified then a temporary one is created internally (and hence is less efficient if this function is called multiple times with the same rotation data).
-
-    If any filenames are specified then :class:`FeatureCollection` is used internally to read feature collections from those files.
+    .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`ReconstructModel` when reconstructing to more than one time.
 
     Reconstructing a file containing regular reconstructable features to a shapefile at 10Ma:
     ::
@@ -18983,7 +18446,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
       pygplates.reconstruct(feature, rotation_model, reconstructed_feature_geometries, 10)
       # assert(reconstructed_feature_geometries[0].get_feature().get_feature_id() == feature.get_feature_id())
 
-    .. seealso:: :class:`ReconstructModel` and :class:`ReconstructSnapshot`
+    .. seealso:: :class:`ReconstructModel` and :class:`ReconstructSnapshot`, and :ref:`pygplates_primer_reconstruction` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -19115,11 +18578,7 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
 
     .. note:: When exporting to a file, the filename extension of *resolved_topologies* determines the export file format.
 
-    .. note:: *topological_features* can be a :class:`FeatureCollection` or a filename or a :class:`Feature` or a sequence of :class:`features<Feature>`, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
-
-    .. note:: *rotation_model* can be either a :class:`RotationModel` or a rotation :class:`FeatureCollection` or a rotation filename or a sequence (eg, ``list`` or ``tuple``) containing rotation :class:`FeatureCollection` instances or filenames (or a mixture of both). When a :class:`RotationModel` is not specified then a temporary one is created internally (and hence is less efficient if this function is called multiple times with the same rotation data).
-
-    If any filenames are specified then :class:`FeatureCollection` is used internally to read feature collections from those files.
+    .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`TopologicalModel` when resolving at more than one time.
 
     Resolving a file containing dynamic plate polygons to a shapefile at 10Ma:
     ::
@@ -19161,7 +18620,7 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
           'plate_polygons_and_networks.gpml', 'rotations.rot', resolved_topologies, 10,
            resolved_topological_sections)
 
-    .. seealso:: :class:`TopologicalModel` and :class:`TopologicalSnapshot`
+    .. seealso:: :class:`TopologicalModel` and :class:`TopologicalSnapshot`, and :ref:`pygplates_primer_resolve_topologies_function` in the *Primer* documentation.
 
     .. versionchanged:: 0.29
        The output order of *resolved_topological_sections* is now same as that of their respective features in *topological_features* (the order across feature collections is also retained). Previously the order was only retained for *resolved_topologies*.
@@ -19216,10 +18675,12 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
 
       pygplates.reverse_reconstruct([feature1, feature2], rotation_model, 10)
 
-    Reconstructing a single feature from 10Ma:
+    Reverse reconstructing a single feature from 10Ma:
     ::
 
-      pygplates.reconstruct(feature, rotation_model, 10)
+      pygplates.reverse_reconstruct(feature, rotation_model, 10)
+
+    .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
     .. versionchanged:: 0.29
        The :meth:`geometry import time<Feature.set_geometry_import_time>` is set to *reconstruction_time*.
@@ -19232,54 +18693,30 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
     """
 
 def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], crossover_filter: Callable[[Crossover], Any] | Iterable[Crossover] | None = None, crossover_threshold_degrees: float | None = None, crossover_type_function: Callable[..., Any] | int | None = ..., crossover_results: list[tuple[Crossover, int]] | None = None) -> bool:
-    r"""Synchronise crossovers in rotation features.
+    """Synchronise crossovers in rotation features.
 
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types - all features are used as input and output
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
-    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised -         a crossover is a named-tuple 'Crossover' (see table below)
+    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
-    :param crossover_threshold_degrees: If specified then crossovers are synchronised only if the         old-crossover rotation latitude, longitude or angle differ from those in young-crossover rotation by         more than this amount
+    :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude,         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by         more than this amount
     :type crossover_threshold_degrees: float or None
 
-    :param crossover_type_function: A function that determines a crossover's type, or one of the         *CrossoverType* enumerated values, or *CrossoverTypeFunction.type_from_xo_tags_in_comment* if using default         scheme for determining crossover type (see below) - default is *CrossoverTypeFunction.type_from_xo_tags_in_comment* -         can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
+    :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` -         can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
     :type crossover_type_function: callable, or int (a CrossoverType value), or None
 
-    :param crossover_results: If specified then a tuple of (Crossover, int) is appended for each filtered         crossover where the integer value is *CrossoverResult.synchronised* if the crossover was synchronised, or         *CrossoverResult.not_synchronised* if the crossover did not require synchronising, or         *CrossoverResult.ignored* if the crossover was ignored (due to a crossover type of *CrossoverType.ignore*), or         *CrossoverResult.error* if the crossover was unable to be processed (due to a crossover type of         *CrossoverType.unknown*, or no plate circuit from the moving plate to the synchronised crossover's fixed plate         at the crossover time) - the list is sorted by crossover time - default is None
+    :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value)         is appended for each filtered crossover - the appended tuples are sorted by crossover time - default is None
     :type crossover_results: list[tuple[Crossover, int]], or None
 
-    :returns: True on success. False if the type of any crossover is *CrossoverType.unknown*, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a *CrossoverResult.error* in *crossover_results*, if specified,         due to inability to process crossover, whose time samples are then left unchanged).         Also returns False if unable to synchronise all crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
+    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
     to another (fixed) plate at a particular geological time. Synchronising a crossover involves adjusting the finite rotations
     before (older) the crossover to match the finite rotation after (younger) the crossover, or vice versa depending on
-    the type of crossover.
-
-    .. note:: Younger means more recent (smaller time values) and older means less recent (larger time values).
-
-    A crossover is represented as a named-tuple 'Crossover' with the following named elements:
-
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | Name                                | Type                                | Description                                                                         |
-    +=====================================+=====================================+=====================================================================================+
-    | *type*                              | int                                 | One of the enumerated values of *CrossoverType* (see table below).                  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *time*                              | float                               | The crossover time.                                                                 |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *moving_plate_id*                   | int                                 | The moving plate ID.                                                                |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_fixed_plate_id*    | int                                 | The fixed plate ID after (younger than) the crossover.                              |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_fixed_plate_id*      | int                                 | The fixed plate ID before (older than) the crossover.                               |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_rotation_sequence* | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations after (younger than) the crossover. |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_rotation_sequence*   | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations before (older than) the crossover.  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-
-    .. seealso:: :func:`find_crossovers` for more information on the young/old rotation sequences in named-tuple 'Crossover'.
+    the :class:`type<CrossoverType>` of crossover.
 
     .. note:: *rotation_features* should contain all features that directly or indirectly affect the crossovers to be
        synchronised (typically *rotation_features* is one or more rotation files), otherwise crossovers may not be correctly synchronised.
@@ -19301,115 +18738,20 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
 
     .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
 
-    *crossover_threshold_degrees* can optionally be used to synchronise (fix) only those crossovers whose
-    difference in young and old crossover rotation latitudes, longitudes or angles exceeds this amount. This is
+    *crossover_threshold_degrees* can optionally be used to synchronise (fix) only those crossovers where the
+    crossover rotation that would be changed differs from its synchronised value by more than this amount
+    (in pole latitude, pole longitude or angle). This is
     useful since some PLATES rotation files are typically only accurate to 2 decimal places (or threshold of 0.01).
 
-    *CrossoverType* supports the following enumeration values:
-
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | Value                                              | Description                                                   |
-    +====================================================+===============================================================+
-    | *CrossoverType.unknown*                            | The crossover is of unknown type                              |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.ignore*                             | The crossover will be ignored                                 |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*     | All finite rotations in the *old* crossover                   |
-    |                                                    | sequence will be synchronised (such that old *stage*          |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *young* crossover sequence are preserved.                     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*           | Only the crossover finite rotation in the *old* crossover     |
-    |                                                    | sequence will be synchronised (such that the older            |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *young* crossover sequence are preserved.              |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*   | All finite rotations in the *young* crossover                 |
-    |                                                    | sequence will be synchronised (such that *young* stage        |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *old* crossover sequence are preserved.                       |
-    |                                                    | **Note:** This can result in non-zero finite rotations at     |
-    |                                                    | present day if the younger sequence includes present day.     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*         | Only the crossover finite rotation in the *young* crossover   |
-    |                                                    | sequence will be synchronised (such that the younger          |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *old* crossover sequence are preserved.                |
-    +----------------------------------------------------+---------------------------------------------------------------+
-
-    *crossover_type_function* supports the following arguments:
-
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                                             | Description                                                                      |
-    +==================================================================+==================================================================================+
-    | Arbitrary callable (function)                                    | A callable accepting the following arguments:                                    |
-    |                                                                  |                                                                                  |
-    |                                                                  | - crossover_time                                                                 |
-    |                                                                  | - moving_plate_id                                                                |
-    |                                                                  | - young_crossover_fixed_plate_id                                                 |
-    |                                                                  | - old_crossover_fixed_plate_id                                                   |
-    |                                                                  | - young_crossover_rotation_sequence                                              |
-    |                                                                  | - old_crossover_rotation_sequence                                                |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and returning a *CrossoverType* enumerated value.                             |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment               | A callable (with same arguments as arbitrary callable) that                      |
-    |                                                                  | uses the comment/description field of the *young* crossover                      |
-    |                                                                  | pole to determine the crossover type according to the                            |
-    |                                                                  | presence of the following strings/tags:                                          |
-    |                                                                  |                                                                                  |
-    |                                                                  | - \@xo_ig : *CrossoverType.ignore*                                               |
-    |                                                                  | - \@xo_ys : *CrossoverType.synch_old_crossover_and_stages*                       |
-    |                                                                  | - \@xo_yf : *CrossoverType.synch_old_crossover_only*                             |
-    |                                                                  | - \@xo_os : *CrossoverType.synch_young_crossover_and_stages*                     |
-    |                                                                  | - \@xo_of : *CrossoverType.synch_young_crossover_only*                           |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and if none of those tags are present then the crossover                      |
-    |                                                                  | type is *CrossoverType.unknown*.                                                 |
-    |                                                                  |                                                                                  |
-    |                                                                  | This is the default for *crossover_type_function*.                               |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.synch_old_crossover_and_stages* if no tags     |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ig | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.ignore* if no tags                             |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.unknown*                                          | All crossovers will be of type *CrossoverType.unknown*.                          |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.ignore*                                           | All crossovers will be of type *CrossoverType.ignore*.                           |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*                   | All crossovers will be of type *CrossoverType.synch_old_crossover_and_stages*.   |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*                         | All crossovers will be of type *CrossoverType.synch_old_crossover_only*.         |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*                 | All crossovers will be of type *CrossoverType.synch_young_crossover_and_stages*. |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*                       | All crossovers will be of type *CrossoverType.synch_young_crossover_only*.       |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-
-    *crossover_results* can optionally be used to obtain a list of the synchronisation results of all
-    filtered crossovers (see *crossover_filter*). Each appended list element is a tuple of (Crossover, int)
-    where the integer value is *CrossoverResult.synchronised* if the crossover was synchronised, or
-    *CrossoverResult.not_synchronised* if the crossover did not require synchronising, or
-    *CrossoverResult.ignored* if the crossover was ignored (due to a crossover type of *CrossoverType.ignore*), or
-    *CrossoverResult.error* if the crossover was unable to be processed (due to a crossover type of
-    *CrossoverType.unknown*, or no plate circuit from the moving plate to the synchronised crossover's fixed plate
-    at the crossover time). The appended list elements are sorted by crossover time.
-
     Synchronise all crossovers found in a rotation file (and save modifications back to the same rotation file)
-    where crossover types are determined by '\@xo_' tags in the young crossover description/comment:
+    where crossover types are determined by ``@xo_`` tags in the young crossover description/comment:
     ::
 
       pygplates.synchronise_crossovers('rotations.rot')
 
     Synchronise crossovers between present day and 20Ma found in a PLATES rotation file that has rotation
     latitudes, longitudes and angles rounded to 2 decimal places (and save modifications back to the same
-    rotation file) assuming all crossovers are of type *CrossoverType.synch_old_crossover_and_stages*:
+    rotation file) assuming all crossovers are of type ``CrossoverType.synch_old_crossover_and_stages``:
     ::
 
       crossover_results = []
@@ -19421,6 +18763,8 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
           crossover_results)
       print('Fixed %d crossovers' % sum(
           1 for result in crossover_results if result[1]==pygplates.CrossoverResult.synchronised))
+
+    .. seealso:: :ref:`pygplates_primer_synchronising_crossovers` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_

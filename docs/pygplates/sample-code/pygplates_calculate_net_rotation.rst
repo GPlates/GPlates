@@ -63,7 +63,8 @@ The script then iterates over a sequence of times. At each time it gets a
         net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(time)
 
 :meth:`pygplates.NetRotationSnapshot.get_total_net_rotation` returns the *total* net rotation, over
-the entire globe, at the current time.
+the area that the resolved topologies cover (the entire globe, for a global model), at the current
+time.
 
 It is a :class:`pygplates.NetRotation`. This can give the net rotation either as a
 :meth:`finite rotation<pygplates.NetRotation.get_finite_rotation>` or as a
@@ -124,7 +125,8 @@ If an accurate area is needed, it is better to calculate the
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_model`
+- Primer: :ref:`pygplates_primer_calculating_net_rotation`,
+  :ref:`pygplates_primer_reading_a_net_rotation`, :ref:`pygplates_primer_net_rotation_meaning`
 - Reference: :class:`pygplates.NetRotationModel`, :class:`pygplates.NetRotationSnapshot`, :class:`pygplates.NetRotation`,
   :class:`pygplates.TopologicalModel`
 - Sample code: :ref:`pygplates_calculate_net_rotation_from_point_samples`,

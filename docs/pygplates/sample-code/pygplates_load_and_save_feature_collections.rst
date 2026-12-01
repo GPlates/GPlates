@@ -125,6 +125,7 @@ new file.
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_feature_collections`, :ref:`pygplates_primer_file_formats`
 - Reference: :class:`pygplates.FeatureCollection`, :meth:`pygplates.FeatureCollection.read`,
   :meth:`pygplates.FeatureCollection.write`, :meth:`pygplates.Feature.get_reconstruction_plate_id`
 - Sample code: :ref:`pygplates_import_geometries_and_assign_plate_ids`, :ref:`pygplates_query_common_feature_types`,

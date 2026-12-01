@@ -636,6 +636,8 @@ feature, and then sets its :meth:`name<pygplates.Feature.set_name>` and
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_creating_features`, :ref:`pygplates_primer_present_day_geometry`,
+  :ref:`pygplates_primer_rotation_sequences`
 - Reference: :class:`pygplates.Feature`, :meth:`pygplates.Feature.create_reconstructable_feature`,
   :meth:`pygplates.Feature.create_tectonic_section`, :meth:`pygplates.Feature.create_motion_path`,
   :meth:`pygplates.Feature.create_flowline`, :meth:`pygplates.Feature.create_total_reconstruction_sequence`,

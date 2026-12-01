@@ -30,6 +30,24 @@ _MAX_CROSSOVER_ITERATIONS = 8
 
 # An enumeration (class with static integers) to determine how to synchronise a crossover.
 class CrossoverType(object):
+    """How a crossover is synchronised: which of its two rotation sequences is changed to match the other.
+
+    A value is found in the *type* of a :class:`Crossover`, and is accepted (or returned) by the *crossover_type_function*
+    argument of :func:`find_crossovers` and :func:`synchronise_crossovers`. The values are integers.
+
+    ============================================== ==============
+    Value                                          Description
+    ============================================== ==============
+    CrossoverType.unknown                          The type is not known. The crossover cannot be synchronised, and :func:`synchronise_crossovers` reports it as an error.
+    CrossoverType.ignore                           The crossover is left as it is.
+    CrossoverType.synch_old_crossover_and_stages   Every finite rotation in the *old* crossover sequence is changed, such that the old sequence matches the young sequence at the crossover time and keeps its *stage* rotations. The young crossover sequence is not changed.
+    CrossoverType.synch_old_crossover_only         Only the finite rotation at the crossover time in the *old* crossover sequence is changed. The older finite rotations of that sequence, and the young crossover sequence, are not changed.
+    CrossoverType.synch_young_crossover_and_stages Every finite rotation in the *young* crossover sequence is changed, such that the young sequence matches the old sequence at the crossover time and keeps its *stage* rotations. The old crossover sequence is not changed. This can result in a non-zero finite rotation at present day if the young sequence includes present day.
+    CrossoverType.synch_young_crossover_only       Only the finite rotation at the crossover time in the *young* crossover sequence is changed. The younger finite rotations of that sequence, and the old crossover sequence, are not changed.
+    ============================================== ==============
+
+    .. seealso:: :ref:`pygplates_primer_crossover_types` in the *Primer* documentation.
+    """
     unknown = 0
     synch_old_crossover_and_stages = 1
     synch_old_crossover_only = 2
@@ -69,6 +87,29 @@ class CrossoverType(object):
 
 # A (class) namespace for some common functions to determine crossover type.
 class CrossoverTypeFunction(object):
+    """Functions that determine the :class:`type<CrossoverType>` of a crossover from a tag in a rotation file comment.
+
+    Each is a static method that can be passed as the *crossover_type_function* argument of :func:`find_crossovers`
+    and :func:`synchronise_crossovers`. Each looks for one of the following tags in the description (the comment
+    in a rotation file) of the *young* crossover pole, which is the last time sample in the young crossover sequence:
+
+    =========== ==============
+    Tag         Crossover type
+    =========== ==============
+    ``@xo_ig``  ``CrossoverType.ignore``
+    ``@xo_ys``  ``CrossoverType.synch_old_crossover_and_stages``
+    ``@xo_yf``  ``CrossoverType.synch_old_crossover_only``
+    ``@xo_os``  ``CrossoverType.synch_young_crossover_and_stages``
+    ``@xo_of``  ``CrossoverType.synch_young_crossover_only``
+    =========== ==============
+
+    The functions differ only in the type they return when no tag is found.
+
+    You can also write your own function. It accepts the same six arguments and returns a :class:`CrossoverType` value.
+
+    .. seealso:: :ref:`pygplates_primer_crossover_types` in the *Primer* documentation.
+    """
+
     @staticmethod
     def type_from_xo_tags_in_comment(
             crossover_time,
@@ -77,8 +118,26 @@ class CrossoverTypeFunction(object):
             old_crossover_fixed_plate_id,
             young_crossover_rotation_sequence,
             old_crossover_rotation_sequence):
-        """Extracts the crossover type using the @xo_ys, @xo_yf, @xo_os and @xo_of tags in the
-        comment/description field of the 'young' crossover pole."""
+        """type_from_xo_tags_in_comment(crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id, young_crossover_rotation_sequence, old_crossover_rotation_sequence)
+        Return the crossover type of the tag in the description of the young crossover pole, or ``CrossoverType.unknown`` if there is no tag.
+
+        :param crossover_time: the crossover time
+        :type crossover_time: float
+        :param moving_plate_id: the moving plate ID
+        :type moving_plate_id: int
+        :param young_crossover_fixed_plate_id: the fixed plate ID after (younger than) the crossover
+        :type young_crossover_fixed_plate_id: int
+        :param old_crossover_fixed_plate_id: the fixed plate ID before (older than) the crossover
+        :type old_crossover_fixed_plate_id: int
+        :param young_crossover_rotation_sequence: the enabled time samples after (younger than) the crossover
+        :type young_crossover_rotation_sequence: list[GpmlTimeSample]
+        :param old_crossover_rotation_sequence: the enabled time samples before (older than) the crossover
+        :type old_crossover_rotation_sequence: list[GpmlTimeSample]
+        :returns: a :class:`CrossoverType` value
+        :rtype: int
+
+        This is the default *crossover_type_function* of :func:`find_crossovers` and :func:`synchronise_crossovers`.
+        """
         # The time sample specifying the crossover type (in its description field) is the younger crossover.
         annotated_time_sample_description = young_crossover_rotation_sequence[-1].get_description()
         # If description field is present (not None) and is a non-empty string.
@@ -108,8 +167,24 @@ class CrossoverTypeFunction(object):
             old_crossover_fixed_plate_id,
             young_crossover_rotation_sequence,
             old_crossover_rotation_sequence):
-        """Extracts the crossover type using the @xo_ys, @xo_yf, @xo_os and @xo_of tags in the
-        comment/description field of the 'young' crossover pole, and defaults to @xo_ys if not found."""
+        """type_from_xo_tags_in_comment_default_xo_ys(crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id, young_crossover_rotation_sequence, old_crossover_rotation_sequence)
+        Return the crossover type of the tag in the description of the young crossover pole, or ``CrossoverType.synch_old_crossover_and_stages`` if there is no tag.
+
+        :param crossover_time: the crossover time
+        :type crossover_time: float
+        :param moving_plate_id: the moving plate ID
+        :type moving_plate_id: int
+        :param young_crossover_fixed_plate_id: the fixed plate ID after (younger than) the crossover
+        :type young_crossover_fixed_plate_id: int
+        :param old_crossover_fixed_plate_id: the fixed plate ID before (older than) the crossover
+        :type old_crossover_fixed_plate_id: int
+        :param young_crossover_rotation_sequence: the enabled time samples after (younger than) the crossover
+        :type young_crossover_rotation_sequence: list[GpmlTimeSample]
+        :param old_crossover_rotation_sequence: the enabled time samples before (older than) the crossover
+        :type old_crossover_rotation_sequence: list[GpmlTimeSample]
+        :returns: a :class:`CrossoverType` value
+        :rtype: int
+        """
         # Delegate to default crossover type function.
         crossover_type = CrossoverTypeFunction.type_from_xo_tags_in_comment(
                 crossover_time,
@@ -132,8 +207,24 @@ class CrossoverTypeFunction(object):
             old_crossover_fixed_plate_id,
             young_crossover_rotation_sequence,
             old_crossover_rotation_sequence):
-        """Extracts the crossover type using the @xo_ys, @xo_yf, @xo_os and @xo_of tags in the
-        comment/description field of the 'young' crossover pole, and defaults to @xo_ig if not found."""
+        """type_from_xo_tags_in_comment_default_xo_ig(crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id, young_crossover_rotation_sequence, old_crossover_rotation_sequence)
+        Return the crossover type of the tag in the description of the young crossover pole, or ``CrossoverType.ignore`` if there is no tag.
+
+        :param crossover_time: the crossover time
+        :type crossover_time: float
+        :param moving_plate_id: the moving plate ID
+        :type moving_plate_id: int
+        :param young_crossover_fixed_plate_id: the fixed plate ID after (younger than) the crossover
+        :type young_crossover_fixed_plate_id: int
+        :param old_crossover_fixed_plate_id: the fixed plate ID before (older than) the crossover
+        :type old_crossover_fixed_plate_id: int
+        :param young_crossover_rotation_sequence: the enabled time samples after (younger than) the crossover
+        :type young_crossover_rotation_sequence: list[GpmlTimeSample]
+        :param old_crossover_rotation_sequence: the enabled time samples before (older than) the crossover
+        :type old_crossover_rotation_sequence: list[GpmlTimeSample]
+        :returns: a :class:`CrossoverType` value
+        :rtype: int
+        """
         # Delegate to default crossover type function.
         crossover_type = CrossoverTypeFunction.type_from_xo_tags_in_comment(
                 crossover_time,
@@ -151,6 +242,22 @@ class CrossoverTypeFunction(object):
 
 # An enumeration (class with static integers) of crossover results (whether and how they were processed).
 class CrossoverResult(object):
+    """What :func:`synchronise_crossovers` did with a crossover.
+
+    A value is the second element of each tuple appended to the *crossover_results* argument of
+    :func:`synchronise_crossovers`. The values are integers.
+
+    ================================= ==============
+    Value                             Description
+    ================================= ==============
+    CrossoverResult.error             The crossover could not be processed: its type is ``CrossoverType.unknown``, or there is no plate circuit from the moving plate to the fixed plate being synchronised at the crossover time.
+    CrossoverResult.synchronised      The crossover was synchronised: one of its rotation sequences was changed.
+    CrossoverResult.not_synchronised  The crossover did not need synchronising. Its two rotation sequences already matched at the crossover time, to within the *crossover_threshold_degrees* if that was specified.
+    CrossoverResult.ignored           The crossover was ignored because its type is ``CrossoverType.ignore``.
+    ================================= ==============
+
+    .. seealso:: :ref:`pygplates_primer_synchronising_crossovers` in the *Primer* documentation.
+    """
     error = 0             # Crossover was not processed due to an error (eg, crossover type was unknown, or no plate circuit).
     synchronised = 1      # Crossover was synchronised.
     not_synchronised = 2  # Crossover did not need synchronisation (was already in-synch).
@@ -166,6 +273,29 @@ Crossover = _namedtuple("Crossover",
     "young_crossover_rotation_sequence "
     "old_crossover_rotation_sequence ")
 
+Crossover.__doc__ = """A named tuple describing the change of a moving plate from one fixed plate to another at a geological time.
+
+Crossovers are returned by :func:`find_crossovers`. *Young* means after the crossover (more recent, smaller time values)
+and *old* means before the crossover (less recent, larger time values).
+
+=================================== ================================ ==============
+Name                                Type                             Description
+=================================== ================================ ==============
+*type*                              int                              How to synchronise the crossover. One of the values of :class:`CrossoverType`.
+*time*                              float                            The crossover time.
+*moving_plate_id*                   int                              The moving plate ID.
+*young_crossover_fixed_plate_id*    int                              The fixed plate ID after (younger than) the crossover.
+*old_crossover_fixed_plate_id*      int                              The fixed plate ID before (older than) the crossover.
+*young_crossover_rotation_sequence* list of :class:`GpmlTimeSample`  The *enabled* time samples of the rotation sequence after (younger than) the crossover, ordered from young to old. The last sample is at the crossover time.
+*old_crossover_rotation_sequence*   list of :class:`GpmlTimeSample`  The *enabled* time samples of the rotation sequence before (older than) the crossover, ordered from young to old. The first sample is at the crossover time.
+=================================== ================================ ==============
+
+Each sequence has at least one time sample, and each time sample contains a :class:`GpmlFiniteRotation`.
+The time samples belong to the rotation features, so changing one changes its rotation feature.
+
+.. seealso:: :ref:`pygplates_primer_crossovers` in the *Primer* documentation.
+"""
+
 
 def find_crossovers(
         rotation_features,
@@ -174,180 +304,71 @@ def find_crossovers(
     """find_crossovers(rotation_features, [crossover_filter], \
     [crossover_type_function=CrossoverTypeFunction.type_from_xo_tags_in_comment])
     Find crossovers in rotation features.
-    
+
     :param rotation_features: A rotation feature collection, or rotation filename, or \
         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``) \
         of any combination of those four types
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature, \
         or sequence of Feature, or sequence of any combination of those four types
-    
+
     :param crossover_filter: A predicate function to determine which crossovers to return
     :type crossover_filter: callable (accepting single Crossover argument), or None
-    
-    :param crossover_type_function: A function that determines a crossover's type, or one of the \
-        *CrossoverType* enumerated values, or *CrossoverTypeFunction.type_from_xo_tags_in_comment* if using default \
-        scheme for determining crossover type (see below) - default is *CrossoverTypeFunction.type_from_xo_tags_in_comment*
+
+    :param crossover_type_function: A function that determines the type of each crossover, or a \
+        :class:`CrossoverType` value to give every crossover that type - a function accepts the arguments \
+        (crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id, \
+        young_crossover_rotation_sequence, old_crossover_rotation_sequence) and returns a :class:`CrossoverType` value - \
+        default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment`
     :type crossover_type_function: callable, or int (a CrossoverType value)
-    
-    :returns: A time-sorted list, from most recent (youngest) to least recent (oldest), of crossover named-tuple 'Crossover' (see table below)
+
+    :returns: A list of crossovers sorted by time, from most recent (youngest) to least recent (oldest)
     :rtype: list[Crossover]
-    
+
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-    to another (fixed) plate at a particular geological time.
-    
-    A crossover is represented as a named-tuple 'Crossover' with the following named elements:
-    
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | Name                                | Type                                | Description                                                                         |
-    +=====================================+=====================================+=====================================================================================+
-    | *type*                              | int                                 | One of the enumerated values of *CrossoverType* (see table below).                  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *time*                              | float                               | The crossover time.                                                                 |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *moving_plate_id*                   | int                                 | The moving plate ID.                                                                |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_fixed_plate_id*    | int                                 | The fixed plate ID after (younger than) the crossover.                              |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_fixed_plate_id*      | int                                 | The fixed plate ID before (older than) the crossover.                               |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_rotation_sequence* | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations after (younger than) the crossover. |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_rotation_sequence*   | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations before (older than) the crossover.  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    
-    .. note:: Younger means more recent (smaller time values) and older means less recent (larger time values).
-    
-    .. note:: Both the young and old crossover rotation sequences will each have at least one enabled time sample. And the disabled time samples are not included.
-    
-    .. note:: The returned list of crossovers is sorted by time from most recent (younger) to least recent (older).
-       The returned list is also optionally filtered if *crossover_filter* is specified.
-    
+    to another (fixed) plate at a particular geological time. It is found where the youngest *enabled* time sample of one
+    rotation sequence, and the oldest *enabled* time sample of another, have the same time and the same moving plate ID
+    but different fixed plate IDs.
+
     A rotation feature has a :class:`feature type<FeatureType>` of `total reconstruction sequence
     <http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence>`_ and contains a time sequence
     of :class:`finite rotations<GpmlFiniteRotation>` (see :meth:`total reconstruction pole<Feature.get_total_reconstruction_pole>`)
-    for a specific fixed/moving plate pair. Each crossover essentially returns information of the
-    :meth:`total reconstruction pole<Feature.get_total_reconstruction_pole>` for the rotation feature after the crossover and
-    for the rotation feature before the crossover, as well as the time and type of the crossover - note that both rotation features will have the same
-    moving plate ID but differing fixed plate IDs. In some cases a single moving/fixed rotation sequence is separated
-    into two (or more) rotation features in the rotation file. In this case a crossover will return all :class:`finite rotations<GpmlFiniteRotation>`
-    in the sequence (ie, correspond to more than one feature before and/or after the crossover).
-    
-    .. note:: Modifying the rotation sequences in the returned crossovers will modify the :class:`finite rotations<GpmlFiniteRotation>`
+    for a specific fixed/moving plate pair. In some cases a single moving/fixed rotation sequence is separated
+    into two (or more) rotation features in the rotation file. These are joined, so each rotation sequence of
+    a :class:`Crossover` can contain the time samples of more than one rotation feature.
+
+    .. note:: Modifying the time samples in the returned crossovers will modify the :class:`finite rotations<GpmlFiniteRotation>`
        in the rotation features. This is what happens if the returned crossovers are passed into :func:`synchronise_crossovers`.
        The modified rotation features can then be used to create a new :class:`RotationModel` with updated rotations.
-    
+
     If any rotation filenames are specified then this method uses :class:`FeatureCollection` internally to read the rotation files.
-    
-    *CrossoverType* supports the following enumeration values:
-    
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | Value                                              | Description                                                   |
-    +====================================================+===============================================================+
-    | *CrossoverType.unknown*                            | The crossover is of unknown type                              |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.ignore*                             | The crossover will be ignored                                 |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*     | All finite rotations in the *old* crossover                   |
-    |                                                    | sequence will be synchronised (such that old *stage*          |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *young* crossover sequence are preserved.                     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*           | Only the crossover finite rotation in the *old* crossover     |
-    |                                                    | sequence will be synchronised (such that the older            |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *young* crossover sequence are preserved.              |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*   | All finite rotations in the *young* crossover                 |
-    |                                                    | sequence will be synchronised (such that *young* stage        |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *old* crossover sequence are preserved.                       |
-    |                                                    | **Note:** This can result in non-zero finite rotations at     |
-    |                                                    | present day if the younger sequence includes present day.     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*         | Only the crossover finite rotation in the *young* crossover   |
-    |                                                    | sequence will be synchronised (such that the younger          |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *old* crossover sequence are preserved.                |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    
-    *crossover_type_function* supports the following arguments:
-    
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                                             | Description                                                                      |
-    +==================================================================+==================================================================================+
-    | Arbitrary callable (function)                                    | A callable accepting the following arguments:                                    |
-    |                                                                  |                                                                                  |
-    |                                                                  | - crossover_time                                                                 |
-    |                                                                  | - moving_plate_id                                                                |
-    |                                                                  | - young_crossover_fixed_plate_id                                                 |
-    |                                                                  | - old_crossover_fixed_plate_id                                                   |
-    |                                                                  | - young_crossover_rotation_sequence                                              |
-    |                                                                  | - old_crossover_rotation_sequence                                                |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and returning a *CrossoverType* enumerated value.                             |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment               | A callable (with same arguments as arbitrary callable) that                      |
-    |                                                                  | uses the comment/description field of the *young* crossover                      |
-    |                                                                  | pole to determine the crossover type according to the                            |
-    |                                                                  | presence of the following strings/tags:                                          |
-    |                                                                  |                                                                                  |
-    |                                                                  | - \\@xo_ig : *CrossoverType.ignore*                                               |
-    |                                                                  | - \\@xo_ys : *CrossoverType.synch_old_crossover_and_stages*                       |
-    |                                                                  | - \\@xo_yf : *CrossoverType.synch_old_crossover_only*                             |
-    |                                                                  | - \\@xo_os : *CrossoverType.synch_young_crossover_and_stages*                     |
-    |                                                                  | - \\@xo_of : *CrossoverType.synch_young_crossover_only*                           |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and if none of those tags are present then the crossover                      |
-    |                                                                  | type is *CrossoverType.unknown*.                                                 |
-    |                                                                  |                                                                                  |
-    |                                                                  | This is the default for *crossover_type_function*.                               |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.synch_old_crossover_and_stages* if no tags     |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ig | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.ignore* if no tags                             |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.unknown*                                          | All crossovers will be of type *CrossoverType.unknown*.                          |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.ignore*                                           | All crossovers will be of type *CrossoverType.ignore*.                           |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*                   | All crossovers will be of type *CrossoverType.synch_old_crossover_and_stages*.   |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*                         | All crossovers will be of type *CrossoverType.synch_old_crossover_only*.         |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*                 | All crossovers will be of type *CrossoverType.synch_young_crossover_and_stages*. |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*                       | All crossovers will be of type *CrossoverType.synch_young_crossover_only*.       |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    
-    Find all crossovers in a rotation file where crossover types are determined by '\\@xo_' tags
+
+    Find all crossovers in a rotation file where crossover types are determined by ``@xo_`` tags
     in the young crossover description/comment:
     ::
-    
+
       crossovers = pygplates.find_crossovers('rotations.rot')
       for crossover in crossovers:
           print('Crossover time: %f' % crossover.time)
           print('Crossover moving plate ID: %d' % crossover.moving_plate_id)
           print('Crossover younger fixed plate ID: %d' % crossover.young_crossover_fixed_plate_id)
-          print('Crossover older fixed ID: %d' % crossover.old_crossover_fixed_plate_id)
-          young_rotation = crossover.young_crossover_rotation_sequence[-1].get_value().get_finite_rotation()
-          old_rotation = crossover.old_crossover_rotation_sequence[0].get_value().get_finite_rotation()
-          print('Crossover younger finite rotation: %s' % (young_rotation.get_lat_lon_euler_pole_and_angle_degrees(),))
-          print('Crossover older finite rotation: %s' % (old_rotation.get_lat_lon_euler_pole_and_angle_degrees(),))
-    
+          print('Crossover older fixed plate ID: %d' % crossover.old_crossover_fixed_plate_id)
+          print('Crossover younger pole (lat, lon) and angle: %f, %f, %f' %
+              crossover.young_crossover_rotation_sequence[-1].get_value()
+                  .get_finite_rotation().get_lat_lon_euler_pole_and_angle_degrees())
+          print('Crossover older pole (lat, lon) and angle: %f, %f, %f' %
+              crossover.old_crossover_rotation_sequence[0].get_value()
+                  .get_finite_rotation().get_lat_lon_euler_pole_and_angle_degrees())
+
     Find crossovers affecting moving plate 801 assuming all crossovers are of type
-    *CrossoverType.synch_old_crossover_and_stages*:
+    ``CrossoverType.synch_old_crossover_and_stages``:
     ::
-    
+
       crossovers_801 = pygplates.find_crossovers(
           rotation_feature_collection,
           lambda crossover: crossover.moving_plate_id==801,
           pygplates.CrossoverType.synch_old_crossover_and_stages)
+
+    .. seealso:: :ref:`pygplates_primer_crossovers` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_
@@ -490,87 +511,57 @@ def synchronise_crossovers(
     """synchronise_crossovers(rotation_features, [crossover_filter], [crossover_threshold_degrees], \
     [crossover_type_function=CrossoverTypeFunction.type_from_xo_tags_in_comment], [crossover_results])
     Synchronise crossovers in rotation features.
-    
+
     :param rotation_features: A rotation feature collection, or rotation filename, or \
         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``) \
         of any combination of those four types - all features are used as input and output
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature, \
         or sequence of Feature, or sequence of any combination of those four types
-    
+
     :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines \
         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to \
-        synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised - \
-        a crossover is a named-tuple 'Crossover' (see table below)
+        synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
-    
-    :param crossover_threshold_degrees: If specified then crossovers are synchronised only if the \
-        old-crossover rotation latitude, longitude or angle differ from those in young-crossover rotation by \
+
+    :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude, \
+        pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by \
         more than this amount
     :type crossover_threshold_degrees: float or None
-    
-    :param crossover_type_function: A function that determines a crossover's type, or one of the \
-        *CrossoverType* enumerated values, or *CrossoverTypeFunction.type_from_xo_tags_in_comment* if using default \
-        scheme for determining crossover type (see below) - default is *CrossoverTypeFunction.type_from_xo_tags_in_comment* - \
+
+    :param crossover_type_function: A function that determines the type of each crossover, or a \
+        :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) - \
+        default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` - \
         can also be ``None`` if *crossover_filter* is a sequence (since it then gets ignored)
     :type crossover_type_function: callable, or int (a CrossoverType value), or None
-    
-    :param crossover_results: If specified then a tuple of (Crossover, int) is appended for each filtered \
-        crossover where the integer value is *CrossoverResult.synchronised* if the crossover was synchronised, or \
-        *CrossoverResult.not_synchronised* if the crossover did not require synchronising, or \
-        *CrossoverResult.ignored* if the crossover was ignored (due to a crossover type of *CrossoverType.ignore*), or \
-        *CrossoverResult.error* if the crossover was unable to be processed (due to a crossover type of \
-        *CrossoverType.unknown*, or no plate circuit from the moving plate to the synchronised crossover's fixed plate \
-        at the crossover time) - the list is sorted by crossover time - default is None
+
+    :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value) \
+        is appended for each filtered crossover - the appended tuples are sorted by crossover time - default is None
     :type crossover_results: list[tuple[Crossover, int]], or None
-    
-    :returns: True on success. False if the type of any crossover is *CrossoverType.unknown*, or if there is \
+
+    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is \
         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the \
-        crossover time (either of which generates a *CrossoverResult.error* in *crossover_results*, if specified, \
-        due to inability to process crossover, whose time samples are then left unchanged). \
-        Also returns False if unable to synchronise all crossovers due to an infinite \
+        crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified, \
+        and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all \
+        crossovers due to an infinite \
         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be \
         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
-    
+
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
     to another (fixed) plate at a particular geological time. Synchronising a crossover involves adjusting the finite rotations
     before (older) the crossover to match the finite rotation after (younger) the crossover, or vice versa depending on
-    the type of crossover.
-    
-    .. note:: Younger means more recent (smaller time values) and older means less recent (larger time values).
-    
-    A crossover is represented as a named-tuple 'Crossover' with the following named elements:
-    
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | Name                                | Type                                | Description                                                                         |
-    +=====================================+=====================================+=====================================================================================+
-    | *type*                              | int                                 | One of the enumerated values of *CrossoverType* (see table below).                  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *time*                              | float                               | The crossover time.                                                                 |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *moving_plate_id*                   | int                                 | The moving plate ID.                                                                |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_fixed_plate_id*    | int                                 | The fixed plate ID after (younger than) the crossover.                              |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_fixed_plate_id*      | int                                 | The fixed plate ID before (older than) the crossover.                               |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *young_crossover_rotation_sequence* | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations after (younger than) the crossover. |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    | *old_crossover_rotation_sequence*   | list of :class:`GpmlTimeSample`     | The time sequence of *enabled* finite rotations before (older than) the crossover.  |
-    +-------------------------------------+-------------------------------------+-------------------------------------------------------------------------------------+
-    
-    .. seealso:: :func:`find_crossovers` for more information on the young/old rotation sequences in named-tuple 'Crossover'.
-    
+    the :class:`type<CrossoverType>` of crossover.
+
     .. note:: *rotation_features* should contain all features that directly or indirectly affect the crossovers to be
        synchronised (typically *rotation_features* is one or more rotation files), otherwise crossovers may not be correctly synchronised.
-    
+
     Synchronising crossovers results in modifications to *rotation_features*.
     The modified rotation features can then be used to create a new :class:`RotationModel` with updated rotations.
     If any filenames are specified in *rotation_features* then the modified feature collection(s) (containing synchronised crossovers)
     that are associated with those files are written back out to those same files. They are written only if at least one
     crossover was synchronised (otherwise the files are left untouched).
     :class:`FeatureCollection` is used internally to read/write feature collections from/to those files.
-    
+
     *crossover_filter* can optionally be used to limit (or specify) the crossovers to synchronise. It can either be a predicate function
     (accepting a single crossover argument) or a sequence of crossovers. If *crossover_filter* is not specified then all
     crossovers (found using :func:`find_crossovers` on *rotation_features*) will be synchronised. If *crossover_filter* is a
@@ -578,120 +569,25 @@ def synchronise_crossovers(
     predicate test will be synchronised. If *crossover_filter* is a sequence of crossovers then only crossovers in that sequence will be
     synchronised (and you must ensure that both the young and old sequences in each crossover have at least one enabled time sample
     otherwise the crossover can't really be a crossover).
-    
+
     .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
-    
-    *crossover_threshold_degrees* can optionally be used to synchronise (fix) only those crossovers whose
-    difference in young and old crossover rotation latitudes, longitudes or angles exceeds this amount. This is
+
+    *crossover_threshold_degrees* can optionally be used to synchronise (fix) only those crossovers where the
+    crossover rotation that would be changed differs from its synchronised value by more than this amount
+    (in pole latitude, pole longitude or angle). This is
     useful since some PLATES rotation files are typically only accurate to 2 decimal places (or threshold of 0.01).
-    
-    *CrossoverType* supports the following enumeration values:
-    
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | Value                                              | Description                                                   |
-    +====================================================+===============================================================+
-    | *CrossoverType.unknown*                            | The crossover is of unknown type                              |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.ignore*                             | The crossover will be ignored                                 |
-    |                                                    | (it will not be :func:`synchronised<synchronise_crossovers>`).|
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*     | All finite rotations in the *old* crossover                   |
-    |                                                    | sequence will be synchronised (such that old *stage*          |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *young* crossover sequence are preserved.                     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*           | Only the crossover finite rotation in the *old* crossover     |
-    |                                                    | sequence will be synchronised (such that the older            |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *young* crossover sequence are preserved.              |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*   | All finite rotations in the *young* crossover                 |
-    |                                                    | sequence will be synchronised (such that *young* stage        |
-    |                                                    | rotations are preserved). All finite rotations in the         |
-    |                                                    | *old* crossover sequence are preserved.                       |
-    |                                                    | **Note:** This can result in non-zero finite rotations at     |
-    |                                                    | present day if the younger sequence includes present day.     |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*         | Only the crossover finite rotation in the *young* crossover   |
-    |                                                    | sequence will be synchronised (such that the younger          |
-    |                                                    | *finite* rotations are preserved). All finite rotations       |
-    |                                                    | in the *old* crossover sequence are preserved.                |
-    +----------------------------------------------------+---------------------------------------------------------------+
-    
-    *crossover_type_function* supports the following arguments:
-    
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | Type                                                             | Description                                                                      |
-    +==================================================================+==================================================================================+
-    | Arbitrary callable (function)                                    | A callable accepting the following arguments:                                    |
-    |                                                                  |                                                                                  |
-    |                                                                  | - crossover_time                                                                 |
-    |                                                                  | - moving_plate_id                                                                |
-    |                                                                  | - young_crossover_fixed_plate_id                                                 |
-    |                                                                  | - old_crossover_fixed_plate_id                                                   |
-    |                                                                  | - young_crossover_rotation_sequence                                              |
-    |                                                                  | - old_crossover_rotation_sequence                                                |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and returning a *CrossoverType* enumerated value.                             |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment               | A callable (with same arguments as arbitrary callable) that                      |
-    |                                                                  | uses the comment/description field of the *young* crossover                      |
-    |                                                                  | pole to determine the crossover type according to the                            |
-    |                                                                  | presence of the following strings/tags:                                          |
-    |                                                                  |                                                                                  |
-    |                                                                  | - \\@xo_ig : *CrossoverType.ignore*                                               |
-    |                                                                  | - \\@xo_ys : *CrossoverType.synch_old_crossover_and_stages*                       |
-    |                                                                  | - \\@xo_yf : *CrossoverType.synch_old_crossover_only*                             |
-    |                                                                  | - \\@xo_os : *CrossoverType.synch_young_crossover_and_stages*                     |
-    |                                                                  | - \\@xo_of : *CrossoverType.synch_young_crossover_only*                           |
-    |                                                                  |                                                                                  |
-    |                                                                  | ...and if none of those tags are present then the crossover                      |
-    |                                                                  | type is *CrossoverType.unknown*.                                                 |
-    |                                                                  |                                                                                  |
-    |                                                                  | This is the default for *crossover_type_function*.                               |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.synch_old_crossover_and_stages* if no tags     |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ig | Same as *CrossoverTypeFunction.type_from_xo_tags_in_comment*                     |
-    |                                                                  | except defaults to *CrossoverType.ignore* if no tags                             |
-    |                                                                  | are present in the comment/description field of the *young* crossover pole.      |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.unknown*                                          | All crossovers will be of type *CrossoverType.unknown*.                          |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.ignore*                                           | All crossovers will be of type *CrossoverType.ignore*.                           |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_and_stages*                   | All crossovers will be of type *CrossoverType.synch_old_crossover_and_stages*.   |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_old_crossover_only*                         | All crossovers will be of type *CrossoverType.synch_old_crossover_only*.         |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_and_stages*                 | All crossovers will be of type *CrossoverType.synch_young_crossover_and_stages*. |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | *CrossoverType.synch_young_crossover_only*                       | All crossovers will be of type *CrossoverType.synch_young_crossover_only*.       |
-    +------------------------------------------------------------------+----------------------------------------------------------------------------------+
-    
-    *crossover_results* can optionally be used to obtain a list of the synchronisation results of all
-    filtered crossovers (see *crossover_filter*). Each appended list element is a tuple of (Crossover, int)
-    where the integer value is *CrossoverResult.synchronised* if the crossover was synchronised, or
-    *CrossoverResult.not_synchronised* if the crossover did not require synchronising, or
-    *CrossoverResult.ignored* if the crossover was ignored (due to a crossover type of *CrossoverType.ignore*), or
-    *CrossoverResult.error* if the crossover was unable to be processed (due to a crossover type of
-    *CrossoverType.unknown*, or no plate circuit from the moving plate to the synchronised crossover's fixed plate
-    at the crossover time). The appended list elements are sorted by crossover time.
-    
+
     Synchronise all crossovers found in a rotation file (and save modifications back to the same rotation file)
-    where crossover types are determined by '\\@xo_' tags in the young crossover description/comment:
+    where crossover types are determined by ``@xo_`` tags in the young crossover description/comment:
     ::
-    
+
       pygplates.synchronise_crossovers('rotations.rot')
-    
+
     Synchronise crossovers between present day and 20Ma found in a PLATES rotation file that has rotation
     latitudes, longitudes and angles rounded to 2 decimal places (and save modifications back to the same
-    rotation file) assuming all crossovers are of type *CrossoverType.synch_old_crossover_and_stages*:
+    rotation file) assuming all crossovers are of type ``CrossoverType.synch_old_crossover_and_stages``:
     ::
-      
+
       crossover_results = []
       pygplates.synchronise_crossovers(
           'rotations.rot',
@@ -701,6 +597,8 @@ def synchronise_crossovers(
           crossover_results)
       print('Fixed %d crossovers' % sum(
           1 for result in crossover_results if result[1]==pygplates.CrossoverResult.synchronised))
+
+    .. seealso:: :ref:`pygplates_primer_synchronising_crossovers` in the *Primer* documentation.
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_

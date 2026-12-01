@@ -212,7 +212,8 @@ of points in the plate.
 See also
 ++++++++
 
-- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_point_velocities_topologies`,
+  :ref:`pygplates_primer_partition_many_points`, :ref:`pygplates_primer_reading_a_velocity`
 - Reference: :class:`pygplates.TopologicalModel`, :meth:`pygplates.TopologicalSnapshot.get_point_velocities`,
   :meth:`pygplates.TopologicalSnapshot.get_point_locations`, :class:`pygplates.TopologyPointLocation`,
   :class:`pygplates.LocalCartesian`
