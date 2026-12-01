@@ -929,7 +929,7 @@ export_net_rotation()
 				"\n"
 				"  An identity rotation (no rotation) gives a zero vector.\n"
 				"\n"
-				"  To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):"
+				"  To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):\n"
 				"  ::\n"
 				"\n"
 				"    net_rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(net_finite_rotation_over_10myr, 10)\n"
@@ -951,7 +951,8 @@ export_net_rotation()
 				"  :raises ValueError: if *time_interval* is not positive and finite\n"
 				"  :rtype: FiniteRotation\n"
 				"\n"
-				"  To convert a rotation rate vector (in radians per Myr) to a finite rotation over 10Myr (ie, having the same pole but with an angle multiplied by 10):"
+				"  To convert a rotation rate vector (in radians per Myr) to a finite rotation over 10Myr "
+				"(ie, having the same pole but with an angle multiplied by 10):\n"
 				"  ::\n"
 				"\n"
 				"    net_finite_rotation_over_10myr = pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation(net_rotation_rate_vector, 10)\n")
@@ -991,7 +992,8 @@ export_net_rotation()
 			<< GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN << " x " << 2 * GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN <<
 			"`` uniformly spaced latitude-longitude points.\n"
 			"  :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
-			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.\n"
+			"  :raises ValueError: if *velocity_delta_time* is negative or zero (or NaN), "
+			"or if *point_distribution* is zero or negative, or an empty iterable.\n"
 			"\n"
 			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
 			"\n"
@@ -1142,11 +1144,12 @@ export_net_rotation()
 			<< GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN << " x " << 2 * GPlatesApi::NetRotationSnapshot::DEFAULT_NUM_SAMPLES_ALONG_MERIDIAN <<
 			"`` uniformly spaced latitude-longitude points.\n"
 			"  :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)\n"
-			"  :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.\n"
+			"  :raises ValueError: if *velocity_delta_time* is negative or zero (or NaN), "
+			"or if *point_distribution* is zero or negative, or an empty iterable.\n"
 			"\n"
 			"  Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\\pi` steradians divided by the number of points.\n"
 			"\n"
-			"  To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):"
+			"  To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):\n"
 			"  ::\n"
 			"\n"
 			"    net_rotation_model = pygplates.NetRotationModel(\n"
@@ -1197,7 +1200,7 @@ export_net_rotation()
 				"  :param reconstruction_time: the geological time of the snapshot\n"
 				"  :type reconstruction_time: float or GeoTimeInstant\n"
 				"  :rtype: NetRotationSnapshot\n"
-				"  :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).\n")
+				"  :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.\n")
 		.def("get_topological_model",
 				&GPlatesApi::NetRotationModel::get_topological_model,
 				"get_topological_model()\n"

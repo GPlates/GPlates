@@ -459,7 +459,7 @@ export_reconstruct_model()
 			"    rotation_model = pygplates.RotationModel('rotations.rot')\n"
 			"    reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', rotation_model)\n"
 			"\n"
-			"  ...or alternatively just:"
+			"  ...or alternatively just:\n"
 			"  ::\n"
 			"\n"
 			"    reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', 'rotations.rot')\n"
@@ -490,7 +490,7 @@ export_reconstruct_model()
 				"  :param reconstruction_time: the geological time of the snapshot\n"
 				"  :type reconstruction_time: float or GeoTimeInstant\n"
 				"  :rtype: ReconstructSnapshot\n"
-				"  :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).\n")
+				"  :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.\n")
 		.def("get_rotation_model",
 				&GPlatesApi::ReconstructModel::get_rotation_model,
 				"get_rotation_model()\n"

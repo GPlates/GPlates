@@ -183,7 +183,7 @@ export_calculate_velocities()
 			"(defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 			"  :type earth_radius_in_kms: float\n"
 			"  :rtype: list of Vector3D\n"
-			"  :raises ValueError: if *time_interval_in_my* is negative or zero.\n"
+			"  :raises ValueError: if *time_interval_in_my* is negative or zero, or NaN.\n"
 			"\n"
 			"  The *domain_points* should be the positions of the points at the time that *finite_rotation* rotates to (such as reconstructed positions, rather than present day positions).\n"
 			"\n"

@@ -1349,7 +1349,7 @@ export_reconstruct_snapshot()
 				"(if *return_point_locations* is ``True``) also the reconstructed static polygon containing each point "
 				"(``None`` for points outside)\n"
 				"  :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[ReconstructedFeatureGeometry | None]]\n"
-				"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+				"  :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.\n"
 				"\n"
 				"  Reconstructed static polygons are :class:`reconstructed feature geometries <ReconstructedFeatureGeometry>` that have "
 				":class:`polygon <PolygonOnSphere>` geometries (other geometry types are ignored since only polygons can contain points). "

@@ -3015,7 +3015,7 @@ class Feature:
         :returns: the property containing the list of times
         :rtype: Property
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>`     does not support the `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property.
-        :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), or there are fewer than two time values.
+        :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time),     or there are fewer than two time values, or a time value is NaN.
 
         This is a convenience method that wraps :meth:`set` for the common property
         `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ used in flowlines and motion paths.
@@ -5779,7 +5779,7 @@ class GpmlIrregularSampling(PropertyValue):
         :type is_enabled: bool or None
         :returns: the time sample that is modified, or inserted into the time sequence
         :rtype: GpmlTimeSample
-        :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or     :meth:`distant future<GeoTimeInstant.is_distant_future>`, or if *property_value* is not of the same     type as the existing time samples
+        :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`,     :meth:`distant future<GeoTimeInstant.is_distant_future>` or NaN, or if *property_value* is not of the same     type as the existing time samples
 
         If an existing :meth:`time sample<get_time_samples>` matches *time* then it will be modified,
         otherwise a new :class:`time sample<GpmlTimeSample>` will be inserted into the sequence
@@ -8890,7 +8890,8 @@ class NetRotation:
 
         An identity rotation (no rotation) gives a zero vector.
 
-        To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):  ::
+        To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):
+        ::
 
           net_rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(net_finite_rotation_over_10myr, 10)
 
@@ -8909,7 +8910,8 @@ class NetRotation:
         :raises ValueError: if *time_interval* is not positive and finite
         :rtype: FiniteRotation
 
-        To convert a rotation rate vector (in radians per Myr) to a finite rotation over 10Myr (ie, having the same pole but with an angle multiplied by 10):  ::
+        To convert a rotation rate vector (in radians per Myr) to a finite rotation over 10Myr (ie, having the same pole but with an angle multiplied by 10):
+        ::
 
           net_finite_rotation_over_10myr = pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation(net_rotation_rate_vector, 10)
         """
@@ -9029,11 +9031,12 @@ class NetRotationModel:
         :type velocity_delta_time_type: VelocityDeltaTimeType
         :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be an iterable of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
-        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.
+        :raises ValueError: if *velocity_delta_time* is negative or zero (or NaN), or if *point_distribution* is zero or negative, or an empty iterable.
 
         Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
-        To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):  ::
+        To create a net rotation snapshot at 0Ma calculated from a net rotation model with a velocity delta from 1Ma (to 0Ma):
+        ::
 
           net_rotation_model = pygplates.NetRotationModel(
               topological_model, 1.0, pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
@@ -9064,7 +9067,7 @@ class NetRotationModel:
         :param reconstruction_time: the geological time of the snapshot
         :type reconstruction_time: float or GeoTimeInstant
         :rtype: NetRotationSnapshot
-        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
+        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
         """
 
 class NetRotationSnapshot:
@@ -9098,7 +9101,7 @@ class NetRotationSnapshot:
         :type velocity_delta_time_type: VelocityDeltaTimeType
         :param point_distribution: Can be an integer ``N`` representing the number of uniformly spaced latitude-longitude grid points sampled along each *meridian* (ie, an ``N x 2N`` grid). Or can be an iterable of (point, sample_area) tuples where *point* is a point that contributes to net rotation and *sample_area* is the surface area around the point in steradians (square radians). If nothing specified then defaults to a ``180 x 360`` uniformly spaced latitude-longitude points.
         :type point_distribution: int, or iterable of tuple (point, float) where point is a PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
-        :raises ValueError: if *velocity_delta_time* is negative or zero, or if *point_distribution* is zero or negative, or an empty iterable.
+        :raises ValueError: if *velocity_delta_time* is negative or zero (or NaN), or if *point_distribution* is zero or negative, or an empty iterable.
 
         Net rotation is calculated by sampling at points distributed over the globe. Each sample point contributes to the resolved topological network that contains it, or otherwise to the resolved topological boundary that contains it. A sample point that is outside all of them contributes nothing, so the net rotation is that of the area covered by the resolved topologies. *point_distribution* can be an integer ``N``, for a uniform latitude-longitude grid of ``N x 2N`` points, or an iterable of (point, sample area) tuples, for any other distribution. For example, the sample area of each point in a distribution that is uniform over the sphere is :math:`4\pi` steradians divided by the number of points.
 
@@ -9320,7 +9323,7 @@ class NetworkTriangulation:
             :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
             :type earth_radius_in_kms: float
             :rtype: Vector3D
-            :raises ValueError: if *velocity_delta_time* is negative or zero.
+            :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
             .. seealso:: :ref:`pygplates_primer_velocities` in the *Primer* documentation.
             """
@@ -10269,7 +10272,7 @@ class PlatePartitioner:
         :type anchor_plate_id: int, or None
         :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped (see above); defaults to about 90 metres on the Earth, and zero keeps every piece
         :type sliver_width_threshold_radians: float, or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or *sliver_width_threshold_radians* is negative or NaN
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`, :meth:`distant future<GeoTimeInstant.is_distant_future>` or NaN, or *sliver_width_threshold_radians* is negative or NaN
 
         The partitioning plates are generated internally by :func:`reconstructing the regular geological features<reconstruct>` and :func:`resolving the topological features<resolve_topologies>` in *partitioning_features* using the rotation model and optional reconstruction time.
 
@@ -12743,7 +12746,8 @@ class ReconstructModel:
           rotation_model = pygplates.RotationModel('rotations.rot')
           reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', rotation_model)
 
-        ...or alternatively just:  ::
+        ...or alternatively just:
+        ::
 
           reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', 'rotations.rot')
 
@@ -12784,7 +12788,7 @@ class ReconstructModel:
         :param reconstruction_time: the geological time of the snapshot
         :type reconstruction_time: float or GeoTimeInstant
         :rtype: ReconstructSnapshot
-        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
+        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
         """
 
 class ReconstructSnapshot:
@@ -12931,7 +12935,7 @@ class ReconstructSnapshot:
         :type return_point_locations: bool
         :returns: the velocity of each point (``None`` for each point *outside* all reconstructed static polygons), and (if *return_point_locations* is ``True``) also the reconstructed static polygon containing each point (``None`` for points outside)
         :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[ReconstructedFeatureGeometry | None]]
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         Reconstructed static polygons are :class:`reconstructed feature geometries <ReconstructedFeatureGeometry>` that have :class:`polygon <PolygonOnSphere>` geometries (other geometry types are ignored since only polygons can contain points). The reconstructed feature geometries are obtained from :meth:`get_reconstructed_geometries` with ``reconstruct_types=pygplates.ReconstructType.feature_geometry`` and ``same_order_as_reconstructable_features=True``.
 
@@ -13107,7 +13111,7 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         To associate each velocity with its point (in a reconstructed feature geometry):
         ::
@@ -13254,7 +13258,7 @@ class ReconstructedFlowline(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         This is the velocity of the half-stage rotation between the :meth:`left<Feature.get_left_plate>` and :meth:`right<Feature.get_right_plate>` plates of the flowline feature, relative to the anchor plate.
 
@@ -13663,7 +13667,7 @@ class ReconstructedMotionPath(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         This is the velocity of the :meth:`reconstruction plate<Feature.get_reconstruction_plate_id>` of the motion path feature relative to the anchor plate (it is not relative to its :meth:`relative plate<Feature.get_relative_plate>`).
 
@@ -14446,7 +14450,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D or None
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         If the point lies within this resolved topological boundary then a velocity vector will be returned, otherwise ``None`` will be returned.
 
@@ -14547,7 +14551,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -14772,7 +14776,7 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -15013,7 +15017,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: Vector3D or None
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then a velocity vector will be returned, otherwise ``None`` will be returned.
 
@@ -15134,7 +15138,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -15572,7 +15576,7 @@ class ResolvedTopologicalSharedSubSegment:
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -15888,7 +15892,7 @@ class ResolvedTopologicalSubSegment:
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
         :rtype: list of Vector3D
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         Each velocity is that of the source feature that contributed the point (see :meth:`get_resolved_geometry_point_features`), which moves independently of the topology.
 
@@ -16845,7 +16849,7 @@ class TopologicalModel:
         :param deformation_uses_natural_neighbour_interpolation: If ``True`` then any point that lies (at any time) within a deforming region of a resolved topological network will be reconstructed using natural neighbour interpolation (otherwise barycentric interpolation will be used) - see :meth:`ResolvedTopologicalNetwork.reconstruct_point`. Defaults to ``True``.
         :type deformation_uses_natural_neighbour_interpolation: bool
         :rtype: ReconstructedGeometryTimeSpan
-        :raises ValueError: if initial time, oldest time or youngest time is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
+        :raises ValueError: if initial time, oldest time or youngest time is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
         :raises ValueError: if oldest time is later than (or same as) youngest time.
         :raises ValueError: if time increment is negative or zero (or NaN, or infinite).
         :raises ValueError: if there would be more than 100,000 time slots.
@@ -16870,7 +16874,7 @@ class TopologicalModel:
         :param reconstruction_time: the geological time of the snapshot
         :type reconstruction_time: float or GeoTimeInstant
         :rtype: TopologicalSnapshot
-        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
+        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
 
         .. seealso:: :ref:`pygplates_primer_topological_snapshot` in the *Primer* documentation.
 
@@ -16958,7 +16962,7 @@ class TopologicalSnapshot:
         :returns: list of :class:`PlateBoundaryStatistic` for all uniform points, or (if *return_shared_sub_segment_dict* is ``True``) a ``dict`` mapping each :class:`ResolvedTopologicalSharedSubSegment` to a list of :class:`PlateBoundaryStatistic`
         :rtype: list[PlateBoundaryStatistic], or dict[ResolvedTopologicalSharedSubSegment, list[PlateBoundaryStatistic]]
         :raises ValueError: if *uniform_point_spacing_radians* is negative or zero (or NaN), or *first_uniform_point_spacing_radians* is negative (or NaN)
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.
 
@@ -17157,7 +17161,7 @@ class TopologicalSnapshot:
         :returns: the velocity of each point (``None`` for each point *outside* all resolved topologies searched), and (if *return_point_locations* is ``True``) also the :class:`location <TopologyPointLocation>` of each point
         :rtype: list[Vector3D | None], or tuple[list[Vector3D | None], list[TopologyPointLocation]]
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So if a point is inside both a boundary and a network then the velocity of the network is returned.
 
@@ -18167,7 +18171,7 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | S
     :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
     :type earth_radius_in_kms: float
     :rtype: list of Vector3D
-    :raises ValueError: if *time_interval_in_my* is negative or zero.
+    :raises ValueError: if *time_interval_in_my* is negative or zero, or NaN.
 
     The *domain_points* should be the positions of the points at the time that *finite_rotation* rotates to (such as reconstructed positions, rather than present day positions).
 
@@ -18380,7 +18384,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
     :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename and it is not writeable
     :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified), or if *reconstructed_geometries* is a filename and it is not supported for writing
-    :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
     The following optional keyword arguments are supported by *output_parameters*:
 
@@ -18539,7 +18543,7 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
     :raises OpenFileForWritingError: if *resolved_topologies* is a filename and it is not writeable
     :raises FileFormatNotSupportedError: if any input file format (identified by any topological and rotation filename extensions) does not support reading (when filenames specified), or if *resolved_topologies* or *resolved_topological_sections* is a filename and it is not supported for writing
-    :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
     :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
     :raises ValueError: if *resolve_topological_section_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
@@ -18709,7 +18713,7 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
     :raises OpenFileForWritingError: if *reconstructable_features* specifies any filename that is not writeable (if any filenames are specified)
     :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading, or any reconstructable file format does not support writing (when filenames specified)
     :raises GPlatesError: if a reconstructable file can't be written back in its format (for example, a Shapefile with no features)
-    :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
     The effect of this function is to replace the present day geometries in each feature in *reconstructable_features* with reverse reconstructed versions of those geometries. This assumes that the original geometries, stored in *reconstructable_features*, are not in fact present day geometries (as they normally should be) but instead the already-reconstructed geometries corresponding to geological time *reconstruction_time*. This function reverses that reconstruction process to ensure present day geometries are stored in the features.
 

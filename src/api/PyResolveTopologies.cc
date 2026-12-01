@@ -417,7 +417,7 @@ export_resolve_topologies()
 			"or if *resolved_topologies* or *resolved_topological_sections* is a filename and it is not supported for writing\n"
 			"  :raises ValueError: if *reconstruction_time* is "
 			":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
-			":meth:`distant future<GeoTimeInstant.is_distant_future>`\n"
+			":meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN\n"
 			"  :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that "
 			"is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or "
 			"``pygplates.ResolveTopologyType.network``\n"

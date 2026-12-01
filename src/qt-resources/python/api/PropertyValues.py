@@ -362,8 +362,8 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     :type is_enabled: bool or None
     :returns: the time sample that is modified, or inserted into the time sequence
     :rtype: GpmlTimeSample
-    :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or \
-    :meth:`distant future<GeoTimeInstant.is_distant_future>`, or if *property_value* is not of the same \
+    :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`, \
+    :meth:`distant future<GeoTimeInstant.is_distant_future>` or NaN, or if *property_value* is not of the same \
     type as the existing time samples
 
     If an existing :meth:`time sample<get_time_samples>` matches *time* then it will be modified,

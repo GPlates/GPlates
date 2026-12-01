@@ -1005,7 +1005,8 @@ def set_times(feature, times, verify_information_model=VerifyInformationModel.ye
     :rtype: Property
     :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
     does not support the `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property.
-    :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), or there are fewer than two time values.
+    :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), \
+    or there are fewer than two time values, or a time value is NaN.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ used in flowlines and motion paths.
