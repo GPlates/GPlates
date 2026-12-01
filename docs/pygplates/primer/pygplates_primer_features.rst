@@ -109,7 +109,8 @@ File format                     Filename extension      Read  Write What it stor
 =============================== ======================= ===== ===== ==========================================================
 GPlates Markup Language (GPML)  .gpml                   Yes   Yes   Everything: all feature types and all properties.
 Compressed GPML                 .gpmlz or .gpml.gz      Yes   Yes   The same as GPML, in a smaller file.
-GPlates rotation                .grot                   Yes   Yes   Rotation features only.
+GPlates rotation                .grot                   Yes   Yes   Rotation features. Reading also gives one more feature, a
+                                                                    ``gpml:FeatureCollectionMetadata`` with the file's metadata.
 PLATES4 rotation                .rot                    Yes   Yes   Rotation features only.
 PLATES4 line                    .dat or .pla            Yes   Yes   Geometry, feature type, name, plate ID, conjugate plate ID and valid time.
 ESRI Shapefile                  .shp                    Yes   Yes   Geometry, and attributes (see below).
@@ -118,10 +119,11 @@ GeoPackage                      .gpkg                   Yes   Yes   Geometry, an
 OGR GMT                         .gmt                    Yes   Yes   Geometry, and attributes (see below).
 GMT xy                          .xy                     No    Yes   Geometry, with a short header, for plotting with GMT.
 GMAP Virtual Geomagnetic Poles  .vgp                    Yes   No    Virtual geomagnetic pole features.
+GeoSciML                        .gsml                   Yes   No    Features read from a GeoSciML document.
 =============================== ======================= ===== ===== ==========================================================
 
 A filename whose extension is not recognised raises :class:`pygplates.FileFormatNotSupportedError`. So does reading a
-format that can only be written (``.xy``), or writing one that can only be read (``.vgp``). A file that cannot be
+format that can only be written (``.xy``), or writing one that can only be read (``.vgp`` or ``.gsml``). A file that cannot be
 opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
 
 **Only GPML stores everything.** Every other format stores the subset of a feature that it has room for, so a

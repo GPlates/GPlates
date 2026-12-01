@@ -812,8 +812,8 @@ export_feature_collection()
 					"``.gpmlz`` or ``.gpml.gz``) is the only format that stores every feature type and property. "
 					"The other formats are PLATES4 line (``.dat``, ``.pla``) and rotation (``.rot``), GPlates rotation "
 					"(``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage (``.gpkg``), "
-					"OGR GMT (``.gmt``), GMT xy (``.xy``, write only) and GMAP Virtual Geomagnetic Poles (``.vgp``, "
-					"read only).\n"
+					"OGR GMT (``.gmt``), GMT xy (``.xy``, write only), GMAP Virtual Geomagnetic Poles (``.vgp``, "
+					"read only) and GeoSciML (``.gsml``, read only).\n"
 					"\n"
 					".. seealso:: :ref:`pygplates_primer_file_formats` in the *Primer* documentation, for what each "
 					"format stores.\n"
@@ -905,9 +905,16 @@ export_feature_collection()
 				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
 				"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
 				"\n"
+				"  .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose "
+				"contents cannot be read at all can give an empty feature collection. The exceptions are Shapefile, GeoJSON, "
+				"GeoPackage and OGR GMT files, which raise *OpenFileForReadingError* if they cannot be read as that format,\n"
+				"     and a ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed, which raises *FileFormatNotSupportedError*.\n"
+				"\n"
 				"  .. versionchanged:: 1.1\n"
 				"     Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), "
-				"rather than returning an empty feature collection.\n")
+				"rather than returning an empty feature collection.\n"
+				"     Raises :class:`OpenFileForReadingError` for a ``.grot`` or ``.gsml`` file that cannot be opened, "
+				"as for the other formats.\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -942,13 +949,20 @@ export_feature_collection()
 				"    for feature_collection in pygplates.FeatureCollection.read([filename1, filename2]):\n"
 				"        ...\n"
 				"\n"
+				"  .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose "
+				"contents cannot be read at all can give an empty feature collection. The exceptions are Shapefile, GeoJSON, "
+				"GeoPackage and OGR GMT files, which raise *OpenFileForReadingError* if they cannot be read as that format,\n"
+				"     and a ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed, which raises *FileFormatNotSupportedError*.\n"
+				"\n"
 				"  .. versionchanged:: 0.44\n"
 				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
 				"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
 				"     Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), "
-				"rather than returning an empty feature collection.\n")
+				"rather than returning an empty feature collection.\n"
+				"     Raises :class:`OpenFileForReadingError` for a ``.grot`` or ``.gsml`` file that cannot be opened, "
+				"as for the other formats.\n")
 		.staticmethod("read")
 		.def("write",
 				&GPlatesApi::feature_collection_handle_write,
@@ -967,6 +981,11 @@ export_feature_collection()
 				"  ::\n"
 				"\n"
 				"    feature_collection.write(filename)\n"
+				"\n"
+				"  Writing a Shapefile, GeoJSON, GeoPackage or OGR GMT file also writes a second file beside it, *filename* "
+				"with ``.gplates.xml`` appended, that maps its attributes to feature properties: keep the two together. "
+				"See :ref:`pygplates_primer_file_formats` in the *Primer* documentation for this, and for what each format "
+				"stores.\n"
 				"\n"
 				"  .. versionchanged:: 0.44\n"
 				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "

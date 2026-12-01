@@ -46,9 +46,14 @@ def geometry_on_sphere_get_points(geometry):
     ``seq[i:j:k]``               slice of *seq* from *i* to *j* with step *k*
     ============================ ==========================================================
     
+    In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude)
+    or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes (but see the exception for a
+    *PointOnSphere* below).
+    
     .. note:: The returned sequence is *read-only* and cannot be modified.
     
-    If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
+    If this geometry is a :class:`PointOnSphere` then the returned sequence is a new ``list`` containing just
+    that point, so in ``p in seq`` *p* must be a *PointOnSphere* (a :class:`LatLonPoint` or a tuple is never in it).
     For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
     :class:`PolygonOnSphere`) the length will equal the number of :class:`points<PointOnSphere>`
     contained within. For a :class:`PolygonOnSphere` the points include its exterior ring followed
@@ -310,7 +315,9 @@ def polyline_on_sphere_join(geometries, distance_threshold_radians=None, polylin
       joined_polylines = pygplates.PolylineOnSphere.join((polyline1, polyline2, polyline3), math.radians(3))
     
     Other geometries besides :class:`PolylineOnSphere` can be joined if *polyline_conversion* is
-    *PolylineConversion.convert_to_polyline*. This is useful for joining nearby points into polylines for example:
+    *PolylineConversion.convert_to_polyline*. This is useful for joining nearby points into polylines for example.
+    But a point is converted to a polyline of two identical points, and joining keeps both, so each point
+    appears twice in a joined polyline (with a zero-length segment between the two):
     ::
     
       # If all points are close enough then the returned list will have one joined polyline,

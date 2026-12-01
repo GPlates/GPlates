@@ -3177,7 +3177,7 @@ class FeatureCollection:
       coastline_feature_collection = pygplates.FeatureCollection(coastline_features)
       coastline_feature_collection.write('coastlines.gpml')
 
-    The format of a file is determined by its filename extension. GPML (``.gpml``, or compressed as ``.gpmlz`` or ``.gpml.gz``) is the only format that stores every feature type and property. The other formats are PLATES4 line (``.dat``, ``.pla``) and rotation (``.rot``), GPlates rotation (``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage (``.gpkg``), OGR GMT (``.gmt``), GMT xy (``.xy``, write only) and GMAP Virtual Geomagnetic Poles (``.vgp``, read only).
+    The format of a file is determined by its filename extension. GPML (``.gpml``, or compressed as ``.gpmlz`` or ``.gpml.gz``) is the only format that stores every feature type and property. The other formats are PLATES4 line (``.dat``, ``.pla``) and rotation (``.rot``), GPlates rotation (``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage (``.gpkg``), OGR GMT (``.gmt``), GMT xy (``.xy``, write only), GMAP Virtual Geomagnetic Poles (``.vgp``, read only) and GeoSciML (``.gsml``, read only).
 
     .. seealso:: :ref:`pygplates_primer_file_formats` in the *Primer* documentation, for what each format stores.
 
@@ -3262,8 +3262,12 @@ class FeatureCollection:
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
 
+        .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be read at all can give an empty feature collection. The exceptions are Shapefile, GeoJSON, GeoPackage and OGR GMT files, which raise *OpenFileForReadingError* if they cannot be read as that format,
+           and a ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed, which raises *FileFormatNotSupportedError*.
+
         .. versionchanged:: 1.1
            Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty feature collection.
+           Raises :class:`OpenFileForReadingError` for a ``.grot`` or ``.gsml`` file that cannot be opened, as for the other formats.
         """
 
     def __iter__(self) -> Any: ...
@@ -3357,11 +3361,15 @@ class FeatureCollection:
           for feature_collection in pygplates.FeatureCollection.read([filename1, filename2]):
               ...
 
+        .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be read at all can give an empty feature collection. The exceptions are Shapefile, GeoJSON, GeoPackage and OGR GMT files, which raise *OpenFileForReadingError* if they cannot be read as that format,
+           and a ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed, which raises *FileFormatNotSupportedError*.
+
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
 
         .. versionchanged:: 1.1
            Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty feature collection.
+           Raises :class:`OpenFileForReadingError` for a ``.grot`` or ``.gsml`` file that cannot be opened, as for the other formats.
         """
 
     def remove(self, feature_query: FeatureType | FeatureId | Feature | Callable[[Feature], Any] | Iterable[FeatureType | FeatureId | Feature | Callable[[Feature], Any]]) -> None:
@@ -3417,6 +3425,8 @@ class FeatureCollection:
         ::
 
           feature_collection.write(filename)
+
+        Writing a Shapefile, GeoJSON, GeoPackage or OGR GMT file also writes a second file beside it, *filename* with ``.gplates.xml`` appended, that maps its attributes to feature properties: keep the two together. See :ref:`pygplates_primer_file_formats` in the *Primer* documentation for this, and for what each format stores.
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -3599,11 +3609,12 @@ class FeatureType:
     def get_default_geometry_property_name(self) -> PropertyName | None:
         """Returns the default geometry property name associated with this feature type.
 
-        Usually a feature type supports *geometry* properties with more than one property name. For example, a `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature supports both a `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_ geometry and a `pygplates.PropertyName.gpml_unclassified_geometry <http://www.gplates.org/docs/gpgim/#gpml:unclassifiedGeometry>`_) geometry. But only one of them is the default (the default property that geometry data is imported into the feature). You can see which is the default by reading the ``Default Geometry Property`` label in the `coastline feature model <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_.
+        Usually a feature type supports *geometry* properties with more than one property name. For example, a `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature supports both a `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_ geometry and a `pygplates.PropertyName.gpml_unclassified_geometry <http://www.gplates.org/docs/gpgim/#gpml:unclassifiedGeometry>`_ geometry. But only one of them is the default (the default property that geometry data is imported into the feature). You can see which is the default by reading the ``Default Geometry Property`` label in the `coastline feature model <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_.
 
-        :rtype: PropertyName or None
+        :returns: the default geometry property name, or ``None`` if this feature type has none in the `GPGIM <http://www.gplates.org/docs/gpgim>`_
+        :rtype: PropertyName, or None
 
-        .. note:: This can return `None` if this feature type represents an abstract feature class (ie, those feature classes tagged "*Class Type: abstract*" in the `GPGIM <http://www.gplates.org/docs/gpgim>`_).
+        .. note:: ``None`` is returned for most abstract feature classes (those tagged "*Class Type: abstract*" in the GPGIM), for some concrete ones (such as ``gpml:TotalReconstructionSequence``), and for a feature type that is not in the GPGIM.
 
         .. versionadded:: 0.43
         """
@@ -3765,7 +3776,7 @@ class FeaturesFunctionArgument:
           features = pygplates.FeaturesFunctionArgument(features)
 
           # Iterate over features from the function argument.
-          for feature in features.get_features()
+          for feature in features.get_features():
               ...
 
       # Some examples of calling the above function:
@@ -3777,7 +3788,7 @@ class FeaturesFunctionArgument:
       my_function([feature_collection, [feature1, feature2]])
       my_function(feature)
       from pathlib import Path
-      my_function(Path('file.gpml')
+      my_function(Path('file.gpml'))
 
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -3811,7 +3822,7 @@ class FeaturesFunctionArgument:
               features = pygplates.FeaturesFunctionArgument(features)
 
               # Iterate over features from the function argument.
-              for feature in features.get_features()
+              for feature in features.get_features():
                   ...
 
           my_function(['file1.gpml', 'file2.gpml'])
@@ -4253,7 +4264,7 @@ class FiniteRotation:
 
         Alternatively :meth:`get_lat_lon_euler_pole_and_angle_degrees` can be used to return the euler pole as latitude/longitude and angle (all in degrees).
 
-        Note that (pole, angle) and (-pole, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and either could be returned. However, if this finite rotation was created with *__init__(pole, angle)* then the same pole and angle will be returned here.
+        Note that (pole, angle) and (-pole, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and either could be returned. However, if this finite rotation was created with *__init__(pole, angle)*, with an angle strictly between -360 and 360 degrees that is not an :meth:`identity rotation<represents_identity_rotation>`, then the same pole and angle are returned here. A larger angle comes back as the same rotation within that range (eg, 450 degrees as -270).
 
         ::
 
@@ -4286,7 +4297,7 @@ class FiniteRotation:
 
         If :meth:`represents_identity_rotation` returns ``True`` then this method will return the north pole axis (and zero angle) if *use_north_pole_for_identity* is ``True``, otherwise *IndeterminateResultError* is raised.
 
-        Note that (latitude, longitude, angle) and (-latitude, longitude-180, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and either could be returned. However, if this finite rotation was created with *__init__(pole, angle)* then the same pole and angle will be returned here.
+        Note that (latitude, longitude, angle) and (-latitude, longitude-180, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and either could be returned. However, if this finite rotation was created with *__init__(pole, angle)*, with an angle strictly between -360 and 360 degrees that is not an :meth:`identity rotation<represents_identity_rotation>`, then the same pole and angle are returned here, except that the pole's longitude is in the range [-180, 180] (and is zero at the North or South pole). A larger angle comes back as the same rotation within that range (eg, 450 degrees as -270).
 
         ::
 
@@ -4327,6 +4338,8 @@ class FiniteRotation:
 
 
         The finite rotations *finite_rotation1* and *finite_rotation2* are associated with times *time1* and *time2*, respectively. The result of the interpolation is associated with *target_time*. The interpolated finite rotation is generated using Spherical Linear intERPolation (SLERP) with the interpolation factor ``(target_time - time1) / (time2 - time1)``.
+
+        The interpolation always takes the shorter path between the two rotations, whichever way around the globe each was created to go (see :meth:`are_equivalent`). For example, halfway between rotations of 10 and 350 degrees about the same pole is the identity rotation, not a rotation of 180 degrees.
 
         *target_time* can be any time - it does not have to be between *time1* and *time2*.
 
@@ -4603,7 +4616,8 @@ class GeometryOnSphere:
         The minimum distance between two geometries is zero (and hence does not exceed any distance threshold) **if**:
 
         * both geometries are a polyline/polygon and they intersect each other, or
-        * *geometry_is_solid* is ``True`` and this geometry is a :class:`PolygonOnSphere` and *other_geometry* overlaps the interior of the polygon (even if it doesn't intersect the polygon boundary) - similarly for *other_geometry_is_solid*. However note that *geometry_is_solid* is ignored if this geometry is not a :class:`PolygonOnSphere` - similarly for *other_geometry_is_solid*.
+        * *geometry_is_solid* is ``True`` and this geometry is a :class:`PolygonOnSphere` and *other_geometry* overlaps the interior of the polygon (even if it doesn't intersect the polygon boundary) - similarly for *other_geometry_is_solid*. However note that *geometry_is_solid* is ignored if this geometry is not a :class:`PolygonOnSphere` - similarly for *other_geometry_is_solid*, or
+        * the two geometries are within about 1.4e-6 radians (9 metres on the Earth) of each other, the distance within which two :class:`points <PointOnSphere>` compare equal.
 
         If *return_closest_positions* is ``True`` then the closest point on each geometry is returned (unless the distance threshold is exceeded, if specified). Note that for polygons the closest point is always on the polygon boundary regardless of whether the polygon is solid or not (see *geometry_is_solid* and *other_geometry_is_solid*). Also note that the closest position on a polyline/polygon can be anywhere along any of its :class:`segments<GreatCircleArc>`. In other words it's not the nearest vertex of the polyline/polygon - it's the nearest point *on* the polyline/polygon itself. If both geometries are polyline/polygon and they intersect then the intersection point is returned (same point for both geometries). If both geometries are polyline/polygon and they intersect more than once then any intersection point can be returned (but the same point is returned for both geometries). If one geometry is a solid :class:`PolygonOnSphere` and the other geometry is a :class:`MultiPointOnSphere` with more than one of its points inside the interior of the polygon then the closest point in the multi-point could be any of those inside points.
         ::
@@ -4667,9 +4681,14 @@ class GeometryOnSphere:
         ``seq[i:j:k]``               slice of *seq* from *i* to *j* with step *k*
         ============================ ==========================================================
 
+        In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude)
+        or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes (but see the exception for a
+        *PointOnSphere* below).
+
         .. note:: The returned sequence is *read-only* and cannot be modified.
 
-        If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
+        If this geometry is a :class:`PointOnSphere` then the returned sequence is a new ``list`` containing just
+        that point, so in ``p in seq`` *p* must be a *PointOnSphere* (a :class:`LatLonPoint` or a tuple is never in it).
         For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
         :class:`PolygonOnSphere`) the length will equal the number of :class:`points<PointOnSphere>`
         contained within. For a :class:`PolygonOnSphere` the points include its exterior ring followed
@@ -8034,6 +8053,8 @@ class GreatCircleArc:
         :rtype: list of PointOnSphere
         :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)
 
+        The number of points grows as *tessellate_radians* shrinks, without limit: 1e-6 gives about 175,000 points for every 10 degrees of length.
+
         .. note:: If this great circle arc subtends an angle less than *tessellate_radians* then only its :meth:`start point <get_start_point>` and :meth:`end point <get_end_point>` are returned. For example, this applies to a :meth:`zero length <is_zero_length>` arc. Otherwise tessellated points *within* this arc are *also* returned.
 
         Tessellate a great circle arc to 2 degrees:
@@ -8059,6 +8080,8 @@ class GreatCircleArc:
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[float]]
         :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
+        The number of points grows as *point_spacing_radians* shrinks, without limit: 1e-6 gives about 175,000 points for every 10 degrees of length.
+
         .. note:: The distance (along the arc) between the last uniform point and the arc's end point can be less than *point_spacing_radians* (since the length of the arc minus *first_point_spacing_radians* might not be an integer multiple of *point_spacing_radians*).
 
         .. note:: | If *first_point_spacing_radians* is greater than the :meth:`arc's length <get_arc_length>` then no uniform points will be generated.
@@ -8076,7 +8099,7 @@ class GreatCircleArc:
 
           uniform_points, uniform_point_segment_interpolations = arc.to_uniform_points(
               math.radians(1),
-              first_point_spacing_radians = math.radians(0.5))
+              first_point_spacing_radians = math.radians(0.5),
               return_segment_interpolations = True)
 
           # We end up with a list of 3D direction vectors (with a list length equal to the number of uniform points).
@@ -8233,7 +8256,7 @@ class LatLonPoint:
         :type longitude: float
         :rtype: bool
 
-        GPlates uses the half-open range (-180.0, 180.0], but accepts [-360.0, 360.0] as input
+        A longitude converted from a point (eg, by :meth:`PointOnSphere.to_lat_lon`) is in the closed range [-180, 180] (both ends can occur). [-360, 360] is accepted as input, and a *LatLonPoint* keeps the longitude it was given (see also :class:`DateLineWrapper`, which returns longitudes around a central meridian).
         ::
 
           if pygplates.LatLonPoint.is_valid_longitude(longitude):
@@ -8726,6 +8749,8 @@ class MultiPointOnSphere(GeometryOnSphere):
     ``mp[i:j]``                 slice of *mp* from *i* to *j*
     ``mp[i:j:k]``               slice of *mp* from *i* to *j* with step *k*
     =========================== ==========================================================
+
+    In ``p in mp``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence.
 
     .. note:: Since a *MultiPointOnSphere* is **immutable** it contains no operations or methods that modify its state (such as adding or removing points).
 
@@ -10459,7 +10484,9 @@ class PlatePartitioner:
 class PointOnSphere(GeometryOnSphere):
     """Represents a point on the surface of the unit length sphere in 3D cartesian coordinates.
 
-    Points are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). Two points are considered equal if their coordinates match within a *very* small numerical epsilon that accounts for the limits of floating-point precision. Note that usually two points will only compare equal if they are the same point or created from the exact same input data. If two points are generated in two different ways (eg, two different processing paths) they will most likely *not* compare equal even if mathematically they should be identical.
+    Points are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). Two points are equal if they are within about 1.4e-6 radians (9 metres on the Earth) of each other. That is wide enough for a point calculated in two different ways to equal itself, and it means that two different points closer than that are equal too. To ask whether two points are close on any other scale, compare the :meth:`distance <GeometryOnSphere.distance>` between them. A point compares equal only to another *PointOnSphere* (it compares unequal to a :class:`LatLonPoint` or a tuple, for example). The same test decides whether a point is ``in`` a geometry, and whether two geometries are equal.
+
+    .. seealso:: :ref:`pygplates_primer_geometry_types` in the *Primer* documentation.
 
     .. note:: Since a *PointOnSphere* is **immutable** it contains no operations or methods that modify its state.
 
@@ -10492,7 +10519,7 @@ class PointOnSphere(GeometryOnSphere):
         :param point: (x,y,z) point, or (latitude,longitude) point (in degrees)
         :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
-        :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
+        :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude (including a NaN coordinate)
 
         The following example shows a few different ways to use this method:
         ::
@@ -10536,8 +10563,8 @@ class PointOnSphere(GeometryOnSphere):
         :type z: float
         :param normalise: whether to normalise (to unit-length magnitude) the vector (x,y,z) - defaults to ``False``
         :type normalise: bool
-        :raises ViolatedUnitVectorInvariantError: if *normalise* is ``False`` and the resulting vector does not have unit magnitude
-        :raises UnableToNormaliseZeroVectorError: if *normalise* is ``True`` and the resulting vector is (0,0,0) (ie, has zero magnitude)
+        :raises ViolatedUnitVectorInvariantError: if *normalise* is ``False`` and the resulting vector does not have unit magnitude (including a NaN coordinate)
+        :raises UnableToNormaliseZeroVectorError: if *normalise* is ``True`` and the vector (x,y,z) :meth:`has zero magnitude<Vector3D.is_zero_magnitude>` (a magnitude of about 1e-6 or less)
         :raises ValueError: if *normalise* is ``True`` and *x*, *y* or *z* is NaN or infinite
 
         **NOTE:** If the length of the 3D vector (x,y,z) is not 1.0 then you should set *normalise* to ``True`` (to normalise the vector components such that the 3D vector has unit magnitude). Otherwise if (x,y,z) is not unit magnitude then *ViolatedUnitVectorInvariantError* is raised.
@@ -10656,6 +10683,8 @@ class PolygonOnSphere(GeometryOnSphere):
     ``polygon[i:j]``            slice of *polygon* from *i* to *j*
     ``polygon[i:j:k]``          slice of *polygon* from *i* to *j* with step *k*
     =========================== =====================================================================
+
+    In ``p in polygon``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence.
 
     .. note:: ``if p in polygon`` does **not** test whether a point ``p`` is *inside* the the *interior area* of a polygon - use :meth:`is_point_in_polygon` for that instead.
 
@@ -10966,6 +10995,8 @@ class PolygonOnSphere(GeometryOnSphere):
         ``seq[i:j:k]``               slice of exterior ring points from *i* to *j* with step *k*
         ============================ ===========================================================
 
+        In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes.
+
         The following example demonstrates some uses of the above operations:
         ::
 
@@ -11051,6 +11082,8 @@ class PolygonOnSphere(GeometryOnSphere):
         ``seq[i:j]``                 slice of interior ring's points from *i* to *j*
         ``seq[i:j:k]``               slice of interior ring's points from *i* to *j* with step *k*
         ============================ =============================================================
+
+        In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes.
 
         The following example demonstrates some uses of the above operations:
         ::
@@ -11355,7 +11388,7 @@ class PolygonOnSphere(GeometryOnSphere):
         :rtype: PolygonOnSphere
         :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)
 
-        Adjacent points (in the returned tessellated polygon) are separated by no more than *tessellate_radians* on the globe.
+        Adjacent points (in the returned tessellated polygon) are separated by no more than *tessellate_radians* on the globe. The number of points grows as *tessellate_radians* shrinks, without limit: 1e-6 gives about 175,000 points for every 10 degrees of length.
 
         Create a polygon tessellated to 2 degrees:
         ::
@@ -11381,6 +11414,8 @@ class PolygonOnSphere(GeometryOnSphere):
         :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1])
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]
         :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
+
+        The number of points grows as *point_spacing_radians* shrinks, without limit: 1e-6 gives about 175,000 points for every 10 degrees of length.
 
         .. note:: | The distance (along a polygon ring) between the last uniform point of a ring and the last vertex of the ring (also its first vertex) can be less than *point_spacing_radians* (since the length of the ring minus *first_point_spacing_radians* might not be an integer multiple of *point_spacing_radians*).
                   | And if the first uniform point of a ring was added at the ring's first vertex location (ie, *first_point_spacing_radians* is zero) and the last uniform point of the ring is at the same location (ie, the ring's first/last vertex location), due to the ring's length being an integer multiple of *point_spacing_radians*, then the last uniform point is not added.
@@ -11524,6 +11559,8 @@ class PolylineOnSphere(GeometryOnSphere):
     ``polyline[i:j]``           slice of *polyline* from *i* to *j*
     ``polyline[i:j:k]``         slice of *polyline* from *i* to *j* with step *k*
     =========================== ==========================================================
+
+    In ``p in polyline``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence.
 
     | Since a *PolylineOnSphere* is **immutable** it contains no operations or methods that modify its state (such as adding or removing points). This is similar to other immutable types in python such as ``str``.
     | So instead of modifying an existing polyline you will need to create a new :class:`PolylineOnSphere` instance as the following example demonstrates:
@@ -11764,7 +11801,9 @@ class PolylineOnSphere(GeometryOnSphere):
           joined_polylines = pygplates.PolylineOnSphere.join((polyline1, polyline2, polyline3), math.radians(3))
 
         Other geometries besides :class:`PolylineOnSphere` can be joined if *polyline_conversion* is
-        *PolylineConversion.convert_to_polyline*. This is useful for joining nearby points into polylines for example:
+        *PolylineConversion.convert_to_polyline*. This is useful for joining nearby points into polylines for example.
+        But a point is converted to a polyline of two identical points, and joining keeps both, so each point
+        appears twice in a joined polyline (with a zero-length segment between the two):
         ::
 
           # If all points are close enough then the returned list will have one joined polyline,
@@ -11802,7 +11841,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
         :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is an iterable containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, *maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN
 
-        If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
+        If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them. The number of polylines grows as *interpolate* shrinks, without limit: 1e-5 gives about 17,500 polylines for two polylines 10 degrees apart.
 
         The points in the returned polylines are ordered from closest (latitude) to *rotation_pole* to furthest (which may be different than the order in the original polylines). And the returned polylines are clipped to the range of latitudes that *from_polyline* and *to_polyline* have in common (in North pole reference frame of *rotation_pole*), extended by up to *maximum_latitude_non_overlap_radians* at each end.
 
@@ -11848,7 +11887,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :rtype: PolylineOnSphere
         :raises ValueError: if *tessellate_radians* is negative, zero or NaN, or less than about 1.5e-9 (where the number of points would no longer fit a 32-bit integer)
 
-        Adjacent points (in the returned tessellated polyline) are separated by no more than *tessellate_radians* on the globe.
+        Adjacent points (in the returned tessellated polyline) are separated by no more than *tessellate_radians* on the globe. The number of points grows as *tessellate_radians* shrinks, without limit: 1e-6 gives about 175,000 points for every 10 degrees of length.
 
         Create a polyline tessellated to 2 degrees:
         ::
@@ -11874,6 +11913,8 @@ class PolylineOnSphere(GeometryOnSphere):
         :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1])
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]
         :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
+
+        The number of points grows as *point_spacing_radians* shrinks, without limit: 1e-6 gives about 175,000 points for every 10 degrees of length.
 
         .. note:: The distance (along the polyline) between the last uniform point and the last vertex of the polyline can be less than *point_spacing_radians* (since the length of the polyline minus *first_point_spacing_radians* might not be an integer multiple of *point_spacing_radians*).
 
@@ -17507,7 +17548,7 @@ class Vector3D:
         :param other_vector: the other vector
         :type other_vector: Vector3D, or sequence (such as list or tuple) of float
         :rtype: float
-        :raises UnableToNormaliseZeroVectorError: if either this vector or *other_vector* is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
+        :raises UnableToNormaliseZeroVectorError: if either this vector or *other_vector* :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about 1e-6 or less)
 
         Note that the angle between a vector (``vec``) and its opposite (``-vec``) is ``math.pi`` (and not zero) even though both vectors are parallel. This is because they point in opposite directions.
 
@@ -17554,7 +17595,7 @@ class Vector3D:
         :param xyz: the vector (x,y,z) components
         :type xyz: sequence (such as list or tuple) of float, or Vector3D
         :rtype: Vector3D
-        :raises UnableToNormaliseZeroVectorError: if *xyz* is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
+        :raises UnableToNormaliseZeroVectorError: if *xyz* :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about 1e-6 or less)
 
         ::
 
@@ -17575,7 +17616,7 @@ class Vector3D:
         :param z: the *z* component of the 3D vector
         :type z: float
         :rtype: Vector3D
-        :raises UnableToNormaliseZeroVectorError: if (x,y,z) is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
+        :raises UnableToNormaliseZeroVectorError: if (x,y,z) :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about 1e-6 or less)
 
         ::
 
@@ -17715,14 +17756,14 @@ class Vector3D:
 
         :rtype: bool
 
-        This method will also return ``True`` for tiny, non-zero magnitudes that would cause :meth:`to_normalised` to raise *UnableToNormaliseZeroVectorError*.
+        This method also returns ``True`` for a tiny non-zero magnitude, of about 1e-6 or less, for which :meth:`to_normalised` raises *UnableToNormaliseZeroVectorError*. So a vector in small units (such as a velocity in metres per second) can be zero magnitude.
         """
 
     def to_normalised(self) -> Vector3D:
         """Returns a new vector that is a normalised (unit length) version of this vector.
 
         :rtype: Vector3D
-        :raises UnableToNormaliseZeroVectorError: if this vector is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)
+        :raises UnableToNormaliseZeroVectorError: if this vector :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about 1e-6 or less)
 
         If a vector is not :meth:`zero magnitude<is_zero_magnitude>` then it can return a normalised version of itself:
         ::
