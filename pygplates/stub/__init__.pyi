@@ -9271,7 +9271,7 @@ class NetworkTriangulation:
 
             .. note:: This will be ``pygplates.StrainRate.zero`` if this triangle is *not* :attr:`deforming <is_in_deforming_region>`.
 
-            .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+            .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).
 
             .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.
             """
@@ -9905,7 +9905,7 @@ class PlateBoundaryStatistic:
 
         Returns ``pygplates.StrainRate.zero`` (no deformation) if there's no left deforming network (eg, there's just a rigid plate with no deforming network overlaid on top) or if :attr:`boundary point <boundary_point>` is inside an interior rigid block of the left deforming network. See :attr:`left_plate` for details on how the left plate is determined.
 
-        .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+        .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).
 
         .. seealso:: :attr:`left_plate` and :attr:`left_plate_velocity`
         """
@@ -10037,7 +10037,7 @@ class PlateBoundaryStatistic:
 
         Returns ``pygplates.StrainRate.zero`` (no deformation) if there's no right deforming network (eg, there's just a rigid plate with no deforming network overlaid on top) or if :attr:`boundary point <boundary_point>` is inside an interior rigid block of the right deforming network. See :attr:`right_plate` for details on how the right plate is determined.
 
-        .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+        .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).
 
         .. seealso:: :attr:`right_plate` and :attr:`right_plate_velocity`
         """
@@ -13481,7 +13481,7 @@ class ReconstructedGeometryTimeSpan:
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates` in the *Primer* documentation.
 
-        .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+        .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).
 
         .. versionadded:: 0.46
         """
@@ -14992,7 +14992,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
               # Point is *not* located in the resolved topological network.
               return None
 
-        .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+        .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval.
 
         .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.
 
@@ -16947,7 +16947,7 @@ class TopologicalSnapshot:
         :type velocity_delta_time_type: VelocityDeltaTimeType
         :param velocity_units: whether to return velocities as *kilometres per million years* or *centimetres per year* (defaults to *kilometres per million years*)
         :type velocity_units: VelocityUnits
-        :param earth_radius_in_kms: The radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``). This is only used to calculate velocities (strain rates always use ``pygplates.Earth.equatorial_radius_in_kms``).
+        :param earth_radius_in_kms: The radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``). This is only used to calculate velocities (strain rates do not use it: see :ref:`pygplates_primer_strain_rate_methods`).
         :type earth_radius_in_kms: float
         :param include_network_boundaries: Whether to calculate statistics along *network* boundaries that are **not** also plate boundaries (defaults to ``False``). If a deforming network shares a boundary with a plate then it'll get included regardless of this option.
         :type include_network_boundaries: bool
@@ -17130,7 +17130,7 @@ class TopologicalSnapshot:
 
         .. note:: It is more efficient to call ``topological_snapshot.get_point_strain_rates(points, return_point_locations=True)`` to get both strain rates and point locations than it is to call both ``topological_snapshot.get_point_strain_rates(points)`` and ``topological_snapshot.get_point_locations(points)``.
 
-        .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.
+        .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval.
 
         .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.
 

@@ -385,7 +385,7 @@ export_network_triangulation()
 					"  .. note:: This will be ``pygplates.StrainRate.zero`` if this triangle is *not* :attr:`deforming <is_in_deforming_region>`.\n"
 					"\n"
 					"  .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over "
-					"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+					"a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).\n"
 					"\n"
 					"  .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.\n")
 			// Make hashable based on the Delaunay face handle.

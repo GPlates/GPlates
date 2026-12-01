@@ -2482,7 +2482,7 @@ export_topological_snapshot()
 				"See :attr:`left_plate` for details on how the left plate is determined.\n"
 				"\n"
 				"  .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over "
-				"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+				"a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).\n"
 				"\n"
 				"  .. seealso:: :attr:`left_plate` and :attr:`left_plate_velocity`\n")
 		.add_property("right_plate_strain_rate",
@@ -2496,7 +2496,7 @@ export_topological_snapshot()
 				"See :attr:`right_plate` for details on how the right plate is determined.\n"
 				"\n"
 				"  .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over "
-				"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+				"a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).\n"
 				"\n"
 				"  .. seealso:: :attr:`right_plate` and :attr:`right_plate_velocity`\n")
 		.add_property("convergence_velocity",
@@ -3070,7 +3070,7 @@ export_topological_snapshot()
 				"*centimetres per year* (defaults to *kilometres per million years*)\n"
 				"  :type velocity_units: VelocityUnits\n"
 				"  :param earth_radius_in_kms: The radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``). "
-				"This is only used to calculate velocities (strain rates always use ``pygplates.Earth.equatorial_radius_in_kms``).\n"
+				"This is only used to calculate velocities (strain rates do not use it: see :ref:`pygplates_primer_strain_rate_methods`).\n"
 				"  :type earth_radius_in_kms: float\n"
 				"  :param include_network_boundaries: Whether to calculate statistics along *network* boundaries "
 				"that are **not** also plate boundaries (defaults to ``False``). If a deforming network shares a "
@@ -3279,7 +3279,7 @@ export_topological_snapshot()
 				"point locations than it is to call both ``topological_snapshot.get_point_strain_rates(points)`` and ``topological_snapshot.get_point_locations(points)``.\n"
 				"\n"
 				"  .. note:: Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over "
-				"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+				"a 1 Myr time interval.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation.\n"
 				"\n"
