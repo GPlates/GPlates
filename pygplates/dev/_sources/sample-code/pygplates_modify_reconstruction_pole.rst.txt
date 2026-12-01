@@ -113,7 +113,7 @@ great circle arc between them.
 The script then iterates over the rotation features, looking for those whose moving plate ID is
 the plate ID of the point feature. Changing the rotation of that plate moves the point, along with
 everything else on that plate and on its
-:ref:`child plates<pygplates_primer_plate_reconstruction_hierarchy>` (the plates that move
+:ref:`child plates<pygplates_primer_reconstruction_trees>` (the plates that move
 relative to it at the reconstruction time).
 
 :meth:`pygplates.Feature.get_total_reconstruction_pole` returns the fixed plate ID, the moving
@@ -272,8 +272,8 @@ Output
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_equivalent_total_rotation`, :ref:`pygplates_primer_composing_finite_rotations`,
-  :ref:`pygplates_primer_plate_circuit_paths`
+- Primer: :ref:`pygplates_primer_adjusting_a_pole`, :ref:`pygplates_primer_rotation_sequences`,
+  :ref:`pygplates_primer_synchronising_crossovers`
 - Reference: :class:`pygplates.FeaturesFunctionArgument`, :meth:`pygplates.Feature.get_total_reconstruction_pole`,
   :meth:`pygplates.GpmlIrregularSampling.get_value`, :meth:`pygplates.GpmlIrregularSampling.set_value`,
   :func:`pygplates.synchronise_crossovers`, :class:`pygplates.ReconstructSnapshot`

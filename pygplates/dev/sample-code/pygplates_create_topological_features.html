@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create topological features &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>Create topological features &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_create_topological_features.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -653,11 +653,14 @@ the feature out), unless its <em>property_return</em> argument is set to
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The <em>reverse_order</em> argument of <a class="reference internal" href="../generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection.create()</span></code></a> is not
-needed (it can be left as its default, as it is here) if the topological sections always
-intersect each other (or if they are points, which have no orientation). It is only used when a
-line section does not intersect both of its neighbouring sections. It then determines the
-orientation of the line section when the sections are joined together (known as
-<em>rubber banding</em>).</p>
+needed (it can be left as its default, as it is here) for a line section that intersects both
+of its neighbouring sections, or for a point, which has no orientation. It is only used when a
+line section does not intersect both of its neighbouring sections. Where two neighbouring
+sections do not intersect at all, it determines the orientation of the line section when the
+sections are joined together (known as <em>rubber banding</em>). And where a line section intersects
+only one of its neighbours (the first and the last section of a topological line have only
+one), it decides which part of the section is kept. See the note in
+<a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-boundary-sub-segments"><span class="std std-ref">Boundary sub-segments</span></a>.</p>
 </div>
 </section>
 <section id="create-a-topological-network-interior-for-each-referenced-feature">
@@ -1641,7 +1644,8 @@ topological features will differ for each run:</p>
 <section id="see-also">
 <h2><a class="toc-backref" href="#id12" role="doc-backlink">See also</a><a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Primer: <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a></p></li>
+<li><p>Primer: <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a>,
+<a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-line-sections"><span class="std std-ref">Topological lines as sections</span></a>, <a class="reference internal" href="../primer/pygplates_primer_deformation.html#pygplates-primer-topological-network"><span class="std std-ref">Topological network</span></a></p></li>
 <li><p>Reference: <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_topological_feature" title="pygplates.Feature.create_topological_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.create_topological_feature()</span></code></a>, <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_topological_network_feature" title="pygplates.Feature.create_topological_network_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.create_topological_network_feature()</span></code></a>,
 <a class="reference internal" href="../generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection.create()</span></code></a>, <a class="reference internal" href="../generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create_network_interior" title="pygplates.GpmlTopologicalSection.create_network_interior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection.create_network_interior()</span></code></a>,
 <a class="reference internal" href="../generated/pygplates.GpmlTopologicalLine.html#pygplates.GpmlTopologicalLine" title="pygplates.GpmlTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalLine</span></code></a>, <a class="reference internal" href="../generated/pygplates.GpmlTopologicalPolygon.html#pygplates.GpmlTopologicalPolygon" title="pygplates.GpmlTopologicalPolygon"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalPolygon</span></code></a>, <a class="reference internal" href="../generated/pygplates.GpmlTopologicalNetwork.html#pygplates.GpmlTopologicalNetwork" title="pygplates.GpmlTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalNetwork</span></code></a></p></li>

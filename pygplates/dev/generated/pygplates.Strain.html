@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.Strain &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.Strain &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.Strain.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -111,60 +111,12 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">Strain</span></span><a class="headerlink" href="#pygplates.Strain" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
 <p>The strain at a particular location (parcel of crust) is tracked over time and represents the accumulated deformation undergone by that parcel of crust.</p>
-<p>The strain is represented internally by the deformation <em>gradient</em> <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>, which is a tensor that transforms a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> in the initial configuration (eg, at a time before deformation began) to a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> in the current configuration (eg, at a time during or after deformation), and stretches it by a factor of <span class="math notranslate nohighlight">\(\Lambda\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\hat{\boldsymbol n} \Lambda = \boldsymbol F \cdot \hat{\boldsymbol N}\]</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> is a 2D unit vector direction in the local South-East coordinate system at a location (<span class="math notranslate nohighlight">\(\Theta, \Phi\)</span>) that a point occupies at the <em>initial</em> time. <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> is a 2D unit vector direction in the local South-East coordinate system at a <em>new</em> location (<span class="math notranslate nohighlight">\(\theta, \phi\)</span>) that the same point now occupies at the <em>current</em> time (eg, it has moved as its tectonic plate rotates/deforms). For example, if an initial South direction transforms  to an Eastwards direction then <span class="math notranslate nohighlight">\(\hat{\boldsymbol N} = (1, 0)\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol n} = (0, 1)\)</span>.</p>
+<p>The strain is stored as the deformation gradient tensor <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>, in spherical polar coordinates with the radial dimension ignored. It transforms a direction in the <em>initial</em> configuration (at a time before deformation began) to a direction in the <em>current</em> configuration, and stretches it. The initial direction is in the local South-East coordinate system at the location that the parcel of crust occupied initially, and the current direction is in the local South-East coordinate system at the location that it occupies currently.</p>
+<p>The strain is the identity strain where there has been no deformation.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> in the <em>Primer</em> documentation, which includes <a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-mathematics"><span class="std std-ref">the mathematics of strain</span></a>.</p>
 </div>
-<p>The <em>Lagrangian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol C\)</span> is defined in terms of the deformation gradient tensor <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\boldsymbol C = \boldsymbol{F}^T \cdot \boldsymbol F\]</div>
-<p>…and determines the stretch factor <span class="math notranslate nohighlight">\(\Lambda_{(\hat{\boldsymbol N})}\)</span> given a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> in the <em>initial</em> configuration:</p>
-<div class="math notranslate nohighlight">
-\[\Lambda_{(\hat{\boldsymbol N})} = \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}\]</div>
-<p>The <em>Eulerian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol c\)</span> is also defined in terms of the deformation gradient tensor <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\boldsymbol c = (\boldsymbol{F}^{-1})^T \cdot \boldsymbol{F}^{-1}\]</div>
-<p>…and determines the stretch factor <span class="math notranslate nohighlight">\(\Lambda_{(\hat{\boldsymbol n})}\)</span> given a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> in the <em>current</em> configuration:</p>
-<div class="math notranslate nohighlight">
-\[\frac{1}{\Lambda_{(\hat{\boldsymbol n})}} = \sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}\]</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>These stretch factors (<span class="math notranslate nohighlight">\(\Lambda_{(\hat{\boldsymbol N})}\)</span> and <span class="math notranslate nohighlight">\(\Lambda_{(\hat{\boldsymbol n})}\)</span>) are stretches along the surface direction, not the depth direction (as is the case with crustal thinning). Although surface stretch is used to determine crustal thinning (obtained by passing <code class="docutils literal notranslate"><span class="pre">pygplates.ScalarType.gpml_crustal_stretching_factor</span></code> to <a class="reference internal" href="pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_scalar_values" title="pygplates.ReconstructedGeometryTimeSpan.get_scalar_values"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ReconstructedGeometryTimeSpan.get_scalar_values()</span></code></a> returned by <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a>).</p>
-</div>
-<p>The <em>normal</em> strain is the change in length per unit <em>initial</em> length in a given direction, and is the stretch factor minus one. For a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> in the <em>initial</em> configuration, the normal strain is:</p>
-<div class="math notranslate nohighlight">
-\[\begin{split}e_{(\hat{\boldsymbol N})} &amp;= \Lambda_{(\hat{\boldsymbol N})} - 1\\
-                            &amp;= \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}} - 1\end{split}\]</div>
-<p>And for a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> in the <em>current</em> configuration, the normal strain is:</p>
-<div class="math notranslate nohighlight">
-\[\begin{split}e_{(\hat{\boldsymbol n})} &amp;= \Lambda_{(\hat{\boldsymbol n})} - 1\\
-                            &amp;= \frac{1}{\sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}} - 1\end{split}\]</div>
-<p>The <em>Lagrangian</em> finite strain tensor <span class="math notranslate nohighlight">\(\boldsymbol E\)</span> is defined in terms of the <em>Lagrangian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol C\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\boldsymbol E = \frac{1}{2} (\boldsymbol C - \boldsymbol I)\]</div>
-<p>…and it’s called a <em>strain tensor</em> because for very small strains the normal strain <span class="math notranslate nohighlight">\(e_{(\hat{\boldsymbol N})}\)</span> can be approximated as:</p>
-<div class="math notranslate nohighlight">
-\[e_{(\hat{\boldsymbol N})} \simeq \hat{\boldsymbol N} \cdot \boldsymbol E \cdot \hat{\boldsymbol N}\]</div>
-<p>The <em>Eulerian</em> finite strain tensor <span class="math notranslate nohighlight">\(\boldsymbol e\)</span> is defined in terms of the <em>Eulerian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol c\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\boldsymbol e = \frac{1}{2} (\boldsymbol I - \boldsymbol c)\]</div>
-<p>…and for very small strains the normal strain <span class="math notranslate nohighlight">\(e_{(\hat{\boldsymbol n})}\)</span> can be approximated as:</p>
-<div class="math notranslate nohighlight">
-\[e_{(\hat{\boldsymbol n})} \simeq \frac{\hat{\boldsymbol n} \cdot \boldsymbol e \cdot \hat{\boldsymbol n}}{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}\]</div>
-<p>The <em>angle</em> <span class="math notranslate nohighlight">\(\alpha\)</span> between two directions in the <em>current</em> configuration that were originally in the directions <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}_1\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}_2\)</span> in the <em>initial</em> configuration is given by:</p>
-<div class="math notranslate nohighlight">
-\[\cos{\alpha} = \frac{\hat{\boldsymbol N}_1 \cdot \boldsymbol C \cdot \hat{\boldsymbol N}_2}{\Lambda_{(\hat{\boldsymbol N}_1)} \Lambda_{(\hat{\boldsymbol N}_2)}}\]</div>
-<p>…and the <em>angle</em> <span class="math notranslate nohighlight">\(A\)</span> between two directions in the <em>initial</em> configuration that are currently in the directions <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_1\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_2\)</span> in the <em>current</em> configuration is given by:</p>
-<div class="math notranslate nohighlight">
-\[\cos{A} = \Lambda_{(\hat{\boldsymbol n}_1)} \Lambda_{(\hat{\boldsymbol n}_2)} (\hat{\boldsymbol n}_1 \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_2)\]</div>
-<p>References:</p>
-<ul class="simple">
-<li><p>Malvern, L. E. (1969). <a class="reference external" href="http://books.google.com/books?id=IIMpAQAAMAAJ">Introduction to the mechanics of a continuous medium.</a> Prentice-Hall.</p></li>
-<li><p>Mase, G.T., Smelser, R.E., &amp; Mase, G.E. (2010). <a class="reference external" href="https://doi.org/10.1201/9781420085396">Continuum Mechanics for Engineers</a> (3rd ed.). CRC Press.</p></li>
-</ul>
 <p>Strains are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
 <p>The identity strain is available as a class attribute, <a class="reference internal" href="#pygplates.Strain.identity" title="pygplates.Strain.identity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">identity</span></code></a>.</p>
 <p>A <em>Strain</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
@@ -266,7 +218,7 @@
 <li><p><strong>previous_strain</strong> (<a class="reference internal" href="#pygplates.Strain" title="pygplates.Strain"><em>Strain</em></a>) – the <em>previous</em> strain</p></li>
 <li><p><strong>previous_strain_rate</strong> (<a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate"><em>StrainRate</em></a>) – the <em>previous</em> strain rate</p></li>
 <li><p><strong>current_strain_rate</strong> (<a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate"><em>StrainRate</em></a>) – the <em>current</em> strain rate</p></li>
-<li><p><strong>time_increment</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the time increment to accumulate strain over (in units of <span class="math notranslate nohighlight">\(second^{-1}\)</span>)</p></li>
+<li><p><strong>time_increment</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the time increment to accumulate strain over (in units of <span class="math notranslate nohighlight">\(second\)</span>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -290,19 +242,14 @@
     <span class="n">previous_strain_rate</span> <span class="o">=</span> <span class="n">current_strain_rate</span>
 </pre></div>
 </div>
-<p>Strain is accumulated by integrating the ordinary differential equation defining the rate of change of the deformation gradient <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> in terms of the <a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate.get_velocity_spatial_gradient" title="pygplates.StrainRate.get_velocity_spatial_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">spatial</span> <span class="pre">gradients</span> <span class="pre">of</span> <span class="pre">velocity</span></code></a> <span class="math notranslate nohighlight">\(\boldsymbol L\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\dot{\boldsymbol F} = \boldsymbol L \cdot \boldsymbol F\]</div>
-<p>…which is approximated using the central differencing scheme over a time increment <span class="math notranslate nohighlight">\(\Delta t\)</span>:</p>
-<div class="math notranslate nohighlight">
-\[\frac{\boldsymbol{F}_{t + \Delta t} - \boldsymbol{F}}{\Delta t} = \frac{\boldsymbol{L}_{t + \Delta t} \boldsymbol{F}_{t + \Delta t} + \boldsymbol{L}_{t} \boldsymbol{F}_{t}}{2}\]</div>
-<p>…which rearranges to become (in matrix form, with identity matrix <span class="math notranslate nohighlight">\(\boldsymbol I\)</span>):</p>
-<div class="math notranslate nohighlight">
-\[\boldsymbol{F}_{t + \Delta t} = (\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})^{-1} (\boldsymbol I + \boldsymbol{L}_{t} \frac{\Delta t}{2}) \boldsymbol{F}_{t}\]</div>
-<p>…where <span class="math notranslate nohighlight">\(\Delta t\)</span> is <em>time_increment</em>, <span class="math notranslate nohighlight">\(\boldsymbol{L}_{t}\)</span> is <em>previous_strain_rate</em>, <span class="math notranslate nohighlight">\(\boldsymbol{L}_{t + \Delta t}\)</span> is <em>current_strain_rate</em>, <span class="math notranslate nohighlight">\(\boldsymbol{F}_{t}\)</span> is <em>previous_strain</em> and <span class="math notranslate nohighlight">\(\boldsymbol{F}_{t + \Delta t}\)</span> is returned by this function.</p>
+<p>Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. <em>time_increment</em> is positive going forward in time, from the previous strain to the current strain.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The strain rates multiplied by <em>time_increment</em> must stay small (well below one). This scheme multiplies <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> by <span class="math notranslate nohighlight">\(\det(\boldsymbol I + \boldsymbol{L}_{t} \frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})\)</span>, which changes sign once a strain rate times <span class="math notranslate nohighlight">\(\frac{\Delta t}{2}\)</span> passes about one, giving a non-physical strain (with <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> not positive).</p>
+<p>The strain rates multiplied by <em>time_increment</em> must stay small (well below one). Once a strain rate times half of <em>time_increment</em> passes about one, the scheme gives a non-physical strain (with <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> not positive).</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-accumulation"><span class="std std-ref">Accumulating strain yourself</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 </dd></dl>
 
@@ -336,20 +283,16 @@
 </dd>
 </dl>
 <p>The dilatation is the increase (if positive) or decrease (if negative) of crustal area with respect to the original area in the initial configuration (eg, at a time before deformation began).</p>
-<p>The dilatation is defined as the determinant of the <a class="reference internal" href="#pygplates.Strain.get_deformation_gradient" title="pygplates.Strain.get_deformation_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deformation</span> <span class="pre">gradient</span> <span class="pre">tensor</span></code></a> <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> minus one. So if we define <span class="math notranslate nohighlight">\(A\)</span> as the original area of a parcel of crust in the initial configuration, then the dilatation is given by:</p>
+<p>The dilatation is the absolute value of the determinant of the <a class="reference internal" href="#pygplates.Strain.get_deformation_gradient" title="pygplates.Strain.get_deformation_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deformation</span> <span class="pre">gradient</span> <span class="pre">tensor</span></code></a> <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> minus one. If <span class="math notranslate nohighlight">\(A\)</span> is the original area of a parcel of crust in the initial configuration then:</p>
 <div class="math notranslate nohighlight">
-\[\frac{\Delta A}{A} = \det \boldsymbol F - 1\]</div>
+\[\frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1\]</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This actually returns <span class="math notranslate nohighlight">\(|\det \boldsymbol F| - 1\)</span>, which is the same since <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is positive physically (and always is for a strain <a class="reference internal" href="#pygplates.Strain.__init__" title="pygplates.Strain.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">created</span></code></a>, or <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a> with a small enough strain rate and time increment).</p>
+<p>The absolute value makes no difference in practice, since <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is positive physically (and always is for a strain <a class="reference internal" href="#pygplates.Strain.__init__" title="pygplates.Strain.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">created</span></code></a>, or <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a> with a small enough strain rate and time increment).</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p>Chapter 4.11 in <a class="reference external" href="https://doi.org/10.1201/9781420085396">Continuum Mechanics for Engineers</a> for a derivation of the change in volume. We ignore the radial dimension, hence volume becomes area.</p>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The dilatation is <em>invariant</em> with respect to the local coordinate axes (South and East) since <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is the <em>third invariant</em> of <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> (see Chapter 3.6 in <a class="reference external" href="https://doi.org/10.1201/9781420085396">Continuum Mechanics for Engineers</a>).</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-mathematics"><span class="std std-ref">The mathematics of strain</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 </dd></dl>
 
@@ -369,21 +312,7 @@
 </dd>
 </dl>
 <p>See <a class="reference internal" href="pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrincipalAngleType</span></code></a> for how each value defines the angle (and the direction of the <em>minimum</em> principal axis).</p>
-<p>The principal strains are the maximum and minimum strains that occur along the principal axes (where shear strain is zero). The principal axes are the coordinate axes rotated anti-clockwise (when observed from above the globe) by an angle <span class="math notranslate nohighlight">\(\alpha\)</span> which is defined in terms of the <em>Eulerian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol c\)</span> (see <a class="reference internal" href="#pygplates.Strain" title="pygplates.Strain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Strain</span></code></a>):</p>
-<div class="math notranslate nohighlight">
-\[\tan{2 \alpha} = \frac{2 c_{\theta\phi}}{c_{\theta\theta} - c_{\phi\phi}}\]</div>
-<p>Then the two perpendicular principal strain directions are (in the local South-East coordinate system):</p>
-<div class="math notranslate nohighlight">
-\[\begin{split}\hat{\boldsymbol n}_{(1)} &amp;= (\cos \alpha, \sin \alpha)\\
-\hat{\boldsymbol n}_{(2)} &amp;= (-\sin \alpha, \cos \alpha)\end{split}\]</div>
-<p>…and the two principal strains are determined by (see <a class="reference internal" href="#pygplates.Strain" title="pygplates.Strain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Strain</span></code></a>):</p>
-<div class="math notranslate nohighlight">
-\[\begin{split}e_{(1)} &amp;= \Lambda_{(1)} - 1 &amp;= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(1)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(1)}}} - 1\\
-e_{(2)} &amp;= \Lambda_{(2)} - 1 &amp;= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(2)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(2)}}} - 1\end{split}\]</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This function returns principal <em>strains</em>. To get the principal <em>stretches</em> simply add one since <span class="math notranslate nohighlight">\(\Lambda_{(i)} = 1 + e_{(i)}\)</span> (see <a class="reference internal" href="#pygplates.Strain" title="pygplates.Strain"><code class="xref py py-class docutils literal notranslate"><span class="pre">Strain</span></code></a>).</p>
-</div>
+<p>The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the <em>current</em> location. A principal <em>stretch</em> is a principal strain plus one.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>If <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is not positive (which can only happen if strain was <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a> with too large a strain rate and time increment) then <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> is returned.</p>
@@ -398,6 +327,10 @@ e_{(2)} &amp;= \Lambda_{(2)} - 1 &amp;= \frac{1}{\sqrt{\hat{\boldsymbol n}_{(2)}
 <span class="n">min_stretch</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">min_strain</span>
 <span class="n">major_azimuth_degrees</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">major_azimuth_radians</span><span class="p">)</span>
 </pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-reading-a-strain"><span class="std std-ref">Reading a strain</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 </dd></dl>
 

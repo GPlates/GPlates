@@ -251,8 +251,9 @@ After the last time step the points are at their present day positions.
 See also
 ++++++++
 
-- Primer: :ref:`pygplates_primer_what_is_topological_reconstruction`,
-  :ref:`pygplates_primer_using_topological_reconstruction`, :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_using_topological_reconstruction`,
+  :ref:`pygplates_primer_what_is_topological_reconstruction`,
+  :ref:`pygplates_primer_resolved_topologies`
 - Reference: :meth:`pygplates.TopologicalSnapshot.reconstruct_points`,
   :meth:`pygplates.ResolvedTopologicalBoundary.reconstruct_point`,
   :meth:`pygplates.ResolvedTopologicalNetwork.reconstruct_point`,

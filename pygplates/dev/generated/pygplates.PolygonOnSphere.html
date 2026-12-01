@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.PolygonOnSphere &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.PolygonOnSphere &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.PolygonOnSphere.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -189,6 +189,10 @@
 <p>A polygon closes the loop between the last and first points in its exterior ring (created from the polyline) so there’s no need to make the first and last points equal.</p>
 </div>
 <p>A <em>PolygonOnSphere</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-polygons"><span class="std std-ref">Polygons</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.36: </span><a class="reference internal" href="pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.get_points" title="pygplates.GeometryOnSphere.get_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_points</span></code></a> and <a class="reference internal" href="#pygplates.PolygonOnSphere.get_segments" title="pygplates.PolygonOnSphere.get_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_segments()</span></code></a> now include points and segments from interior rings (as do the operations listed in the table above).</p>
 </div>
@@ -456,6 +460,10 @@
 </dl>
 <p>Together with <a class="reference internal" href="#pygplates.PolygonOnSphere.intersection" title="pygplates.PolygonOnSphere.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a>, this partitions this polygon by <em>other_polygon</em>: <code class="docutils literal notranslate"><span class="pre">other_polygon.partition(polygon,</span> <span class="pre">inside,</span> <span class="pre">outside)</span></code> adds the polygons returned by <code class="docutils literal notranslate"><span class="pre">polygon.difference(other_polygon)</span></code> to <em>outside</em>. So if the two polygons are apart, or only touch, this polygon itself is returned. Where <em>other_polygon</em> lies inside this polygon, the difference has a hole.</p>
 <p>See <a class="reference internal" href="#pygplates.PolygonOnSphere.intersection" title="pygplates.PolygonOnSphere.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a> for the polygons’ validity, for polygons whose rings cross, and for slivers.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-polygon-set-operations"><span class="std std-ref">Intersection, union and difference</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 1.1.</span></p>
 </div>
@@ -966,6 +974,10 @@
         <span class="nb">print</span><span class="p">(</span><span class="n">area</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-polygon-set-operations"><span class="std std-ref">Intersection, union and difference</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 1.1.</span></p>
 </div>
@@ -1066,6 +1078,10 @@
 <span class="c1"># The final result is in 'oceanic_polylines'.</span>
 </pre></div>
 </div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-polygon-partitioning"><span class="std std-ref">Partitioning a geometry with a polygon</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -1094,6 +1110,10 @@
 </dl>
 <p>The region is the two differences, <code class="docutils literal notranslate"><span class="pre">polygon.difference(other_polygon)</span></code> and <code class="docutils literal notranslate"><span class="pre">other_polygon.difference(polygon)</span></code>, merged where they share an edge: two polygons that share an edge without overlapping give one polygon, their union. As for <a class="reference internal" href="#pygplates.PolygonOnSphere.union" title="pygplates.PolygonOnSphere.union"><code class="xref py py-meth docutils literal notranslate"><span class="pre">union()</span></code></a>, a result whose outer ring would enclose more than a hemisphere raises <a class="reference internal" href="pygplates.PartitionError.html#pygplates.PartitionError" title="pygplates.PartitionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">PartitionError</span></code></a>.</p>
 <p>See <a class="reference internal" href="#pygplates.PolygonOnSphere.intersection" title="pygplates.PolygonOnSphere.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a> for the polygons’ validity, for polygons whose rings cross, and for slivers.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-polygon-set-operations"><span class="std std-ref">Intersection, union and difference</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 1.1.</span></p>
 </div>
@@ -1226,6 +1246,10 @@
 <p>See <a class="reference internal" href="#pygplates.PolygonOnSphere.intersection" title="pygplates.PolygonOnSphere.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a> for the polygons’ validity, for polygons whose rings cross, and for slivers.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">merged_polygons</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">other_polygon</span><span class="p">)</span>
 </pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-polygon-set-operations"><span class="std std-ref">Intersection, union and difference</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 1.1.</span></p>

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ResolvedTopologicalSubSegment &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.ResolvedTopologicalSubSegment &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ResolvedTopologicalSubSegment.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -124,6 +124,10 @@
 <div class="line">Each <em>ResolvedTopologicalSubSegment</em> instance belongs to a <em>single</em> resolved topology.</div>
 <div class="line">In contrast, a <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment</span></code></a> instance can be shared by one or more resolved topologies.</div>
 </div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-boundary-sub-segments"><span class="std std-ref">Boundary sub-segments</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.ResolvedTopologicalSubSegment.__init__">
@@ -290,6 +294,7 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero.</p>
 </dd>
 </dl>
+<p>Each velocity is that of the source feature that contributed the point (see <a class="reference internal" href="#pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry_point_features" title="pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry_point_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_point_features()</span></code></a>), which moves independently of the topology.</p>
 <p>To associate each velocity with its point (in a sub-segment):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_resolved_geometry_points</span><span class="p">()</span>
 <span class="n">point_velocities</span> <span class="o">=</span> <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_resolved_geometry_point_velocities</span><span class="p">()</span>
@@ -299,6 +304,10 @@ This class cannot be instantiated from Python</p>
 <span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">velocity</span> <span class="ow">in</span> <span class="n">points_and_velocities</span><span class="p">:</span>
   <span class="o">...</span>
 </pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_velocities.html#pygplates-primer-resolved-topology-velocities"><span class="std std-ref">Velocities along resolved topologies</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.50.</span></p>
@@ -351,6 +360,10 @@ This class cannot be instantiated from Python</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Each child sub-segment has its own <a class="reference internal" href="#pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology" title="pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">flag</span></code></a> indicating whether it was reversed when contributing to this sub-segment. And this sub-segment also has a <a class="reference internal" href="#pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology" title="pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">flag</span></code></a> which determines whether it was reversed when contributing to the final boundary topology. So whether a child sub-segment was effectively reversed when contributing to the final boundary topology depends on both reverse flags (of the child sub-segment and this sub-segment). For example, if the child sub-segment was reversed in this sub-segment, and this sub-segment was reversed in the final boundary, then the child sub-segment was not reversed in the final boundary.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-line-sections"><span class="std std-ref">Topological lines as sections</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.22.</span></p>

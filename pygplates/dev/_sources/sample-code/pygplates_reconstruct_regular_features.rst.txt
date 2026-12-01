@@ -189,6 +189,9 @@ distance it was reconstructed.
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_reconstruct_model`,
+  :ref:`pygplates_primer_reconstructed_feature_geometries`,
+  :ref:`pygplates_primer_exporting_reconstructed_geometries`
 - Reference: :class:`pygplates.ReconstructModel`, :meth:`pygplates.ReconstructModel.reconstruct_snapshot`,
   :meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries`,
   :meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries`, :class:`pygplates.ReconstructedFeatureGeometry`,

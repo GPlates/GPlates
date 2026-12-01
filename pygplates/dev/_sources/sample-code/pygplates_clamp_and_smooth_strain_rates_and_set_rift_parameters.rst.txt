@@ -332,8 +332,9 @@ steeply.
 See also
 ++++++++
 
-- Primer: :ref:`pygplates_primer_strain_rates_in_triangulation`, :ref:`pygplates_primer_strain_rate_clamping`,
-  :ref:`pygplates_primer_strain_rate_smoothing`, :ref:`pygplates_primer_exponential_rift_stretching_profile`,
+- Primer: :ref:`pygplates_primer_strain_rate_clamping`,
+  :ref:`pygplates_primer_strain_rate_smoothing`,
+  :ref:`pygplates_primer_exponential_rift_stretching_profile`,
   :ref:`pygplates_primer_topological_model`
 - Reference: :class:`pygplates.ResolveTopologyParameters`, :class:`pygplates.StrainRateSmoothing`,
   :class:`pygplates.TopologicalModel`, :meth:`pygplates.Feature.create_topological_network_feature`,

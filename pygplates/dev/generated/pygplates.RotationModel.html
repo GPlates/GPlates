@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.RotationModel &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.RotationModel &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.RotationModel.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -60,6 +60,8 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructionTreeEdge.html">pygplates.ReconstructionTreeEdge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.find_crossovers.html">pygplates.find_crossovers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.synchronise_crossovers.html">pygplates.synchronise_crossovers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.Crossover.html">pygplates.Crossover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.CrossoverTypeFunction.html">pygplates.CrossoverTypeFunction</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
@@ -271,6 +273,10 @@
 </dd>
 </dl>
 <p>If the reconstruction tree for the specified reconstruction time and anchored plate id is currently in the internal cache then it is returned, otherwise a new reconstruction tree is created and stored in the cache (after evicting the reconstruction tree associated with the least recently requested reconstruction time and anchored plate id if necessary).</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.26: </span><em>anchor_plate_id</em> no longer defaults to zero (see <em>default_anchor_plate_id</em> in <a class="reference internal" href="#pygplates.RotationModel.__init__" title="pygplates.RotationModel.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">constructor</span></code></a>).</p>
 </div>
@@ -306,7 +312,7 @@
 <li><p><a class="reference internal" href="pygplates.ReconstructionTree.html#pygplates.ReconstructionTree.get_relative_stage_rotation" title="pygplates.ReconstructionTree.get_relative_stage_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ReconstructionTree.get_relative_stage_rotation()</span></code></a> - see <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-relative-stage-rotation"><span class="std std-ref">Relative stage rotation</span></a> for rotation math derivation</p></li>
 </ul>
 <p>If <em>fixed_plate_id</em> is not specified then it defaults to <em>anchor_plate_id</em> (which itself defaults to the <em>default</em> anchor plate id specified in <a class="reference internal" href="#pygplates.RotationModel.__init__" title="pygplates.RotationModel.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">constructor</span></code></a>). Normally it is sufficient to specify <em>fixed_plate_id</em> (for a relative rotation) and leave <em>anchor_plate_id</em> as its default. However if there is no plate circuit path from the default anchor plate to either <em>moving_plate_id</em> or <em>fixed_plate_id</em>, but there is a path from <em>fixed_plate_id</em> to <em>moving_plate_id</em>, then the correct result will require setting <em>anchor_plate_id</em> to <em>fixed_plate_id</em>. See <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a> for an overview of plate circuit paths.</p>
-<p>If there is no plate circuit path from <em>moving_plate_id</em> (and optionally <em>fixed_plate_id</em>) to the anchor plate (at times <em>to_time</em> and optionally <em>from_time</em>) then an <a class="reference internal" href="pygplates.FiniteRotation.html#pygplates.FiniteRotation.create_identity_rotation" title="pygplates.FiniteRotation.create_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> is returned if <em>use_identity_for_missing_plate_ids</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned. See <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a> for details on how a plate id can go missing and how to work around it.</p>
+<p>If there is no plate circuit path from <em>moving_plate_id</em> (and optionally <em>fixed_plate_id</em>) to the anchor plate (at times <em>to_time</em> and optionally <em>from_time</em>) then an <a class="reference internal" href="pygplates.FiniteRotation.html#pygplates.FiniteRotation.create_identity_rotation" title="pygplates.FiniteRotation.create_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> is returned if <em>use_identity_for_missing_plate_ids</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned. See <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plates-missing-from-tree"><span class="std std-ref">Plates missing from the tree</span></a> for details on how a plate id can go missing and how to work around it.</p>
 <p>This method essentially does the following:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">get_rotation</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">anchor_plate_id</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 

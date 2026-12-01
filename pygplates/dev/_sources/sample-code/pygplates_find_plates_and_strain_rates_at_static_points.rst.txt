@@ -243,8 +243,8 @@ Finally the point is printed with the name of its network and the two quantities
 See also
 ++++++++
 
-- Primer: :ref:`pygplates_primer_topological_snapshot`, :ref:`pygplates_primer_topological_network`,
-  :ref:`pygplates_primer_rigid_blocks`, :ref:`pygplates_primer_strain_rates_in_triangulation`
+- Primer: :ref:`pygplates_primer_partition_many_points`,
+  :ref:`pygplates_primer_strain_rate_methods`, :ref:`pygplates_primer_reading_a_strain_rate`
 - Reference: :meth:`pygplates.TopologicalSnapshot.get_point_locations`,
   :meth:`pygplates.TopologicalSnapshot.get_point_strain_rates`, :class:`pygplates.TopologyPointLocation`,
   :class:`pygplates.ResolveTopologyType`, :class:`pygplates.StrainRate`

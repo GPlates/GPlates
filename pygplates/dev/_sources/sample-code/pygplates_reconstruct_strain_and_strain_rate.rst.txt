@@ -168,9 +168,9 @@ where the strain rate is zero, as it is for every point on a rigid plate.
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_using_topological_reconstruction`, :ref:`pygplates_primer_reconstructed_geometry_time_span`,
-  :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates`,
-  :ref:`pygplates_primer_reconstructed_geometry_time_span_strains`, :ref:`pygplates_primer_deformation`
+- Primer: :ref:`pygplates_primer_using_topological_reconstruction`,
+  :ref:`pygplates_primer_reconstructed_geometry_time_span`,
+  :ref:`pygplates_primer_reading_a_strain_rate`, :ref:`pygplates_primer_reading_a_strain`
 - Reference: :meth:`pygplates.TopologicalModel.reconstruct_geometry`, :class:`pygplates.ReconstructedGeometryTimeSpan`,
   :class:`pygplates.Strain`, :class:`pygplates.StrainRate`
 - Sample code: :ref:`pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence`,

@@ -1,0 +1,734 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velocities &mdash; pygplates 1.2.0.dev10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_velocities.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Topologies" href="pygplates_primer_topologies.html" />
+    <link rel="prev" title="Plate partitioning" href="pygplates_primer_plate_partitioning.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Velocities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-a-velocity-is">What a velocity is</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#which-method-to-use">Which method to use</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-velocity-of-a-reconstructed-feature">The velocity of a reconstructed feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#units-and-the-radius-of-the-earth">Units and the radius of the Earth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-time-interval">The time interval</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#how-long-to-make-the-interval">How long to make the interval</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#at-present-day-and-at-the-old-end-of-a-rotation-model">At present day, and at the old end of a rotation model</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#reading-a-velocity">Reading a velocity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#velocities-are-relative-to-the-anchor-plate">Velocities are relative to the anchor plate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#velocities-at-arbitrary-points">Velocities at arbitrary points</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#with-static-polygons">With static polygons</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#with-topologies">With topologies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#a-grid-of-velocities">A grid of velocities</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#velocities-along-resolved-topologies">Velocities along resolved topologies</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Velocities</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_velocities.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="velocities">
+<span id="pygplates-primer-velocities"></span><h1>Velocities<a class="headerlink" href="#velocities" title="Link to this heading"></a></h1>
+<p>This section covers how fast, and in which direction, a point on a plate is moving: how a velocity is calculated, which
+method returns the velocity you want, and how to read the result.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#what-a-velocity-is" id="id1">What a velocity is</a></p></li>
+<li><p><a class="reference internal" href="#which-method-to-use" id="id2">Which method to use</a></p></li>
+<li><p><a class="reference internal" href="#the-velocity-of-a-reconstructed-feature" id="id3">The velocity of a reconstructed feature</a></p></li>
+<li><p><a class="reference internal" href="#units-and-the-radius-of-the-earth" id="id4">Units and the radius of the Earth</a></p></li>
+<li><p><a class="reference internal" href="#the-time-interval" id="id5">The time interval</a></p>
+<ul>
+<li><p><a class="reference internal" href="#how-long-to-make-the-interval" id="id6">How long to make the interval</a></p></li>
+<li><p><a class="reference internal" href="#at-present-day-and-at-the-old-end-of-a-rotation-model" id="id7">At present day, and at the old end of a rotation model</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#reading-a-velocity" id="id8">Reading a velocity</a></p></li>
+<li><p><a class="reference internal" href="#velocities-are-relative-to-the-anchor-plate" id="id9">Velocities are relative to the anchor plate</a></p></li>
+<li><p><a class="reference internal" href="#velocities-at-arbitrary-points" id="id10">Velocities at arbitrary points</a></p>
+<ul>
+<li><p><a class="reference internal" href="#with-static-polygons" id="id11">With static polygons</a></p></li>
+<li><p><a class="reference internal" href="#with-topologies" id="id12">With topologies</a></p></li>
+<li><p><a class="reference internal" href="#a-grid-of-velocities" id="id13">A grid of velocities</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#velocities-along-resolved-topologies" id="id14">Velocities along resolved topologies</a></p></li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes calculate velocities:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_calculate_velocities_in_static_polygons.html#pygplates-calculate-velocities-in-static-polygons"><span class="std std-ref">Calculate velocities in static polygons</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_calculate_velocities_of_plate_boundaries.html#pygplates-calculate-velocities-of-plate-boundaries"><span class="std std-ref">Calculate velocities of plate boundaries</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_calculate_velocities_of_motion_path_and_flowline_seed_points.html#pygplates-calculate-velocities-of-motion-path-and-flowline-seed-points"><span class="std std-ref">Calculate velocities of motion path and flowline seed points</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges.html#pygplates-find-divergence-at-subduction-zones-and-convergence-at-ridges"><span class="std std-ref">Find divergence at subduction zones and convergence at ridges</span></a></p></li>
+</ul>
+</div>
+<section id="what-a-velocity-is">
+<span id="pygplates-primer-what-is-a-velocity"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">What a velocity is</a><a class="headerlink" href="#what-a-velocity-is" title="Link to this heading"></a></h2>
+<p>A plate moves over the globe by rotating about an axis through the centre of the globe. Its motion from one time to
+a slightly younger time is a <em>stage rotation</em> (see <a class="reference internal" href="pygplates_primer_rotations.html#pygplates-primer-equivalent-stage-rotation"><span class="std std-ref">Equivalent stage rotation</span></a>): a pole, and an
+angle that the plate turned through in that interval. Dividing the angle by the length of the interval gives an
+angular velocity <span class="math notranslate nohighlight">\(\omega\)</span> about the pole, and the velocity of a point on the plate is then:</p>
+<div class="math notranslate nohighlight">
+\[\mathbf{v} = R \, \omega \, (\mathbf{p} \times \mathbf{r})\]</div>
+<p>…where <span class="math notranslate nohighlight">\(\mathbf{p}\)</span> is the pole and <span class="math notranslate nohighlight">\(\mathbf{r}\)</span> is the position of the point (both unit vectors), and
+<span class="math notranslate nohighlight">\(R\)</span> is the radius of the Earth. That one formula is behind every velocity in pyGPlates: directly, or, where a
+velocity is interpolated (as it is inside a deforming network), in the velocities that are interpolated. It has four
+consequences that are worth knowing before calling anything:</p>
+<ul class="simple">
+<li><p><strong>A plate does not have one velocity.</strong> Every point on it has its own. The speed is
+<span class="math notranslate nohighlight">\(R \, \omega \sin\theta\)</span>, where <span class="math notranslate nohighlight">\(\theta\)</span> is the angle between the point and the pole: zero at the pole,
+and greatest a quarter of the way around the globe from it. The direction is along the circle around the pole that
+passes through the point. So a velocity always belongs to a position, and the position that matters is where the
+point is <em>at the reconstruction time</em>, not where it is at present day.</p></li>
+<li><p><strong>A velocity is tangent to the surface.</strong> It is returned as a <a class="reference internal" href="../generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a> in the same geocentric
+(x, y, z) axes as the points, which is good for calculating with and hard to read.
+<a class="reference internal" href="#pygplates-primer-reading-a-velocity"><span class="std std-ref">Reading a velocity</span></a> converts it to North and East, or to a speed and a direction.</p></li>
+<li><p><strong>A velocity is an average over a time interval,</strong> one million years by default, and not an instantaneous rate.
+<a class="reference internal" href="#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a> covers which interval, and what happens at the ends of a rotation
+model.</p></li>
+<li><p><strong>A velocity is relative to the anchor plate,</strong> because the stage rotation is.
+<a class="reference internal" href="#pygplates-primer-velocity-anchor-plate"><span class="std std-ref">Velocities are relative to the anchor plate</span></a> covers that, and the velocity of one plate relative to another.</p></li>
+</ul>
+<p>The calculation can be done by hand, with <a class="reference internal" href="../generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.calculate_velocities()</span></code></a> and a stage rotation from a
+<a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># The motion of plate 801 (Australia) from 11 Ma to 10 Ma, relative to the anchor plate.</span>
+<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+<span class="n">pole</span><span class="p">,</span> <span class="n">angle</span> <span class="o">=</span> <span class="n">stage_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pole</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">(),</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">angle</span><span class="p">))</span>    <span class="c1"># A pole near (26.5, 30.7), and 0.588 degrees (in 1 Myr).</span>
+
+<span class="c1"># A point on plate 801 that, at 10 Ma, is at latitude -30 and longitude 132.61.</span>
+<span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mf">132.61</span><span class="p">)</span>
+
+<span class="c1"># The third argument is the time interval of the stage rotation, in millions of years.</span>
+<span class="n">velocity</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">stage_rotation</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>                  <span class="c1"># 60.4 (kilometres per million years)</span>
+
+<span class="c1"># The same speed, from the pole and the angle.</span>
+<span class="n">angle_from_pole</span> <span class="o">=</span> <span class="n">pole</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>    <span class="c1"># in radians</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle_from_pole</span><span class="p">))</span>    <span class="c1"># 60.4</span>
+</pre></div>
+</div>
+<p>There is rarely a need to do it by hand, though. The methods in the next section find the stage rotation themselves.</p>
+</section>
+<section id="which-method-to-use">
+<span id="pygplates-primer-velocity-methods"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Which method to use</a><a class="headerlink" href="#which-method-to-use" title="Link to this heading"></a></h2>
+<p>Every method that returns a velocity does the calculation above. Where they differ is in how they decide <em>which
+rotation moves the point</em>, so choose by what you have:</p>
+<ul class="simple">
+<li><p><strong>A feature that is reconstructed by its plate ID.</strong> Its reconstructed geometry returns the velocity of each of its
+points with <a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities" title="pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities()</span></code></a>. The plate
+is the feature’s own reconstruction plate ID. See <a class="reference internal" href="#pygplates-primer-reconstructed-feature-velocities"><span class="std std-ref">The velocity of a reconstructed feature</span></a>.</p></li>
+<li><p><strong>Arbitrary points, and a set of static polygons.</strong> <a class="reference internal" href="../generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_point_velocities" title="pygplates.ReconstructSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.get_point_velocities()</span></code></a>
+finds the reconstructed static polygon that contains each point, and uses its plate ID. See
+<a class="reference internal" href="#pygplates-primer-point-velocities-static-polygons"><span class="std std-ref">With static polygons</span></a>.</p></li>
+<li><p><strong>Arbitrary points, and a topological model.</strong> <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_velocities" title="pygplates.TopologicalSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_velocities()</span></code></a> finds
+the resolved plate or deforming network that contains each point. Only topologies can give a velocity inside a
+deforming region, where there is no single rotation. See <a class="reference internal" href="#pygplates-primer-point-velocities-topologies"><span class="std std-ref">With topologies</span></a>.</p></li>
+<li><p><strong>The points along a resolved topology,</strong> such as a plate boundary. See
+<a class="reference internal" href="#pygplates-primer-resolved-topology-velocities"><span class="std std-ref">Velocities along resolved topologies</span></a>.</p></li>
+<li><p><strong>Points that are tracked through deforming regions over time.</strong> See
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-velocities"><span class="std std-ref">Velocities</span></a>.</p></li>
+<li><p><strong>A rotation that is not simply a plate’s motion relative to the anchor plate,</strong> such as a rotation you have
+composed yourself. Then call <a class="reference internal" href="../generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.calculate_velocities()</span></code></a> with it, as above.</p></li>
+</ul>
+<p>All of them except <code class="docutils literal notranslate"><span class="pre">calculate_velocities()</span></code> take the same four optional arguments
+(<code class="docutils literal notranslate"><span class="pre">velocity_delta_time</span></code>, <code class="docutils literal notranslate"><span class="pre">velocity_delta_time_type</span></code>, <code class="docutils literal notranslate"><span class="pre">velocity_units</span></code> and <code class="docutils literal notranslate"><span class="pre">earth_radius_in_kms</span></code>), which are
+covered in <a class="reference internal" href="#pygplates-primer-velocity-units"><span class="std std-ref">Units and the radius of the Earth</span></a> and <a class="reference internal" href="#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a>.</p>
+</section>
+<section id="the-velocity-of-a-reconstructed-feature">
+<span id="pygplates-primer-reconstructed-feature-velocities"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">The velocity of a reconstructed feature</a><a class="headerlink" href="#the-velocity-of-a-reconstructed-feature" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a> (see <a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-reconstructed-feature-geometries"><span class="std std-ref">Reconstructed feature geometries</span></a>)
+knows its feature’s plate ID, the rotation model and the reconstruction time, which is everything a velocity needs:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">135</span><span class="p">),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Site'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+
+<span class="n">reconstruct_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">reconstructed_site</span> <span class="o">=</span> <span class="n">reconstruct_snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">site_points</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_points</span><span class="p">()</span>
+<span class="n">site_velocities</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">site_point</span><span class="p">,</span> <span class="n">site_velocity</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">site_points</span><span class="p">,</span> <span class="n">site_velocities</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">site_point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">(),</span> <span class="n">site_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>    <span class="c1"># (-30.0, 132.61) and 60.4</span>
+</pre></div>
+</div>
+<p>There is one velocity for each reconstructed point, in the same order, whatever the type of the geometry. This is the
+calculation that was done by hand above: the point used there is where the site is at 10 Ma.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>When calculating by hand, give <a class="reference internal" href="../generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.calculate_velocities()</span></code></a> the <em>reconstructed</em> points. A
+stage rotation from 11 Ma to 10 Ma describes motion in the positions of 10 Ma. Give it the present day points and
+there is no error, only the velocity of some other place on the plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wrong_velocity</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">site</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()],</span> <span class="n">stage_rotation</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">wrong_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>    <span class="c1"># 60.27 instead of 60.44</span>
+</pre></div>
+</div>
+<p>The difference is small here because the site has not moved far in 10 Myr. It grows with the reconstruction time.</p>
+</div>
+<p>Three kinds of feature need a comment:</p>
+<ul class="simple">
+<li><p>A feature with <strong>no reconstruction plate ID</strong> is reconstructed as plate 0. If the anchor plate is also 0 (the
+default) then it does not move, and its velocity is zero.</p></li>
+<li><p>A feature reconstructed by <strong>half-stage rotation</strong>, such as a mid-ocean ridge (see
+<a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-what-reconstruction-does"><span class="std std-ref">What reconstruction does</span></a>), has the velocity of that half-stage motion. It moves with neither
+of the plates beside it, but roughly midway between them.</p></li>
+<li><p>The seed point of a <strong>flowline</strong> does the same
+(<a class="reference internal" href="../generated/pygplates.ReconstructedFlowline.html#pygplates.ReconstructedFlowline.get_reconstructed_seed_point_velocity" title="pygplates.ReconstructedFlowline.get_reconstructed_seed_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedFlowline.get_reconstructed_seed_point_velocity()</span></code></a>). The seed point of a <strong>motion path</strong>
+(<a class="reference internal" href="../generated/pygplates.ReconstructedMotionPath.html#pygplates.ReconstructedMotionPath.get_reconstructed_seed_point_velocity" title="pygplates.ReconstructedMotionPath.get_reconstructed_seed_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedMotionPath.get_reconstructed_seed_point_velocity()</span></code></a>) has the velocity of its
+reconstruction plate ID relative to the <em>anchor</em> plate, and not relative to the motion path’s relative plate.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">flowline_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="s1">'flowline.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">reconstructed_flowline</span> <span class="o">=</span> <span class="n">flowline_snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructType</span><span class="o">.</span><span class="n">flowline</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># The plates to the left and right (201 and 701) both move at 23 km/Myr here, in roughly opposite directions.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reconstructed_flowline</span><span class="o">.</span><span class="n">get_reconstructed_seed_point_velocity</span><span class="p">()</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>    <span class="c1"># 5.15</span>
+</pre></div>
+</div>
+</section>
+<section id="units-and-the-radius-of-the-earth">
+<span id="pygplates-primer-velocity-units"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Units and the radius of the Earth</a><a class="headerlink" href="#units-and-the-radius-of-the-earth" title="Link to this heading"></a></h2>
+<p>Velocities are in kilometres per million years unless <code class="docutils literal notranslate"><span class="pre">velocity_units</span></code> asks for centimetres per year. The two values
+of <a class="reference internal" href="../generated/pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.VelocityUnits</span></code></a> differ by a factor of ten: 1 cm/yr is 10 km/Myr.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">site_velocity</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">(</span>
+    <span class="n">velocity_units</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">VelocityUnits</span><span class="o">.</span><span class="n">cms_per_yr</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">site_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>    <span class="c1"># 6.04 (centimetres per year)</span>
+</pre></div>
+</div>
+<p>A rotation gives an <em>angular</em> velocity, and it takes a radius to turn that into a speed over the ground. That is
+<code class="docutils literal notranslate"><span class="pre">earth_radius_in_kms</span></code>, which defaults to the mean radius <a class="reference internal" href="../generated/pygplates.Earth.html#pygplates.Earth.mean_radius_in_kms" title="pygplates.Earth.mean_radius_in_kms"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.Earth.mean_radius_in_kms</span></code></a> (6371.009).
+Every speed scales with it: the site above moves at 60.50 km/Myr with
+<a class="reference internal" href="../generated/pygplates.Earth.html#pygplates.Earth.equatorial_radius_in_kms" title="pygplates.Earth.equatorial_radius_in_kms"><code class="xref py py-attr docutils literal notranslate"><span class="pre">equatorial_radius_in_kms</span></code></a> instead of 60.44. Use one radius throughout a piece of work, the
+same one as for any distances it is compared with (see <a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a>).</p>
+</section>
+<section id="the-time-interval">
+<span id="pygplates-primer-velocity-time-interval"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">The time interval</a><a class="headerlink" href="#the-time-interval" title="Link to this heading"></a></h2>
+<p>A velocity at reconstruction time <span class="math notranslate nohighlight">\(t\)</span> comes from the stage rotation over an interval of length
+<span class="math notranslate nohighlight">\(\delta t\)</span> near <span class="math notranslate nohighlight">\(t\)</span>. The length is <code class="docutils literal notranslate"><span class="pre">velocity_delta_time</span></code>, in millions of years, and defaults to 1. Where
+the interval sits is <code class="docutils literal notranslate"><span class="pre">velocity_delta_time_type</span></code>, a <a class="reference internal" href="../generated/pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.VelocityDeltaTimeType</span></code></a>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Value</p></th>
+<th class="head"><p>Interval</p></th>
+<th class="head"><p>Site speed at 10 Ma</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">t_plus_delta_t_to_t</span></code></p></td>
+<td><p>From <span class="math notranslate nohighlight">\(t + \delta t\)</span> to <span class="math notranslate nohighlight">\(t\)</span>
+(the default).</p></td>
+<td><p>60.44 (from 11 Ma to 10 Ma)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">t_to_t_minus_delta_t</span></code></p></td>
+<td><p>From <span class="math notranslate nohighlight">\(t\)</span> to <span class="math notranslate nohighlight">\(t - \delta t\)</span>.</p></td>
+<td><p>60.24 (from 10 Ma to 9 Ma)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">t_plus_minus_half_delta_t</span></code></p></td>
+<td><p>From <span class="math notranslate nohighlight">\(t + \delta t / 2\)</span> to
+<span class="math notranslate nohighlight">\(t - \delta t / 2\)</span>.</p></td>
+<td><p>60.39 (from 10.5 Ma to 9.5 Ma)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Time increases into the past, so <span class="math notranslate nohighlight">\(t + \delta t\)</span> is <em>older</em> than <span class="math notranslate nohighlight">\(t\)</span>. The default therefore looks at the
+motion that <em>brought</em> the point to where it is at <span class="math notranslate nohighlight">\(t\)</span>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">site_velocity</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">(</span>
+    <span class="n">velocity_delta_time_type</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">VelocityDeltaTimeType</span><span class="o">.</span><span class="n">t_plus_minus_half_delta_t</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">site_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>    <span class="c1"># 60.39</span>
+</pre></div>
+</div>
+<section id="how-long-to-make-the-interval">
+<h3><a class="toc-backref" href="#id6" role="doc-backlink">How long to make the interval</a><a class="headerlink" href="#how-long-to-make-the-interval" title="Link to this heading"></a></h3>
+<p>A rotation file holds a plate’s poles at a list of times, often several million years apart, and the motion between
+two of those times is interpolated, which makes it steady relative to the plate’s fixed plate. So the velocity changes
+most where an interval crosses one of those times, and there a longer interval blends more of the motion on either
+side. (Relative to the anchor plate the motion is a chain of such rotations, one for each plate along the plate
+circuit path, so the times of all of those plates matter, and the velocity drifts a little between them.) In the
+<a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example rotation file</span></a> (<code class="docutils literal notranslate"><span class="pre">rotations.rot</span></code>) plate 801 has a pole at 10.9 Ma. For
+the site at 10.4 Ma:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>velocity_delta_time</p></th>
+<th class="head"><p>Speed (km/Myr)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.1</p></td>
+<td><p>60.79</p></td>
+</tr>
+<tr class="row-odd"><td><p>1 (the default)</p></td>
+<td><p>59.00</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>57.53</p></td>
+</tr>
+</tbody>
+</table>
+<p>The interval of 0.1 Myr (10.5 Ma to 10.4 Ma) lies wholly on the young side of 10.9 Ma. The other two straddle it. None
+of them is wrong, they answer different questions. A short interval gives the motion at that time, and a long one
+gives a smoother velocity that is less sensitive to exactly when the model changes its poles.</p>
+<p><code class="docutils literal notranslate"><span class="pre">velocity_delta_time</span></code> must be positive. Every method raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for an interval that is zero or negative,
+and so does <a class="reference internal" href="../generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.calculate_velocities()</span></code></a> for its time interval.</p>
+</section>
+<section id="at-present-day-and-at-the-old-end-of-a-rotation-model">
+<h3><a class="toc-backref" href="#id7" role="doc-backlink">At present day, and at the old end of a rotation model</a><a class="headerlink" href="#at-present-day-and-at-the-old-end-of-a-rotation-model" title="Link to this heading"></a></h3>
+<p>An interval can reach a time at which the rotation model has no rotation for the plate. There are two ways for that
+to happen, and the methods that find their own stage rotation handle both by moving the interval:</p>
+<ul class="simple">
+<li><p><strong>The young end of the interval is in the future</strong> (a negative time), as it is at present day with
+<a class="reference internal" href="../generated/pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.VelocityDeltaTimeType.t_to_t_minus_delta_t</span></code></a>. Most rotation files
+stop at 0 Ma, so the interval from <span class="math notranslate nohighlight">\(\delta t\)</span> to 0 is used instead. At present day all three interval types
+then give the same velocity (60.43 km/Myr for the site). This only happens when the old end of the interval is not
+in the future as well.</p></li>
+<li><p><strong>The old end of the interval is older than the plate’s oldest rotation.</strong> Then the interval from <span class="math notranslate nohighlight">\(t\)</span> to
+<span class="math notranslate nohighlight">\(t - \delta t\)</span> is used instead.</p></li>
+</ul>
+<p>If that does not help either, because the reconstruction time itself is outside the plate’s rotations, then the
+velocity is <strong>zero, and there is no error</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">africa_site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">)</span>
+
+<span class="c1"># In 'rotations.rot' the rotations of plate 701 go back to 141 Ma.</span>
+<span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">140.5</span><span class="p">,</span> <span class="mi">141</span><span class="p">,</span> <span class="mf">141.5</span><span class="p">):</span>
+    <span class="n">reconstructed_africa_site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span>
+        <span class="n">africa_site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">time</span><span class="p">)</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">africa_velocity</span> <span class="o">=</span> <span class="n">reconstructed_africa_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">africa_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>    <span class="c1"># 6.76 at 140.5 and at 141, then 0.0 at 141.5</span>
+</pre></div>
+</div>
+<p>So a band of zero velocities in the oldest part of a result usually means that the rotation model has run out, not
+that the plates stood still.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or a flowline, has its
+interval moved if either of its two plates has no rotation at one end. But where that does not help, its velocity
+is not set to zero. It is calculated over the interval as it was, with a plate that has no rotation counted as not
+rotated, and can be far too large. So do not use the velocity of such a geometry at a time older than the rotations
+of either of its plates.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>None of this happens when calculating by hand. When a <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> cannot find the
+plate at <em>either</em> end of a stage rotation, the whole stage rotation is the identity rotation. So every velocity
+from it is zero, nothing moves the interval to rescue it, and again there is no error:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Present day, with the interval from 0 Ma to -1 Ma.</span>
+<span class="n">stage_rotation_into_future</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stage_rotation_into_future</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>    <span class="c1"># True, so every velocity is zero</span>
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+<section id="reading-a-velocity">
+<span id="pygplates-primer-reading-a-velocity"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Reading a velocity</a><a class="headerlink" href="#reading-a-velocity" title="Link to this heading"></a></h2>
+<p>A velocity is a geocentric <a class="reference internal" href="../generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a>. <a class="reference internal" href="../generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian" title="pygplates.LocalCartesian"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.LocalCartesian</span></code></a> converts it to the North,
+East and Down directions at the point, or to a magnitude, an azimuth (clockwise from North) and an inclination. Both
+are described in <a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-local-cartesian"><span class="std std-ref">Geocentric and local coordinates</span></a>. The Down component and the inclination of a velocity are
+zero, since a velocity is tangent to the surface.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">site_point</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_points</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">site_velocity</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">site_velocity</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">())</span>    <span class="c1"># (-33.5, 8.1, 49.6), which says little</span>
+
+<span class="n">local_cartesian</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">LocalCartesian</span><span class="p">(</span><span class="n">site_point</span><span class="p">)</span>
+
+<span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">local_cartesian</span><span class="o">.</span><span class="n">from_geocentric_to_north_east_down</span><span class="p">(</span><span class="n">site_velocity</span><span class="p">)</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">)</span>               <span class="c1"># 57.3 North and 19.2 East</span>
+
+<span class="n">speed</span><span class="p">,</span> <span class="n">azimuth</span><span class="p">,</span> <span class="n">inclination</span> <span class="o">=</span> <span class="n">local_cartesian</span><span class="o">.</span><span class="n">from_geocentric_to_magnitude_azimuth_inclination</span><span class="p">(</span><span class="n">site_velocity</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">speed</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">azimuth</span><span class="p">))</span>    <span class="c1"># 60.4 km/Myr, towards 18.5 degrees East of North</span>
+</pre></div>
+</div>
+<p>The static functions <a class="reference internal" href="../generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down" title="pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down"><code class="xref py py-meth docutils literal notranslate"><span class="pre">convert_from_geocentric_to_north_east_down()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination" title="pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination"><code class="xref py py-meth docutils literal notranslate"><span class="pre">convert_from_geocentric_to_magnitude_azimuth_inclination()</span></code></a> take a sequence of points
+and a sequence of velocities, and convert each velocity at its own point (the grid of velocities below uses one).
+North and East are different directions at different places, so the point given with a velocity must be the
+one that the velocity was calculated at: the reconstructed point, not the present day one.</p>
+</section>
+<section id="velocities-are-relative-to-the-anchor-plate">
+<span id="pygplates-primer-velocity-anchor-plate"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Velocities are relative to the anchor plate</a><a class="headerlink" href="#velocities-are-relative-to-the-anchor-plate" title="Link to this heading"></a></h2>
+<p>A velocity is motion relative to whatever is held still, and that is the anchor plate (see
+<a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-reconstruction-anchor-plate"><span class="std std-ref">The anchor plate</span></a>). With the default anchor plate 0, a velocity is relative to the
+rotation model’s absolute reference frame. Change the anchor plate and both the reconstructed position and the
+velocity change:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">anchor_plate_id</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">802</span><span class="p">,</span> <span class="mi">801</span><span class="p">):</span>
+    <span class="n">anchored_site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span>
+        <span class="n">site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">anchor_plate_id</span><span class="o">=</span><span class="n">anchor_plate_id</span><span class="p">)</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">anchor_plate_id</span><span class="p">,</span>
+          <span class="n">anchored_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">(),</span>
+          <span class="n">anchored_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>
+
+<span class="c1">#   0 (-30.0, 132.61) 60.4</span>
+<span class="c1"># 802 (-30.79, 134.09) 64.6     Australia moves faster relative to Antarctica (802) than it does absolutely.</span>
+<span class="c1"># 801 (-25.0, 135.0) 0.0        Nothing on plate 801 moves relative to plate 801.</span>
+</pre></div>
+</div>
+<p>A velocity and a position from one anchor plate belong together. The velocity relative to plate 802 above is a vector
+at the position relative to plate 802. It should not be drawn at the position relative to plate 0, where the site is
+in every other dataset reconstructed the default way.</p>
+<p>To get the velocity of one plate relative to another <em>in the default reference frame</em>, calculate the velocity of each
+plate at the same point and subtract:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Where the site is at 10 Ma (relative to the default anchor plate).</span>
+<span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span>
+    <span class="n">site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span>
+
+<span class="n">velocity_801</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">velocity_802</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">802</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="c1"># The velocity of plate 801 relative to plate 802, at 'point'.</span>
+<span class="n">relative_velocity</span> <span class="o">=</span> <span class="n">velocity_801</span> <span class="o">-</span> <span class="n">velocity_802</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">velocity_801</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">(),</span> <span class="n">velocity_802</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">(),</span> <span class="n">relative_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>
+<span class="c1"># 60.4, 12.1 and 64.6</span>
+</pre></div>
+</div>
+<p>This is what a plate boundary needs, where the two plates meet at the same point. The convergence velocity of a
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic</span></code></a> is such a difference, the right plate relative to the left plate (see
+<a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">rotation_model.get_rotation(10,</span> <span class="pre">801,</span> <span class="pre">11,</span> <span class="pre">fixed_plate_id=802)</span></code> is also the motion of plate 801 relative
+to plate 802, but it is expressed in the frame in which plate 802 is held still. It gives the same velocities as
+anchoring plate 802 does, and like them it belongs with positions that are reconstructed relative to plate 802.</p>
+</div>
+</section>
+<section id="velocities-at-arbitrary-points">
+<span id="pygplates-primer-point-velocities"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Velocities at arbitrary points</a><a class="headerlink" href="#velocities-at-arbitrary-points" title="Link to this heading"></a></h2>
+<p>A grid of points has no plate IDs. To get a velocity at each point, something must first say which plate the point is
+on <em>at the reconstruction time</em>: a set of static polygons, or a topological model. This is a query at a reconstruction
+time, so topologies are the better choice where they exist (see <a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-static-polygons-vs-topologies"><span class="std std-ref">Static polygons or topologies</span></a>),
+and they are the only choice in a deforming region.</p>
+<p>Both snapshots take a sequence of points (<a class="reference internal" href="../generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a>, or (latitude, longitude) tuples, among
+others) and return a list with one entry per point, which is <code class="docutils literal notranslate"><span class="pre">None</span></code> for a point that is not inside anything. Test
+an entry with <code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">None</span></code> and not by its truth, to be clear that a zero velocity is a velocity. Both can also return
+where each point was found, and there they differ: for a point that is not inside anything, the static polygon is
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, but the <a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologyPointLocation</span></code></a> is never <code class="docutils literal notranslate"><span class="pre">None</span></code> (ask it instead, as below).</p>
+<section id="with-static-polygons">
+<span id="pygplates-primer-point-velocities-static-polygons"></span><h3><a class="toc-backref" href="#id11" role="doc-backlink">With static polygons</a><a class="headerlink" href="#with-static-polygons" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_point_velocities" title="pygplates.ReconstructSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.get_point_velocities()</span></code></a> uses the reconstructed polygons in the snapshot as plates.
+The <a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a> have no static polygons, so this one is made here:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">australia</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">112</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">112</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">155</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">155</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Australia'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+
+<span class="n">static_polygon_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">australia</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+<span class="n">points</span> <span class="o">=</span> <span class="p">[(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">60</span><span class="p">,</span> <span class="mi">130</span><span class="p">)]</span>
+<span class="n">velocities</span><span class="p">,</span> <span class="n">static_polygons</span> <span class="o">=</span> <span class="n">static_polygon_snapshot</span><span class="o">.</span><span class="n">get_point_velocities</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">return_point_locations</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">static_polygon</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">velocities</span><span class="p">,</span> <span class="n">static_polygons</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">velocity</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="s1">'is outside every static polygon'</span><span class="p">)</span>                      <span class="c1"># (-60, 130)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">static_polygon</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>
+        <span class="c1"># (-30, 130) Australia 61.3</span>
+</pre></div>
+</div>
+<p>The points are positions at the reconstruction time (10 Ma here), and they are tested against the polygons as
+reconstructed to that time. <code class="docutils literal notranslate"><span class="pre">return_point_locations</span></code> also returns the
+<a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a> of the polygon that contains each point. Without it only the list of
+velocities is returned.</p>
+<p>Static polygons can overlap once they are reconstructed, and then the first one found wins. The
+<code class="docutils literal notranslate"><span class="pre">sort_reconstructed_static_polygons</span></code> argument, a <a class="reference internal" href="../generated/pygplates.SortReconstructedStaticPolygons.html#pygplates.SortReconstructedStaticPolygons" title="pygplates.SortReconstructedStaticPolygons"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.SortReconstructedStaticPolygons</span></code></a>, sets the search
+order: from the highest plate ID to the lowest (the default), from the largest area to the smallest, or (with <code class="docutils literal notranslate"><span class="pre">None</span></code>)
+in the order of the features. The consequences are the same as for plate partitioning (see
+<a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-partition-sort-order"><span class="std std-ref">Overlapping plates and the order they are searched</span></a>).</p>
+</section>
+<section id="with-topologies">
+<span id="pygplates-primer-point-velocities-topologies"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink">With topologies</a><a class="headerlink" href="#with-topologies" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_velocities" title="pygplates.TopologicalSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_velocities()</span></code></a> uses the resolved plates and deforming networks of a
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a> (see <a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-topological-snapshot"><span class="std std-ref">Topological snapshot</span></a>). The topologies in the
+<a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a> do not move, so this example builds two small ones that do: a
+rigid plate that moves as plate 801, and a deforming zone along its northern side, between a line that moves with
+plate 801 and a line that does not move. This is how they are arranged at 10 Ma (not to scale), the time that the
+examples resolve them at:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                <span class="n">Zone</span> <span class="n">north</span> <span class="p">(</span><span class="n">does</span> <span class="ow">not</span> <span class="n">move</span><span class="p">)</span>
+          <span class="o">+-------------------------------------+</span>
+          <span class="o">|</span>          <span class="n">Zone</span> <span class="p">(</span><span class="n">deforming</span><span class="p">)</span>           <span class="o">|</span>
+<span class="o">+---------+</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">+---------+</span>   <span class="n">Plate</span> <span class="n">north</span> <span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">801</span><span class="p">)</span>
+<span class="o">|</span>         <span class="o">|</span> <span class="n">inside</span> <span class="n">both</span> <span class="n">the</span> <span class="n">plate</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">zone</span>  <span class="o">|</span>         <span class="o">|</span>
+<span class="o">|</span>         <span class="o">+-------------------------------------+</span>         <span class="o">|</span>
+<span class="o">|</span>            <span class="n">Zone</span> <span class="n">south</span> <span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">801</span><span class="p">)</span>            <span class="o">|</span>
+<span class="o">|</span>                                                         <span class="o">|</span>
+<span class="o">|</span>                      <span class="n">Plate</span> <span class="p">(</span><span class="n">rigid</span><span class="p">)</span>                      <span class="o">|</span>
+<span class="o">|</span>                                                         <span class="o">|</span>
+<span class="o">+---------------------------------------------------------+</span>
+            <span class="n">Plate</span> <span class="n">south</span> <span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">801</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The zone is laid over the northern part of the plate, so a point between ‘Zone south’ and ‘Plate north’ is inside both
+topologies. Plate 801 moves north, so ‘Zone south’ closes on ‘Zone north’, and the zone between them is shortened.
+Each topology has two sections, a southern line and a northern line. The ends of the southern line bend north and the
+ends of the northern line bend south, so the two cross at both ends and enclose the topology (the diagram draws those
+ends as straight sides):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create_line</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">lat_lon_points</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">(</span><span class="n">lat_lon_points</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+        <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="n">plate_id</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_topology</span><span class="p">(</span><span class="n">feature_type</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">lines</span><span class="p">):</span>
+    <span class="n">sections</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalSection</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="o">=</span><span class="n">topological_geometry_type</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_topological_feature</span><span class="p">(</span>
+        <span class="n">feature_type</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="p">(</span><span class="n">sections</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+
+<span class="n">plate_south</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Plate south'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">140</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">plate_north</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Plate north'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">55</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">140</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">55</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">zone_south</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Zone south'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">32</span><span class="p">,</span> <span class="mi">122</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">32</span><span class="p">,</span> <span class="mi">138</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">145</span><span class="p">)])</span>
+<span class="n">zone_north</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Zone north'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">22</span><span class="p">,</span> <span class="mi">122</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">22</span><span class="p">,</span> <span class="mi">138</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">145</span><span class="p">)])</span>
+
+<span class="n">plate</span> <span class="o">=</span> <span class="n">create_topology</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_topological_closed_plate_boundary</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPolygon</span><span class="p">,</span>
+    <span class="s1">'Plate'</span><span class="p">,</span> <span class="p">[</span><span class="n">plate_south</span><span class="p">,</span> <span class="n">plate_north</span><span class="p">])</span>
+<span class="n">plate</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span>
+<span class="n">zone</span> <span class="o">=</span> <span class="n">create_topology</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_topological_network</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalNetwork</span><span class="p">,</span>
+    <span class="s1">'Zone'</span><span class="p">,</span> <span class="p">[</span><span class="n">zone_south</span><span class="p">,</span> <span class="n">zone_north</span><span class="p">])</span>
+
+<span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">plate_south</span><span class="p">,</span> <span class="n">plate_north</span><span class="p">,</span> <span class="n">zone_south</span><span class="p">,</span> <span class="n">zone_north</span><span class="p">,</span> <span class="n">plate</span><span class="p">,</span> <span class="n">zone</span><span class="p">],</span>
+    <span class="n">rotation_model</span><span class="p">)</span>
+<span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>At 10 Ma the plate covers latitudes -55 to -30 along longitude 130, and the zone covers -37 to -22, so they overlap
+from -37 to -30:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="p">[(</span><span class="o">-</span><span class="mi">45</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">33</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">130</span><span class="p">)]</span>
+<span class="n">velocities</span><span class="p">,</span> <span class="n">point_locations</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_point_velocities</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">return_point_locations</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">velocity</span><span class="p">,</span> <span class="n">point_location</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">velocities</span><span class="p">,</span> <span class="n">point_locations</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">point_location</span><span class="o">.</span><span class="n">located_in_resolved_network</span><span class="p">():</span>
+        <span class="n">where</span> <span class="o">=</span> <span class="n">point_location</span><span class="o">.</span><span class="n">located_in_resolved_network</span><span class="p">()</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span>
+    <span class="k">elif</span> <span class="n">point_location</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">():</span>
+        <span class="n">where</span> <span class="o">=</span> <span class="n">point_location</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">()</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">where</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">where</span><span class="p">,</span> <span class="n">velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">()</span> <span class="k">if</span> <span class="n">velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># (-45, 130) Plate 59.4</span>
+<span class="c1"># (-33, 130) Zone 42.0       Inside both the plate and the zone: the network wins.</span>
+<span class="c1"># (-25, 130) Zone 11.7</span>
+<span class="c1"># (-5, 130) None None</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A point inside a rigid plate gets the velocity of the plate’s reconstruction plate ID (plate 0 if the topology has
+none).</p></li>
+<li><p>A point inside a deforming network gets a velocity that is interpolated from the velocities of the network’s
+vertices, which each move with their own feature. Across the zone above the speed falls from that of plate 801 on
+the southern side to zero on the northern side. A point inside one of a network’s interior rigid blocks (see
+<a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-rigid-blocks"><span class="std std-ref">Rigid blocks</span></a>) gets the velocity of that block.</p></li>
+<li><p>A network takes priority over a rigid plate, since networks are usually laid over the plates. The second point
+above is inside both.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">resolve_topology_types</span></code> restricts the search. With
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyType.html#pygplates.ResolveTopologyType" title="pygplates.ResolveTopologyType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span></code></a> the networks are ignored, the second
+point gets the rigid velocity of the plate (60.9), and the third point gets <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+</ul>
+<p>Each <a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologyPointLocation</span></code></a> says which resolved topology was used, which is how to tell a rigid
+velocity from a deforming one afterwards. To ask a single resolved topology rather than the whole snapshot, use
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_velocity" title="pygplates.ResolvedTopologicalBoundary.get_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_point_velocity()</span></code></a> or
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_point_velocity" title="pygplates.ResolvedTopologicalNetwork.get_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.get_point_velocity()</span></code></a>. They return <code class="docutils literal notranslate"><span class="pre">None</span></code> for a point outside that
+topology.</p>
+</section>
+<section id="a-grid-of-velocities">
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">A grid of velocities</a><a class="headerlink" href="#a-grid-of-velocities" title="Link to this heading"></a></h3>
+<p>The usual job is a velocity at every node of a regular grid, as North and East components:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">grid_points</span> <span class="o">=</span> <span class="p">[(</span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span> <span class="k">for</span> <span class="n">latitude</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="o">-</span><span class="mi">19</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="k">for</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">141</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]</span>
+<span class="n">grid_velocities</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_point_velocities</span><span class="p">(</span>
+    <span class="n">grid_points</span><span class="p">,</span>
+    <span class="n">velocity_units</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">VelocityUnits</span><span class="o">.</span><span class="n">cms_per_yr</span><span class="p">)</span>
+
+<span class="c1"># Keep the grid points that are inside a topology.</span>
+<span class="n">located_points</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">located_velocities</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">grid_point</span><span class="p">,</span> <span class="n">grid_velocity</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">grid_points</span><span class="p">,</span> <span class="n">grid_velocities</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">grid_velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">located_points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">grid_point</span><span class="p">)</span>
+        <span class="n">located_velocities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">grid_velocity</span><span class="p">)</span>
+
+<span class="n">north_east_down_velocities</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">LocalCartesian</span><span class="o">.</span><span class="n">convert_from_geocentric_to_north_east_down</span><span class="p">(</span>
+    <span class="n">located_points</span><span class="p">,</span> <span class="n">located_velocities</span><span class="p">)</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">),</span> <span class="n">north_east_down</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">located_points</span><span class="p">,</span> <span class="n">north_east_down_velocities</span><span class="p">):</span>
+    <span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">north_east_down</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">,</span> <span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">)</span>    <span class="c1"># The first is: -50 120 5.86 cm/yr North and 1.93 cm/yr East</span>
+</pre></div>
+</div>
+<p>One call with all the points is faster than a call for each point, as it is for point locations (see
+<a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-partition-many-points"><span class="std std-ref">Locating many points</span></a>).</p>
+</section>
+</section>
+<section id="velocities-along-resolved-topologies">
+<span id="pygplates-primer-resolved-topology-velocities"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Velocities along resolved topologies</a><a class="headerlink" href="#velocities-along-resolved-topologies" title="Link to this heading"></a></h2>
+<p>The boundary of a resolved topology is assembled from pieces of other features, such as ridges and trenches, and
+each of those features moves in its own way: a trench with its plate ID, a ridge by half-stage rotation. So the
+velocity of a point <em>on</em> the boundary is the velocity of the feature that contributed it, and not the velocity of the
+plate that the boundary encloses.
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities" title="pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities()</span></code></a> returns them, in the order of
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points" title="pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_points()</span></code></a>, and
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_features" title="pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_point_features()</span></code></a> returns the feature behind each
+one:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
+    <span class="k">for</span> <span class="n">feature</span><span class="p">,</span> <span class="n">velocity</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span>
+            <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_resolved_geometry_point_features</span><span class="p">(),</span>
+            <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_resolved_geometry_point_velocities</span><span class="p">()):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'  '</span><span class="p">,</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>
+
+<span class="c1"># For 'Plate': eight points at 54 to 64 km/Myr, since both of its lines move with plate 801.</span>
+<span class="c1"># For 'Zone': four points of 'Zone south' at 58 to 64 km/Myr, then four points of 'Zone north' at 0.0</span>
+</pre></div>
+</div>
+<p>The point where two sections cross belongs to both of them, so it appears twice, once with the velocity of each.</p>
+<p>The same pair of methods is on <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalLine</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary</span></code></a>, <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment" title="pygplates.ResolvedTopologicalSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSubSegment</span></code></a> and <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSharedSubSegment</span></code></a>. Three
+related queries are covered elsewhere:</p>
+<ul class="simple">
+<li><p>For the velocities of the two plates on either side of a boundary, and how fast they converge, see
+<a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>.</p></li>
+<li><p>For the velocity of each vertex of a deforming network’s triangulation
+(<a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Vertex.get_velocity" title="pygplates.NetworkTriangulation.Vertex.get_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.NetworkTriangulation.Vertex.get_velocity()</span></code></a>), see <a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-network-triangulation"><span class="std std-ref">Network triangulation</span></a>.</p></li>
+<li><p>For the velocities of points that are reconstructed through topologies over a span of time
+(<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_velocities" title="pygplates.ReconstructedGeometryTimeSpan.get_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_velocities()</span></code></a>), see
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-velocities"><span class="std std-ref">Velocities</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_plate_partitioning.html" class="btn btn-neutral float-left" title="Plate partitioning" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_topologies.html" class="btn btn-neutral float-right" title="Topologies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

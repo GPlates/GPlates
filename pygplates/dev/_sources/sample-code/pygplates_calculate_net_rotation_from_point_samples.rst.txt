@@ -238,7 +238,9 @@ The net rotation is printed as the magnitude of its rotation rate vector, conver
 See also
 ++++++++
 
-- Primer: :ref:`pygplates_primer_equivalent_stage_rotation`
+- Primer: :ref:`pygplates_primer_net_rotation_by_hand`,
+  :ref:`pygplates_primer_net_rotation_point_distribution`,
+  :ref:`pygplates_primer_net_rotation_of_area`
 - Reference: :class:`pygplates.NetRotation`, :meth:`pygplates.NetRotation.create_sample_from_finite_rotation`,
   :meth:`pygplates.NetRotation.create_sample_from_rotation_rate`, :meth:`pygplates.ReconstructSnapshot.get_point_locations`,
   :meth:`pygplates.TopologicalSnapshot.get_point_velocities`, :meth:`pygplates.RotationModel.get_rotation`

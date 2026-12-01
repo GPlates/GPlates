@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ReconstructSnapshot &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.ReconstructSnapshot &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ReconstructSnapshot.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -112,6 +112,10 @@
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
 <p>A snapshot of reconstructed regular features (including motion paths and flowlines) at a specific geological time.</p>
 <p>A <em>ReconstructSnapshot</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruct-model"><span class="std std-ref">Reconstruct models and snapshots</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.48.</span></p>
 </div>
@@ -213,6 +217,10 @@
 </tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If the export format is ESRI Shapefile then the shapefile attributes of the reconstructable features are only retained in the exported file if there is a single reconstructable feature collection (or file) - see <a class="reference internal" href="../primer/pygplates_primer_reconstruction.html#pygplates-primer-exporting-reconstructed-geometries"><span class="std std-ref">Exporting reconstructed geometries</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Reconstructed geometries are exported in the order of their respective reconstructable features (see <a class="reference internal" href="#pygplates.ReconstructSnapshot.__init__" title="pygplates.ReconstructSnapshot.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">constructor</span></code></a>). This includes the order across any reconstructable feature collections/files.</p>
@@ -323,6 +331,10 @@
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>It is more efficient to call <code class="docutils literal notranslate"><span class="pre">reconstruct_snapshot.get_point_velocities(points,</span> <span class="pre">return_point_locations=True)</span></code> to get both velocities and point locations than it is to call both <code class="docutils literal notranslate"><span class="pre">reconstruct_snapshot.get_point_velocities(points)</span></code> and <code class="docutils literal notranslate"><span class="pre">reconstruct_snapshot.get_point_locations(points)</span></code>.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_velocities.html#pygplates-primer-point-velocities-static-polygons"><span class="std std-ref">With static polygons</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.50.</span></p>

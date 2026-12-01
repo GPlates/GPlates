@@ -210,7 +210,7 @@ With spreading ridges as the regular features, the output is like the following:
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_snapshot`
+- Primer: :ref:`pygplates_primer_shared_sub_segments`, :ref:`pygplates_primer_distances`
 - Reference: :class:`pygplates.ReconstructModel`, :class:`pygplates.TopologicalModel`,
   :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_plate`,
   :meth:`pygplates.GeometryOnSphere.distance`

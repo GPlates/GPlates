@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reference &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>Reference &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/pygplates_reference.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=1ef95609"></script>
+      <script src="_static/documentation_options.js?v=9260870d"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -57,6 +57,8 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionTreeEdge.html">pygplates.ReconstructionTreeEdge</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.find_crossovers.html">pygplates.find_crossovers</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.synchronise_crossovers.html">pygplates.synchronise_crossovers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Crossover.html">pygplates.Crossover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.CrossoverTypeFunction.html">pygplates.CrossoverTypeFunction</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#reconstruction">Reconstruction</a><ul>
@@ -178,6 +180,8 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#enumerations">Enumerations</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.CoverageReturn.html">pygplates.CoverageReturn</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.CrossoverResult.html">pygplates.CrossoverResult</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.CrossoverType.html">pygplates.CrossoverType</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.FeatureReturn.html">pygplates.FeatureReturn</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.FlattenLongitudeOverlaps.html">pygplates.FlattenLongitudeOverlaps</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PartitionMethod.html">pygplates.PartitionMethod</a></li>
@@ -333,9 +337,26 @@
 </tr>
 </tbody>
 </table>
+<p>The crossover that they return or accept (see also <a class="reference internal" href="generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverType</span></code></a> and <a class="reference internal" href="generated/pygplates.CrossoverResult.html#pygplates.CrossoverResult" title="pygplates.CrossoverResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverResult</span></code></a>):</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Crossover.html#pygplates.Crossover" title="pygplates.Crossover"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Crossover</span></code></a></p></td>
+<td><p>A named tuple describing the change of a moving plate from one fixed plate to another at a geological time.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Functions that determine the type of a crossover from a tag in a rotation file comment:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.CrossoverTypeFunction.html#pygplates.CrossoverTypeFunction" title="pygplates.CrossoverTypeFunction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CrossoverTypeFunction</span></code></a></p></td>
+<td><p>Functions that determine the <code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code> of a crossover from a tag in a rotation file comment.</p></td>
+</tr>
+</tbody>
+</table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a> and <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-working-with-finite-rotations"><span class="std std-ref">Working with finite rotations</span></a> in the <em>Primer</em>,
+<p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a>, <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-working-with-finite-rotations"><span class="std std-ref">Working with finite rotations</span></a>,
+<a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-crossovers"><span class="std std-ref">Crossovers</span></a> and <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-modifying-rotations"><span class="std std-ref">Modifying rotations</span></a> in the <em>Primer</em>,
 and the sample code <a class="reference internal" href="sample-code/pygplates_plate_rotation_hierarchy.html#pygplates-plate-rotation-hierarchy"><span class="std std-ref">Hierarchy of plate rotations</span></a>, <a class="reference internal" href="sample-code/pygplates_plate_circuits_to_anchored_plate.html#pygplates-plate-circuits-to-anchored-plate"><span class="std std-ref">Plate circuits to anchored plate</span></a> and <a class="reference internal" href="sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a>.</p>
 </div>
 </section>
@@ -388,7 +409,8 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p>The sample code <a class="reference internal" href="sample-code/pygplates_reconstruct_regular_features.html#pygplates-reconstruct-regular-features"><span class="std std-ref">Reconstruct regular features</span></a>, <a class="reference internal" href="sample-code/pygplates_reconstruct_motion_path_features.html#pygplates-reconstruct-motion-path-features"><span class="std std-ref">Reconstruct motion path features</span></a> and
+<p><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruction"><span class="std std-ref">Reconstruction</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_reconstruct_regular_features.html#pygplates-reconstruct-regular-features"><span class="std std-ref">Reconstruct regular features</span></a>, <a class="reference internal" href="sample-code/pygplates_reconstruct_motion_path_features.html#pygplates-reconstruct-motion-path-features"><span class="std std-ref">Reconstruct motion path features</span></a> and
 <a class="reference internal" href="sample-code/pygplates_reconstruct_flowline_features.html#pygplates-reconstruct-flowline-features"><span class="std std-ref">Reconstruct flowline features</span></a>.</p>
 </div>
 </section>
@@ -479,7 +501,10 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a> and <a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a> in the <em>Primer</em>, and the sample code
+<p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a> (including <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-resolved-topologies"><span class="std std-ref">Resolved topologies</span></a>,
+<a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a> and <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>),
+<a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a> and <a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a> in the <em>Primer</em>,
+and the sample code
 <a class="reference internal" href="sample-code/pygplates_find_total_ridge_and_subduction_zone_lengths.html#pygplates-find-total-ridge-and-subduction-zone-lengths"><span class="std std-ref">Find the total length of ridges and subduction zones</span></a>, <a class="reference internal" href="sample-code/pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.html#pygplates-find-average-area-and-subducting-boundary-proportion-of-topologies"><span class="std std-ref">Find average area and subducting boundary proportion of topologies</span></a>,
 <a class="reference internal" href="sample-code/pygplates_detect_topology_gaps_and_overlaps.html#pygplates-detect-topology-gaps-and-overlaps"><span class="std std-ref">Find gaps and overlaps in global topological boundaries</span></a>, <a class="reference internal" href="sample-code/pygplates_reconstruct_strain_and_strain_rate.html#pygplates-reconstruct-strain-and-strain-rate"><span class="std std-ref">Reconstruct strain and strain rate</span></a> and
 <a class="reference internal" href="sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a>.</p>
@@ -530,7 +555,8 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a> in the <em>Primer</em>, and the sample code
+<p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-velocities"><span class="std std-ref">Velocities</span></a>, <a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a>, <a class="reference internal" href="primer/pygplates_primer_net_rotation.html#pygplates-primer-net-rotation"><span class="std std-ref">Net rotation</span></a>
+and <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a> in the <em>Primer</em>, and the sample code
 <a class="reference internal" href="sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a>, <a class="reference internal" href="sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a>,
 <a class="reference internal" href="sample-code/pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges.html#pygplates-find-divergence-at-subduction-zones-and-convergence-at-ridges"><span class="std std-ref">Find divergence at subduction zones and convergence at ridges</span></a>,
 <a class="reference internal" href="sample-code/pygplates_sample_intra-plate_strain_rates_at_subduction_zones.html#pygplates-sample-intra-plate-strain-rates-at-subduction-zones"><span class="std std-ref">Sample strain rates inside the overriding plate at subduction zones</span></a> and <a class="reference internal" href="sample-code/pygplates_calculate_net_rotation.html#pygplates-calculate-net-rotation"><span class="std std-ref">Calculate net rotation</span></a>.</p>
@@ -546,7 +572,7 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </tr>
 </tbody>
 </table>
-<p>Function to partition into plates (the class above is preferred when partitioning at more than one time):</p>
+<p>Function to partition into plates (the class above is preferred when partitioning more than once with the same plates):</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.partition_into_plates</span></code></a>(...)</p></td>
@@ -556,7 +582,8 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p>The sample code <a class="reference internal" href="sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a>.</p>
+<p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-plate-partitioning"><span class="std std-ref">Plate partitioning</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a>.</p>
 </div>
 </section>
 <section id="features-and-properties">
@@ -616,7 +643,8 @@ where each property has a <a class="reference internal" href="generated/pygplate
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p>The sample code <a class="reference internal" href="sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a>, <a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-common-feature-types"><span class="std std-ref">Create common feature types</span></a>,
+<p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-features"><span class="std std-ref">Features</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a>, <a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-common-feature-types"><span class="std std-ref">Create common feature types</span></a>,
 <a class="reference internal" href="sample-code/pygplates_query_common_feature_types.html#pygplates-query-common-feature-types"><span class="std std-ref">Query common feature types</span></a> and <a class="reference internal" href="sample-code/pygplates_create_topological_features.html#pygplates-create-topological-features"><span class="std std-ref">Create topological features</span></a>.</p>
 </div>
 </section>
@@ -733,7 +761,8 @@ All these property values inherit from <a class="reference internal" href="gener
 These are what enable the above <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">property</span> <span class="pre">values</span></code></a> to vary over geological time.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>There is currently limited support for <em>time-dependent</em> properties.</p>
+<p>There is currently limited support for <em>time-dependent</em> properties
+(see <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-time-dependent-properties"><span class="std std-ref">Time-dependent properties</span></a> in the <em>Primer</em>).</p>
 </div>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -823,7 +852,8 @@ Each <em>segment</em> is a great circle arc:</p>
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p>The sample code <a class="reference internal" href="sample-code/pygplates_find_nearest_feature_to_a_point.html#pygplates-find-nearest-feature-to-a-point"><span class="std std-ref">Find nearest reconstructed feature to a point</span></a>, <a class="reference internal" href="sample-code/pygplates_find_features_overlapping_a_polygon.html#pygplates-find-features-overlapping-a-polygon"><span class="std std-ref">Find reconstructed features overlapping a polygon</span></a>,
+<p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-geometries"><span class="std std-ref">Geometries and vectors</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_find_nearest_feature_to_a_point.html#pygplates-find-nearest-feature-to-a-point"><span class="std std-ref">Find nearest reconstructed feature to a point</span></a>, <a class="reference internal" href="sample-code/pygplates_find_features_overlapping_a_polygon.html#pygplates-find-features-overlapping-a-polygon"><span class="std std-ref">Find reconstructed features overlapping a polygon</span></a>,
 <a class="reference internal" href="sample-code/pygplates_find_overriding_plate_of_closest_subducting_line.html#pygplates-find-overriding-plate-of-closest-subducting-line"><span class="std std-ref">Find overriding plate of closest subducting line</span></a>, <a class="reference internal" href="sample-code/pygplates_create_conjugate_isochrons_from_ridge.html#pygplates-create-conjugate-isochrons-from-ridge"><span class="std std-ref">Create conjugate isochrons from a ridge</span></a> and
 <a class="reference internal" href="sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a>.</p>
 </div>
@@ -841,6 +871,10 @@ Each <em>segment</em> is a great circle arc:</p>
 </tr>
 </tbody>
 </table>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-vectors"><span class="std std-ref">Vectors</span></a> in the <em>Primer</em>.</p>
+</div>
 </section>
 <section id="utility">
 <h2><a class="toc-backref" href="#id10" role="doc-backlink">Utility</a><a class="headerlink" href="#utility" title="Link to this heading"></a></h2>
@@ -869,6 +903,12 @@ Each <em>segment</em> is a great circle arc:</p>
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.CoverageReturn.html#pygplates.CoverageReturn" title="pygplates.CoverageReturn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CoverageReturn</span></code></a></p></td>
 <td><p>Whether to return geometries only, or geometries together with their per-point scalar values (coverages).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.CrossoverResult.html#pygplates.CrossoverResult" title="pygplates.CrossoverResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CrossoverResult</span></code></a></p></td>
+<td><p>What <code class="xref py py-func docutils literal notranslate"><span class="pre">synchronise_crossovers()</span></code> did with a crossover.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CrossoverType</span></code></a></p></td>
+<td><p>How a crossover is synchronised: which of its two rotation sequences is changed to match the other.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.FeatureReturn.html#pygplates.FeatureReturn" title="pygplates.FeatureReturn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureReturn</span></code></a></p></td>
 <td><p>How many matching features a query on a feature collection returns.</p></td>

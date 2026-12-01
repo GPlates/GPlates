@@ -109,7 +109,7 @@ Each line holds a longitude and then a latitude, which is the order that GMT use
 converted to floating-point numbers. If either cannot be converted, Python raises ``ValueError``.
 The script catches it and ignores that line.
 
-pyGPlates takes the latitude first, so the script swaps the two when it creates each
+PyGPlates takes the latitude first, so the script swaps the two when it creates each
 :class:`pygplates.PointOnSphere`.
 
 .. sample-code:: pygplates_import_geometries_and_assign_plate_ids_points_txt.py
@@ -228,7 +228,7 @@ each line), with the filename extension ``.gmt``:
 Details
 """""""
 
-pyGPlates (like `GPlates <http://www.gplates.org>`_) can load a GMT file directly. So an
+PyGPlates (like `GPlates <http://www.gplates.org>`_) can load a GMT file directly. So an
 alternative to parsing a text file of points is to change its filename extension to ``.gmt``, and
 load it into a :class:`pygplates.FeatureCollection`. Each point becomes an unclassified feature
 with that point as its geometry, which is what the previous example creates line by line. The file
@@ -350,7 +350,7 @@ The script catches it and ignores that line.
    :fragment: parse-lon-lat
 
 Each point is added to the list of points of the current polyline, which is created once its last
-point has been read. pyGPlates takes the latitude first, so the script swaps the two when it
+point has been read. PyGPlates takes the latitude first, so the script swaps the two when it
 creates each :class:`pygplates.PointOnSphere`.
 
 After the last line of the file, any points left in the list are made into the last polyline.
@@ -485,7 +485,7 @@ with the filename extension ``.gmt``. GMT uses the ``>`` symbol to group points 
 Details
 """""""
 
-pyGPlates (like `GPlates <http://www.gplates.org>`_) can load a GMT file directly. So an
+PyGPlates (like `GPlates <http://www.gplates.org>`_) can load a GMT file directly. So an
 alternative to parsing a text file of polylines is to change its filename extension to ``.gmt``,
 and load it into a :class:`pygplates.FeatureCollection`. Each polyline becomes an unclassified
 feature with that polyline as its geometry, which is what the previous example creates line by
@@ -510,6 +510,8 @@ partitioned into the static polygons, and written to a GPML file.
 See also
 ++++++++
 
+- Primer: :ref:`pygplates_primer_partition_features`,
+  :ref:`pygplates_primer_partition_into_plates_function`, :ref:`pygplates_primer_file_formats`
 - Reference: :func:`pygplates.partition_into_plates`, :class:`pygplates.PlatePartitioner`,
   :meth:`pygplates.Feature.set_geometry`, :class:`pygplates.FeatureCollection`, :meth:`pygplates.FeatureCollection.write`
 - Sample code: :ref:`pygplates_partition_features_into_plates`,

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.DateLineWrapper &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.DateLineWrapper &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.DateLineWrapper.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -113,6 +113,10 @@
 <p>Wraps geometries to the dateline.</p>
 <p>The motivation for this class is to remove horizontal lines when polylines and polygons are displayed in 2D map projections. The horizontal lines occur when the longitude of two adjacent points change from approximately <code class="docutils literal notranslate"><span class="pre">-180</span></code> degrees to <code class="docutils literal notranslate"><span class="pre">180</span></code> degrees (or vice versa) causing the line segment between the adjacent points to take the long path right across the map display instead of the short path.</p>
 <p>Date line wrapping avoids this by splitting a polyline/polygon into multiple polylines/polygons at the dateline.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_geometries.html#pygplates-primer-date-line-wrapping"><span class="std std-ref">Date line wrapping</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.DateLineWrapper.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">central_meridian</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.DateLineWrapper.__init__" title="Link to this definition"></a></dt>

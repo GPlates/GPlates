@@ -104,6 +104,8 @@ into `GPlates <http://www.gplates.org>`_ and reconstructed to 10Ma, to check the
 See also
 """"""""
 
+- Primer: :ref:`pygplates_primer_distances`,
+  :ref:`pygplates_primer_reconstructed_feature_geometries`
 - Reference: :class:`pygplates.ReconstructSnapshot`, :meth:`pygplates.ReconstructSnapshot.get_reconstructed_features`,
   :meth:`pygplates.GeometryOnSphere.distance`, :class:`pygplates.PolygonOnSphere`
 - Sample code: :ref:`pygplates_find_nearest_feature_to_a_point`, :ref:`pygplates_reconstruct_regular_features`

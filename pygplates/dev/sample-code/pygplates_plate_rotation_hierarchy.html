@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hierarchy of plate rotations &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>Hierarchy of plate rotations &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_plate_rotation_hierarchy.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -102,8 +102,9 @@
              
   <section id="hierarchy-of-plate-rotations">
 <span id="pygplates-plate-rotation-hierarchy"></span><h1>Hierarchy of plate rotations<a class="headerlink" href="#hierarchy-of-plate-rotations" title="Link to this heading"></a></h1>
-<p>This example traverses the <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">plate rotation hierarchy</span></a>
-at a reconstruction time, and prints the relative and equivalent total rotations of each plate.</p>
+<p>This example traverses the
+<a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">plate reconstruction hierarchy</span></a> at a
+reconstruction time, and prints the relative and equivalent total rotations of each plate.</p>
 <p>The output is similar to the <code class="docutils literal notranslate"><span class="pre">Reconstruction</span> <span class="pre">Tree</span></code> tab of the <code class="docutils literal notranslate"><span class="pre">Total</span> <span class="pre">Reconstruction</span> <span class="pre">Poles</span></code>
 dialog in <a class="reference external" href="http://www.gplates.org">GPlates</a>.</p>
 <div class="admonition seealso">
@@ -185,7 +186,7 @@ dialog in <a class="reference external" href="http://www.gplates.org">GPlates</a
 <span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">plate rotation hierarchy</span></a> at a
+<p>The <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">plate reconstruction hierarchy</span></a> at a
 reconstruction time is held in a <a class="reference internal" href="../generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree" title="pygplates.ReconstructionTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstruction</span> <span class="pre">tree</span></code></a>.
 <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_reconstruction_tree" title="pygplates.RotationModel.get_reconstruction_tree"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_reconstruction_tree()</span></code></a> returns the tree at the reconstruction
 time, here 60Ma.</p>
@@ -337,7 +338,8 @@ pole and an angle of zero. An identity rotation has no pole of its own, since it
 <section id="see-also">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">See also</a><a class="headerlink" href="#see-also" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Primer: <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a>, <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-equivalent-total-rotation"><span class="std std-ref">Equivalent total rotation</span></a>,
+<li><p>Primer: <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a>,
+<a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a>, <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-equivalent-total-rotation"><span class="std std-ref">Equivalent total rotation</span></a>,
 <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-relative-total-rotation"><span class="std std-ref">Relative total rotation</span></a></p></li>
 <li><p>Reference: <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_reconstruction_tree" title="pygplates.RotationModel.get_reconstruction_tree"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_reconstruction_tree()</span></code></a>, <a class="reference internal" href="../generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree.get_anchor_plate_edges" title="pygplates.ReconstructionTree.get_anchor_plate_edges"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructionTree.get_anchor_plate_edges()</span></code></a>,
 <a class="reference internal" href="../generated/pygplates.ReconstructionTreeEdge.html#pygplates.ReconstructionTreeEdge.get_child_edges" title="pygplates.ReconstructionTreeEdge.get_child_edges"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructionTreeEdge.get_child_edges()</span></code></a></p></li>

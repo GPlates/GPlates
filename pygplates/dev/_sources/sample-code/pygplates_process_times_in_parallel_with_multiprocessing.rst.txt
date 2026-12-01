@@ -132,7 +132,7 @@ Finally the main process prints the results.
 See also
 """"""""
 
-- Primer: :ref:`pygplates_primer_topological_model`
+- Primer: :ref:`pygplates_primer_topological_model`, :ref:`pygplates_primer_shared_sub_segments`
 - Reference: :class:`pygplates.TopologicalModel`, :class:`pygplates.TopologicalSnapshot`,
   :class:`pygplates.ReconstructModel`, :class:`pygplates.RotationModel`,
   :meth:`pygplates.TopologicalSnapshot.get_resolved_topological_sections`

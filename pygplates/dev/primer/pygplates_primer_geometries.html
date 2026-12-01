@@ -1,0 +1,825 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometries and vectors &mdash; pygplates 1.2.0.dev10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_geometries.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Rotations" href="pygplates_primer_rotations.html" />
+    <link rel="prev" title="Features" href="pygplates_primer_features.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Geometries and vectors</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-unit-sphere">The unit sphere</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-four-types-of-geometry">The four types of geometry</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#segments-are-great-circle-arcs">Segments are great circle arcs</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#distances-lengths-and-areas">Distances, lengths and areas</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#adding-points-along-a-geometry">Adding points along a geometry</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#polygons">Polygons</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#orientation">Orientation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#partitioning-a-geometry-with-a-polygon">Partitioning a geometry with a polygon</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#intersection-union-and-difference">Intersection, union and difference</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#centroids">Centroids</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#interpolating-between-two-polylines">Interpolating between two polylines</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#date-line-wrapping">Date line wrapping</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#vectors">Vectors</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#geocentric-and-local-coordinates">Geocentric and local coordinates</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Geometries and vectors</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_geometries.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="geometries-and-vectors">
+<span id="pygplates-primer-geometries"></span><h1>Geometries and vectors<a class="headerlink" href="#geometries-and-vectors" title="Link to this heading"></a></h1>
+<p>This section covers the geometries that pyGPlates places on the globe, the measurements that can be made with them,
+and the vectors (such as velocities) that are attached to them.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#the-unit-sphere" id="id1">The unit sphere</a></p></li>
+<li><p><a class="reference internal" href="#the-four-types-of-geometry" id="id2">The four types of geometry</a></p>
+<ul>
+<li><p><a class="reference internal" href="#segments-are-great-circle-arcs" id="id3">Segments are great circle arcs</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#distances-lengths-and-areas" id="id4">Distances, lengths and areas</a></p>
+<ul>
+<li><p><a class="reference internal" href="#adding-points-along-a-geometry" id="id5">Adding points along a geometry</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#polygons" id="id6">Polygons</a></p>
+<ul>
+<li><p><a class="reference internal" href="#orientation" id="id7">Orientation</a></p></li>
+<li><p><a class="reference internal" href="#partitioning-a-geometry-with-a-polygon" id="id8">Partitioning a geometry with a polygon</a></p></li>
+<li><p><a class="reference internal" href="#intersection-union-and-difference" id="id9">Intersection, union and difference</a></p></li>
+<li><p><a class="reference internal" href="#centroids" id="id10">Centroids</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#interpolating-between-two-polylines" id="id11">Interpolating between two polylines</a></p></li>
+<li><p><a class="reference internal" href="#date-line-wrapping" id="id12">Date line wrapping</a></p></li>
+<li><p><a class="reference internal" href="#vectors" id="id13">Vectors</a></p>
+<ul>
+<li><p><a class="reference internal" href="#geocentric-and-local-coordinates" id="id14">Geocentric and local coordinates</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes measure distances, lengths and areas, combine polygons, and work with vectors:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_nearest_feature_to_a_point.html#pygplates-find-nearest-feature-to-a-point"><span class="std std-ref">Find nearest reconstructed feature to a point</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_features_overlapping_a_polygon.html#pygplates-find-features-overlapping-a-polygon"><span class="std std-ref">Find reconstructed features overlapping a polygon</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_overlap_union_and_difference_of_polygons.html#pygplates-find-overlap-union-and-difference-of-polygons"><span class="std std-ref">Find the overlap, union and difference of polygons</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_total_ridge_and_subduction_zone_lengths.html#pygplates-find-total-ridge-and-subduction-zone-lengths"><span class="std std-ref">Find the total length of ridges and subduction zones</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a></p></li>
+</ul>
+</div>
+<section id="the-unit-sphere">
+<span id="pygplates-primer-unit-sphere"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">The unit sphere</a><a class="headerlink" href="#the-unit-sphere" title="Link to this heading"></a></h2>
+<p>PyGPlates models the globe as a sphere of radius one. Everything follows from that:</p>
+<ul class="simple">
+<li><p>A position is a <a class="reference internal" href="../generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a>. It is stored as a 3D vector (x, y, z) of length one, from the
+centre of the globe to its surface, and not as a latitude and longitude. The <strong>x</strong> axis passes through latitude 0
+and longitude 0, the <strong>y</strong> axis through latitude 0 and longitude 90 (East), and the <strong>z</strong> axis through the North
+pole. Unit vectors have no singularity at the poles and no seam at the date line, which is why rotations and
+distances are calculated with them.</p></li>
+<li><p>Latitudes and longitudes are in <strong>degrees</strong>. Every other angle is in <strong>radians</strong>, and that includes <em>distances</em>:
+a distance along the surface of a unit sphere <em>is</em> the angle it subtends at the centre.</p></li>
+<li><p>To convert to a real distance, multiply by the radius of the Earth. <a class="reference internal" href="../generated/pygplates.Earth.html#pygplates.Earth" title="pygplates.Earth"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Earth</span></code></a> has a mean, an
+equatorial and a polar radius, in kilometres. An area is in square radians (steradians), so multiply it by the radius
+squared.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>    <span class="c1"># latitude 10, longitude 20</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>                  <span class="c1"># (10.0, 20.0)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">())</span>                      <span class="c1"># (0.925..., 0.336..., 0.173...)</span>
+
+<span class="c1"># From latitude 10 to the North pole.</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="o">.</span><span class="n">north_pole</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">distance</span><span class="p">))</span>                           <span class="c1"># 80.0 (degrees of arc)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">distance</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">)</span>    <span class="c1"># 8895.6... (kilometres)</span>
+</pre></div>
+</div>
+<p>A latitude must be in the range [-90, 90] and a longitude in the range [-360, 360], otherwise
+<a class="reference internal" href="../generated/pygplates.InvalidLatLonError.html#pygplates.InvalidLatLonError" title="pygplates.InvalidLatLonError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InvalidLatLonError</span></code></a> is raised. Since the point is stored as a vector, the longitude is not
+remembered: a longitude of 190 comes back from <a class="reference internal" href="../generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere.to_lat_lon" title="pygplates.PointOnSphere.to_lat_lon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_lat_lon()</span></code></a> as -170 (see
+<a class="reference internal" href="#pygplates-primer-date-line-wrapping"><span class="std std-ref">Date line wrapping</span></a> to control the range of longitudes). A point can also be created from
+(x, y, z), which must have length one unless <em>normalise</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>. <a class="reference internal" href="../generated/pygplates.LatLonPoint.html#pygplates.LatLonPoint" title="pygplates.LatLonPoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.LatLonPoint</span></code></a> is a second
+point class, that does store a latitude and longitude. There is rarely a need for it, since a <code class="docutils literal notranslate"><span class="pre">PointOnSphere</span></code>
+converts to and from latitude and longitude itself.</p>
+<p>Wherever pyGPlates accepts a <em>point</em>, it accepts any of the following (and wherever it accepts a sequence of points,
+it also accepts a <code class="docutils literal notranslate"><span class="pre">numpy</span></code> array of them). A function that accepts a <em>geometry</em>, such as
+<a class="reference internal" href="../generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.distance()</span></code></a>, needs an actual <code class="docutils literal notranslate"><span class="pre">PointOnSphere</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">LatLonPoint</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>                      <span class="c1"># (latitude, longitude)</span>
+<span class="p">(</span><span class="mf">0.925</span><span class="p">,</span> <span class="mf">0.337</span><span class="p">,</span> <span class="mf">0.174</span><span class="p">)</span>         <span class="c1"># (x, y, z)</span>
+</pre></div>
+</div>
+</section>
+<section id="the-four-types-of-geometry">
+<span id="pygplates-primer-geometry-types"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">The four types of geometry</a><a class="headerlink" href="#the-four-types-of-geometry" title="Link to this heading"></a></h2>
+<p>All geometries derive from <a class="reference internal" href="../generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere</span></code></a>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Geometry</p></th>
+<th class="head"><p>What it is</p></th>
+<th class="head"><p>Number of points</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a></p></td>
+<td><p>A single point.</p></td>
+<td><p>One.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.MultiPointOnSphere</span></code></a></p></td>
+<td><p>Several points, that are not joined together.</p></td>
+<td><p>One or more.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere</span></code></a></p></td>
+<td><p>Points joined, in order, by line segments.</p></td>
+<td><p>Two or more.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a></p></td>
+<td><p>A closed ring of segments, which has an interior,
+and optionally interior rings (holes).</p></td>
+<td><p>Three or more (in each
+ring).</p></td>
+</tr>
+</tbody>
+</table>
+<p>The last three are created from a sequence of points, and then behave like a read-only Python sequence of
+<code class="docutils literal notranslate"><span class="pre">PointOnSphere</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])</span>
+<span class="n">polygon</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">polyline</span><span class="p">))</span>                  <span class="c1"># 3</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polyline</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>      <span class="c1"># (10.0, 10.0)</span>
+<span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">polygon</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>
+
+<span class="c1"># All the points at once, as a list of tuples or as a numpy array.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polyline</span><span class="o">.</span><span class="n">to_lat_lon_list</span><span class="p">())</span>             <span class="c1"># [(0.0, 0.0), (0.0, 10.0), (10.0, 10.0)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polyline</span><span class="o">.</span><span class="n">to_lat_lon_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>      <span class="c1"># (3, 2)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polyline</span><span class="o">.</span><span class="n">to_xyz_array</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>          <span class="c1"># (3, 3)</span>
+</pre></div>
+</div>
+<p>A polygon closes itself: there is no need to repeat the first point at the end (its last segment joins the last
+point to the first).</p>
+<p><strong>Geometries are immutable.</strong> None of them has a method that changes it, which is what makes it safe for a geometry
+to be shared (by a feature and the geometry reconstructed from it, for example) without being copied. To change a
+geometry, make a new one from the points of the old:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">polyline</span><span class="p">)</span>
+<span class="n">points</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+<span class="n">longer_polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A geometry can also be created from a geometry of another type, which is how to convert between them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">polygon_from_polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">(</span><span class="n">polyline</span><span class="p">)</span>     <span class="c1"># 3 points: closes the ring</span>
+<span class="n">polyline_from_polygon</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">(</span><span class="n">polygon</span><span class="p">)</span>     <span class="c1"># 5 points: returns to the first point</span>
+<span class="n">multi_point_from_polygon</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">MultiPointOnSphere</span><span class="p">(</span><span class="n">polygon</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Two geometries compare equal (<code class="docutils literal notranslate"><span class="pre">==</span></code>) if they have the same type and the same points, to within a numerical
+tolerance. Because of that tolerance a geometry is not hashable, so it cannot be a key of a <code class="docutils literal notranslate"><span class="pre">dict</span></code>. The tolerance
+is about 9 metres on the surface of the Earth. That is enough for a point that was calculated in two different ways
+to compare equal to itself. It also means that two <em>different</em> points closer than that compare equal, as they do
+when testing whether a point is <code class="docutils literal notranslate"><span class="pre">in</span></code> a geometry. To ask whether two points are close on any other scale, test the
+distance between them.</p>
+<section id="segments-are-great-circle-arcs">
+<span id="pygplates-primer-great-circle-arcs"></span><h3><a class="toc-backref" href="#id3" role="doc-backlink">Segments are great circle arcs</a><a class="headerlink" href="#segments-are-great-circle-arcs" title="Link to this heading"></a></h3>
+<p>Each segment of a polyline or polygon is a <a class="reference internal" href="../generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GreatCircleArc</span></code></a>: the shortest path over the sphere
+between its two end points. It is <em>not</em> a straight line in latitude and longitude. The segment between two points
+at latitude 60 that are 90 degrees of longitude apart bows towards the pole, reaching latitude 67.8 midway:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">arc</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GreatCircleArc</span><span class="p">((</span><span class="mi">60</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">90</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">arc</span><span class="o">.</span><span class="n">get_arc_point</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># (67.79..., 45.0)</span>
+</pre></div>
+</div>
+<p>This has three consequences:</p>
+<ul class="simple">
+<li><p>The end points of a segment cannot be <em>antipodal</em> (on opposite sides of the globe), because every great circle
+through one also passes through the other, so there is no shortest path. Creating such a polyline or polygon raises
+<a class="reference internal" href="../generated/pygplates.InvalidPointsForPolylineConstructionError.html#pygplates.InvalidPointsForPolylineConstructionError" title="pygplates.InvalidPointsForPolylineConstructionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InvalidPointsForPolylineConstructionError</span></code></a> or
+<a class="reference internal" href="../generated/pygplates.InvalidPointsForPolygonConstructionError.html#pygplates.InvalidPointsForPolygonConstructionError" title="pygplates.InvalidPointsForPolygonConstructionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InvalidPointsForPolygonConstructionError</span></code></a>.</p></li>
+<li><p>A long segment drawn on a map as a straight line is drawn in the wrong place. Add points along it first
+(see <a class="reference internal" href="#pygplates-primer-tessellation"><span class="std std-ref">Adding points along a geometry</span></a>).</p></li>
+<li><p>A “box” of constant latitude and longitude needs many points along its top and bottom edges, if those edges are meant
+to follow lines of latitude.</p></li>
+</ul>
+<p>The segments of a polyline or polygon are returned by <a class="reference internal" href="../generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.get_segments" title="pygplates.PolylineOnSphere.get_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere.get_segments()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_segments" title="pygplates.PolygonOnSphere.get_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.get_segments()</span></code></a>. A polyline has one less segment than it has points, and a polygon has
+the same number. Each segment has a length, a direction at any point along it, and a normal to the plane of its
+great circle (which is useful for finding the direction perpendicular to a ridge or a trench):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">segment</span> <span class="ow">in</span> <span class="n">polyline</span><span class="o">.</span><span class="n">get_segments</span><span class="p">():</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">segment</span><span class="o">.</span><span class="n">is_zero_length</span><span class="p">():</span>
+        <span class="n">length_in_kms</span> <span class="o">=</span> <span class="n">segment</span><span class="o">.</span><span class="n">get_arc_length</span><span class="p">()</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span>
+        <span class="n">direction_at_mid_point</span> <span class="o">=</span> <span class="n">segment</span><span class="o">.</span><span class="n">get_arc_direction</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+        <span class="n">normal</span> <span class="o">=</span> <span class="n">segment</span><span class="o">.</span><span class="n">get_great_circle_normal</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="distances-lengths-and-areas">
+<span id="pygplates-primer-distances"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Distances, lengths and areas</a><a class="headerlink" href="#distances-lengths-and-areas" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.distance()</span></code></a> returns the shortest distance between any two geometries, of any types.
+For a polyline or polygon that is the distance to the nearest point <em>on its segments</em>, not to its nearest vertex.
+It is a method of every geometry, and takes the other geometry as its argument. (It can also be called on the class,
+with both geometries as arguments: <code class="docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.distance(point,</span> <span class="pre">polyline)</span></code>.)</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+
+<span class="n">distance_to_polyline</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">polyline</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">distance_to_polyline</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Three of its options are worth knowing:</p>
+<ul>
+<li><p><strong>A distance threshold.</strong> If the geometries are further apart than <em>distance_threshold_radians</em> then <code class="docutils literal notranslate"><span class="pre">None</span></code> is
+returned. This is much faster than comparing the returned distance with a threshold yourself, because polylines and
+polygons have an internal spatial tree that the threshold lets it skip most of. Test the result with <code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">not</span> <span class="pre">None</span></code>,
+since a distance of zero is also false:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">polyline</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">15</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Within 15 degrees of the polyline.'</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Solid polygons.</strong> By default a polygon is just its outline, so a point <em>inside</em> a polygon is some distance from
+it. With <em>geometry_is_solid</em> (for the geometry that the method is called on) or <em>other_geometry_is_solid</em> (for the
+geometry that it is given) the interior counts as part of the polygon, and the distance to anything inside it, or
+overlapping it, is zero. That makes <code class="docutils literal notranslate"><span class="pre">distance(...)</span> <span class="pre">==</span> <span class="pre">0</span></code> with a solid polygon a test for whether any geometry
+overlaps a region:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">inside_point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">inside_point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">polygon</span><span class="p">))</span>                                  <span class="c1"># 0.0869...</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">inside_point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">polygon</span><span class="p">,</span> <span class="n">other_geometry_is_solid</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>    <span class="c1"># 0.0</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>Where the closest points are.</strong> <em>return_closest_positions</em> also returns the closest point on each geometry, and
+<em>return_closest_indices</em> the index of the closest point (of a multi-point) or segment (of a polyline or polygon):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">distance</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">closest_point_on_polyline</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">closest_segment_index</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span>
+    <span class="n">polyline</span><span class="p">,</span> <span class="n">return_closest_positions</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">return_closest_indices</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">closest_segment</span> <span class="o">=</span> <span class="n">polyline</span><span class="o">.</span><span class="n">get_segments</span><span class="p">()[</span><span class="n">closest_segment_index</span><span class="p">]</span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p>The length of a polyline, or of the boundary of a polygon, is <a class="reference internal" href="../generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.get_arc_length" title="pygplates.PolylineOnSphere.get_arc_length"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere.get_arc_length()</span></code></a>, and
+the area of a polygon is <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_area" title="pygplates.PolygonOnSphere.get_area"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.get_area()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">length_in_kms</span> <span class="o">=</span> <span class="n">polyline</span><span class="o">.</span><span class="n">get_arc_length</span><span class="p">()</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span>
+<span class="n">area_in_square_kms</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">get_area</span><span class="p">()</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="o">**</span><span class="mi">2</span>
+</pre></div>
+</div>
+<section id="adding-points-along-a-geometry">
+<span id="pygplates-primer-tessellation"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Adding points along a geometry</a><a class="headerlink" href="#adding-points-along-a-geometry" title="Link to this heading"></a></h3>
+<p>There are two ways to add points along a polyline or polygon, for two different purposes:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.to_tessellated" title="pygplates.PolylineOnSphere.to_tessellated"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere.to_tessellated()</span></code></a> returns a new geometry of the same type that <strong>keeps the original
+points</strong> and adds points between them, so that no two adjacent points are further apart than a threshold. The shape
+is unchanged. Use it before drawing a geometry on a map, or converting it to latitude and longitude for
+software that joins points with straight lines. The added points are evenly spaced within each segment, but the
+spacing differs from one segment to the next.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.to_uniform_points" title="pygplates.PolylineOnSphere.to_uniform_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_uniform_points()</span></code></a> returns a list of points that are <strong>evenly spaced along the
+whole geometry</strong>, starting at its first point. The other original points are generally not among them. Use it to sample
+something at regular intervals along a line, such as the convergence rate along a trench. It can also return which
+segment each point is on, from which the local direction of the line can be found.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uneven_polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">7.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])</span>    <span class="c1"># Segments of 7.5 and 10.3 degrees.</span>
+
+<span class="c1"># Four pieces of 1.875 degrees, then six pieces of 1.717 degrees.</span>
+<span class="n">tessellated_polyline</span> <span class="o">=</span> <span class="n">uneven_polyline</span><span class="o">.</span><span class="n">to_tessellated</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tessellated_polyline</span><span class="p">))</span>                    <span class="c1"># 11</span>
+<span class="n">middle_point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">7.5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">middle_point</span> <span class="ow">in</span> <span class="n">tessellated_polyline</span><span class="p">)</span>         <span class="c1"># True: the original points are kept.</span>
+
+<span class="c1"># A point every degree, starting at the first point.</span>
+<span class="n">uniform_points</span> <span class="o">=</span> <span class="n">uneven_polyline</span><span class="o">.</span><span class="n">to_uniform_points</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">uniform_points</span><span class="p">))</span>                          <span class="c1"># 18</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">middle_point</span> <span class="ow">in</span> <span class="n">uniform_points</span><span class="p">)</span>               <span class="c1"># False: only the first point is kept.</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="polygons">
+<span id="pygplates-primer-polygons"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Polygons</a><a class="headerlink" href="#polygons" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a> has an <em>exterior ring</em> and, optionally, <em>interior rings</em> that are holes in it.
+A point inside a hole is outside the polygon, and the area of a hole is subtracted from the area of the polygon:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">polygon_with_hole</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">(</span>
+    <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span>            <span class="c1"># exterior ring</span>
+    <span class="p">[[(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]])</span>              <span class="c1"># a list of interior rings</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">polygon</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)))</span>              <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polygon_with_hole</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)))</span>    <span class="c1"># False</span>
+</pre></div>
+</div>
+<p>Iterating over a polygon (and <a class="reference internal" href="../generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.get_points" title="pygplates.GeometryOnSphere.get_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.get_points()</span></code></a>, and
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_segments" title="pygplates.PolygonOnSphere.get_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_segments()</span></code></a>) visits the exterior ring followed by each interior ring. The rings
+are available separately from <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_exterior_ring_points" title="pygplates.PolygonOnSphere.get_exterior_ring_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_exterior_ring_points()</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_interior_ring_points" title="pygplates.PolygonOnSphere.get_interior_ring_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_interior_ring_points()</span></code></a> and their <code class="docutils literal notranslate"><span class="pre">..._segments</span></code> equivalents.</p>
+<p>A point on the outline of a polygon counts as inside it, and so does a point within about 9 metres of the outline. So
+a point on a boundary that two polygons share is inside both of them.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><code class="docutils literal notranslate"><span class="pre">point</span> <span class="pre">in</span> <span class="pre">polygon</span></code> does <strong>not</strong> test whether the point is inside the polygon. A polygon is a sequence
+of points, so <code class="docutils literal notranslate"><span class="pre">in</span></code> tests whether the point is one of its <em>vertices</em>, as it would for a <code class="docutils literal notranslate"><span class="pre">list</span></code>. Use
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.is_point_in_polygon" title="pygplates.PolygonOnSphere.is_point_in_polygon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_point_in_polygon()</span></code></a>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="ow">in</span> <span class="n">polygon</span><span class="p">)</span>     <span class="c1"># False: inside, but not a vertex.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="ow">in</span> <span class="n">polygon</span><span class="p">)</span>    <span class="c1"># True: a vertex.</span>
+</pre></div>
+</div>
+</div>
+<section id="orientation">
+<span id="pygplates-primer-polygon-orientation"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">Orientation</a><a class="headerlink" href="#orientation" title="Link to this heading"></a></h3>
+<p>On a sphere, a ring of points divides the surface into two regions, and either could be the “inside”. PyGPlates
+does <strong>not</strong> use the order of the points to decide. It takes the inside to be the <strong>smaller</strong> of the two regions. So
+reversing the points of a polygon does not turn it inside out: the same points are inside, and
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_area" title="pygplates.PolygonOnSphere.get_area"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.get_area()</span></code></a> is unchanged.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>“Smaller” means less than half the area of the sphere, and that side is the inside whatever the shape of the
+ring, even one that wraps around the globe. So a polygon cannot represent “everything <em>except</em> this region”: use
+the region’s polygon, and invert the test. The order of the points decides only for a ring that divides the sphere
+exactly in half (four points on the equator, say): its inside is on the left as the points are followed in order.</p>
+<p>The rule applies to each ring of a polygon separately, and a point is inside the polygon if it is inside an odd
+number of its rings. That is why a point inside an interior ring is outside the polygon.</p>
+</div>
+<p>The order of the points is still recorded, as the orientation of the polygon <em>when viewed from above the surface of
+the globe</em>. <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_orientation" title="pygplates.PolygonOnSphere.get_orientation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_orientation()</span></code></a> returns it, and it is the sign of
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_signed_area" title="pygplates.PolygonOnSphere.get_signed_area"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_signed_area()</span></code></a> (positive for counter-clockwise):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">polygon</span><span class="o">.</span><span class="n">get_orientation</span><span class="p">())</span>     <span class="c1"># counter_clockwise</span>
+
+<span class="n">reversed_polygon</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">reversed</span><span class="p">(</span><span class="n">polygon</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reversed_polygon</span><span class="o">.</span><span class="n">get_orientation</span><span class="p">())</span>                  <span class="c1"># clockwise</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reversed_polygon</span><span class="o">.</span><span class="n">get_area</span><span class="p">()</span> <span class="o">==</span> <span class="n">polygon</span><span class="o">.</span><span class="n">get_area</span><span class="p">())</span>   <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reversed_polygon</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)))</span>        <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>The order of points carries meaning for polylines too. The side that the teeth of a subduction zone point to, for
+example, is to the left or right of the <em>direction</em> its points are ordered in, and the left and right plates of a
+plate boundary are defined the same way. So reversing the points of such a line changes what it means.</p>
+</section>
+<section id="partitioning-a-geometry-with-a-polygon">
+<span id="pygplates-primer-polygon-partitioning"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">Partitioning a geometry with a polygon</a><a class="headerlink" href="#partitioning-a-geometry-with-a-polygon" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.partition" title="pygplates.PolygonOnSphere.partition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.partition()</span></code></a> cuts a geometry along the boundary of a polygon. It returns whether the
+geometry is <em>inside</em>, <em>outside</em> or <em>intersecting</em> the polygon (a <a class="reference internal" href="../generated/pygplates.PolygonOnSpherePartitionResult.html#pygplates.PolygonOnSpherePartitionResult" title="pygplates.PolygonOnSpherePartitionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.PartitionResult</span></code></a>),
+and appends the pieces that are inside and outside to two lists, if you provide them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">line</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">5</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">15</span><span class="p">)])</span>
+
+<span class="n">inside_pieces</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">outside_pieces</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">inside_pieces</span><span class="p">,</span> <span class="n">outside_pieces</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="o">.</span><span class="n">PartitionResult</span><span class="o">.</span><span class="n">intersecting</span><span class="p">)</span>    <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">inside_pieces</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">outside_pieces</span><span class="p">))</span>                             <span class="c1"># 1 2</span>
+</pre></div>
+</div>
+<p>A point is either inside or outside. A multi-point that has points on both sides is <em>intersecting</em>, and is split into
+an inside multi-point and an outside multi-point. A polyline is cut into polylines, and a polygon into polygons:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">overlapping_polygon</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">15</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">5</span><span class="p">)])</span>
+
+<span class="n">inside_polygons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">outside_polygons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">polygon</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">overlapping_polygon</span><span class="p">,</span> <span class="n">inside_polygons</span><span class="p">,</span> <span class="n">outside_polygons</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">inside_polygons</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">outside_polygons</span><span class="p">))</span>          <span class="c1"># 1 1</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">inside_polygons</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">len</span><span class="p">(</span><span class="n">outside_polygons</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>    <span class="c1"># 4 6 (points)</span>
+</pre></div>
+</div>
+<p>Three details of cutting are worth knowing:</p>
+<ul class="simple">
+<li><p><strong>Interior rings.</strong> The pieces of a polygon have interior rings where they need them, and the interior rings of both
+polygons take part in the cut. A polygon that surrounds the partitioning polygon, for example, is cut into the
+region of the partitioning polygon (inside) and itself with a hole there (outside).</p></li>
+<li><p><strong>Touching is not intersecting.</strong> A geometry that only touches the polygon, or runs along its outline, is not cut.
+It is entirely inside or entirely outside (a polyline that runs along the outline is inside), and the geometry
+itself is appended to that list.</p></li>
+<li><p><strong>Slivers.</strong> A piece of a cut polygon that is narrower than <em>sliver_width_threshold_radians</em> is dropped. If that
+leaves nothing on one side, the polygon is not cut: it is entirely on the other side. The default is about 9 metres,
+which is the distance within which two outlines count as touching. Zero keeps every piece.</p></li>
+</ul>
+<p>This is the operation that assigning plate IDs is built on: partitioning features with the polygons of each plate,
+which <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> does for a whole set of plates and features at once (see
+<a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-plate-partitioning"><span class="std std-ref">Plate partitioning</span></a>, and the sample code
+<a class="reference internal" href="../sample-code/pygplates_partition_features_into_plates.html#pygplates-partition-a-polygon-into-resolved-plates"><span class="std std-ref">Partition a polygon into resolved plates</span></a>).</p>
+</section>
+<section id="intersection-union-and-difference">
+<span id="pygplates-primer-polygon-set-operations"></span><h3><a class="toc-backref" href="#id9" role="doc-backlink">Intersection, union and difference</a><a class="headerlink" href="#intersection-union-and-difference" title="Link to this heading"></a></h3>
+<p>Four methods of <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a> combine a polygon with another polygon:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.intersection" title="pygplates.PolygonOnSphere.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a> returns the region inside both polygons (their overlap),</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.union" title="pygplates.PolygonOnSphere.union"><code class="xref py py-meth docutils literal notranslate"><span class="pre">union()</span></code></a> the region inside either of them,</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.difference" title="pygplates.PolygonOnSphere.difference"><code class="xref py py-meth docutils literal notranslate"><span class="pre">difference()</span></code></a> the region inside the first polygon but outside the second, and</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.symmetric_difference" title="pygplates.PolygonOnSphere.symmetric_difference"><code class="xref py py-meth docutils literal notranslate"><span class="pre">symmetric_difference()</span></code></a> the region inside exactly one of them.</p></li>
+</ul>
+<p>Each returns the region as a <em>list</em> of polygons, since it can be in several pieces, or empty:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">overlap</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">overlapping_polygon</span><span class="p">)</span>
+<span class="n">either</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="n">overlapping_polygon</span><span class="p">)</span>
+<span class="n">remainder</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">overlapping_polygon</span><span class="p">)</span>
+<span class="n">one_only</span> <span class="o">=</span> <span class="n">polygon</span><span class="o">.</span><span class="n">symmetric_difference</span><span class="p">(</span><span class="n">overlapping_polygon</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">overlap</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">either</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">remainder</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">one_only</span><span class="p">))</span>    <span class="c1"># 1 1 1 2</span>
+
+<span class="c1"># The overlap and the remainder make up the polygon.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polygon</span><span class="o">.</span><span class="n">get_area</span><span class="p">())</span>                                          <span class="c1"># 0.0303...</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">overlap</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_area</span><span class="p">()</span> <span class="o">+</span> <span class="n">remainder</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_area</span><span class="p">())</span>             <span class="c1"># 0.0303...</span>
+</pre></div>
+</div>
+<p>The polygons in a list do not overlap each other, and they have interior rings where the region has holes: the
+difference between a polygon and a smaller polygon inside it is one polygon with a hole. Two polygons that are apart,
+or that only touch, have an empty intersection, and their difference is the first polygon itself.</p>
+<p>The intersection and the difference are the pieces that <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.partition" title="pygplates.PolygonOnSphere.partition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">partition()</span></code></a> makes of a
+polygon: <code class="docutils literal notranslate"><span class="pre">polygon.partition(other_polygon,</span> <span class="pre">inside,</span> <span class="pre">outside)</span></code> appends the polygons of
+<code class="docutils literal notranslate"><span class="pre">other_polygon.intersection(polygon)</span></code> to <em>inside</em>, and those of <code class="docutils literal notranslate"><span class="pre">other_polygon.difference(polygon)</span></code> to <em>outside</em>.
+As there, each of the four methods drops the pieces that are narrower than its <em>sliver_width_threshold_radians</em> (about
+9 metres by default).</p>
+<p>No ring of a polygon can enclose more than half of the sphere (see <a class="reference internal" href="#pygplates-primer-polygon-orientation"><span class="std std-ref">Orientation</span></a>). So
+<code class="docutils literal notranslate"><span class="pre">union()</span></code> and <code class="docutils literal notranslate"><span class="pre">symmetric_difference()</span></code> raise <a class="reference internal" href="../generated/pygplates.PartitionError.html#pygplates.PartitionError" title="pygplates.PartitionError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PartitionError</span></code></a> when a ring of their result would
+have to, as with the union of two polygons that overlap and together cover more than half of the sphere.</p>
+<p>The sample code <a class="reference internal" href="../sample-code/pygplates_find_overlap_union_and_difference_of_polygons.html#pygplates-find-overlap-union-and-difference-of-polygons"><span class="std std-ref">Find the overlap, union and difference of polygons</span></a> uses these methods to find how much of
+a region each plate covers, and to compare two positions of a polygon.</p>
+</section>
+<section id="centroids">
+<span id="pygplates-primer-polygon-centroids"></span><h3><a class="toc-backref" href="#id10" role="doc-backlink">Centroids</a><a class="headerlink" href="#centroids" title="Link to this heading"></a></h3>
+<p>Every type of geometry has a <code class="docutils literal notranslate"><span class="pre">get_centroid()</span></code> method. A polygon has two kinds of centroid. Its <em>boundary
+centroid</em> (<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_boundary_centroid" title="pygplates.PolygonOnSphere.get_boundary_centroid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.get_boundary_centroid()</span></code></a>) is the average of the mid-points of the segments
+of its exterior ring, weighted by the length of each segment. It ignores any interior rings. Its <em>interior centroid</em>
+(<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_interior_centroid" title="pygplates.PolygonOnSphere.get_interior_centroid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_interior_centroid()</span></code></a>, which is what
+<a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_centroid" title="pygplates.PolygonOnSphere.get_centroid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_centroid()</span></code></a> returns for a polygon) is the centre of mass of the polygon’s
+interior, with any interior rings cut out of it, projected onto the surface of the sphere. For a pear-shaped polygon
+the interior centroid is nearer the wide end. Neither is guaranteed to be <em>inside</em> a concave polygon.</p>
+</section>
+</section>
+<section id="interpolating-between-two-polylines">
+<span id="pygplates-primer-rotation-interpolation"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">Interpolating between two polylines</a><a class="headerlink" href="#interpolating-between-two-polylines" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.rotation_interpolate" title="pygplates.PolylineOnSphere.rotation_interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere.rotation_interpolate()</span></code></a> generates polylines in between two polylines, by rotating
+each point of one towards the other about a <em>rotation pole</em>. It was written to interpolate between two isochrons
+that formed at the same mid-ocean ridge, in order to generate isochrons of intermediate ages. The rotation pole is then
+the stage pole of the spreading, and the interpolated points move along the small circles around it, as the
+ocean floor did.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">from_polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+<span class="n">to_polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])</span>
+<span class="n">rotation_pole</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="o">.</span><span class="n">north_pole</span>
+
+<span class="c1"># Five polylines: a quarter, a half and three quarters of the way, and the two ends.</span>
+<span class="n">interpolated_polylines</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="o">.</span><span class="n">rotation_interpolate</span><span class="p">(</span>
+    <span class="n">from_polyline</span><span class="p">,</span> <span class="n">to_polyline</span><span class="p">,</span> <span class="n">rotation_pole</span><span class="p">,</span>
+    <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The <em>interpolate</em> argument is either a list of ratios, as above (0 is <em>from_polyline</em> and 1 is <em>to_polyline</em>), or a
+single number, which is the largest spacing to allow between interpolated polylines, in radians (the polylines are
+evenly spaced, so the spacing is usually a little less). In that case the list starts with a new version of
+<em>from_polyline</em> and ends with a new version of <em>to_polyline</em>, both modified as described below, and the interpolated
+polylines lie between them. The ratios 0 and 1 give those same two polylines. Either way, the polylines passed in are
+not changed, since geometries are immutable.</p>
+<p>To pair up the points of the two polylines, everything is done in the reference frame in which the rotation pole is
+the North pole. “Latitude” and “longitude” below are relative to the rotation pole. Rotating about the pole changes
+the longitude of a point but not its latitude, so a point of one polyline is paired with the point of the other
+<em>at the same latitude</em>. That requires three modifications to the original polylines, and explains each of the
+function’s optional arguments.</p>
+<p><strong>The latitude of each polyline must decrease monotonically.</strong> Each latitude must occur only once along a polyline.
+So each polyline is reordered to start at its northernmost end, and wherever it doubles back on itself in latitude it
+is replaced with a segment of constant latitude. The returned polylines therefore always run from North to South
+(which may be the reverse of the originals):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>  <span class="o">/|</span>
+ <span class="o">/</span> <span class="o">|</span>
+<span class="o">/</span>  <span class="o">|</span>                       <span class="n">___</span>
+   <span class="o">|</span>                          <span class="o">|</span>
+   <span class="o">|</span> <span class="o">/|</span>                       <span class="o">|</span>
+   <span class="o">|/</span> <span class="o">|</span>                       <span class="o">|</span><span class="n">__</span>
+      <span class="o">|</span>                          <span class="o">|</span>
+      <span class="o">|</span>           <span class="o">===&gt;</span>           <span class="o">|</span>
+      <span class="o">|</span> <span class="o">/|</span>                       <span class="o">|</span>
+      <span class="o">|/</span> <span class="o">|</span>                       <span class="o">|</span><span class="n">__</span>
+         <span class="o">|</span>                          <span class="o">|</span>
+          \                          \
+           \                          \
+            <span class="o">|</span>                          <span class="o">|</span>
+            <span class="o">|</span> <span class="o">/</span>                        <span class="o">|</span>
+            <span class="o">|/</span>                         <span class="o">|</span><span class="n">__</span>
+</pre></div>
+</div>
+<p>This is harmless for a polyline that runs roughly North-South, as isochrons do relative to their stage pole. But if the
+rotation pole is badly placed, so that a polyline runs mostly East-West and strongly overlaps itself in latitude, then
+its shape is severely distorted. Here the two original polylines (top) produce the interpolated polylines (bottom):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                             \
+                              \
+         <span class="n">______</span>                \
+    <span class="n">____</span><span class="o">|</span>      <span class="o">|</span><span class="n">____</span>            \
+ <span class="n">__</span><span class="o">|</span>                <span class="o">|</span><span class="n">__</span>          \
+<span class="o">/</span>                      \          \
+                        \          \
+                         <span class="o">|</span>          <span class="o">|</span>
+                         <span class="o">|</span>          <span class="o">|</span>
+                         <span class="o">|</span>          <span class="o">|</span>
+
+             <span class="o">||</span>
+             <span class="o">||</span>
+             \<span class="o">/</span>
+
+<span class="n">______________________________</span>
+                        \     \    \
+                         <span class="o">|</span>     <span class="o">|</span>    <span class="o">|</span>
+                         <span class="o">|</span>     <span class="o">|</span>    <span class="o">|</span>
+                         <span class="o">|</span>     <span class="o">|</span>    <span class="o">|</span>
+</pre></div>
+</div>
+<p><strong>The polylines are clipped to the latitudes they have in common.</strong> Points can only be paired where both polylines
+exist. If they have no latitudes in common, or the range in common is less than <em>minimum_latitude_overlap_radians</em>
+(which is also the case if either polyline spans a smaller range of latitudes than that), then <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">|</span><span class="n">_</span>
+  <span class="o">|</span>
+  <span class="o">|</span>         <span class="o">|</span>                         <span class="o">|</span>    <span class="o">|</span>    <span class="o">|</span>
+  <span class="o">|</span><span class="n">_</span>        <span class="o">|</span><span class="n">_</span>          <span class="o">===&gt;</span>          <span class="o">|</span><span class="n">_</span>   <span class="o">|</span><span class="n">_</span>   <span class="o">|</span><span class="n">_</span>
+    <span class="o">|</span>         <span class="o">|</span>                         <span class="o">|</span>    <span class="o">|</span>    <span class="o">|</span>
+    <span class="o">|</span>         <span class="o">|</span>                         <span class="o">|</span>    <span class="o">|</span>    <span class="o">|</span>
+              <span class="o">|</span><span class="n">_</span>
+                <span class="o">|</span>
+</pre></div>
+</div>
+<p><em>maximum_latitude_non_overlap_radians</em> relaxes that. It keeps up to that much of the non-overlapping part at the North
+and South ends. The shorter polyline is not extended. Instead each extra point of the longer polyline is paired with
+the <em>end point</em> of the shorter one, so the interpolated polylines fan out from that end point (and those extra points
+are exempt from the distance threshold and the longitude flattening described below):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">|</span>
+<span class="o">|</span>
+<span class="o">|</span>                                   <span class="o">|</span>
+<span class="o">|</span>                                   <span class="o">|</span>    <span class="o">|</span>
+<span class="o">|</span>         <span class="o">|</span>                         <span class="o">|</span>    <span class="o">|</span>    <span class="o">|</span>
+<span class="o">|</span><span class="n">_</span>        <span class="o">|</span><span class="n">_</span>          <span class="o">===&gt;</span>          <span class="o">|</span><span class="n">_</span>   <span class="o">|</span><span class="n">_</span>   <span class="o">|</span><span class="n">_</span>
+  <span class="o">|</span>         <span class="o">|</span>                         <span class="o">|</span>    <span class="o">|</span>    <span class="o">|</span>
+  <span class="o">|</span>         <span class="o">|</span>                         <span class="o">|</span>    <span class="o">|</span>    <span class="o">|</span>
+            <span class="o">|</span>                              <span class="o">|</span>    <span class="o">|</span>
+            <span class="o">|</span>                                   <span class="o">|</span>
+            <span class="o">|</span>
+            <span class="o">|</span>
+</pre></div>
+</div>
+<p><strong>Points are added so that the polylines have the same latitudes.</strong> A point is added to each polyline at the latitude
+of each point of the other. So all the returned polylines have the same number of points, and points with the same
+index have the same latitude (except in a non-overlapping part).</p>
+<p>Two further options deal with bad input. If any pair of points is further apart than
+<em>maximum_distance_threshold_radians</em> then <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned, which rejects two polylines that are not really
+neighbours. And <em>flatten_longitude_overlaps</em> deals with two polylines that <em>cross</em> each other, so that part of
+<em>from_polyline</em> is on the far side of <em>to_polyline</em>. Wherever they have crossed, the points of one polyline
+(<em>from_polyline</em>, for <a class="reference internal" href="../generated/pygplates.FlattenLongitudeOverlaps.html#pygplates.FlattenLongitudeOverlaps" title="pygplates.FlattenLongitudeOverlaps"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FlattenLongitudeOverlaps.use_from</span></code></a>) are
+copied onto the other, which flattens the overlap:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w">     </span><span class="nn">to</span>
+  \     <span class="o">/</span>                             \  <span class="o">|</span>  <span class="o">/</span>
+   \   <span class="o">/</span>                               \ <span class="o">|</span> <span class="o">/</span>
+    \ <span class="o">/</span>                                 \<span class="o">|/</span>
+     <span class="o">.</span>                                   <span class="o">.</span>
+    <span class="o">/</span> \                                   \
+   <span class="o">/</span>   \                                   \
+  <span class="o">/</span>     \                                   \
+ <span class="o">|</span>       <span class="o">|</span>                                   <span class="o">|</span>
+ <span class="o">|</span>       <span class="o">|</span>           <span class="o">===&gt;</span>                    <span class="o">|</span>
+ <span class="o">|</span>       <span class="o">|</span>                                   <span class="o">|</span>
+  \     <span class="o">/</span>                                   <span class="o">/</span>
+   \   <span class="o">/</span>                                   <span class="o">/</span>
+    \ <span class="o">/</span>                                   <span class="o">/</span>
+     <span class="o">.</span>                                   <span class="o">.</span>
+    <span class="o">/</span> \                                 <span class="o">/|</span>\
+   <span class="o">/</span>   \                               <span class="o">/</span> <span class="o">|</span> \
+  <span class="o">/</span>     \                             <span class="o">/</span>  <span class="o">|</span>  \
+ <span class="o">/</span>       \                           <span class="o">/</span>   <span class="o">|</span>   \
+</pre></div>
+</div>
+<p>Passing an empty list of ratios is a cheap way to test whether two polylines <em>can</em> be interpolated, without
+interpolating them. The result is then an empty list, rather than <code class="docutils literal notranslate"><span class="pre">None</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="o">.</span><span class="n">rotation_interpolate</span><span class="p">(</span><span class="n">from_polyline</span><span class="p">,</span> <span class="n">to_polyline</span><span class="p">,</span> <span class="n">rotation_pole</span><span class="p">,</span> <span class="p">[])</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Can be interpolated.'</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="date-line-wrapping">
+<span id="pygplates-primer-date-line-wrapping"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Date line wrapping</a><a class="headerlink" href="#date-line-wrapping" title="Link to this heading"></a></h2>
+<p>A geometry on the sphere has no problem crossing the date line (longitude 180), but a geometry drawn on a rectangular
+map does. Converted to latitude and longitude, a polyline that crosses the date line jumps from a longitude near 180
+to one near -180, and software that joins those two points with a straight line draws it right across the map. A
+polygon that crosses it is worse, since it fills the wrong area.</p>
+<p><a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper" title="pygplates.DateLineWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper</span></code></a> fixes this by cutting polylines and polygons at the date line, adding the points
+where they cross it. It returns latitudes and longitudes (<a class="reference internal" href="../generated/pygplates.LatLonPoint.html#pygplates.LatLonPoint" title="pygplates.LatLonPoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.LatLonPoint</span></code></a>) rather than points on the
+sphere, since a point on the sphere cannot tell longitude 180 from -180:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">date_line_wrapper</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">DateLineWrapper</span><span class="p">()</span>
+
+<span class="n">crossing_polyline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">170</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="o">-</span><span class="mi">170</span><span class="p">)])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">crossing_polyline</span><span class="o">.</span><span class="n">to_lat_lon_list</span><span class="p">())</span>        <span class="c1"># [(0.0, 170.0), (10.0, -170.0)]</span>
+
+<span class="k">for</span> <span class="n">wrapped_polyline</span> <span class="ow">in</span> <span class="n">date_line_wrapper</span><span class="o">.</span><span class="n">wrap</span><span class="p">(</span><span class="n">crossing_polyline</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">wrapped_polyline</span><span class="o">.</span><span class="n">get_points</span><span class="p">()])</span>
+<span class="c1"># [(0.0, 170.0), (5.11..., 180.0)]</span>
+<span class="c1"># [(5.11..., -180.0), (10.0, -170.0)]</span>
+</pre></div>
+</div>
+<p>The type of the result depends on the type of geometry. A point gives a <code class="docutils literal notranslate"><span class="pre">LatLonPoint</span></code> and a
+multi-point gives a single wrapped multi-point, since neither can be cut. A polyline gives a <em>list</em> of wrapped
+polylines, and a polygon gives a <em>list</em> of wrapped polygons, with one entry if the geometry does not cross the date
+line. <a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.wrap" title="pygplates.DateLineWrapper.wrap"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wrap()</span></code></a> lists the methods of each wrapped type.</p>
+<p>Two options matter for maps:</p>
+<ul class="simple">
+<li><p><strong>The central meridian.</strong> A map that is not centred on longitude zero has its edges somewhere other than the date
+line. <code class="docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper(central_meridian)</span></code> cuts geometries at the edges of <em>that</em> map, and returns
+longitudes in the range [<em>central_meridian</em> - 180, <em>central_meridian</em> + 180]. For a map centred on 180, the polyline
+above is not cut at all, and its longitudes become 170 and 190. A central meridian outside the range [-180, 180] is
+first wrapped into it, so 270 becomes -90.</p></li>
+<li><p><strong>Tessellation.</strong> <code class="docutils literal notranslate"><span class="pre">wrap(geometry,</span> <span class="pre">tessellate_degrees)</span></code> also adds points along each segment, as
+tessellation does (see <a class="reference internal" href="#pygplates-primer-tessellation"><span class="std std-ref">Adding points along a geometry</span></a>). This matters most for wrapped <em>polygons</em> on a map
+whose edge is curved (such as Mollweide): without the extra points, the side of the polygon that runs along the
+edge of the map is drawn as a straight line that cuts the corner.</p></li>
+</ul>
+<p>Since wrapping and tessellating both add points, each wrapped polyline and polygon can also say which of its points
+were in the original geometry (<code class="docutils literal notranslate"><span class="pre">get_is_original_point_flags()</span></code>). This is useful when only the original points
+should be drawn with a symbol.</p>
+</section>
+<section id="vectors">
+<span id="pygplates-primer-vectors"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Vectors</a><a class="headerlink" href="#vectors" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a> is a direction and a magnitude in 3D space: a velocity, for example, or the normal to a
+great circle. Unlike a point, its length is not restricted to one. It supports addition, subtraction, negation, and
+multiplication by a number, as well as the dot product, the cross product and the angle between two vectors:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">vector</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Vector3D</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">((</span><span class="mi">2</span> <span class="o">*</span> <span class="n">vector</span> <span class="o">+</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Vector3D</span><span class="o">.</span><span class="n">x_axis</span><span class="p">)</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">())</span>          <span class="c1"># (3.0, 4.0, 6.0)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">())</span>                                     <span class="c1"># 3.74...</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">vector</span><span class="o">.</span><span class="n">dot</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span>                                      <span class="c1"># 1.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">Vector3D</span><span class="o">.</span><span class="n">cross</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">())</span>    <span class="c1"># (0.0, 0.0, 1.0)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">Vector3D</span><span class="o">.</span><span class="n">angle_between</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)))</span>     <span class="c1"># 1.57... (radians)</span>
+</pre></div>
+</div>
+<p>The dot product, the cross product and the angle are methods of a vector, which take the other vector as their
+argument. They can also be called on the class with both vectors as arguments, as the last two lines are.</p>
+<p>Wherever a vector is accepted, so is an (x, y, z) tuple. And since a point is also (x, y, z), the same functions work
+on the positions of points, using <code class="docutils literal notranslate"><span class="pre">point.to_xyz()</span></code>.</p>
+<section id="geocentric-and-local-coordinates">
+<span id="pygplates-primer-local-cartesian"></span><h3><a class="toc-backref" href="#id14" role="doc-backlink">Geocentric and local coordinates</a><a class="headerlink" href="#geocentric-and-local-coordinates" title="Link to this heading"></a></h3>
+<p>The (x, y, z) of a <a class="reference internal" href="../generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a> is <em>geocentric</em>: it is in the same global axes as the points. That is
+the right frame for calculating in, but a geocentric velocity is hard to read. What is usually wanted is how fast
+something is moving North and East, <em>at the place where it is</em>, and those directions are different everywhere.</p>
+<p><a class="reference internal" href="../generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian" title="pygplates.LocalCartesian"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.LocalCartesian</span></code></a> is the coordinate system at a point on the globe whose three axes are <strong>North</strong>,
+<strong>East</strong> and <strong>Down</strong> (towards the centre of the globe). North and East are tangent to the surface. It converts a
+vector at that point between geocentric and local coordinates:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">local_cartesian</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">LocalCartesian</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>    <span class="c1"># At latitude 0, longitude 0.</span>
+
+<span class="c1"># The geocentric y axis points East from here.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">local_cartesian</span><span class="o">.</span><span class="n">from_geocentric_to_north_east_down</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">())</span>    <span class="c1"># North 0, East 1, Down 0</span>
+</pre></div>
+</div>
+<p>The result is again a <code class="docutils literal notranslate"><span class="pre">Vector3D</span></code>, but its x, y and z are now the North, East and Down components.
+For a vector that lies in the surface, such as a plate velocity, the Down component is zero.</p>
+<p>A local vector can also be expressed as a <strong>magnitude</strong>, an <strong>azimuth</strong> and an <strong>inclination</strong>:</p>
+<ul class="simple">
+<li><p>the <em>magnitude</em> is the length of the vector (the speed, for a velocity),</p></li>
+<li><p>the <em>azimuth</em> is the angle clockwise from North, in radians in the range <span class="math notranslate nohighlight">\([0, 2\pi]\)</span> (so East is
+<span class="math notranslate nohighlight">\(\frac{\pi}{2}\)</span>), and</p></li>
+<li><p>the <em>inclination</em> is the angle downwards from the surface, in radians: zero for a vector that is tangent to the
+surface, <span class="math notranslate nohighlight">\(\frac{\pi}{2}\)</span> for one pointing straight down, and <span class="math notranslate nohighlight">\(-\frac{\pi}{2}\)</span> for one pointing straight
+up.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># A geocentric vector pointing North-East and neither up nor down (at latitude 0, longitude 0).</span>
+<span class="n">magnitude</span><span class="p">,</span> <span class="n">azimuth</span><span class="p">,</span> <span class="n">inclination</span> <span class="o">=</span> <span class="n">local_cartesian</span><span class="o">.</span><span class="n">from_geocentric_to_magnitude_azimuth_inclination</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">magnitude</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">azimuth</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">inclination</span><span class="p">))</span>     <span class="c1"># 1.41..., 45 degrees, 0 degrees</span>
+</pre></div>
+</div>
+<p>Each conversion comes in two forms. The methods of a <code class="docutils literal notranslate"><span class="pre">LocalCartesian</span></code> instance (above) convert vectors at one point.
+The static functions with the same names prefixed by <code class="docutils literal notranslate"><span class="pre">convert_</span></code> take a <em>sequence</em> of points and a sequence of
+vectors, and convert each vector at its own point, which is the form to use for the velocities at the points of a
+geometry:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="n">geocentric_velocities</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+
+<span class="n">local_velocities</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">LocalCartesian</span><span class="o">.</span><span class="n">convert_from_geocentric_to_north_east_down</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span> <span class="n">geocentric_velocities</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">local_velocity</span> <span class="ow">in</span> <span class="n">local_velocities</span><span class="p">:</span>
+    <span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">local_velocity</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">,</span> <span class="n">down</span><span class="p">)</span>       <span class="c1"># North 0, East 1, Down 0: each of them is moving East.</span>
+</pre></div>
+</div>
+<p>There are matching conversions in the other direction (<code class="docutils literal notranslate"><span class="pre">..._to_geocentric</span></code>), for creating a geocentric vector from
+North, East and Down components, or from a magnitude, azimuth and inclination.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_features.html" class="btn btn-neutral float-left" title="Features" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_rotations.html" class="btn btn-neutral float-right" title="Rotations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

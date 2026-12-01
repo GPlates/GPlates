@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.Feature &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>pygplates.Feature &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.Feature.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=1ef95609"></script>
+      <script src="../_static/documentation_options.js?v=9260870d"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -230,6 +230,10 @@
 <p>For other properties the generic <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.get" title="pygplates.Feature.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a> and <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> methods will still need to be used.</p>
 <p>A feature can be deep copied using <a class="reference internal" href="#pygplates.Feature.clone" title="pygplates.Feature.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clone()</span></code></a>.</p>
 <p>A <em>Feature</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-features"><span class="std std-ref">Features</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.40: </span>Can index a property in feature <em>f</em> with <code class="docutils literal notranslate"><span class="pre">f[i]</span></code>.</p>
 </div>
@@ -589,8 +593,7 @@
     <span class="n">right_plate</span><span class="o">=</span><span class="mi">701</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>If <em>seed_geometry</em> is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is <em>present day</em> geometry.</p>
-<p>Create a flowline feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry):</p>
+<p>If <em>seed_geometry</em> is not present-day geometry then it must be reverse reconstructed to present day (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">seed_geometry_at_50Ma</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">MultiPointOnSphere</span><span class="p">([</span><span class="o">...</span><span class="p">])</span>
 <span class="n">flowline_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_flowline</span><span class="p">(</span>
     <span class="n">seed_geometry_at_50Ma</span><span class="p">,</span>
@@ -601,33 +604,13 @@
     <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The previous example is the equivalent of the following (note that the <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">reconstruction</span></code></a> is done <em>after</em> the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">flowline_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_flowline</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">seed_geometry_at_50Ma</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_times</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_left_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_right_plate</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_reconstruction_method</span><span class="p">(</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">)</span>
-<span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">flowline_feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
-
-<span class="c1"># ...or...</span>
-
-<span class="n">flowline_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_flowline</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_times</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_left_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_right_plate</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_reconstruction_method</span><span class="p">(</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">)</span>
-<span class="c1"># Set geometry and reverse reconstruct *after* other feature properties have been set.</span>
-<span class="n">flowline_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span>
-    <span class="n">seed_geometry_at_50Ma</span><span class="p">,</span>
-    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
-</pre></div>
-</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>In the above example we called <a class="reference internal" href="#pygplates.Feature.set_reconstruction_method" title="pygplates.Feature.set_reconstruction_method"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_reconstruction_method()</span></code></a> only because <a class="reference internal" href="#pygplates.Feature.create_flowline" title="pygplates.Feature.create_flowline"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_flowline()</span></code></a> does. A flowline is always reconstructed like ‘HalfStageRotationVersion3’ (spreading from its geometry import time, which reverse reconstructing sets), whatever its reconstruction method.</p>
+<p>This function sets the reconstruction method to ‘HalfStageRotationVersion3’, but a flowline is always reconstructed that way (spreading from its geometry import time, which reverse reconstructing sets), whatever its reconstruction method.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction.html#pygplates-primer-flowlines"><span class="std std-ref">Flowlines</span></a> and <a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.1: </span>Sets the geometry import time, and the flowline spreads from it (previously from its youngest time, as a flowline without a geometry import time still does, so existing flowlines stay where they were). A flowline is also reconstructed at times younger than its youngest time (previously only between its youngest and oldest times), and its two halves start at the seed point even when the left and right plates don’t coincide at its geometry import time.</p>
@@ -678,8 +661,7 @@
     <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>If <em>seed_geometry</em> is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is <em>present day</em> geometry.</p>
-<p>Create a motion path feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry):</p>
+<p>If <em>seed_geometry</em> is not present-day geometry then it must be reverse reconstructed to present day (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">seed_geometry_at_50Ma</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">MultiPointOnSphere</span><span class="p">([</span><span class="o">...</span><span class="p">])</span>
 <span class="n">motion_path_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_motion_path</span><span class="p">(</span>
     <span class="n">seed_geometry_at_50Ma</span><span class="p">,</span>
@@ -690,27 +672,9 @@
     <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The previous example is the equivalent of the following (note that the <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">reconstruction</span></code></a> is done <em>after</em> the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">motion_path_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_motion_path</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">seed_geometry_at_50Ma</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_times</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_relative_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">motion_path_feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
-
-<span class="c1"># ...or...</span>
-
-<span class="n">motion_path_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_motion_path</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_times</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">])</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_relative_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="c1"># Set geometry and reverse reconstruct *after* other feature properties have been set.</span>
-<span class="n">motion_path_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span>
-    <span class="n">seed_geometry_at_50Ma</span><span class="p">,</span>
-    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
-</pre></div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 </dd></dl>
 
@@ -773,8 +737,7 @@
     <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>If <em>geometry</em> is not present-day geometry (see isochron example below) then the created feature will need to be reverse reconstructed to present day (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is <em>present day</em> geometry.</p>
-<p>Create an isochron feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry but instead the geometry of the mid-ocean ridge that the isochron came from at the isochron’s time of appearance):</p>
+<p>If <em>geometry</em> is not present-day geometry then it must be reverse reconstructed to present day (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>). For example, an isochron created from the geometry of its mid-ocean ridge at the isochron’s time of appearance:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_of_appearance</span> <span class="o">=</span> <span class="mi">600</span>
 <span class="n">geometry_at_time_of_appearance</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([</span><span class="o">...</span><span class="p">])</span>
 <span class="n">isochron_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
@@ -785,40 +748,11 @@
     <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">201</span><span class="p">,</span>
     <span class="n">conjugate_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">,</span>
     <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">))</span>
-
-<span class="c1"># ...or...</span>
-
-<span class="n">isochron_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
-    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_isochron</span><span class="p">,</span>
-    <span class="n">geometry_at_time_of_appearance</span><span class="p">,</span>
-    <span class="n">name</span><span class="o">=</span><span class="s1">'SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON'</span><span class="p">,</span>
-    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="n">time_of_appearance</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">()),</span>
-    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">201</span><span class="p">,</span>
-    <span class="n">conjugate_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">isochron_feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The previous example is the equivalent of the following (note that the <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">reconstruction</span></code></a> is done <em>after</em> the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">isochron_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_isochron</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">geometry_at_time_of_appearance</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON'</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="n">time_of_appearance</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">())</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_conjugate_plate_id</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">isochron_feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">)</span>
-
-<span class="c1"># ...or...</span>
-
-<span class="n">isochron_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_isochron</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON'</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="n">time_of_appearance</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">())</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_conjugate_plate_id</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="c1"># Set geometry and reverse reconstruct *after* other feature properties have been set.</span>
-<span class="n">isochron_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span>
-    <span class="n">geometry_at_time_of_appearance</span><span class="p">,</span>
-    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">))</span>
-</pre></div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.29: </span>The <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">import</span> <span class="pre">time</span></code></a> is set to the geometry reconstruction time when reverse reconstructing.</p>
@@ -867,8 +801,7 @@
 </dl>
 <p>This function creates a feature of <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> that falls in the category of a <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TectonicSection">tectonic section</a> - note that there are multiple <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">types</span></code></a> that fall into this category.</p>
 <p>This function calls <a class="reference internal" href="#pygplates.Feature.set_geometry" title="pygplates.Feature.set_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_geometry()</span></code></a>. It optionally calls <a class="reference internal" href="#pygplates.Feature.set_name" title="pygplates.Feature.set_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_name()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.set_description" title="pygplates.Feature.set_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_description()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.set_valid_time" title="pygplates.Feature.set_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_valid_time()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.set_reconstruction_plate_id" title="pygplates.Feature.set_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_reconstruction_plate_id()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.set_conjugate_plate_id" title="pygplates.Feature.set_conjugate_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_conjugate_plate_id()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.set_left_plate" title="pygplates.Feature.set_left_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_left_plate()</span></code></a>, <a class="reference internal" href="#pygplates.Feature.set_right_plate" title="pygplates.Feature.set_right_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_right_plate()</span></code></a> and <a class="reference internal" href="#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>.</p>
-<p>If <em>geometry</em> is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is <em>present day</em> geometry. This is usually the case for features that are reconstructed using half-stage rotations (see <em>reconstruction_method</em>) since it is typically much easier to specify the geometry at the time of appearance (as opposed to present-day). The mid-ocean ridge example below demonstrates this.</p>
-<p>Create a mid-ocean ridge feature (note that it must also be reverse reconstructed since the specified geometry is not present day geometry but instead the geometry of the mid-ocean ridge at its time of appearance):</p>
+<p>If <em>geometry</em> is not present-day geometry then it must be reverse reconstructed to present day (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>). This is usually the case for features reconstructed using half-stage rotations (see <em>reconstruction_method</em>), such as a mid-ocean ridge, since it is much easier to specify the geometry at its time of appearance:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_of_appearance</span> <span class="o">=</span> <span class="mf">55.9</span>
 <span class="n">time_of_disappearance</span> <span class="o">=</span> <span class="mi">48</span>
 <span class="n">geometry_at_time_of_appearance</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([</span><span class="o">...</span><span class="p">])</span>
@@ -883,31 +816,11 @@
     <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>The previous example is the equivalent of the following (note that the <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">reconstruction</span></code></a> is done <em>after</em> the properties have been set on the feature - this is necessary because reverse reconstruction looks at these properties to determine how to reverse reconstruct):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">mid_ocean_ridge_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_mid_ocean_ridge</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">geometry_at_time_of_appearance</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'SOUTH ATLANTIC, SOUTH AMERICA-AFRICA'</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="n">time_of_appearance</span><span class="p">,</span> <span class="n">time_of_disappearance</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_left_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_right_plate</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_reconstruction_method</span><span class="p">(</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">)</span>
-<span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">mid_ocean_ridge_feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">)</span>
-
-<span class="c1"># ...or...</span>
-
-<span class="n">mid_ocean_ridge_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_mid_ocean_ridge</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'SOUTH ATLANTIC, SOUTH AMERICA-AFRICA'</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="n">time_of_appearance</span><span class="p">,</span> <span class="n">time_of_disappearance</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_left_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_right_plate</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_reconstruction_method</span><span class="p">(</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">)</span>
-<span class="c1"># Set geometry and reverse reconstruct *after* other feature properties have been set.</span>
-<span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span>
-    <span class="n">geometry_at_time_of_appearance</span><span class="p">,</span>
-    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">))</span>
-</pre></div>
+<p>The <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">import</span> <span class="pre">time</span></code></a> is also set to the time that the geometry is reverse reconstructed from, which is the time that a mid-ocean ridge with a version 3 half-stage rotation starts spreading from.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a> in the <em>Primer</em> documentation.</p>
 </div>
-<p>In the examples above the <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">import</span> <span class="pre">time</span></code></a> is internally set to <cite>time_of_appearance</cite> (either due to the <cite>reverse_reconstruct</cite> arguments or the <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a> function). This is so the ridge geometry at the time of appearance is correctly reverse-reconstructed (which is especially important for mid-ocean ridges with version 3 half-stage rotations where the spreading start time is the geometry import time).</p>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.29: </span>The <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">import</span> <span class="pre">time</span></code></a> is set to the geometry reconstruction time when reverse reconstructing.</p>
 </div>
@@ -975,7 +888,7 @@
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a></p>
+<p><a class="reference internal" href="#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a>, and <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.24.</span></p>
@@ -2297,6 +2210,10 @@ moving plate relative to a fixed plate from present day to a specific reconstruc
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="#pygplates.Feature.set_total_reconstruction_pole" title="pygplates.Feature.set_total_reconstruction_pole"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_total_reconstruction_pole()</span></code></a></p>
 </div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-rotation-sequences"><span class="std std-ref">Rotation sequences</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -2748,7 +2665,7 @@ moving plate relative to a fixed plate from present day to a specific reconstruc
     <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_unclassified_geometry</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>If <em>geometry</em> is not present-day geometry then the created feature will need to be reverse reconstructed to present day using (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>) before the feature can be reconstructed to an arbitrary reconstruction time - this is because a feature is not complete until its geometry is <em>present day</em> geometry. This is usually the case for features that are reconstructed using half-stage rotations since it is typically much easier to specify the geometry at the geological time at which the feature is digitised (as opposed to present-day) as the following example demonstrates:</p>
+<p>If <em>geometry</em> is not present-day geometry then it must be reverse reconstructed to present day (using either the <em>reverse_reconstruct</em> parameter or <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a>), and only <em>after</em> the properties that determine how this feature is reconstructed (such as its reconstruction plate ID) have been set. For example, a mid-ocean ridge digitised at a past geological time:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_of_digitisation</span> <span class="o">=</span> <span class="mi">50</span>
 <span class="n">ridge_geometry_at_digitisation_time</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([</span><span class="o">...</span><span class="p">])</span>
 <span class="n">mid_ocean_ridge_feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span>
@@ -2763,7 +2680,11 @@ moving plate relative to a fixed plate from present day to a specific reconstruc
 <span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">mid_ocean_ridge_feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_digitisation</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>In the examples above the <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">import</span> <span class="pre">time</span></code></a> is internally set to <cite>time_of_digitisation</cite> (either due to the <cite>reverse_reconstruct</cite> argument or the <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a> function). This is so the ridge geometry at digitisation time is correctly reverse-reconstructed (which is especially important for mid-ocean ridges with version 3 half-stage rotations where the spreading start time is the geometry import time).</p>
+<p>In both examples the <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">import</span> <span class="pre">time</span></code></a> is also set to <em>time_of_digitisation</em>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><em>geometry</em> can also be a coverage or sequence of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in <em>geometry</em> as a (<a class="reference internal" href="pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeometryOnSphere</span></code></a>, <em>scalar-values-dictionary</em>) tuple (or a sequence of tuples) where <em>scalar-values-dictionary</em> is a <code class="docutils literal notranslate"><span class="pre">dict</span></code> that maps <a class="reference internal" href="pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><code class="xref py py-class docutils literal notranslate"><span class="pre">scalar</span> <span class="pre">types</span></code></a> to lists of scalar values. This is the same as the sole argument to <a class="reference internal" href="pygplates.GmlDataBlock.html#pygplates.GmlDataBlock.__init__" title="pygplates.GmlDataBlock.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GmlDataBlock.__init__()</span></code></a>. The number of scalar values, associated with each <a class="reference internal" href="pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScalarType</span></code></a> should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by <a class="reference internal" href="pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.get_points" title="pygplates.GeometryOnSphere.get_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_points</span></code></a>.</p>

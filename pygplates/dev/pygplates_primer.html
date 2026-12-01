@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Primer &mdash; pygplates 1.2.0.dev9 documentation</title>
+  <title>Primer &mdash; pygplates 1.2.0.dev10 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=18a0d069" />
@@ -15,13 +15,13 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/pygplates_primer.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=1ef95609"></script>
+      <script src="_static/documentation_options.js?v=9260870d"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Rotations" href="primer/pygplates_primer_rotations.html" />
+    <link rel="next" title="Features" href="primer/pygplates_primer_features.html" />
     <link rel="prev" title="Getting started" href="pygplates_getting_started.html" /> 
 </head>
 
@@ -48,9 +48,17 @@
 <li class="toctree-l1"><a class="reference internal" href="pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_getting_started.html">Getting started</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Primer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html">Velocities</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html">Net rotation</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_sample_code.html">Sample code</a></li>
@@ -84,35 +92,167 @@
   <section id="primer">
 <span id="pygplates-primer"></span><h1>Primer<a class="headerlink" href="#primer" title="Link to this heading"></a></h1>
 <p>This document covers the main areas of pyGPlates functionality, and some plate tectonic foundations.</p>
+<p id="pygplates-primer-example-files">The examples load a few small <em>example files</em> (<code class="docutils literal notranslate"><span class="pre">rotations.rot</span></code>, <code class="docutils literal notranslate"><span class="pre">topologies.gpml</span></code>, <code class="docutils literal notranslate"><span class="pre">volcanoes.gpml</span></code> and
+<code class="docutils literal notranslate"><span class="pre">flowline.gpml</span></code>), which are in the <code class="docutils literal notranslate"><span class="pre">pygplates/test/fixtures</span></code> directory of the GPlates source code. The results
+shown in the comments of the examples were calculated with those files, so your own files will give other numbers.</p>
+<p>The topologies in <code class="docutils literal notranslate"><span class="pre">topologies.gpml</span></code> do not move, so nothing in them deforms. The examples of deformation (on the
+pages <a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a> and <a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a>) load two other
+files instead, from the <code class="docutils literal notranslate"><span class="pre">sample-code</span></code> directory inside <code class="docutils literal notranslate"><span class="pre">pygplates/test/fixtures</span></code>. Both are also named
+<code class="docutils literal notranslate"><span class="pre">topologies.gpml</span></code>, so an example gives each of them with its directory, and <code class="docutils literal notranslate"><span class="pre">topologies.gpml</span></code> alone always means
+the file above:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sample-code/topologies.gpml</span></code> has a deforming network that is stretched from 30.5 Ma to present day.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sample-code/pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters_rift/topologies.gpml</span></code> has a rift
+between two plates, from 132 to 120 Ma.</p></li>
+</ul>
 <p>Each page of the Primer covers one area, and can be read on its own:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-rotations"><span class="std std-ref">Rotations</span></a> explains how plates move relative to each other through a
-hierarchy of plate IDs, and derives the equivalent and relative, total and stage rotations
-that a <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> answers queries with.</p></li>
-<li><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a> covers topological plate boundaries and networks: resolving
-them through time, calculating plate boundary statistics along them, and reconstructing
-geometries through them (including velocities, strains and scalar values along the way).</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-features"><span class="std std-ref">Features</span></a> explains what a feature is: its type, ID and properties, the two ways to
+read and write a property, geological time, and why a feature stores its geometry at present day.
+It also covers the feature collections, and file formats, that features are loaded from and saved to.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-geometries"><span class="std std-ref">Geometries and vectors</span></a> covers points, multi-points, polylines and polygons on the unit sphere:
+why distances are in radians, why segments are great circle arcs, measuring distances, lengths and areas,
+polygon orientation and partitioning, the intersection, union and difference of polygons, interpolating between
+polylines, and date line wrapping. It also covers vectors, and converting them to North, East and Down at a point.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-rotations"><span class="std std-ref">Rotations</span></a> explains how plates move relative to each other through a hierarchy of plate IDs:
+plate circuit paths, why a plate can be missing from the hierarchy, and reconstruction trees. It then gives the
+rules for composing rotations, derives the equivalent and relative, total and stage rotations that a
+<a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> answers queries with, and explains the order of a plate circuit with frames of
+reference. It also covers modifying the poles in rotation features, and finding and synchronising crossovers
+(changes of fixed plate).</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruction"><span class="std std-ref">Reconstruction</span></a> covers reconstructing features to past times: what a feature needs in order
+to be reconstructed (and why one can silently fail to move, or to appear), reconstruct models and snapshots, the
+anchor plate, motion paths and flowlines, and exporting reconstructed geometries.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-plate-partitioning"><span class="std std-ref">Plate partitioning</span></a> covers finding which plate a geometry is in, and assigning plate IDs with
+the result: static polygons versus topologies as the partitioning plates, splitting a feature or keeping it whole,
+the properties that are copied, partitioning at a past time, and why the search order matters when plates overlap.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-velocities"><span class="std std-ref">Velocities</span></a> covers how fast and in which direction points on plates move: how a velocity
+is calculated from a stage rotation, which method to use for features, for arbitrary points (with static polygons
+or topologies) and along plate boundaries, the time interval and units, reading a velocity as North and East, and
+velocities relative to the anchor plate or to another plate.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a> covers topological plate boundaries and networks: what a topological feature is,
+resolving topologies through time, the resolved plates, networks and lines and their sub-segments, the boundaries
+that they share (and the gaps and overlaps between them), plate boundary statistics with the left and right plate
+convention, and exporting resolved topologies.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a> covers reconstructing geometries through topologies, in
+place of the plate IDs of features: how the points of a geometry move with the plates and networks that they are in,
+when they are deactivated, generating a history of the points over a span of time, and querying it for the points
+and for the velocities, strain rates, strains and scalar values (such as crustal thickness and tectonic subsidence)
+along the way.</p></li>
 <li><p><a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a> explains how a topological network models deformation, from
-its boundary, rigid blocks and triangulation to the strain rates within it and the exponential
-stretching profile of rifts.</p></li>
+its boundary, rigid blocks and triangulation to the exponential stretching profile of rifts.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> covers how fast, and how much, the crust inside a deforming network is stretched,
+shortened and sheared: which method returns a strain rate or a strain, how to read one (dilatation, total strain
+rate, style and principal strains), how strain rates are calculated, clamped and smoothed across a network, how
+strain is accumulated through time, and the continuum mechanics behind both.</p></li>
+<li><p><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#pygplates-primer-net-rotation"><span class="std std-ref">Net rotation</span></a> covers the net rotation of the plates: what it is, calculating it from
+topologies, reading the result, why the net rotation of one plate is not the rotation of that plate, what the
+total means when the topologies do not cover the globe, the time interval and the sample points.</p></li>
 </ul>
 <div class="toctree-wrapper compound">
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_features.html">Features</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#what-is-a-feature">What is a feature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#feature-collections">Feature collections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#properties">Properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#creating-features">Creating features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#geological-time">Geological time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#time-dependent-properties">Time-dependent properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#present-day-geometry-and-reverse-reconstruction">Present day geometry and reverse reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_features.html#copying-and-comparing-features">Copying and comparing features</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_geometries.html">Geometries and vectors</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#the-unit-sphere">The unit sphere</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#the-four-types-of-geometry">The four types of geometry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#distances-lengths-and-areas">Distances, lengths and areas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#polygons">Polygons</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#interpolating-between-two-polylines">Interpolating between two polylines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#date-line-wrapping">Date line wrapping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_geometries.html#vectors">Vectors</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_rotations.html">Rotations</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_rotations.html#plate-reconstruction-hierarchy">Plate reconstruction hierarchy</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_rotations.html#working-with-finite-rotations">Working with finite rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_rotations.html#modifying-rotations">Modifying rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_rotations.html#crossovers">Crossovers</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html">Reconstruction</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#what-reconstruction-does">What reconstruction does</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#reconstruct-models-and-snapshots">Reconstruct models and snapshots</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#motion-paths">Motion paths</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#flowlines">Flowlines</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#exporting-reconstructed-geometries">Exporting reconstructed geometries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#the-reconstruct-function">The reconstruct function</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html">Plate partitioning</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#why-partition-into-plates">Why partition into plates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#the-partitioning-plates">The partitioning plates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#partitioning-features">Partitioning features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#partitioning-at-a-past-time">Partitioning at a past time</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#overlapping-plates-and-the-order-they-are-searched">Overlapping plates and the order they are searched</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#partitioning-geometries-without-features">Partitioning geometries without features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#locating-many-points">Locating many points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#the-partition-into-plates-function">The partition_into_plates function</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_velocities.html">Velocities</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#what-a-velocity-is">What a velocity is</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#which-method-to-use">Which method to use</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#the-velocity-of-a-reconstructed-feature">The velocity of a reconstructed feature</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#units-and-the-radius-of-the-earth">Units and the radius of the Earth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#the-time-interval">The time interval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#reading-a-velocity">Reading a velocity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#velocities-are-relative-to-the-anchor-plate">Velocities are relative to the anchor plate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#velocities-at-arbitrary-points">Velocities at arbitrary points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_velocities.html#velocities-along-resolved-topologies">Velocities along resolved topologies</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_topologies.html">Topologies</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html#topological-features">Topological features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html#topological-model">Topological model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html#topological-snapshot">Topological snapshot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html#plate-boundary-statistics">Plate boundary statistics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html#exporting-resolved-topologies">Exporting resolved topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_topologies.html#the-resolve-topologies-function">The resolve_topologies function</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#what-is-topological-reconstruction">What is topological reconstruction?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#using-topological-reconstruction">Using topological reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#reconstructed-geometry-time-span">Reconstructed geometry time span</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_deformation.html">Deformation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_deformation.html#topological-network">Topological network</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_deformation.html#rigid-blocks">Rigid blocks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_deformation.html#network-triangulation">Network triangulation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_deformation.html#strain-rates-in-triangulation">Strain rates in triangulation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_deformation.html#exponential-rift-stretching-profile">Exponential rift stretching profile</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_strain.html">Strain and strain rate</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#strain-rate-versus-strain">Strain rate versus strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#getting-a-strain-rate">Getting a strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#reading-a-strain-rate">Reading a strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#strain-rates-in-triangulation">Strain rates in triangulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#getting-a-strain">Getting a strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#reading-a-strain">Reading a strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#the-mathematics-of-strain-rate">The mathematics of strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_strain.html#the-mathematics-of-strain">The mathematics of strain</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html">Net rotation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#what-is-net-rotation">What is net rotation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#calculating-net-rotation">Calculating net rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#reading-a-net-rotation">Reading a net rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#what-the-numbers-mean">What the numbers mean</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#the-time-interval">The time interval</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#the-sample-points">The sample points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#calculating-net-rotation-by-hand">Calculating net rotation by hand</a></li>
+<li class="toctree-l2"><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#the-mathematics-of-net-rotation">The mathematics of net rotation</a></li>
 </ul>
 </li>
 </ul>
@@ -132,7 +272,7 @@ stretching profile of rifts.</p></li>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="pygplates_getting_started.html" class="btn btn-neutral float-left" title="Getting started" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="primer/pygplates_primer_rotations.html" class="btn btn-neutral float-right" title="Rotations" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="primer/pygplates_primer_features.html" class="btn btn-neutral float-right" title="Features" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
