@@ -339,11 +339,18 @@ Deformation pages only.
    Python's own names (``` ``None`` ```, ``` ``math.isnan()`` ```).
 5. **Tables** may use the short form throughout, to keep the columns narrow.
 
-A name that has no target of its own, such as an enumeration value or a class constant
-(`pygplates.ScalarType.gpml_crustal_thickness`), links to its class with the name as the text:
+A class constant that has an entry of its own on its class's page is linked like any other name,
+with `:attr:`: `` :attr:`pygplates.ScalarType.gpml_crustal_thickness` ``, or
+`` :attr:`~pygplates.ScalarType.gpml_crustal_thickness` `` in the short form. The constants of the
+classes defined in C++ have one (`pygplates.FeatureType.gpml_coastline`,
+`pygplates.PropertyName.gpml_reconstruction_plate_id`, `pygplates.Earth.mean_radius_in_kms`,
+`pygplates.StrainRate.zero`, `pygplates.PointOnSphere.north_pole`). A name that has no entry of its
+own, such as an enumeration value (`pygplates.ResolveTopologyType.line`) or a value of
+`CrossoverType` or `CrossoverResult` (which list their values in a table, as an enumeration does),
+links to its class with the name as the text:
 `` :class:`pygplates.SortPartitioningPlates.by_plate_id <pygplates.SortPartitioningPlates>` ``.
-In the short form the text is the last part alone. A constructor is linked the same way, to
-`__init__`:
+In the short form the text is the last part alone. When unsure, look for the name's entry on its
+class's page. A constructor is linked the same way, to `__init__`:
 `` :meth:`pygplates.ResolveTopologyParameters() <pygplates.ResolveTopologyParameters.__init__>` ``.
 
 Check the built page after changing links: an unresolved `:class:` or `:meth:` is not a build
