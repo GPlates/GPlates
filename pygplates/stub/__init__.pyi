@@ -978,60 +978,68 @@ class Feature:
     def create_flowline(seed_geometry: PointOnSphere | MultiPointOnSphere, times: Sequence[float | GeoTimeInstant], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., left_plate: int | None = ..., right_plate: int | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a flowline feature.
 
-        :param seed_geometry: the seed point (or points) - see :meth:`set_geometry` - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
+        :param seed_geometry: the seed point or points, at present day unless *reverse_reconstruct* is specified (see below)
         :type seed_geometry: PointOnSphere or MultiPointOnSphere
-        :param times: the list of times
+        :param times: the times that the flowline has a point at, from the youngest to the oldest: at least two, with none repeated (see :meth:`set_times`)
         :type times: sequence (eg, list or tuple) of float or GeoTimeInstant
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
+        :param valid_time: the begin time and the end time, as a tuple (see :meth:`set_valid_time`)
         :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
-        :param left_plate: the left plate id, if not specified then a `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property is not added
+        :param left_plate: the left plate ID (see :meth:`set_left_plate`)
         :type left_plate: int, or None
-        :param right_plate: the right plate id, if not specified then a `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property is not added
+        :param right_plate: the right plate ID (see :meth:`set_right_plate`)
         :type right_plate: int, or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
-        :param reverse_reconstruct: the tuple (rotation model, seed geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *seed_geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *left_plate*) - this is only required if *seed_geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
+        :param reverse_reconstruct: the tuple (rotation model, time [, anchor plate ID]) to reverse reconstruct *seed_geometry* with, if it is where the spreading centre is at that time (see :meth:`set_geometry`). The anchor plate defaults to the default anchor plate of the rotation model.
         :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *seed_geometry* is not a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`.
-        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *seed_geometry* is not a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`
+        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has a begin time later than its end time
+        :raises TypeError: if *valid_time* or *reverse_reconstruct* is not a ``tuple`` of the form above (a ``list`` is not accepted)
+        :raises ValueError: if *times* has fewer than two times, or they are not in order from the youngest to the oldest, or a time is repeated, or the time in *reverse_reconstruct* is distant past or distant future
 
-        This function calls :meth:`set_geometry`, :meth:`set_times`, :meth:`set_reconstruction_method` and :meth:`set_geometry_import_time`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_left_plate`, :meth:`set_right_plate` and :meth:`add`. The :class:`feature type<FeatureType>` is a `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_.
+        The :class:`feature type<FeatureType>` is `gpml:Flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_. The properties are set with the methods named above, which raise the errors described there, and an optional argument that is not specified sets no property. A flowline is only reconstructed if it has both a left and a right plate ID. This function also sets the :meth:`reconstruction method<set_reconstruction_method>` to ``'HalfStageRotationVersion3'``, and the :meth:`geometry import time<set_geometry_import_time>`.
 
-        The seed point is on the *left* plate: it is where the spreading centre was at the flowline's :meth:`geometry import time<set_geometry_import_time>`, carried to present day by the left plate. Reverse reconstructing *seed_geometry* (with *reverse_reconstruct*) sets the geometry import time to the reconstruction time, otherwise it is set to the youngest of the *times*. The flowline spreads from there along both plates (like a 'HalfStageRotationVersion3' mid-ocean ridge, so forward in time at times younger than the geometry import time), and has a point at each of the *times*. So changing the *times* doesn't shift the flowline (at any reconstruction time it stays where it was, only gaining or losing points), and pieces of a flowline with the same seed point and geometry import time join up (as for motion paths). Both are exact unless a plate's rotation changes pole (at a rotation sample time) between two of the *times*, or outside them, where one step spans from the nearest of them: each half-stage step uses only the rotations at its two ends, so the flowline then depends on which *times* it has (slightly between them, more so far outside them), and slightly on the reconstruction time, which also ends a step. At a reconstruction time younger than the youngest time, each half starts at that time (not at the seed point, which is where the spreading centre is at the reconstruction time). At (or older than) the oldest time there is no flowline, so :func:`reconstruct` returns none for it (as for a motion path), but its seed point is still where the spreading centre is: add older *times* (which doesn't shift the flowline) to follow it there. So outside its *times* a flowline keeps spreading, which needs rotations of both plates there: use *valid_time* if the flowline should not be visible then. A flowline without a geometry import time spreads from its youngest time.
+        The geometry import time is the time that the flowline spreads from, when its seed point is on the spreading centre:
 
-        Create a flowline feature:
+        * Without *reverse_reconstruct* it is the youngest of *times*, and *seed_geometry* is the present day position of the seed point: the left plate has carried it there from the spreading centre at that time. For *times* that start at 0, that is a point on the present day spreading centre.
+        * With *reverse_reconstruct* it is the time in that tuple, and *seed_geometry* is a point on the spreading centre at that time. It is reverse reconstructed to its present day position, but only if both *left_plate* and *right_plate* are specified (it is otherwise stored as it is).
+
+        How a flowline is reconstructed (see :ref:`pygplates_primer_flowlines`) bears on the choice of *times* and *valid_time*:
+
+        * It spreads from the seed point at the geometry import time: backward in time at older times, and forward in time at younger times. A mid-ocean ridge with the ``'HalfStageRotationVersion3'`` reconstruction method spreads the same way, but a flowline does so whatever its reconstruction method.
+        * Each half has a point at the reconstruction time, which is the seed point, and at each of *times* that is older. So there is no flowline at the oldest of *times*, or at any older time (:func:`reconstruct` returns nothing for it, as for a motion path): add older *times* to follow the spreading centre further back. And at a reconstruction time younger than the youngest of *times*, each half starts at that youngest time, and so not at the seed point.
+        * The spreading continues outside *times*, which needs rotations of both plates there. Use *valid_time* if the flowline should not be seen then.
+        * Different *times* can shift the flowline, as well as add or remove points. Each step of the spreading (from one of *times* to the next, or to or from a reconstruction time) uses only the rotations at its two ends. So the flowline is exactly the same only if, over each step, the right plate keeps one pole of rotation relative to the left plate. Otherwise it differs: slightly for the steps between closely spaced *times*, and more for a long step, such as one to a reconstruction time far outside *times*. Pieces of a flowline (flowlines with the same seed point and geometry import time, and different *times*) join up only to that accuracy.
+
+        Create a flowline from seed points on the present day spreading centre:
         ::
 
-          present_day_seed_geometry = pygplates.MultiPointOnSphere([...])
           flowline_feature = pygplates.Feature.create_flowline(
-              present_day_seed_geometry,
+              pygplates.MultiPointOnSphere([(-30, -15), (-35, -14)]),
               [0, 10, 20, 30, 40],
-              valid_time=(50, 0),
+              valid_time=(40, 0),
               left_plate=201,
               right_plate=701)
 
-        If *seed_geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`):
+        Create a flowline from seed points on the spreading centre at 20 Ma (its geometry import time is then 20 Ma):
         ::
 
-          seed_geometry_at_50Ma = pygplates.MultiPointOnSphere([...])
           flowline_feature = pygplates.Feature.create_flowline(
-              seed_geometry_at_50Ma,
+              pygplates.MultiPointOnSphere([(-30, -15), (-35, -14)]),    # At 20 Ma.
               [0, 10, 20, 30, 40],
-              valid_time=(50, 0),
+              valid_time=(40, 0),
               left_plate=201,
               right_plate=701,
-              reverse_reconstruct=(rotation_model, 50))
-
-        .. note:: This function sets the reconstruction method to 'HalfStageRotationVersion3', but a flowline is always reconstructed that way (spreading from its geometry import time, which reverse reconstructing sets), whatever its reconstruction method.
+              reverse_reconstruct=(rotation_model, 20))
 
         .. seealso:: :ref:`pygplates_primer_flowlines` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
@@ -1043,183 +1051,167 @@ class Feature:
     def create_motion_path(seed_geometry: PointOnSphere | MultiPointOnSphere, times: Sequence[float | GeoTimeInstant], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., relative_plate: int | None = ..., reconstruction_plate_id: int | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a motion path feature.
 
-        :param seed_geometry: the seed point (or points) - see :meth:`set_geometry` - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
+        :param seed_geometry: the seed point or points (see :meth:`set_geometry`), at present day unless *reverse_reconstruct* is specified
         :type seed_geometry: PointOnSphere or MultiPointOnSphere
-        :param times: the list of times
+        :param times: the times that the motion path has a point at, from the youngest to the oldest: at least two, with none repeated (see :meth:`set_times`)
         :type times: sequence (eg, list or tuple) of float or GeoTimeInstant
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
+        :param valid_time: the begin time and the end time, as a tuple (see :meth:`set_valid_time`)
         :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
-        :param relative_plate: the relative plate id, if not specified then a `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property is not added
+        :param relative_plate: the relative plate ID (see :meth:`set_relative_plate`)
         :type relative_plate: int, or None
-        :param reconstruction_plate_id: the reconstruction plate id, if not specified then a `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property is not added
+        :param reconstruction_plate_id: the reconstruction plate ID (see :meth:`set_reconstruction_plate_id`)
         :type reconstruction_plate_id: int, or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
-        :param reverse_reconstruct: the tuple (rotation model, seed geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *seed_geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *reconstruction_plate_id*) - this is only required if *seed_geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
+        :param reverse_reconstruct: the tuple (rotation model, time [, anchor plate ID]) to reverse reconstruct *seed_geometry* with, if it is the seed geometry at that time and not at present day (see :meth:`set_geometry`). The anchor plate defaults to the default anchor plate of the rotation model.
         :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *seed_geometry* is not a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`.
-        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *seed_geometry* is not a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`
+        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has a begin time later than its end time
+        :raises TypeError: if *valid_time* or *reverse_reconstruct* is not a ``tuple`` of the form above (a ``list`` is not accepted)
+        :raises ValueError: if *times* has fewer than two times, or they are not in order from the youngest to the oldest, or a time is repeated, or the time in *reverse_reconstruct* is distant past or distant future
 
-        This function calls :meth:`set_geometry` and :meth:`set_times`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_relative_plate`, :meth:`set_reconstruction_plate_id` and :meth:`add`. The :class:`feature type<FeatureType>` is a `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_.
+        The :class:`feature type<FeatureType>` is `gpml:MotionPath <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_. The properties are set with the methods named above, which raise the errors described there, and an optional argument that is not specified sets no property. A motion path is only reconstructed if it has both a relative plate ID and a reconstruction plate ID. The seed geometry is set last, so that reverse reconstructing it uses the other properties (*reconstruction_plate_id*, say).
 
-        Create a motion path feature:
+        Create a motion path from present day seed points:
         ::
 
-          present_day_seed_geometry = pygplates.MultiPointOnSphere([...])
           motion_path_feature = pygplates.Feature.create_motion_path(
-              present_day_seed_geometry,
+              pygplates.MultiPointOnSphere([(-20, 120), (-25, 125)]),
               [0, 10, 20, 30, 40],
-              valid_time=(50, 0),
-              relative_plate=201,
-              reconstruction_plate_id=701)
+              valid_time=(40, 0),
+              relative_plate=701,
+              reconstruction_plate_id=801)
 
-        If *seed_geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`):
-        ::
-
-          seed_geometry_at_50Ma = pygplates.MultiPointOnSphere([...])
-          motion_path_feature = pygplates.Feature.create_motion_path(
-              seed_geometry_at_50Ma,
-              [0, 10, 20, 30, 40],
-              valid_time=(50, 0),
-              relative_plate=201,
-              reconstruction_plate_id=701,
-              reverse_reconstruct=(rotation_model, 50))
-
-        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+        .. seealso:: :ref:`pygplates_primer_motion_paths` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
         """
 
     @staticmethod
     def create_reconstructable_feature(feature_type: FeatureType, geometry: GeometryOnSphere | Iterable[GeometryOnSphere] | tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]] | Iterable[tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]]], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., reconstruction_plate_id: int | None = ..., conjugate_plate_id: int | Iterable[int] | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
-        """Create a reconstructable feature.
+        """Create a reconstructable feature, such as a coastline, an isochron or a volcano.
 
-        :param feature_type: the type of feature to create
+        :param feature_type: the type of feature to create, which must be a reconstructable feature type (see below)
         :type feature_type: FeatureType
-        :param geometry: the geometry (or geometries, or a coverage or an iterable of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
+        :param geometry: the geometry or geometries, or the coverage or coverages (see :meth:`set_geometry`). It is the present day geometry, unless *reverse_reconstruct* is specified.
         :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
+        :param valid_time: the begin time and the end time, as a tuple (see :meth:`set_valid_time`)
         :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
-        :param reconstruction_plate_id: the reconstruction plate id, if not specified then a `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property is not added
+        :param reconstruction_plate_id: the reconstruction plate ID (see :meth:`set_reconstruction_plate_id`)
         :type reconstruction_plate_id: int, or None
-        :param conjugate_plate_id: the conjugate plate ID or plate IDs, if not specified then no `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ properties are added - **note** that not all `reconstructable features <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_ have a conjugate plate ID (*conjugate_plate_id* is provided to support the `Isochron feature type <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_)
+        :param conjugate_plate_id: the conjugate plate ID or plate IDs (see :meth:`set_conjugate_plate_id`). Few reconstructable feature types allow one: the argument is here for `gpml:Isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ features.
         :type conjugate_plate_id: int, or iterable of int, or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
-        :param reverse_reconstruct: the tuple (rotation model, geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *reconstruction_plate_id*) - this is only required if *geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
+        :param reverse_reconstruct: the tuple (rotation model, time [, anchor plate ID]) to reverse reconstruct *geometry* with, if it is the geometry at that time and not at present day (see :meth:`set_geometry`). The anchor plate defaults to the default anchor plate of the rotation model.
         :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *feature_type* is not a `reconstructable feature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
-        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *feature_type* is not a `reconstructable feature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_ type
+        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has a begin time later than its end time
+        :raises TypeError: if *valid_time* or *reverse_reconstruct* is not a ``tuple`` of the form above (a ``list`` is not accepted)
+        :raises ValueError: if the time in *reverse_reconstruct* is distant past or distant future
 
-        This function creates a feature of :class:`type<FeatureType>` that falls in the category of a `reconstructable feature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_ - note that there are multiple :class:`feature types<FeatureType>` that fall into this category.
+        *feature_type* must be a type that the GPGIM lists under ``Inherited by features`` of `gpml:ReconstructableFeature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_, or under that heading of one of those types in turn. `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_, for example, is listed under `gpml:TangibleFeature <http://www.gplates.org/docs/gpgim/#gpml:TangibleFeature>`_, which is listed under ``gpml:ReconstructableFeature``. Every such type allows a name, a description, a valid time and a reconstruction plate ID. A ``gpml:UnclassifiedFeature`` is also accepted.
 
-        .. note:: **Advanced**
+        The properties are set with the methods named above, which raise the errors described there. An optional argument that is not specified sets no property. The geometry is set last, so that reverse reconstructing it uses the other properties (the reconstruction plate ID, say).
 
-           | This function creates a feature with a :class:`type<FeatureType>` that falls in the category of `reconstructable features <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
-           | If a feature type falls in this category then we know it supports the `gml:name <http://www.gplates.org/docs/gpgim/#gml:name>`_, `gml:description <http://www.gplates.org/docs/gpgim/#gml:description>`_, `gml:validTime <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ and `gpml:reconstructionPlateId <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ properties required by this function.
-           | There are multiple :class:`feature types<FeatureType>` that fall into this category. These can be seen by looking at the ``Inherited by features`` sub-section of `gpml:ReconstructableFeature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_. One of the inherited feature types is `gpml:TangibleFeature <http://www.gplates.org/docs/gpgim/#gpml:TangibleFeature>`_ which in turn has a list of ``Inherited by features`` - one of which is `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_. This means that a `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature type inherits (indirectly) from a `gpml:ReconstructableFeature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_. When a feature type inherits another feature type it essentially means it supports the same properties.
-           | So a `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature type is one of many feature types than can be used with this function.
-
-           | A `gpml:conjugatePlateId <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ is not supported by all `reconstructable features <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_. It is provided (via the *conjugate_plate_id* argument) to support the `gpml:Isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature type which is commonly encountered. `Reconstructable features <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_ not supporting `gpml:conjugatePlateId <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ should not specify the *conjugate_plate_id* argument.
-
-        This function calls :meth:`set_geometry`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_reconstruction_plate_id`, :meth:`set_conjugate_plate_id` and :meth:`add`.
-
-        Create a coastline feature:
+        Create a coastline from its present day geometry:
         ::
 
-          present_day_coastline_geometry = pygplates.PolylineOnSphere([...])
-          east_antarctica_coastline_feature = pygplates.Feature.create_reconstructable_feature(
+          coastline_feature = pygplates.Feature.create_reconstructable_feature(
               pygplates.FeatureType.gpml_coastline,
-              present_day_coastline_geometry,
+              pygplates.PolylineOnSphere([(-70, 40), (-68, 60), (-67, 80)]),
               name='East Antarctica',
               valid_time=(600, pygplates.GeoTimeInstant.create_distant_future()),
               reconstruction_plate_id=802)
 
-        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`). For example, an isochron created from the geometry of its mid-ocean ridge at the isochron's time of appearance:
+        Create an isochron from the geometry of its mid-ocean ridge at the time the isochron formed:
         ::
 
-          time_of_appearance = 600
-          geometry_at_time_of_appearance = pygplates.PolylineOnSphere([...])
+          time_of_appearance = 33.1
           isochron_feature = pygplates.Feature.create_reconstructable_feature(
               pygplates.FeatureType.gpml_isochron,
-              geometry_at_time_of_appearance,
+              pygplates.PolylineOnSphere([(-30, -15), (-35, -14), (-40, -16)]),    # At 33.1 Ma.
               name='SOUTH ATLANTIC, SOUTH AMERICA-AFRICA ANOMALY 13 ISOCHRON',
               valid_time=(time_of_appearance, pygplates.GeoTimeInstant.create_distant_future()),
               reconstruction_plate_id=201,
               conjugate_plate_id=701,
               reverse_reconstruct=(rotation_model, time_of_appearance))
 
-        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+        .. seealso:: :ref:`pygplates_primer_creating_features` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.29
-           The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
+           Reverse reconstructing sets the :meth:`geometry import time<set_geometry_import_time>` to the time that the geometry is reverse reconstructed from.
         """
 
     @staticmethod
     def create_tectonic_section(feature_type: FeatureType, geometry: GeometryOnSphere | Iterable[GeometryOnSphere] | tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]] | Iterable[tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]]], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., reconstruction_plate_id: int | None = ..., conjugate_plate_id: int | Iterable[int] | None = ..., left_plate: int | None = ..., right_plate: int | None = ..., reconstruction_method: str | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
-        """Create a tectonic section feature.
+        """Create a tectonic section feature, such as a mid-ocean ridge, a subduction zone or a transform.
 
-        :param feature_type: the type of feature to create
+        :param feature_type: the type of feature to create, which must be a tectonic section type (see below)
         :type feature_type: FeatureType
-        :param geometry: the geometry (or geometries, or a coverage or an iterable of coverages - see :meth:`set_geometry` for the coverage forms) - if geometry is not present-day geometry then the created feature will need to be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before the feature can be reconstructed to an arbitrary reconstruction time
+        :param geometry: the geometry or geometries, or the coverage or coverages (see :meth:`set_geometry`). It is the present day geometry, unless *reverse_reconstruct* is specified.
         :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
+        :param valid_time: the begin time and the end time, as a tuple (see :meth:`set_valid_time`)
         :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
-        :param reconstruction_plate_id: the reconstruction plate id, if not specified then a `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property is not added
+        :param reconstruction_plate_id: the reconstruction plate ID (see :meth:`set_reconstruction_plate_id`)
         :type reconstruction_plate_id: int, or None
-        :param conjugate_plate_id: the conjugate plate ID or plate IDs, if not specified then no `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ properties are added
+        :param conjugate_plate_id: the conjugate plate ID or plate IDs (see :meth:`set_conjugate_plate_id`)
         :type conjugate_plate_id: int, or iterable of int, or None
-        :param left_plate: the left plate id, if not specified then a `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property is not added
+        :param left_plate: the left plate ID (see :meth:`set_left_plate`)
         :type left_plate: int, or None
-        :param right_plate: the right plate id, if not specified then a `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property is not added
+        :param right_plate: the right plate ID (see :meth:`set_right_plate`)
         :type right_plate: int, or None
-        :param reconstruction_method: the reconstruction method, if not specified then a `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property is not added (note that a missing property essentially defaults to 'ByPlateId' behaviour) - note that 'HalfStageRotationVersion3' is the latest and most accurate half-stage method and should generally be used unless backward compatibility with old GPlates versions is required (see the `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_)
+        :param reconstruction_method: the reconstruction method: ``'ByPlateId'``, ``'HalfStageRotation'``,
+          ``'HalfStageRotationVersion2'`` or ``'HalfStageRotationVersion3'`` (see below)
         :type reconstruction_method: str, or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
-        :param reverse_reconstruct: the tuple (rotation model, geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *geometry* is reverse reconstructed using those parameters and any specified feature properties (eg, *reconstruction_plate_id*) - this is only required if *geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
+        :param reverse_reconstruct: the tuple (rotation model, time [, anchor plate ID]) to reverse reconstruct *geometry* with, if it is the geometry at that time and not at present day (see :meth:`set_geometry`). The anchor plate defaults to the default anchor plate of the rotation model.
         :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *feature_type* is not a `tectonic section <http://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_.
-        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *feature_type* is not a `tectonic section <http://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_ type, or *reconstruction_method* is not one of those four values
+        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has a begin time later than its end time
+        :raises TypeError: if *valid_time* or *reverse_reconstruct* is not a ``tuple`` of the form above (a ``list`` is not accepted)
+        :raises ValueError: if the time in *reverse_reconstruct* is distant past or distant future
 
-        This function creates a feature of :class:`type<FeatureType>` that falls in the category of a `tectonic section <http://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_ - note that there are multiple :class:`feature types<FeatureType>` that fall into this category.
+        *feature_type* must be `gpml:TectonicSection <http://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_ or one of the types that the GPGIM lists under its ``Inherited by features``, such as `gpml:MidOceanRidge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_. A ``gpml:UnclassifiedFeature`` is also accepted.
 
-        This function calls :meth:`set_geometry`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time`, :meth:`set_reconstruction_plate_id`, :meth:`set_conjugate_plate_id`, :meth:`set_left_plate`, :meth:`set_right_plate` and :meth:`add`.
+        The properties are set with the methods named above, which raise the errors described there, and *reconstruction_method* is added as a `gpml:reconstructionMethod <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property. An optional argument that is not specified sets no property. The geometry is set last, so that reverse reconstructing it uses the other properties.
 
-        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`). This is usually the case for features reconstructed using half-stage rotations (see *reconstruction_method*), such as a mid-ocean ridge, since it is much easier to specify the geometry at its time of appearance:
+        A feature with no reconstruction method is reconstructed as if it had ``'ByPlateId'``. For half-stage rotations between the left and right plates use ``'HalfStageRotationVersion3'``, the latest and most accurate half-stage method, unless compatibility with old versions of GPlates is needed.
+
+        A feature that is reconstructed with half-stage rotations, such as a mid-ocean ridge, is usually created from its geometry at its time of appearance, which is much easier to specify than its present day geometry:
         ::
 
           time_of_appearance = 55.9
           time_of_disappearance = 48
-          geometry_at_time_of_appearance = pygplates.PolylineOnSphere([...])
           mid_ocean_ridge_feature = pygplates.Feature.create_tectonic_section(
               pygplates.FeatureType.gpml_mid_ocean_ridge,
-              geometry_at_time_of_appearance,
+              pygplates.PolylineOnSphere([(-30, -15), (-35, -14), (-40, -16)]),    # At 55.9 Ma.
               name='SOUTH ATLANTIC, SOUTH AMERICA-AFRICA',
               valid_time=(time_of_appearance, time_of_disappearance),
               left_plate=201,
@@ -1227,68 +1219,66 @@ class Feature:
               reconstruction_method='HalfStageRotationVersion3',
               reverse_reconstruct=(rotation_model, time_of_appearance))
 
-        The :meth:`geometry import time<set_geometry_import_time>` is also set to the time that the geometry is reverse reconstructed from, which is the time that a mid-ocean ridge with a version 3 half-stage rotation starts spreading from.
+        Reverse reconstructing also sets the :meth:`geometry import time<set_geometry_import_time>` to *time_of_appearance*, which is the time that a mid-ocean ridge with a version 3 half-stage rotation starts spreading from.
 
-        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+        .. seealso:: :ref:`pygplates_primer_creating_features` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.29
-           The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
+           Reverse reconstructing sets the :meth:`geometry import time<set_geometry_import_time>` to the time that the geometry is reverse reconstructed from.
         """
 
     @staticmethod
     def create_topological_feature(feature_type: FeatureType, topological_geometry: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | Iterable[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork], name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
-        """Create a topological feature.
+        """Create a topological feature: a feature whose geometry is a topological line, polygon or network.
 
         :param feature_type: the type of feature to create
         :type feature_type: FeatureType
-        :param topological_geometry: the topological geometry or geometries
+        :param topological_geometry: the topological geometry or geometries (see :meth:`set_topological_geometry`)
         :type topological_geometry: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or an iterable (eg, list or tuple) of them
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
+        :param valid_time: the begin time and the end time, as a tuple (see :meth:`set_valid_time`)
         :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
-        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the default geometry property of *feature_type* does not allow the type, or the number, of topological geometries in *topological_geometry* (a :class:`GpmlTopologicalPolygon` in a `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_, say)
+        :raises InformationModelError: if *feature_type* has no default geometry property
+        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has a begin time later than its end time
+        :raises TypeError: if *valid_time* is not a ``tuple`` of the form above (a ``list`` is not accepted)
 
-        .. note:: A topological feature really only differs from a reconstructable feature in that it has a *topological* geometry instead of a regular geometry (ie, internally it calls :meth:`set_topological_geometry` instead of :meth:`set_geometry`.
+        A topological feature differs from any other feature only in its geometry, which is set with :meth:`set_topological_geometry` where :meth:`create_reconstructable_feature` uses :meth:`set_geometry`. So *feature_type* can be any type whose default geometry property allows *topological_geometry*: a `gpml:SubductionZone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_ can be a topological line, for example.
 
-        This function calls :meth:`set_topological_geometry`. It optionally calls :meth:`set_name`, :meth:`set_description`, :meth:`set_valid_time` and :meth:`add`.
+        The other properties are set with the methods named above, which raise the errors described there. An optional argument that is not specified sets no property.
 
-        Create a subduction zone line feature:
+        Create a subduction zone that is a topological line (*topological_line* is a :class:`GpmlTopologicalLine`):
         ::
 
-          topological_line = pygplates.GpmlTopologicalLine([...])
           subduction_zone_feature = pygplates.Feature.create_topological_feature(
               pygplates.FeatureType.gpml_subduction_zone,
               topological_line,
               name='Andes Subduction Zone',
               valid_time=(10, pygplates.GeoTimeInstant.create_distant_future()))
 
-        .. note:: We did not set a reconstruction plate ID on the subduction zone because it is a line that is reconstructed by its constituent topological sections (and not using a plate ID).
-
-        Create a topological closed plate boundary feature:
+        Create a topological closed plate boundary (*topological_polygon* is a :class:`GpmlTopologicalPolygon`), and give it the plate ID of its plate:
         ::
 
-          topological_boundary = pygplates.GpmlTopologicalPolygon([...])
           SAM_plate_feature = pygplates.Feature.create_topological_feature(
               pygplates.FeatureType.gpml_topological_closed_plate_boundary,
-              topological_boundary,
+              topological_polygon,
               name='SAM',
               valid_time=(10, pygplates.GeoTimeInstant.create_distant_future()))
-
           SAM_plate_feature.set_reconstruction_plate_id(201)
 
-        .. note:: Unlike the subduction zone we set a plate ID on the topological boundary because it represents a rigid plate and the plate ID can be used when assigning plate IDs to other feature geometries.
+        Neither feature is moved by a reconstruction plate ID: a topological geometry is reconstructed by its topological sections. The plate ID given to the plate boundary is that of the rigid plate inside it, which can be used when assigning plate IDs to other features.
 
-        .. seealso:: :meth:`create_reconstructable_feature`, and :ref:`pygplates_primer_topological_features` in the *Primer* documentation.
+        .. seealso:: :meth:`create_topological_network_feature` and :meth:`create_reconstructable_feature`, and :ref:`pygplates_primer_topological_features` in the *Primer* documentation.
 
         .. versionadded:: 0.24
         """
@@ -1297,45 +1287,59 @@ class Feature:
     def create_topological_network_feature(topological_network_geometry: GpmlTopologicalNetwork, network_feature_type: FeatureType = FeatureType.gpml_topological_network, name: str | Iterable[str] | None = ..., description: str | None = ..., valid_time: tuple[float | GeoTimeInstant, float | GeoTimeInstant] | None = ..., rift_parameters: tuple[int, int] | tuple[int, int, float | None] | tuple[int, int, float | None, float | None] | tuple[int, int, float | None, float | None, float | None] | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         r"""Create a topological *network* feature.
 
-        :param topological_network_geometry: the topological *network* geometry
+        :param topological_network_geometry: the topological network
         :type topological_network_geometry: GpmlTopologicalNetwork
-        :param network_feature_type: The type of *network* feature to create. Defaults to ``pygplates.FeatureType.gpml_topological_network``.
+        :param network_feature_type: the type of feature to create. It defaults to ``pygplates.FeatureType.gpml_topological_network``, the only type in the GPGIM whose default geometry property allows a topological network.
         :type network_feature_type: FeatureType
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param valid_time: the (begin_time, end_time) tuple, if not specified then a `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property is not added
+        :param valid_time: the begin time and the end time, as a tuple (see :meth:`set_valid_time`)
         :type valid_time: a tuple of (float or GeoTimeInstant, float or GeoTimeInstant), or None
-        :param rift_parameters: An optional tuple containing between 2 and 5 rift parameters. If a tuple is specified, then the first two parameters must be specified, and are the rift's conjugate left/right plate IDs (it doesn't matter which is left or right; can swap them). These 2 parameters will add the feature properties ``gpml:riftLeftPlate``/``gpml:riftRightPlate``. The remaining 3 rift parameters are optional and are equivalent to the 3 rift parameters in :class:`ResolveTopologyParameters`. If any of these 3 parameters are specified then they'll override those in :class:`ResolveTopologyParameters` (for the returned network feature only). Any of these 3 parameters can be ``None``. Those that are *not* ``None`` will add an associated feature property to the returned network feature. The first optional parameter is the rift exponential stretching constant (see :attr:`ResolveTopologyParameters.rift_exponential_stretching_constant`) which adds the feature property ``gpml:riftExponentialStretchingConstant``. The second optional parameter is the rift strain rate resolution (see :attr:`ResolveTopologyParameters.rift_strain_rate_resolution`) which adds the feature property ``gpml::riftStrainRateResolutionLog10`` (with the property name indicating that :math:`\log_{10}(param)` is stored in the property). The third optional parameter is the rift edge length threshold in degrees (see :attr:`ResolveTopologyParameters.rift_edge_length_threshold_degrees`) which adds the feature property ``gpml:riftEdgeLengthThresholdDegrees``.
-
+        :param rift_parameters: a tuple of two to five rift parameters, which makes the network a rift (see the table below)
         :type rift_parameters: tuple (int, int [, float or None [, float or None [, float or None]]]), or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
-        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has begin time later than end time
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the default geometry property of *network_feature_type* does not allow a topological network
+        :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if *valid_time* has a begin time later than its end time
+        :raises TypeError: if *valid_time* is not a ``tuple`` of the form above, or *rift_parameters* is not a ``tuple`` of two to five parameters of the types above (a ``list`` is not accepted for either)
+        :raises ValueError: if a parameter in *rift_parameters* is outside its range (see the table below)
 
-        This function is a specialised version of :meth:`create_topological_feature` designed for topological *network* features. Whereas :meth:`create_topological_feature` can be used for topological lines, boundaries or networks.
+        This is :meth:`create_topological_feature` for a topological network, with the addition of *rift_parameters*.
 
-        To create a topological network feature:
+        The rift parameters are, in the order of the tuple:
+
+        ================================== =========================================== ==============
+        Rift parameter                     Property added                              Value
+        ================================== =========================================== ==============
+        left plate ID                      ``gpml:riftLeftPlate``                      a plate ID (required)
+        right plate ID                     ``gpml:riftRightPlate``                     a plate ID (required)
+        exponential stretching constant    ``gpml:riftExponentialStretchingConstant``  more than 0, and at most 100
+        strain rate resolution, per second ``gpml:riftStrainRateResolutionLog10``      positive (and finite)
+        edge length threshold, in degrees  ``gpml:riftEdgeLengthThresholdDegrees``     from 0.001 to 180
+        ================================== =========================================== ==============
+
+        * The two plate IDs are the conjugate plates of the rift. It does not matter which of them is given as the left plate and which as the right. A network is a rift only if it has both.
+        * Each of the other three can be left out, or be ``None``. It then adds no property, and the network takes that parameter from the :class:`ResolveTopologyParameters` that it is resolved with (:attr:`ResolveTopologyParameters.rift_exponential_stretching_constant`, :attr:`ResolveTopologyParameters.rift_strain_rate_resolution` and :attr:`ResolveTopologyParameters.rift_edge_length_threshold_degrees`, which say what the three parameters do). A parameter given here overrides that one, for this network only.
+        * The strain rate resolution is stored as its :math:`\log_{10}`, as the name of its property says.
+
+        Create a topological network (*topological_network* is a :class:`GpmlTopologicalNetwork`):
         ::
 
-          topological_network = pygplates.GpmlTopologicalNetwork([...])
           Andes_network_feature = pygplates.Feature.create_topological_network_feature(
               topological_network,
               name='Andes',
               valid_time=(10, pygplates.GeoTimeInstant.create_distant_future()))
 
-          Andes_network_feature.set_reconstruction_plate_id(201)
-
-        To create a rift between Africa and South America with an exponential strain rate curve accurate to 1e-16 :math:`second^{-1}`:
+        Create the South American side of a rift between South America (plate 201) and Africa (plate 701), with a strain rate resolution of 1e-16 per second and no stretching constant of its own, and give it the plate ID of its side:
         ::
 
-          SAM_rift_network = pygplates.GpmlTopologicalNetwork([...])
           SAM_rift_feature = pygplates.Feature.create_topological_network_feature(
               SAM_rift_network,
               name='SAM rift',
@@ -1343,15 +1347,8 @@ class Feature:
               rift_parameters=(201, 701, None, 1e-16))
           SAM_rift_feature.set_reconstruction_plate_id(201)
 
-          AFR_rift_network = pygplates.GpmlTopologicalNetwork([...])
-          AFR_rift_feature = pygplates.Feature.create_topological_network_feature(
-              AFR_rift_network,
-              name='AFR rift',
-              valid_time=(145, 115),
-              rift_parameters=(201, 701, None, 1e-16))
-          AFR_rift_feature.set_reconstruction_plate_id(701)
+        The network on the African side of the rift axis is created with the same *rift_parameters* (see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).
 
-        .. seealso:: :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation.
         .. seealso:: :meth:`create_topological_feature`
 
         .. versionadded:: 0.49
@@ -1361,29 +1358,27 @@ class Feature:
     def create_total_reconstruction_sequence(fixed_plate_id: int, moving_plate_id: int, total_reconstruction_pole: GpmlIrregularSampling, name: str | Iterable[str] | None = ..., description: str | None = ..., other_properties: Iterable[tuple[PropertyName, PropertyValue | Iterable[PropertyValue]]] | None = ..., feature_id: FeatureId | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Feature:
         """Create a rotation feature for a fixed/moving plate pair.
 
-        :param fixed_plate_id: the fixed plate id
+        :param fixed_plate_id: the fixed plate ID
         :type fixed_plate_id: int
-        :param moving_plate_id: the moving plate id
+        :param moving_plate_id: the moving plate ID
         :type moving_plate_id: int
-        :param total_reconstruction_pole: the time-sequence of rotations
+        :param total_reconstruction_pole: the time sequence of rotations of the moving plate relative to the fixed plate
         :type total_reconstruction_pole: GpmlIrregularSampling of GpmlFiniteRotation
-        :param name: the name or names, if not specified then no `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ properties are added
+        :param name: the name or names (see :meth:`set_name`)
         :type name: str, or iterable of str, or None
-        :param description: the description, if not specified then a `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property is not added
+        :param description: the description (see :meth:`set_description`)
         :type description: str, or None
-        :param other_properties: any extra property name/value pairs to add, these can alternatively be added later with :meth:`add`
+        :param other_properties: any other properties to add, as (name, value or values) pairs (see :meth:`add`)
         :type other_properties: iterable of (PropertyName, PropertyValue or iterable of PropertyValue), or None
-        :param feature_id: the feature identifier, if not specified then a unique feature identifier is created
+        :param feature_id: the feature identifier (a unique one is created if not specified)
         :type feature_id: FeatureId, or None
         :param verify_information_model: whether to check the information model (default) or not
         :type verify_information_model: VerifyInformationModel
         :rtype: Feature
 
-        This function creates a rotation feature containing a :meth:`total reconstruction pole<get_total_reconstruction_pole>` (a time sequence of :class:`finite rotations<GpmlFiniteRotation>`) for a fixed/moving plate pair. The :class:`feature type<FeatureType>` is a `total reconstruction sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_.
+        The :class:`feature type<FeatureType>` is `gpml:TotalReconstructionSequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_. The two plate IDs and the rotations are set with :meth:`set_total_reconstruction_pole`, and the other properties with the methods named above. *name*, *description* and *other_properties* set no property if they are not specified.
 
-        This function calls :meth:`set_total_reconstruction_pole`. It optionally calls :meth:`set_name`, :meth:`set_description`, and :meth:`add`.
-
-        Create a rotation feature:
+        Create a rotation feature (*total_reconstruction_pole_801_rel_550* is a :class:`GpmlIrregularSampling` of :class:`finite rotations<GpmlFiniteRotation>`):
         ::
 
           rotation_feature = pygplates.Feature.create_total_reconstruction_sequence(
@@ -1392,12 +1387,7 @@ class Feature:
               total_reconstruction_pole_801_rel_550,
               name='INA-AUS Muller et.al 2000')
 
-        The previous example is the equivalent of the following:
-        ::
-
-          rotation_feature = pygplates.Feature(pygplates.FeatureType.gpml_total_reconstruction_sequence)
-          rotation_feature.set_name('INA-AUS Muller et.al 2000')
-          rotation_feature.set_total_reconstruction_pole(550, 801, total_reconstruction_pole_801_rel_550)
+        .. seealso:: :meth:`get_total_reconstruction_pole`, and :ref:`pygplates_primer_rotation_sequences` in the *Primer* documentation.
         """
 
     def get(self, property_query: PropertyName | Callable[[Property], Any] | None, property_return: PropertyReturn = PropertyReturn.exactly_one) -> Property | list[Property] | None:
@@ -1444,42 +1434,39 @@ class Feature:
     def get_all_geometries(self, coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> list[GeometryOnSphere] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]]:
         """Return a list of all *present day* geometries of this feature (regardless of their property names).
 
-        :param coverage_return: whether to return geometries only (the default), or coverages (where a coverage is a geometry and associated per-point scalar values)
+        :param coverage_return: whether to return geometries only (the default), or coverages (a coverage is a geometry with scalar values at its points)
         :type coverage_return: CoverageReturn
-        :returns: the geometries - or coverages (2-tuples of geometry and a ``dict`` mapping :class:`ScalarType` to a ``list`` of scalar values) if *CoverageReturn.geometry_and_scalars* is specified
+        :returns: the geometries (an empty list if there are none). With *CoverageReturn.geometry_and_scalars* each is instead a coverage: a 2-tuple of the geometry and a ``dict`` that maps each :class:`ScalarType` to a ``list`` of scalar values.
         :rtype: list[GeometryOnSphere], or list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]]
 
-        | This is a convenient alternative to :meth:`get_geometries` that returns a ``list`` of *all* geometries regardless of their :class:`property names<PropertyName>`.
-        | This method is equivalent to:
-
+        It returns the same geometries as :meth:`get_geometries` does with a property query that selects every property:
         ::
 
-          def get_all_geometries(feature, coverage_return):
-              return feature.get_geometries(
-                  lambda property: True,
-                  coverage_return)
+          all_geometries = feature.get_all_geometries(coverage_return)
 
-        See :meth:`get_geometries` for more details.
+          # ...returns the same geometries as...
 
-        .. seealso:: :meth:`set_geometry`
+          all_geometries = feature.get_geometries(lambda property: True, coverage_return)
+
+        .. seealso:: :meth:`get_geometry` and :meth:`set_geometry`
         """
 
     def get_all_topological_geometries(self) -> list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork]:
-        """Return a list of all topological geometries of this feature (regardless of their property names).
+        """Return a list of all topological geometries of this feature at present day (regardless of their property names).
 
+        :returns: the topological geometries (an empty list if there are none)
         :rtype: list of GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork
 
-        | This is a convenient alternative to :meth:`get_topological_geometries` that returns a ``list`` of *all* topological geometries regardless of their :class:`property names<PropertyName>`.
-        | This method is equivalent to:
-
+        It returns the same topological geometries as :meth:`get_topological_geometries` does with a property query that selects every property (see :meth:`get_topological_geometry` for which topological geometry is the one at present day):
         ::
 
-          def get_all_topological_geometries(feature):
-              return feature.get_topological_geometries(lambda property: True)
+          all_topological_geometries = feature.get_all_topological_geometries()
 
-        See :meth:`get_topological_geometries` for more details.
+          # ...returns the same topological geometries as...
 
-        .. seealso:: :meth:`set_topological_geometry`
+          all_topological_geometries = feature.get_topological_geometries(lambda property: True)
+
+        .. seealso:: :meth:`get_topological_geometry` and :meth:`set_topological_geometry`
 
         .. versionadded:: 0.24
         """
@@ -1685,133 +1672,92 @@ class Feature:
     def get_geometries(self, property_query: PropertyName | Callable[[Property], Any] | None = ..., coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> list[GeometryOnSphere] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]]:
         """Return a list of the *present day* geometries of this feature.
 
-        :param property_query: The optional property name or predicate function used to find the geometry properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default geometry properties then non-default geometry properties are queried instead.
+        :param property_query: the property name, or the predicate function, that selects the properties to look for geometries in. If it is not specified then the properties with the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` of this feature's :class:`type<FeatureType>` are looked in, and if they have no geometry then every property is.
         :type property_query: PropertyName, or callable (accepting single Property argument), or None
-        :param coverage_return: whether to return geometries only (the default), or coverages (where a coverage is a geometry and associated per-point scalar values)
+        :param coverage_return: whether to return geometries only (the default), or coverages (a coverage is a geometry with scalar values at its points)
         :type coverage_return: CoverageReturn
-        :returns: the geometries - or coverages (2-tuples of geometry and a ``dict`` mapping :class:`ScalarType` to a ``list`` of scalar values) if *CoverageReturn.geometry_and_scalars* is specified
+        :returns: the geometries (an empty list if there are none). With *CoverageReturn.geometry_and_scalars* each is instead a coverage: a 2-tuple of the geometry and a ``dict`` that maps each :class:`ScalarType` to a ``list`` of scalar values.
         :rtype: list[GeometryOnSphere], or list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]]
+        :raises TypeError: if *property_query* is not a :class:`PropertyName`, a callable or ``None``
 
-        | This is a convenient alternative to :meth:`get_geometry` that returns a ``list`` of matching geometries without having to specify ``pygplates.PropertyReturn.all``.
-        | This method is essentially equivalent to:
-
+        This is :meth:`get_geometry` with *PropertyReturn.all*, which describes the property query and coverages:
         ::
 
-          def get_geometries(feature, property_query, coverage_return):
-              return feature.get_geometry(property_query, pygplates.PropertyReturn.all, coverage_return)
+          geometries = feature.get_geometries(property_query, coverage_return)
 
-        .. note:: **Starting with version 0.43**, if *property_query* is not specified and no *default* geometries are found then the *non-default* geometries are returned instead (or an empty list if neither are found). This is more useful when you are expecting a sequence of geometries but don't know which property name they're under. Previously only the *default* geometry property name was queried.
+          # ...is the same as...
 
-        See :meth:`get_geometry` for more details.
+          geometries = feature.get_geometry(property_query, pygplates.PropertyReturn.all, coverage_return)
 
-        .. seealso:: :meth:`get_all_geometries`
-
-        .. seealso:: :meth:`set_geometry`
+        .. seealso:: :meth:`get_all_geometries` and :meth:`set_geometry`
 
         .. versionchanged:: 0.43
-           When *property_query* not specified and no *default* geometries found then *non-default* geometries are returned.
+           If *property_query* is not specified and there are no default geometries then the geometries of the other property names are returned. Previously only the default geometry property name was queried.
         """
 
     def get_geometry(self, property_query: PropertyName | Callable[[Property], Any] | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one, coverage_return: CoverageReturn = CoverageReturn.geometry_only) -> GeometryOnSphere | list[GeometryOnSphere] | tuple[GeometryOnSphere, dict[ScalarType, list[float]]] | list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]] | None:
         """Return the *present day* geometry (or geometries) of this feature.
 
-        :param property_query: The optional property name or predicate function used to find the geometry property or properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default geometry properties then non-default geometry properties are queried instead.
+        :param property_query: the property name, or the predicate function, that selects the properties to look for geometries in. If it is not specified then the properties with the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` of this feature's :class:`type<FeatureType>` are looked in, and if they have no geometry then every property is (see below).
         :type property_query: PropertyName, or callable (accepting single Property argument), or None
-        :param property_return: whether to return exactly one geometry, the first geometry or all geometries
+        :param property_return: whether to return exactly one geometry (the default), the first geometry or all geometries
         :type property_return: PropertyReturn
-        :param coverage_return: whether to return geometry(s) only (the default), or coverage(s) (where a coverage is a geometry and associated per-point scalar values)
+        :param coverage_return: whether to return geometries only (the default), or coverages (a coverage is a geometry with scalar values at its points)
         :type coverage_return: CoverageReturn
-        :returns: the geometry, or ``list`` of geometries, or ``None`` (depending on *property_return* - see table below). If *CoverageReturn.geometry_and_scalars* is specified then each geometry is instead a *coverage* - a 2-tuple of geometry and a ``dict`` mapping :class:`ScalarType` to a ``list`` of scalar values.
+        :returns: the geometry, or a ``list`` of geometries, or ``None``, depending on *property_return* (see the table below). With *CoverageReturn.geometry_and_scalars* each geometry is instead a coverage: a 2-tuple of the geometry and a ``dict`` that maps each :class:`ScalarType` to a ``list`` of scalar values, one for each point of the geometry (in the order of :meth:`get_points<GeometryOnSphere.get_points>`).
         :rtype: GeometryOnSphere, or list[GeometryOnSphere], or tuple[GeometryOnSphere, dict[ScalarType, list[float]]], or list[tuple[GeometryOnSphere, dict[ScalarType, list[float]]]], or None
+        :raises TypeError: if *property_query* is not a :class:`PropertyName`, a callable or ``None``
 
-        This is a convenience method to make geometry retrieval easier.
-
-        Usually a :class:`feature type<FeatureType>` supports *geometry* properties with more than one property name. For example, a `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature supports both a `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_ geometry and a `pygplates.PropertyName.gpml_unclassified_geometry <http://www.gplates.org/docs/gpgim/#gpml:unclassifiedGeometry>`_ geometry. But only one of them is the default (the default property that geometry data is imported into). You can see which is the default by reading the ``Default Geometry Property`` label in the `coastline feature model <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_.
-
-        If *property_query* is not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` is determined from this feature's :class:`type<FeatureType>` and the geometry is retrieved from one or more properties of that :class:`PropertyName`. And, **starting with version 0.43**, if there are *no* default geometry properties then non-default geometry properties are retrieved.
-
-        The question of how many distinct geometries are allowed per feature is a little more tricky. Some geometry properties, such as `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_, support multiple properties per feature and support any :class:`geometry type<GeometryOnSphere>`. Other geometry properties, such as `pygplates.PropertyName.gpml_boundary <http://www.gplates.org/docs/gpgim/#gpml:boundary>`_, tend to support only one property per feature and only some :class:`geometry types<GeometryOnSphere>` (eg, only :class:`PolylineOnSphere` and :class:`PolygonOnSphere`). However the :class:`geometry type<GeometryOnSphere>` is usually apparent given the feature type. For example a `pygplates.FeatureType.gpml_isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature typically contains a :class:`polyline<PolylineOnSphere>` whereas a `pygplates.FeatureType.gpml_hot_spot <http://www.gplates.org/docs/gpgim/#gpml:HotSpot>`_ feature contains a :class:`point<PointOnSphere>`.
-
-        The following table maps *property_return* values to return values:
+        A property *matches* if *property_query* selects it and it holds a geometry (or a coverage, with *CoverageReturn.geometry_and_scalars*: a geometry without scalar values does not match then). So a predicate function can select every property, as ``lambda property: True`` does. The matching properties are returned according to *property_return*:
 
         ===================== ==============
         PropertyReturn Value   Description
         ===================== ==============
-        exactly_one           Returns the geometry if exactly one matching geometry property is found, otherwise ``None`` is returned.
-        first                 Returns the geometry of the first matching geometry property - however note that a feature is an *unordered* collection of properties. Returns ``none`` if there are no matching geometry properties.
-        all                   Returns a ``list`` of geometries of matching geometry properties. Returns an empty list if there are no matching geometry properties.
+        exactly_one           Returns the geometry if exactly one property matches, otherwise ``None``.
+        first                 Returns the geometry of the first matching property, or ``None`` if no property matches (a feature is an *unordered* collection of properties).
+        all                   Returns a ``list`` of the geometries of the matching properties, which is empty if no property matches.
         ===================== ==============
 
-        Return the sole default geometry (returns ``None`` if not exactly one *default* geometry property found and not exactly one *non-default* geometry property found):
+        **Without a property query.** If *property_query* is not specified then only the properties with the default geometry property name are looked in. If none of them matches, and only then, every property of the feature is looked in instead. So with *PropertyReturn.exactly_one*:
+
+        * a feature with one default geometry returns it, whatever other geometries it has (where ``feature.get_geometry(lambda property: True)`` returns ``None`` if it has any other);
+        * a feature with no default geometry and one other geometry returns that one, so the sole geometry of a feature is found whatever its property name;
+        * a feature with two default geometries returns ``None``, whatever other geometries it has.
+
+        With *CoverageReturn.geometry_and_scalars* it is the default *coverages* that count: a feature with none returns the coverages of its other property names, even if it has a default geometry without scalar values.
+
+        The geometry returned is the feature's present day geometry, since that is what a feature stores (see :meth:`set_geometry`, which also says how many geometries a property name can have). A property whose geometry is in time windows (a :class:`GpmlPiecewiseAggregation`) gives the geometry of the time window that contains present day, and does not match if no time window does.
+
         ::
 
+          # The sole default geometry, or None.
           geometry = feature.get_geometry()
-          if geometry:
-              ...
 
-        .. note:: **Starting with version 0.43**, if a sole *default* geometry is not found then a sole *non-default* geometry is returned instead (or `None` if neither is found). This is more useful when you are expecting a single geometry but don't know which property name it's under. Previously only the *default* geometry property name was queried.
-
-        Return the list of default geometries (defaults to an empty list if no *default* geometry properties are found and no *non-default* geometry properties are found):
-        ::
-
-          geometries = feature.get_geometry(property_return=pygplates.PropertyReturn.all)
-
-          # ...or more conveniently...
-
-          geometries = feature.get_geometries()
-
-        .. note:: **Starting with version 0.43**, if no *default* geometries are found then the *non-default* geometries are returned instead (or an empty list if neither are found). This is more useful when you are expecting a sequence of geometries but don't know which property name they're under. Previously only the *default* geometry property name was queried.
-
-        Return the geometry associated with the property named 'gpml:averageSampleSitePosition':
-        ::
-
-          average_sample_site_position = feature.get_geometry(
+          # The geometry of a named property, or None.
+          average_sample_site_position = vgp_feature.get_geometry(
               pygplates.PropertyName.gpml_average_sample_site_position)
 
-        Return the list of all geometries (regardless of which properties they came from):
-        ::
-
-          all_geometries = feature.get_geometry(
-              lambda property: True,
-              pygplates.PropertyReturn.all)
-
-          # ...or more conveniently...
-
-          all_geometries = feature.get_all_geometries()
-
-        Return the geometry (regardless of which property it came from) - returns ``None`` if not exactly one geometry property found:
-        ::
-
+          # The sole geometry of the feature whatever its property name, or None if it has several.
           geometry = feature.get_geometry(lambda property: True)
-          if geometry:
-              ...
 
-        This differs from ``feature.get_geometry()`` because the feature could have two geometries, one *default* and one *non-default*, and ``feature.get_geometry(lambda property: True)`` would return ``None`` (because there's not exactly one geometry) whereas ``feature.get_geometry()`` would return the sole *default* geometry.
+          # The points and scalar values of the sole default coverage.
+          coverage = feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars)
+          if coverage is not None:
+              coverage_geometry, coverage_scalars = coverage
+              coverage_points = coverage_geometry.get_points()
+              velocity_colat_scalars = coverage_scalars.get(
+                  pygplates.ScalarType.create_gpml('VelocityColat'))
+              velocity_lon_scalars = coverage_scalars.get(
+                  pygplates.ScalarType.create_gpml('VelocityLon'))
 
-        .. note:: If *CoverageReturn.geometry_and_scalars* is specified for *coverage_return* then a coverage (or sequence of coverages) is returned - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is returned as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
+        .. note:: A file written before version 1.1 can have a coverage of a polygon with interior rings that has scalar values for the exterior ring only. The geometry of such a coverage is returned as a polygon of the exterior ring alone, so that it still has one scalar value per point (the geometry returned without its scalar values keeps its interior rings).
 
-           Get the velocity coverage on the default geometry (returns ``None`` if not exactly one *default* geometry property containing a coverage was found and not exactly one *non-default* geometry property containing a coverage was found):
-           ::
+        .. seealso:: :meth:`get_geometries`, :meth:`get_all_geometries` and :meth:`set_geometry`
 
-             coverage = feature.get_geometry(coverage_return=pygplates.CoverageReturn.geometry_and_scalars)
-             if coverage:
-                 coverage_geometry, coverage_scalars = coverage
-                 coverage_points = coverage_geometry.get_points()
-                 velocity_colat_scalars = coverage_scalars.get(
-                     pygplates.ScalarType.create_gpml('VelocityColat'))
-                 velocity_lon_scalars = coverage_scalars.get(
-                     pygplates.ScalarType.create_gpml('VelocityLon'))
-
-           **Starting with version 0.43**, if a sole *default* geometry/coverage is not found then a sole *non-default* geometry/coverage is returned instead (or `None` if neither is found). This is more useful when you are expecting a single geometry/coverage but don't know which property name it's under. Previously only the *default* geometry property name was queried.
-
-           A file written before version 1.1 can have a coverage of a polygon with interior rings that has scalar values for the exterior ring only. The geometry of such a coverage is returned as a polygon of the exterior ring alone, so that it still has one scalar value per point (the geometry returned without its scalar values keeps its interior rings).
-
-        .. seealso:: :meth:`get_geometries` and :meth:`get_all_geometries`
-
-        .. seealso:: :meth:`set_geometry`
+        .. seealso:: :ref:`pygplates_primer_feature_geometry` in the *Primer* documentation.
 
         .. versionchanged:: 0.43
-           When *property_query* not specified and no *default* geometry(s) found then *non-default* geometry(s) are returned.
+           If *property_query* is not specified and there are no default geometries then the geometries of the other property names are returned. Previously only the default geometry property name was queried.
 
         .. versionchanged:: 1.1
            A coverage of a polygon with interior rings has scalar values for the points of its interior rings too. Previously such a coverage, as set by :meth:`set_geometry`, was not found.
@@ -2212,86 +2158,75 @@ class Feature:
         """
 
     def get_topological_geometries(self, property_query: PropertyName | Callable[[Property], Any] | None = ...) -> list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork]:
-        """Return a list of topological geometries of this feature.
+        """Return a list of the topological geometries of this feature at present day.
 
-        :param property_query: The optional property name or predicate function used to find the topological geometry properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default topological geometry properties then non-default topological geometry properties are queried instead.
+        :param property_query: the property name, or the predicate function, that selects the properties to look for topological geometries in. If it is not specified then the properties with the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` of this feature's :class:`type<FeatureType>` are looked in, and if they have no topological geometry then every property is.
         :type property_query: PropertyName, or callable (accepting single Property argument), or None
+        :returns: the topological geometries (an empty list if there are none)
         :rtype: list of GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork
+        :raises TypeError: if *property_query* is not a :class:`PropertyName`, a callable or ``None``
 
-        | This is a convenient alternative to :meth:`get_topological_geometry` that returns a ``list`` of matching topological geometries without having to specify ``pygplates.PropertyReturn.all``.
-        | This method is essentially equivalent to:
-
+        This is :meth:`get_topological_geometry` with *PropertyReturn.all*, which describes the property query and which topological geometry is the one at present day:
         ::
 
-          def get_topological_geometries(feature, property_query):
-              return feature.get_topological_geometry(property_query, pygplates.PropertyReturn.all)
+          topological_geometries = feature.get_topological_geometries(property_query)
 
-        .. note:: **Starting with version 0.43**, if *property_query* is not specified and no *default* topological geometries are found then the *non-default* topological geometries are returned instead (or an empty list if neither are found). This is more useful when you are expecting a sequence of topological geometries but don't know which property name they're under. Previously only the *default* geometry property name was queried.
+          # ...is the same as...
 
-        See :meth:`get_topological_geometry` for more details.
+          topological_geometries = feature.get_topological_geometry(property_query, pygplates.PropertyReturn.all)
 
-        .. seealso:: :meth:`get_all_topological_geometries`
-
-        .. seealso:: :meth:`set_topological_geometry`
+        .. seealso:: :meth:`get_all_topological_geometries` and :meth:`set_topological_geometry`
 
         .. versionadded:: 0.24
 
         .. versionchanged:: 0.43
-           When *property_query* not specified and no *default* topological geometries found then *non-default* topological geometries are returned.
+           If *property_query* is not specified and there are no default topological geometries then the topological geometries of the other property names are returned. Previously only the default geometry property name was queried.
         """
 
     def get_topological_geometry(self, property_query: PropertyName | Callable[[Property], Any] | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | list[GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork] | None:
-        """Return the topological geometry (or geometries) of this feature.
+        """Return the topological geometry (or geometries) of this feature at present day.
 
-        :param property_query: The optional property name or predicate function used to find the topological geometry property or properties. If not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead. And if there are no default topological geometry properties then non-default topological geometry properties are queried instead.
+        :param property_query: the property name, or the predicate function, that selects the properties to look for topological geometries in. If it is not specified then the properties with the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` of this feature's :class:`type<FeatureType>` are looked in, and if they have no topological geometry then every property is (see below).
         :type property_query: PropertyName, or callable (accepting single Property argument), or None
-        :param property_return: whether to return exactly one topological geometry, the first geometry or all topological geometries
+        :param property_return: whether to return exactly one topological geometry (the default), the first topological geometry or all topological geometries
         :type property_return: PropertyReturn
+        :returns: the topological geometry, or a ``list`` of topological geometries, or ``None``, depending on *property_return* (see the table below)
         :rtype: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or list of them, or None
+        :raises TypeError: if *property_query* is not a :class:`PropertyName`, a callable or ``None``
 
-        This is a convenience method to make topological geometry retrieval easier.
-
-        Usually a :class:`feature type<FeatureType>` supports *geometry* properties with more than one property name - see :meth:`get_geometry`. Those geometry properties can also be *topological* geometry properties - the same principle applies here - see :meth:`get_geometry` for more details.
-
-        If *property_query* is not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` is determined from this feature's :class:`type<FeatureType>` and the topological geometry is retrieved from one or more properties of that :class:`PropertyName`. And, **starting with version 0.43**, if there are *no* default topological geometry properties then non-default topological geometry properties are retrieved. See :meth:`get_geometry` for details on how many distinct geometries (topological or non-topological) are allowed per feature.
-
-        The following table maps *property_return* values to return values:
+        This is :meth:`get_geometry` for topological geometries, and its property query works the same way. A property *matches* if *property_query* selects it and it holds a topological geometry at present day (see below). The matching properties are returned according to *property_return*:
 
         ===================== ==============
         PropertyReturn Value   Description
         ===================== ==============
-        exactly_one           Returns the topological geometry if exactly one matching topological geometry property is found, otherwise ``None`` is returned.
-        first                 Returns the topological geometry of the first matching topological geometry property - however note that a feature is an *unordered* collection of properties. Returns ``none`` if there are no matching topological geometry properties.
-        all                   Returns a ``list`` of topological geometries of matching topological geometry properties. Returns an empty list if there are no matching topological geometry properties.
+        exactly_one           Returns the topological geometry if exactly one property matches, otherwise ``None``.
+        first                 Returns the topological geometry of the first matching property, or ``None`` if no property matches (a feature is an *unordered* collection of properties).
+        all                   Returns a ``list`` of the topological geometries of the matching properties, which is empty if no property matches.
         ===================== ==============
 
-        Return the sole default topological geometry, in this case a :class:`GpmlTopologicalPolygon` from a 'gpml:TopologicalClosedPlateBoundary' feature. Returns ``None`` if not exactly one *default* topological geometry property found and not exactly one *non-default* topological geometry property found:
+        **Without a property query.** If *property_query* is not specified then only the properties with the default geometry property name are looked in. If none of them matches, and only then, every property of the feature is looked in instead. So a feature with no default topological geometry and one topological geometry under another property name returns that one, but a feature with two default topological geometries returns ``None`` with *PropertyReturn.exactly_one*, whatever other topological geometries it has.
+
+        **Present day.** A property can hold a topological geometry for each of several time windows (in a :class:`GpmlPiecewiseAggregation`). The one returned is that of the time window that contains present day, or of the only time window if there is just one (whatever its times). A property with several time windows, none of which contains present day, does not match.
+
         ::
 
-          topological_polygon = topological_closed_plate_boundary_feature.get_topological_geometry()
-          if topological_polygon:
-              topological_boundary_sections = topological_polygon.get_boundary_sections()
-              ...
+          # The topological polygon of a topological closed plate boundary.
+          topological_polygon = plate_feature.get_topological_geometry()
+          if topological_polygon is not None:
+              boundary_sections = topological_polygon.get_boundary_sections()
 
-        .. note:: **Starting with version 0.43**, if a sole *default* topological geometry is not found then a sole *non-default* topological geometry is returned instead (or `None` if neither is found). This is more useful when you are expecting a single topological geometry but don't know which property name it's under. Previously only the *default* geometry property name was queried.
+          # The topological network of a topological network feature.
+          topological_network = network_feature.get_topological_geometry()
+          if topological_network is not None:
+              boundary_sections = topological_network.get_boundary_sections()
+              interiors = topological_network.get_interiors()
 
-        Return the :class:`GpmlTopologicalNetwork` from a 'gpml:TopologicalNetwork' feature:
-        ::
-
-          topological_network = topological_network_feature.get_topological_geometry()
-          if topological_network:
-              topological_boundary_sections = topological_network.get_boundary_sections()
-              topological_interiors = topological_network.get_interiors()
-              ...
-
-        .. seealso:: :meth:`get_topological_geometries` and :meth:`get_all_topological_geometries`
-
-        .. seealso:: :meth:`set_topological_geometry`
+        .. seealso:: :meth:`get_topological_geometries`, :meth:`get_all_topological_geometries` and :meth:`set_topological_geometry`
 
         .. versionadded:: 0.24
 
         .. versionchanged:: 0.43
-           When *property_query* not specified and no *default* topological geometry(s) found then *non-default* topological geometry(s) are returned.
+           If *property_query* is not specified and there are no default topological geometries then the topological geometries of the other property names are returned. Previously only the default geometry property name was queried.
         """
 
     def get_total_reconstruction_pole(self) -> tuple[int, int, GpmlIrregularSampling] | None:
@@ -2625,98 +2560,88 @@ class Feature:
     def set_geometry(self, geometry: GeometryOnSphere | Iterable[GeometryOnSphere] | tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]] | Iterable[tuple[GeometryOnSphere, Mapping[ScalarType, Iterable[float]] | Sequence[tuple[ScalarType, Iterable[float]]]]], property_name: PropertyName | None = ..., reverse_reconstruct: tuple[RotationModel, float | GeoTimeInstant] | tuple[RotationModel, float | GeoTimeInstant, int] | None = ..., verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property] | tuple[Property, Property] | list[tuple[Property, Property]]:
         """Set the geometry (or geometries) of this feature.
 
-        :param geometry: the geometry or geometries (or coverage or coverages - see below) to set - if the geometry(s) is not present-day geometry then this feature will need to be reverse reconstructed to present day using (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`) before this feature can be reconstructed to an arbitrary reconstruction time
+        :param geometry: the geometry or geometries to set, or the coverage or coverages (a coverage is a geometry with scalar values at its points, see below). It is the present day geometry, unless *reverse_reconstruct* is specified.
         :type geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage (where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | sequence of tuple[ScalarType, iterable of float]])
-        :param property_name: the optional property name of the geometry property or properties to set, if not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead
+        :param property_name: the name of the geometry property or properties to set. It defaults to the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` of this feature's :class:`type<FeatureType>`.
         :type property_name: PropertyName, or None
-        :param reverse_reconstruct: the tuple (rotation model, geometry reconstruction time [, anchor plate id]) where the anchor plate is optional (defaults to default anchor plate of rotation model) - if this tuple of reverse reconstruct parameters is specified then *geometry* is reverse reconstructed using those parameters and this feature's existing properties (eg, reconstruction plate id) - this is only required if *geometry* is not present day - alternatively you can subsequently call :func:`reverse_reconstruct`
+        :param reverse_reconstruct: the tuple (rotation model, time [, anchor plate ID]) to reverse reconstruct *geometry* with, if it is the geometry at that time and not at present day (see below). The anchor plate defaults to the default anchor plate of the rotation model.
         :type reverse_reconstruct: tuple (RotationModel, float or GeoTimeInstant [, int]), or None
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
-        :returns: the geometry property or properties set in the feature (or 2-tuple of geometry property and scalars property, or list of those, if a coverage or coverages was specified for *geometry*)
+        :returns: the property set, or a ``list`` of the properties set if *geometry* has more than one geometry (an empty list if it has none). For a coverage, each property is instead a 2-tuple of the geometry property and the property of its scalar values.
         :rtype: Property, or list[Property], or tuple[Property, Property], or list[tuple[Property, Property]]
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is specified but is not a recognised property name or is not supported by this feature's :class:`type<FeatureType>`
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and multiple geometries (if specified in *geometry*) are not supported by *property_name* (or the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` if *property_name* not specified)
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and any :class:`geometry type<GeometryOnSphere>` in *geometry* is not supported for *property_name* (or the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` if *property_name* not specified)
-        :raises InformationModelError: if *property_name* is not specified and a default geometry property is not associated with this feature's :class:`type<FeatureType>` (this normally should not happen)
-        :raises AmbiguousGeometryCoverageError: if multiple coverages are specified (in *geometry*) and more than one has the same number of points (or scalar values) - the ambiguity is due to not being able to subsequently determine which coverage range property is associated with which coverage domain property
-        :raises ValueError: if *geometry* is one or more coverages where the number of points in a coverage geometry is not equal to the number of scalar values associated with it
-        :raises ValueError: if *geometry* is one or more coverages where the scalar values are incorrectly specified - see :meth:`GmlDataBlock.__init__` for details
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the property name (*property_name*, or the default one) is not a recognised property name, or this feature's :class:`type<FeatureType>` does not allow it, or it does not allow the number of geometries in *geometry* or the :class:`type<GeometryOnSphere>` of one of them
+        :raises InformationModelError: if *property_name* is not specified and this feature's :class:`type<FeatureType>` has no default geometry property
+        :raises InformationModelError: if *geometry* has a coverage and the property name is not one that can have coverages (see below)
+        :raises AmbiguousGeometryCoverageError: if *geometry* has more than one coverage and two of them have the same number of points
+        :raises ValueError: if a coverage in *geometry* does not have one scalar value for each point of its geometry, or has no scalar type, or has scalar types with different numbers of scalar values
+        :raises TypeError: if *geometry* is not one of the forms above (scalar values included), or *reverse_reconstruct*
+          is not a ``tuple`` of the form above (a ``list`` is not accepted)
+        :raises ValueError: if the time in *reverse_reconstruct* is distant past or distant future
 
-        This is a convenience method to make setting geometry easier.
+        Each geometry is set in a property of its own, named *property_name*. They replace what the feature has under that property name:
 
-        Usually a :class:`feature type<FeatureType>` supports *geometry* properties with more than one property name. For example, a `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature supports both a `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_ geometry and a `pygplates.PropertyName.gpml_unclassified_geometry <http://www.gplates.org/docs/gpgim/#gpml:unclassifiedGeometry>`_ geometry. But only one of them is the default (the default property that geometry data is imported into). You can see which is the default by reading the ``Default Geometry Property`` label in the `coastline feature model <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_.
+        * The geometries that it already has under that property name are removed (topological geometries included), and so are the scalar values of their coverages, even when *geometry* has no scalar values.
+        * An empty sequence removes them and sets nothing.
 
-        If *property_name* is not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` is determined from this feature's :class:`type<FeatureType>` and the geometry is set in one or more properties of that :class:`PropertyName`.
+        Geometries under other property names are not affected.
 
-        The question of how many distinct geometries are allowed per feature is a little more tricky. Some geometry properties, such as `pygplates.PropertyName.gpml_center_line_of <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_, support multiple properties per feature and support any :class:`geometry type<GeometryOnSphere>`. Other geometry properties, such as `pygplates.PropertyName.gpml_boundary <http://www.gplates.org/docs/gpgim/#gpml:boundary>`_, tend to support only one property per feature and only some :class:`geometry types<GeometryOnSphere>` (eg, only :class:`PolylineOnSphere` and :class:`PolygonOnSphere`). However the :class:`geometry type<GeometryOnSphere>` is usually apparent given the feature type. For example a `pygplates.FeatureType.gpml_isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature typically contains a :class:`polyline<PolylineOnSphere>` whereas a `pygplates.FeatureType.gpml_hot_spot <http://www.gplates.org/docs/gpgim/#gpml:HotSpot>`_ feature contains a :class:`point<PointOnSphere>`.
+        The GPGIM says how many geometries a property name allows, and of which types (the ``Multiplicity`` and ``Value Type`` of the property). `gpml:centerLineOf <http://www.gplates.org/docs/gpgim/#gpml:centerLineOf>`_, for example, allows any number of geometries of any type, whereas `gpml:position <http://www.gplates.org/docs/gpgim/#gpml:position>`_ allows one geometry, which must be a point. It also names the default geometry property of each feature type (its ``Default Geometry Property``).
 
-        Set the default geometry:
+        Set the default geometry, or several geometries under the default geometry property name:
         ::
 
-          feature.set_geometry(default_geometry)
+          feature.set_geometry(polyline)
+          feature.set_geometry([polyline, another_polyline])
 
-        Set the list of default geometries:
+        Set the geometry of a named property (here of a virtual geomagnetic pole feature, whose default geometry property is ``gpml:polePosition``):
         ::
 
-          default_geometries = []
-          ...
-          feature.set_geometry(default_geometries)
-
-        Set the geometry associated with a property named 'gpml:averageSampleSitePosition':
-        ::
-
-          feature.set_geometry(
+          vgp_feature.set_geometry(
               average_sample_site_position,
               pygplates.PropertyName.gpml_average_sample_site_position)
 
-        Set the list of geometries associated with the property name 'gpml:unclassifiedGeometry':
-        ::
+        **Geometry at a past time.** A feature stores its present day geometry. If *geometry* is where the feature was at a past time, pass that time in *reverse_reconstruct*. Calling :func:`reverse_reconstruct` on the feature afterwards does the same if the feature has no other geometry:
+        it reverse reconstructs *every* geometry of the feature, so it also moves a present day geometry under another
+        property name. Either way:
 
-          unclassified_geometries = []
-          ...
-          feature.set_geometry(
-              unclassified_geometries,
-              pygplates.PropertyName.gpml_unclassified_geometry)
+        * The geometry is reverse reconstructed using the properties that the feature has at that moment, such as its reconstruction plate ID. So set those properties first.
+        * The :meth:`geometry import time<set_geometry_import_time>` of the feature is set to that time (if its feature type allows that property).
 
-        If *geometry* is not present-day geometry then it must be reverse reconstructed to present day (using either the *reverse_reconstruct* parameter or :func:`reverse_reconstruct`), and only *after* the properties that determine how this feature is reconstructed (such as its reconstruction plate ID) have been set. For example, a mid-ocean ridge digitised at a past geological time:
+        For example, to set the geometry of a mid-ocean ridge digitised at a past time:
         ::
 
           time_of_digitisation = 50
-          ridge_geometry_at_digitisation_time = pygplates.PolylineOnSphere([...])
           mid_ocean_ridge_feature.set_geometry(
               ridge_geometry_at_digitisation_time,
               reverse_reconstruct=(rotation_model, time_of_digitisation))
 
-        The previous example is the equivalent of the following:
-        ::
+          # ...is the same as (for a feature with no other geometry)...
 
-          time_of_digitisation = 50
-          ridge_geometry_at_digitisation_time = pygplates.PolylineOnSphere([...])
           mid_ocean_ridge_feature.set_geometry(ridge_geometry_at_digitisation_time)
           pygplates.reverse_reconstruct(mid_ocean_ridge_feature, rotation_model, time_of_digitisation)
 
-        In both examples the :meth:`geometry import time<set_geometry_import_time>` is also set to *time_of_digitisation*.
+        **Coverages.** A coverage is given as a tuple of a geometry and its scalar values. The scalar values are what :meth:`GmlDataBlock.__init__` accepts: a ``dict`` that maps each :class:`ScalarType` to a sequence of scalar values, or a sequence of (scalar type, scalar values) tuples.
 
-        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+        * Each scalar type must have one scalar value for each point of the geometry. For a polygon those are the points of its exterior ring and then of each of its interior rings, as :meth:`get_points<GeometryOnSphere.get_points>` returns them.
+        * Only these property names can have coverages: ``gpml:boundary``, ``gpml:centerLineOf``, ``gpml:domainSet``, ``gpml:meshPoints``, ``gpml:multiPosition``, ``gpml:outlineOf`` and ``gpml:unclassifiedGeometry``. A coverage under any other property name raises *InformationModelError*, whatever *verify_information_model* is.
+        * The scalar values are stored in a property of their own, and are matched to their geometry by its number of points. So no two coverages under one property name can have the same number of points (*AmbiguousGeometryCoverageError* is raised if they do). It is better to set a single coverage under each property name. That coverage can still have more than one scalar type.
 
-        .. note:: *geometry* can also be a coverage or iterable of coverages - where a coverage essentially maps each point in a geometry to one or more scalar values. A coverage is specified in *geometry* as a (:class:`GeometryOnSphere`, *scalar-values-dictionary*) tuple (or an iterable of tuples) where *scalar-values-dictionary* is a ``dict`` that maps :class:`scalar types<ScalarType>` to lists of scalar values. This is the same as the sole argument to :meth:`GmlDataBlock.__init__`. The number of scalar values, associated with each :class:`ScalarType` should be equal to the number of points in the geometry - for a polygon, the points of its exterior ring and then of each of its interior rings, as returned by :meth:`get_points<GeometryOnSphere.get_points>`.
+        Set a coverage with two scalar types under the default geometry property name:
+        ::
 
-           Set the velocity coverage on the default geometry:
-           ::
-
-             coverage_geometry = pygplates.MultiPointOnSphere([(0,0), (0,10), (0,20)])
-             coverage_scalars = {
-                 pygplates.ScalarType.create_gpml('VelocityColat') : [-1.5, -1.6, -1.55],
-                 pygplates.ScalarType.create_gpml('VelocityLon') : [0.36, 0.37, 0.376]}
-             feature.set_geometry((coverage_geometry, coverage_scalars))
-
-        .. warning:: If more than one coverage geometry is specified in *geometry* then the number of points in each coverage geometry should be different otherwise *AmbiguousGeometryCoverageError* will be raised. Due to this restriction it's better to set only a single coverage (per geometry property name) - but that single coverage can still have more than one list of scalars.
+          coverage_geometry = pygplates.MultiPointOnSphere([(0, 0), (0, 10), (0, 20)])
+          coverage_scalars = {
+              pygplates.ScalarType.create_gpml('VelocityColat') : [-1.5, -1.6, -1.55],
+              pygplates.ScalarType.create_gpml('VelocityLon') : [0.36, 0.37, 0.376]}
+          feature.set_geometry((coverage_geometry, coverage_scalars))
 
         .. seealso:: :meth:`get_geometry`, :meth:`get_geometries` and :meth:`get_all_geometries`
 
+        .. seealso:: :ref:`pygplates_primer_feature_geometry` and :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
+
         .. versionchanged:: 0.29
-           The :meth:`geometry import time<set_geometry_import_time>` is set to the geometry reconstruction time when reverse reconstructing.
+           Reverse reconstructing sets the :meth:`geometry import time<set_geometry_import_time>` to the time that the geometry is reverse reconstructed from.
         """
 
     def set_geometry_import_time(self, geometry_import_time: float | GeoTimeInstant, verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property:
@@ -3058,50 +2983,44 @@ class Feature:
 
         :param topological_geometry: the topological geometry or geometries to set
         :type topological_geometry: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or an iterable (eg, list or tuple) of them
-        :param property_name: the optional property name of the topological geometry property or properties to set, if not specified then the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` associated with this feature's :class:`type<FeatureType>` is used instead
+        :param property_name: the name of the geometry property or properties to set. It defaults to the :meth:`default geometry property name<FeatureType.get_default_geometry_property_name>` of this feature's :class:`type<FeatureType>`.
         :type property_name: PropertyName, or None
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
-        :returns: the topological geometry property set in the feature, or a ``list`` of properties set if *topological_geometry* is an iterable
+        :returns: the property set, or a ``list`` of the properties set if *topological_geometry* is an iterable (an empty list if it is empty)
         :rtype: Property, or list[Property]
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is specified but is not a recognised property name or is not supported by this feature's :class:`type<FeatureType>`
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and multiple topological geometries (if specified in *topological_geometry*) are not supported by *property_name* (or the default geometry property name if *property_name* not specified)
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and any topological geometry type in *topological_geometry* is not supported for *property_name* (or the default geometry property name if *property_name* not specified)
-        :raises InformationModelError: if *property_name* is not specified and a default geometry property is not associated with this feature's :class:`type<FeatureType>` (this normally should not happen)
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the property name (*property_name*, or the default one) is not a recognised property name, or this feature's :class:`type<FeatureType>` does not allow it, or it does not allow the number of topological geometries in *topological_geometry* or the type of one of them
+        :raises InformationModelError: if *property_name* is not specified and this feature's :class:`type<FeatureType>` has no default geometry property
 
-        This is a convenience method to make setting topological geometry easier.
+        Each topological geometry is set in a property of its own, named *property_name*. They replace what the feature has under that property name:
 
-        If *property_name* is not specified then the default property name is determined from this feature's :class:`type<FeatureType>` and the geometry is set in one or more properties of that :class:`PropertyName`.
+        * The geometries that it already has under that property name are removed, whether they are topological geometries or ordinary geometries (see :meth:`set_geometry`). So are the scalar values of the coverages of those ordinary geometries.
+        * An empty sequence removes them and sets nothing.
 
-        Set a topological line as the default geometry on a feature:
+        Geometries under other property names are not affected.
+
+        The GPGIM says which topological geometries a property name allows, and how many:
         ::
 
-          topological_line = pygplates.GpmlTopologicalLine(...)
-          feature.set_topological_geometry(topological_line)
+          # A topological line under the default geometry property name of a subduction zone ('gpml:centerLineOf').
+          subduction_zone_feature = pygplates.Feature(pygplates.FeatureType.gpml_subduction_zone)
+          subduction_zone_feature.set_topological_geometry(topological_line)
 
-        Set a topological boundary as the default ('gpml:boundary') geometry property of a 'gpml:TopologicalClosedPlateBoundary' feature:
-        ::
+          # A topological polygon under that of a topological closed plate boundary ('gpml:boundary')...
+          plate_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_closed_plate_boundary)
+          plate_feature.set_topological_geometry(topological_polygon)
 
-          topological_boundary_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_closed_plate_boundary)
-          topological_boundary_feature.set_topological_geometry(
-              pygplates.GpmlTopologicalPolygon(...))
-
-        Set the topological boundary as the default ('gpml:outlineOf') geometry property of a 'gpml:ExtendedContinentalCrust' feature:
-        ::
-
+          # ...and under that of an extended continental crust feature ('gpml:outlineOf').
           extended_continental_crust_feature = pygplates.Feature(pygplates.FeatureType.gpml_extended_continental_crust)
-          extended_continental_crust_feature.set_topological_geometry(
-              pygplates.GpmlTopologicalPolygon(...))
+          extended_continental_crust_feature.set_topological_geometry(another_topological_polygon)
 
-        Set a topological network as the default ('gpml:network') geometry property of a 'gpml:TopologicalNetwork' feature:
-        ::
-
-          topological_network_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_network)
-          topological_network_feature.set_topological_geometry(
-              pygplates.GpmlTopologicalNetwork(...))
+          # A topological network under that of a topological network feature ('gpml:network'), which allows only one.
+          network_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_network)
+          network_feature.set_topological_geometry(topological_network)
 
         .. seealso:: :meth:`get_topological_geometry`, :meth:`get_topological_geometries` and :meth:`get_all_topological_geometries`
-        .. seealso:: :meth:`set_geometry`
+
+        .. seealso:: :meth:`create_topological_feature` and :meth:`set_geometry`
 
         .. versionadded:: 0.24
         """
