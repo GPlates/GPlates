@@ -14585,13 +14585,15 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
         :rtype: PointOnSphere or None
-        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
+        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
 
         If the point lies within this resolved topological boundary then it is reconstructed **from** the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>` **to** the specified reconstruction time, and the reconstructed point is returned (otherwise ``None`` will be returned).
 
         The specified reconstruction time can be older or younger than the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`. If it's *older* then the point is reconstructed *backward* in time, and if it's *younger* then the point is reconstructed *forward* in time.
 
         .. note:: The reconstruction involves calculating a stage rotation (using the reconstruction plate ID of this resolved topological boundary) from the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>` to *reconstruction_time*. So ideally a small time increment (such as 1 Myr) should be used since the plate boundaries and rotations typically change over small time intervals.
+
+        .. note:: If the plate has no rotation at *reconstruction_time* then the interval of the stage rotation is moved, keeping its length, to where the plate has rotations, and so the point is extrapolated: to end at present day if *reconstruction_time* is in the future (negative), or to start at the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>` and extend towards present day if *reconstruction_time* is older than the plate's rotations (so the plate's recent motion is continued into the past). If the plate still has no rotation at one end of the interval, the point is not moved.
 
         To reconstruct a point located at (latitude, longitude) to a new position at a time 1 Myr older than the current time (if point is inside a resolved topological boundary):
         ::
@@ -15191,13 +15193,15 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :param use_natural_neighbour_interpolation: If ``True`` and *point* lies within the deforming region, then the reconstructed point is the interpolation of the natural neighbour deformed triangulation vertex positions (otherwise barycentric interpolation is used). Defaults to ``True``.
         :type use_natural_neighbour_interpolation: bool
         :rtype: PointOnSphere or None
-        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
+        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then it is reconstructed **from** the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>` **to** the specified reconstruction time, and the reconstructed point is returned (otherwise ``None`` will be returned).
 
         The specified reconstruction time can be older or younger than the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>`. If it's *older* then the point is reconstructed *backward* in time, and if it's *younger* then the point is reconstructed *forward* in time.
 
         .. note:: The reconstruction involves calculating a stage rotation (for each nearby vertex of the deforming triangulation) from the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>` to *reconstruction_time*. So ideally a small time increment (such as 1 Myr) should be used since the plate boundaries and rotations typically change over small time intervals.
+
+        .. note:: If a plate (that of the rigid block containing the point, or of each nearby vertex of the deforming region) has no rotation at *reconstruction_time* then the interval of its stage rotation is moved, keeping its length, to where the plate has rotations, and so the point is extrapolated: to end at present day if *reconstruction_time* is in the future (negative), or to start at the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>` and extend towards present day if *reconstruction_time* is older than the plate's rotations (so the plate's recent motion is continued into the past). If the plate still has no rotation at one end of the interval, the point (or vertex) is not moved.
 
         To deform (reconstruct) a point located at (latitude, longitude) to a new position at a time 1 Myr older than the current time (if point is inside a resolved topological network):
         ::
@@ -17228,6 +17232,7 @@ class TopologicalSnapshot:
         :type return_input_if_not_intersect: bool
         :returns: the reconstructed points (each is ``None`` if the point does not intersect any resolved topological boundaries/networks searched and *return_input_if_not_intersect* is ``False``)
         :rtype: list[PointOnSphere | None]
+        :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
         :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So if a point is inside both a boundary and a network then the network will reconstruct the point.
@@ -17237,6 +17242,8 @@ class TopologicalSnapshot:
         The specified reconstruction time can be older or younger than the :meth:`reconstruction time of this snapshot <get_reconstruction_time>`. If it's *older* then each point is reconstructed *backward* in time, and if it's *younger* then each point is reconstructed *forward* in time.
 
         .. note:: Each point reconstruction involves calculating a stage rotation (for resolved networks this is for each nearby vertex in the deforming triangulation) from the :meth:`reconstruction time of this snapshot <get_reconstruction_time>` to *reconstruction_time*. So ideally a small time increment (such as 1 Myr) should be used since the plate boundaries and rotations typically change over small time intervals.
+
+        .. note:: If a plate (that of the resolved topological boundary or rigid block containing a point, or of each nearby vertex of a network's deforming region) has no rotation at *reconstruction_time* then the interval of its stage rotation is moved, keeping its length, to where the plate has rotations, and so the point is extrapolated: to end at present day if *reconstruction_time* is in the future (negative), or to start at the :meth:`reconstruction time of this snapshot <get_reconstruction_time>` and extend towards present day if *reconstruction_time* is older than the plate's rotations (so the plate's recent motion is continued into the past). If the plate still has no rotation at one end of the interval, the point (or vertex) is not moved.
 
         To reconstruct each point using the resolved topological boundary/network containing it to a new position at a time 1 Myr older than the snapshot time (and return each original point unreconstructed if it's not contained by any):
         ::
