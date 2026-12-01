@@ -7108,11 +7108,16 @@ class GpmlTimeWindow:
     def set_value(self, property_value: PropertyValue) -> None:
         """Sets the property value associated with this time window.
 
-        :param property_value: property value of the same type as :meth:`get_value_type`
+        :param property_value: property value of the same type as :meth:`get_value_type`, or a :class:`GpmlConstantValue` containing one
         :type property_value: PropertyValue
-        :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`
+        :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`, and is not a :class:`GpmlConstantValue` containing one
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
+
+        A time window read from a GPML file holds its value in a :class:`GpmlConstantValue`, and :meth:`get_value_type` is the type of the value inside it. A *property_value* of that type is then wrapped in a new :class:`GpmlConstantValue` (with the same description), since the window needs the wrapper to be written to a file correctly.
+
+        .. versionchanged:: 1.1
+           Raises ``ValueError`` for a property value of another type, and wraps the value of a window read from a file.
         """
 
 class GpmlTimeWindowList:
