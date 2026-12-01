@@ -1486,6 +1486,15 @@ class NetRotationTestCase(unittest.TestCase):
             self.assertRaises(ValueError, pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation,
                     pygplates.Vector3D(0, 0, 0.1), time_interval)
 
+    def test_identity_rotation_rate_vector(self):
+        # An identity rotation converts to a zero rotation rate vector (previously IndeterminateResultError), and back.
+        identity_rotation = pygplates.FiniteRotation.create_identity_rotation()
+        for time_interval in (1.0, 10.0):
+            rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(identity_rotation, time_interval)
+            self.assertTrue(rotation_rate_vector.is_zero_magnitude())
+            self.assertTrue(pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation(
+                    rotation_rate_vector, time_interval).represents_identity_rotation())
+
     def test_pickle(self):
         # Pickle a NetRotationModel.
         pickled_net_rotation_model = pickle.loads(pickle.dumps(self.net_rotation_model))
