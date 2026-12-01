@@ -1124,6 +1124,36 @@ class SetValueTypeCase(unittest.TestCase):
             self.assertRaises(ValueError, window.set_value, pygplates.GpmlConstantValue(pygplates.GpmlPlateId(801)))
             self.assertTrue(window.get_value().get_value() == polygon)
 
+    def test_time_window_created_around_constant_value(self):
+        # A time window created around a 'GpmlConstantValue' has the type of the value inside it, as a window
+        # read from a file has. So a piecewise aggregation of such windows passes verification, and survives a save.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'time_window.gpml')
+            with open(filename, 'w') as gpml_file:
+                gpml_file.write(self.TIME_WINDOW_GPML)
+            feature = next(iter(pygplates.FeatureCollection(filename)))
+            polygon = feature.get(pygplates.PropertyName.gpml_boundary).get_time_dependent_value()[0].get_value().get_value()
+
+            window = pygplates.GpmlTimeWindow(pygplates.GpmlConstantValue(polygon.clone()), 100, 0)
+            self.assertTrue(window.get_value_type() == pygplates.GpmlTopologicalPolygon)
+            self.assertTrue(isinstance(window.get_value(), pygplates.GpmlConstantValue))
+            # 'set_value()' compares a wrapped value by the type inside it.
+            self.assertRaises(ValueError, window.set_value, pygplates.GpmlConstantValue(pygplates.GpmlPlateId(801)))
+            window.set_value(pygplates.GpmlConstantValue(polygon.clone()))
+
+            piecewise_aggregation = pygplates.GpmlPiecewiseAggregation([window])
+            self.assertTrue(piecewise_aggregation.get_value_type() == pygplates.GpmlTopologicalPolygon)
+            new_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_closed_plate_boundary)
+            # Verifies the property value against the information model (which the wrapper's type failed).
+            new_feature.add(pygplates.PropertyName.gpml_boundary, piecewise_aggregation)
+
+            saved_filename = os.path.join(tmp_dir, 'time_window_saved.gpml')
+            pygplates.FeatureCollection([new_feature]).write(saved_filename)
+            saved_feature = next(iter(pygplates.FeatureCollection(saved_filename)))
+            saved_piecewise_aggregation = saved_feature.get(pygplates.PropertyName.gpml_boundary).get_time_dependent_value()
+            self.assertTrue(isinstance(saved_piecewise_aggregation, pygplates.GpmlPiecewiseAggregation))
+            self.assertTrue(saved_feature.get_topological_geometry() == polygon)
+
 
 class GpmlTimeSampleCase(unittest.TestCase):
     def setUp(self):

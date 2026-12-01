@@ -1812,9 +1812,9 @@ namespace GPlatesApi
 			return;
 		}
 
-		// Otherwise the value itself must be of the value type. That includes a wrapped value
-		// when the value type is 'gpml:ConstantValue' (as it is for a window created in pyGPlates
-		// around a 'GpmlConstantValue').
+		// Otherwise the value itself must be of the value type. (A window created in pyGPlates
+		// around a 'GpmlConstantValue' also has the nested type, as one read from a file does: see
+		// 'gpml_time_window_create()'.)
 		raise_value_error_if_not_value_type(*property_value, gpml_time_window.get_value_type());
 
 		// If the window's current value is wrapped then wrap an unwrapped new value too, keeping
@@ -3529,7 +3529,11 @@ export_gpml_piecewise_aggregation()
 				"\n"
 				"  ::\n"
 				"\n"
-				"    piecewise_aggregation = pygplates.GpmlPiecewiseAggregation(time_windows)\n")
+				"    piecewise_aggregation = pygplates.GpmlPiecewiseAggregation(time_windows)\n"
+				"\n"
+				"  The piecewise aggregation's value type is that of its first time window (see "
+				":meth:`GpmlTimeWindow.get_value_type`). To write it to a file, create each time window around "
+				"a :class:`GpmlConstantValue` (see :meth:`GpmlTimeWindow.__init__`).\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -4194,13 +4198,23 @@ namespace GPlatesApi
 			const GPlatesPropertyValues::GeoTimeInstant &begin_time,
 			const GPlatesPropertyValues::GeoTimeInstant &end_time)
 	{
+		// A value wrapped in a 'gpml:ConstantValue' gives the window the type of the *nested* value,
+		// as a window read from a GPML file has (the reader requires the wrapper). The wrapper's own
+		// type would make a piecewise aggregation of such windows (which takes its value type from
+		// its first window) fail verification, and be written with a value type that doesn't read back.
+		const GPlatesPropertyValues::GpmlConstantValue *constant_value =
+				dynamic_cast<const GPlatesPropertyValues::GpmlConstantValue *>(property_value.get());
+		const GPlatesPropertyValues::StructuralType value_type = constant_value
+				? constant_value->get_value_type()
+				: property_value->get_structural_type();
+
 		return GPlatesPropertyValues::GpmlTimeWindow::create(
 				property_value,
 				GPlatesModel::ModelUtils::create_gml_time_period(
 						begin_time,
 						end_time,
 						true/*check_begin_end_times*/),
-				property_value->get_structural_type());
+				value_type);
 	}
 
 	// Select the 'non-const' overload of 'GpmlTimeWindow::time_dependent_value()'.
@@ -4264,6 +4278,10 @@ export_gpml_time_window()
 					"property value over time (since each time window has a *constant* property value) "
 					"assuming the windows do not have overlaps or gaps in time.\n"
 					"\n"
+					"A time window in a GPML file holds its property value in a :class:`GpmlConstantValue`, "
+					"so a window read from a file does too, and a window that will be written to a file should "
+					"(see :meth:`__init__`).\n"
+					"\n"
 					"Time windows are equality (``==``, ``!=``) comparable (but not hashable "
 					"- cannot be used as a key in a ``dict``). This includes comparing the property value "
 					"in the two time windows being compared (see :class:`PropertyValue`) as well as the time period.\n"
@@ -4283,7 +4301,8 @@ export_gpml_time_window()
 				"__init__(property_value, begin_time, end_time)\n"
 				"  Create a time window given a property value and time range.\n"
 				"\n"
-				"  :param property_value: arbitrary property value\n"
+				"  :param property_value: arbitrary property value (in a :class:`GpmlConstantValue` "
+				"if the window will be written to a file)\n"
 				"  :type property_value: PropertyValue\n"
 				"  :param begin_time: the begin time of the time window\n"
 				"  :type begin_time: float or GeoTimeInstant\n"
@@ -4293,10 +4312,23 @@ export_gpml_time_window()
 				"\n"
 				"  ::\n"
 				"\n"
-				"    time_window = pygplates.GpmlTimeWindow(property_value, begin_time, end_time)\n"
+				"    time_window = pygplates.GpmlTimeWindow(\n"
+				"        pygplates.GpmlConstantValue(property_value), begin_time, end_time)\n"
 				"\n"
 				"  Note that *begin_time* must be further in the past than the *end_time* "
-				"``begin_time > end_time``.\n")
+				"``begin_time > end_time``.\n"
+				"\n"
+				"  If *property_value* is a :class:`GpmlConstantValue` then the window's "
+				":meth:`value type<get_value_type>` is the type of the value inside it, as for a window "
+				"read from a GPML file. Wrap the value like this if the window will be written to a file "
+				"(in a :class:`GpmlPiecewiseAggregation`): a window whose value is not wrapped is written "
+				"without the wrapper that reading a GPML file requires, and the property reads back "
+				"uninterpreted.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     A :class:`GpmlConstantValue` gives the window the type of the value inside it "
+				"(previously ``gpml:ConstantValue``, so a piecewise aggregation of such windows failed "
+				"verification and did not read back after it was written).\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -4313,11 +4345,14 @@ export_gpml_time_window()
 				&GPlatesPropertyValues::GpmlTimeWindow::get_value_type,
 				bp::return_value_policy<bp::copy_const_reference>(),
 				"get_value_type()\n"
-				"  Returns the type of property value returned by :meth:`get_value`.\n"
+				"  Returns the type of the property value returned by :meth:`get_value`, or of the value "
+				"inside it if that is a :class:`GpmlConstantValue` (as it is in a window read from a file).\n"
 				"\n"
 				"  For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).\n"
 				"\n"
-				"  :rtype: a class object of the property type (derived from PropertyValue)\n"
+				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
+				"\n"
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
 		.def("set_value",
@@ -4336,14 +4371,14 @@ export_gpml_time_window()
 				"Note that an alternative is to directly modify the property value returned by :meth:`get_value` "
 				"using its property value methods.\n"
 				"\n"
-				"  A time window read from a GPML file holds its value in a :class:`GpmlConstantValue`, "
-				"and :meth:`get_value_type` is the type of the value inside it. A *property_value* of that type "
-				"is then wrapped in a new :class:`GpmlConstantValue` (with the same description), "
+				"  A time window whose value is in a :class:`GpmlConstantValue` (as in a window read from a GPML file, or "
+				"created around one) has the type of the value inside it as its :meth:`get_value_type`. A *property_value* "
+				"of that type is then wrapped in a new :class:`GpmlConstantValue` (with the same description), "
 				"since the window needs the wrapper to be written to a file correctly.\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
 				"     Raises ``ValueError`` for a property value of another type, and wraps the value "
-				"of a window read from a file.\n")
+				"of a window whose value is in a :class:`GpmlConstantValue`.\n")
 		.def("get_begin_time",
 				&GPlatesApi::gpml_time_window_get_begin_time,
 				"get_begin_time()\n"

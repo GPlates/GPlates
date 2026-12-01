@@ -173,7 +173,8 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
     """set_value(property_value, begin_time, end_time)
     Sets the value in the specified time window.
     
-    :param property_value: the property value to set
+    :param property_value: the property value to set (in a :class:`GpmlConstantValue` if the
+      aggregation will be written to a file: see :meth:`GpmlTimeWindow.__init__`)
     :type property_value: PropertyValue
     :param begin_time: the begin time of the time window for the new property value
     :type begin_time: float or GeoTimeInstant

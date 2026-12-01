@@ -6219,6 +6219,8 @@ class GpmlPiecewiseAggregation(PropertyValue):
         ::
 
           piecewise_aggregation = pygplates.GpmlPiecewiseAggregation(time_windows)
+
+        The piecewise aggregation's value type is that of its first time window (see :meth:`GpmlTimeWindow.get_value_type`). To write it to a file, create each time window around a :class:`GpmlConstantValue` (see :meth:`GpmlTimeWindow.__init__`).
         """
 
     def __iter__(self) -> Any: ...
@@ -6350,7 +6352,8 @@ class GpmlPiecewiseAggregation(PropertyValue):
     def set_value(self, property_value: PropertyValue, begin_time: float | GeoTimeInstant, end_time: float | GeoTimeInstant) -> GpmlTimeWindow:
         """Sets the value in the specified time window.
 
-        :param property_value: the property value to set
+        :param property_value: the property value to set (in a :class:`GpmlConstantValue` if the
+          aggregation will be written to a file: see :meth:`GpmlTimeWindow.__init__`)
         :type property_value: PropertyValue
         :param begin_time: the begin time of the time window for the new property value
         :type begin_time: float or GeoTimeInstant
@@ -7012,6 +7015,8 @@ class GpmlTimeSampleList:
 class GpmlTimeWindow:
     """A time window associates an arbitrary property value with a specific time period. The property value does not vary over the time period of the window. Typically a sequence of time windows are used in a :class:`GpmlPiecewiseAggregation` where the sequence of windows form a *piecewise-constant* (staircase function) property value over time (since each time window has a *constant* property value) assuming the windows do not have overlaps or gaps in time.
 
+    A time window in a GPML file holds its property value in a :class:`GpmlConstantValue`, so a window read from a file does too, and a window that will be written to a file should (see :meth:`__init__`).
+
     Time windows are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). This includes comparing the property value in the two time windows being compared (see :class:`PropertyValue`) as well as the time period.
 
     A *GpmlTimeWindow* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
@@ -7035,7 +7040,7 @@ class GpmlTimeWindow:
     def __init__(self, property_value: PropertyValue, begin_time: float | GeoTimeInstant, end_time: float | GeoTimeInstant) -> None:
         """Create a time window given a property value and time range.
 
-        :param property_value: arbitrary property value
+        :param property_value: arbitrary property value (in a :class:`GpmlConstantValue` if the window will be written to a file)
         :type property_value: PropertyValue
         :param begin_time: the begin time of the time window
         :type begin_time: float or GeoTimeInstant
@@ -7045,9 +7050,15 @@ class GpmlTimeWindow:
 
         ::
 
-          time_window = pygplates.GpmlTimeWindow(property_value, begin_time, end_time)
+          time_window = pygplates.GpmlTimeWindow(
+              pygplates.GpmlConstantValue(property_value), begin_time, end_time)
 
         Note that *begin_time* must be further in the past than the *end_time* ``begin_time > end_time``.
+
+        If *property_value* is a :class:`GpmlConstantValue` then the window's :meth:`value type<get_value_type>` is the type of the value inside it, as for a window read from a GPML file. Wrap the value like this if the window will be written to a file (in a :class:`GpmlPiecewiseAggregation`): a window whose value is not wrapped is written without the wrapper that reading a GPML file requires, and the property reads back uninterpreted.
+
+        .. versionchanged:: 1.1
+           A :class:`GpmlConstantValue` gives the window the type of the value inside it (previously ``gpml:ConstantValue``, so a piecewise aggregation of such windows failed verification and did not read back after it was written).
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -7080,12 +7091,14 @@ class GpmlTimeWindow:
         :rtype: PropertyValue
         """
 
-    def get_value_type(self) -> type[PropertyValue]:
-        """Returns the type of property value returned by :meth:`get_value`.
+    def get_value_type(self) -> type[PropertyValue] | None:
+        """Returns the type of the property value returned by :meth:`get_value`, or of the value inside it if that is a :class:`GpmlConstantValue` (as it is in a window read from a file).
 
         For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).
 
-        :rtype: a class object of the property type (derived from PropertyValue)
+        :rtype: a class object of the property type (derived from PropertyValue), or None
+
+        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type).
 
         .. versionadded:: 0.21
         """
@@ -7115,10 +7128,10 @@ class GpmlTimeWindow:
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
 
-        A time window read from a GPML file holds its value in a :class:`GpmlConstantValue`, and :meth:`get_value_type` is the type of the value inside it. A *property_value* of that type is then wrapped in a new :class:`GpmlConstantValue` (with the same description), since the window needs the wrapper to be written to a file correctly.
+        A time window whose value is in a :class:`GpmlConstantValue` (as in a window read from a GPML file, or created around one) has the type of the value inside it as its :meth:`get_value_type`. A *property_value* of that type is then wrapped in a new :class:`GpmlConstantValue` (with the same description), since the window needs the wrapper to be written to a file correctly.
 
         .. versionchanged:: 1.1
-           Raises ``ValueError`` for a property value of another type, and wraps the value of a window read from a file.
+           Raises ``ValueError`` for a property value of another type, and wraps the value of a window whose value is in a :class:`GpmlConstantValue`.
         """
 
 class GpmlTimeWindowList:
