@@ -31,6 +31,7 @@
 #include <boost/foreach.hpp>
 
 #include "GeoscimlProfile.h"
+#include "ErrorOpeningFileForReadingException.h"
 #include "GsmlFeatureHandlers.h"
 #include "GsmlPropertyHandlers.h"
 #include "GsmlNodeProcessorFactory.h"
@@ -49,8 +50,8 @@ GPlatesFileIO::GeoscimlProfile::populate(
 	QFile source(filename);
 	if(!source.open(QFile::ReadOnly | QFile::Text))
 	{
-		qWarning() << QString("Cannot open xml file: %1.").arg(filename);
-		return;
+		// As every other reader does, rather than reading a missing file as an empty one.
+		throw ErrorOpeningFileForReadingException(GPLATES_EXCEPTION_SOURCE, filename);
 	}
 
 	QByteArray array = source.readAll();

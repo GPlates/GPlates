@@ -136,6 +136,7 @@ Changes since 1.0.0:
     * Fixed multi-line pole metadata gaining blank lines each time it is written.
     * Fixed a pole line that is ignored when reading (eg, `999 0.0 0.0 0.0 0.0 999`) adding the pole before it a second time.
   * Reading a file in a format that can only be written (`.xy`) now raises `FileFormatNotSupportedError`, instead of returning an empty feature collection. Likewise writing a format that can only be read (`.vgp`, `.gsml`), which wrote nothing.
+  * Reading a `.grot` or `.gsml` file that doesn't exist, or can't be opened, now raises `OpenFileForReadingError`, as for the other formats, instead of returning an empty feature collection. So a `RotationModel` given a mistyped `.grot` filename no longer gives the identity rotation everywhere, silently.
   * Fixed `reverse_reconstruct()` emptying a `.xy` file given as a filename (it read the file as empty, then wrote that back). It now raises `FileFormatNotSupportedError` for a file it can't read, or can't write back (`.vgp`, `.gsml`).
   * Writing a Shapefile, GeoJSON, GeoPackage or OGR GMT file that would contain no geometries (eg, only topological features) now raises `GPlatesError`, instead of writing no file (and deleting any existing file of that name).
   * Writing points and multi-points together to OGR formats (also when exporting reconstructed geometries):

@@ -44,6 +44,7 @@
 #include "PlatesRotationFileProxy.h"
 
 #include "FeatureCollectionFileFormatConfigurations.h"
+#include "ErrorOpeningFileForReadingException.h"
 #include "ErrorOpeningFileForWritingException.h"
 #include "ErrorWritingFeatureCollectionToFileFormatException.h"
 
@@ -428,7 +429,9 @@ GPlatesFileIO::RotationFileReaderV2::read(
 	QFile rot_file(q_file_info.absoluteFilePath());
 	if (!rot_file.open(QFile::ReadOnly | QFile::Text))
 	{
-		qWarning() << "Failed to open file for reading -- " + q_file_info.absoluteFilePath();
+		// As every other reader does. Only logging a warning, as this did, read a missing file as an
+		// empty rotation file, so a mistyped filename silently gave the identity rotation everywhere.
+		throw ErrorOpeningFileForReadingException(GPLATES_EXCEPTION_SOURCE, q_file_info.absoluteFilePath());
 	}
 	QString next_line = peek_next_line(rot_file);
 
