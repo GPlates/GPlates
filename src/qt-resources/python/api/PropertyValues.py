@@ -363,11 +363,14 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     :returns: the time sample that is modified, or inserted into the time sequence
     :rtype: GpmlTimeSample
     :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or \
-    :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :meth:`distant future<GeoTimeInstant.is_distant_future>`, or if *property_value* is not of the same \
+    type as the existing time samples
 
     If an existing :meth:`time sample<get_time_samples>` matches *time* then it will be modified,
     otherwise a new :class:`time sample<GpmlTimeSample>` will be inserted into the sequence
-    such that the :meth:`time samples<get_time_samples>` remain ordered by time.
+    such that the :meth:`time samples<get_time_samples>` remain ordered by time. Either way,
+    *property_value* must be of the type of the existing time samples (see :meth:`get_value_type`),
+    since a sampling of mixed types is written to a file wrongly.
     
     This method assumes the precondition that the :meth:`time samples<get_time_samples>` are
     ordered by time from most recent to least recent.
@@ -380,21 +383,34 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
 
     .. versionchanged:: 1.1
        *is_enabled* set to ``None`` means enabled (previously it disabled the time sample).
+       Raises ``ValueError`` for a property value of a different type from the time samples.
     """
-    
+
     # 'None' means the default (enabled), rather than being converted to 'False' (disabled).
     if is_enabled is None:
         is_enabled = True
 
     # Use GeoTimeInstant to compare (within epsilon) floating point time values.
     time = GeoTimeInstant(time)
-    
+
     # Time must not be distant past/future.
     if not time.is_real():
         raise ValueError("Time value cannot be distant-past (float('inf')) or distant-future (float('-inf')).")
-    
+
     time_samples = gpml_irregular_sampling.get_time_samples()
-    
+
+    def raise_value_error_if_not_type_of_time_samples():
+        # A new time sample must be of the type of the existing ones, as 'GpmlTimeSample.set_value()' requires of
+        # an existing one (the sampling's value type would no longer match its values, and be written wrongly).
+        # Setting the value on a throwaway time sample like the first one does the same check (on the structural
+        # type, so it also tells apart enumeration types, which have no class of their own). The throwaway holds a
+        # *copy* of the first sample's value: given the value itself, it would take it from that sample (detaching it).
+        if time_samples:
+            try:
+                GpmlTimeSample(time_samples[0].get_value().clone(), time_samples[0].get_time()).set_value(property_value)
+            except ValueError:
+                raise ValueError('Property value is not of the same type as the time samples') from None
+
     # Insert a new time sample or modify existing time sample
     # (based on whether time matches an existing time sample).
     # This assumes time samples are ordered by time (most recent to least recent).
@@ -402,6 +418,7 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
         time_sample_time = time_sample.get_time()
         if time < time_sample_time:
             # Insert new time sample.
+            raise_value_error_if_not_type_of_time_samples()
             new_time_sample = GpmlTimeSample(property_value, time, description, is_enabled)
             time_samples.insert(time_sample_index, new_time_sample)
             return new_time_sample
@@ -414,6 +431,7 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
             return time_sample
     
     # Time is further in the past than any existing time samples (so just append to end of sequence).
+    raise_value_error_if_not_type_of_time_samples()
     new_time_sample = GpmlTimeSample(property_value, time, description, is_enabled)
     time_samples.append(new_time_sample)
     

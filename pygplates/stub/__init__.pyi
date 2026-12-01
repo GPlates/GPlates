@@ -5779,11 +5779,13 @@ class GpmlIrregularSampling(PropertyValue):
         :type is_enabled: bool or None
         :returns: the time sample that is modified, or inserted into the time sequence
         :rtype: GpmlTimeSample
-        :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or     :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or     :meth:`distant future<GeoTimeInstant.is_distant_future>`, or if *property_value* is not of the same     type as the existing time samples
 
         If an existing :meth:`time sample<get_time_samples>` matches *time* then it will be modified,
         otherwise a new :class:`time sample<GpmlTimeSample>` will be inserted into the sequence
-        such that the :meth:`time samples<get_time_samples>` remain ordered by time.
+        such that the :meth:`time samples<get_time_samples>` remain ordered by time. Either way,
+        *property_value* must be of the type of the existing time samples (see :meth:`get_value_type`),
+        since a sampling of mixed types is written to a file wrongly.
 
         This method assumes the precondition that the :meth:`time samples<get_time_samples>` are
         ordered by time from most recent to least recent.
@@ -5796,6 +5798,7 @@ class GpmlIrregularSampling(PropertyValue):
 
         .. versionchanged:: 1.1
            *is_enabled* set to ``None`` means enabled (previously it disabled the time sample).
+           Raises ``ValueError`` for a property value of a different type from the time samples.
         """
 
     def sort(self, key: Callable[[GpmlTimeSample], Any], reverse: bool = ...) -> None:

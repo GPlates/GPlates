@@ -672,6 +672,33 @@ class GpmlIrregularSamplingCase(unittest.TestCase):
         self.gpml_irregular_sampling.set_value(pygplates.XsInteger(10), 0, is_enabled=False)
         self.assertTrue(self.gpml_irregular_sampling[0].is_disabled())
 
+    def test_set_value_type(self):
+        # A value of another type is refused at an existing time, and also where a new time sample would be inserted
+        # (between time samples, or before or after all of them), leaving the time samples unchanged.
+        time_samples = list(self.gpml_irregular_sampling)
+        for time in (2, 1.5, -1, 10):
+            self.assertRaises(ValueError, self.gpml_irregular_sampling.set_value, pygplates.XsString('x'), time)
+        self.assertTrue(list(self.gpml_irregular_sampling) == time_samples)
+        self.gpml_irregular_sampling.set_value(pygplates.XsInteger(10), 1.5)
+        self.assertTrue(len(self.gpml_irregular_sampling) == 5)
+        # The check leaves the existing time samples' values attached to their samples: a value held before an insert,
+        # and changed after it, is still the sample's value when the sample's value is replaced.
+        sampling = pygplates.GpmlIrregularSampling([pygplates.GpmlTimeSample(pygplates.XsInteger(1), 0),
+                                                    pygplates.GpmlTimeSample(pygplates.XsInteger(2), 10)])
+        value = sampling[0].get_value()
+        sampling.set_value(pygplates.XsInteger(5), 5)
+        value.set_integer(100)
+        sampling[0].set_value(pygplates.XsInteger(7))
+        self.assertTrue(value.get_integer() == 100)
+        # Enumerations of different enumeration types are different types (and have no class of their own).
+        enumeration_sampling = pygplates.GpmlIrregularSampling([pygplates.GpmlTimeSample(
+                pygplates.Enumeration(pygplates.EnumerationType.create_gpml('SubductionPolarityEnumeration'), 'Left'), 0)])
+        self.assertRaises(ValueError, enumeration_sampling.set_value,
+                pygplates.Enumeration(pygplates.EnumerationType.create_gpml('DipSlipEnumeration'), 'Extension'), 10)
+        enumeration_sampling.set_value(
+                pygplates.Enumeration(pygplates.EnumerationType.create_gpml('SubductionPolarityEnumeration'), 'Right'), 10)
+        self.assertTrue(len(enumeration_sampling) == 2)
+
     def test_set(self):
         gpml_time_sample_list = self.gpml_irregular_sampling.get_time_samples()
         reversed_time_samples = list(reversed(self.original_time_samples))
