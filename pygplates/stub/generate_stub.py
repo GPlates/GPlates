@@ -1742,15 +1742,55 @@ class StubGenerator(object):
         class variables rather than instance attributes.
         """
         self.uses_named_tuple = True
-        self.uses_any = True
         member_indent = indent + '    '
         lines = ['%sclass %s(NamedTuple):' % (indent, name)]
         doc_text = _clean_docstring_text((cls.__doc__ or '').split('\n'), dedent=False)
         lines.extend(_format_docstring(doc_text, member_indent))
-        # The fields have no type documentation to parse, so they are 'Any'.
+        # Each field's type is in the docstring's table of fields; a field not in it is 'Any'.
+        field_types = self._named_tuple_field_types(cls.__doc__)
+        qualified_prefix = self.qualified_name(cls)
         for field in cls._fields:
-            lines.append('%s%s: Any' % (member_indent, field))
+            if field in field_types:
+                annotation = self._parse_type_text(field_types[field], '%s.%s' % (qualified_prefix, field))
+            else:
+                self.uses_any = True
+                annotation = 'Any'
+            lines.append('%s%s: %s' % (member_indent, field, annotation))
         return lines
+
+    @staticmethod
+    def _named_tuple_field_types(doc):
+        """
+        The type of each field from the table of fields in a named tuple's docstring, by field name.
+
+        The table is a simple reStructuredText table whose header row names its first two columns
+        *Name* and *Type*, with each field's name in emphasis (eg, '*time*'), as in 'Crossover'.
+        A *namedtuple* has no other place for its fields' types, so the table is their one source.
+        """
+        border = re.compile(r'^\s*=+( +=+)+\s*$')
+        lines = (doc or '').split('\n')
+        for index, line in enumerate(lines):
+            if not border.match(line):
+                continue
+            starts = [match.start() for match in re.finditer(r'=+', line)]
+
+            def column(row, column_index):
+                end = starts[column_index + 1] if column_index + 1 < len(starts) else None
+                return row[starts[column_index]:end].strip()
+
+            header = lines[index + 1] if index + 1 < len(lines) else ''
+            if len(starts) < 2 or column(header, 0) != 'Name' or column(header, 1) != 'Type':
+                continue
+            # The rows are between the border under the header and the closing border.
+            field_types = {}
+            for row in lines[index + 3:]:
+                if border.match(row):
+                    break
+                name_match = re.match(r'^\*(\w+)\*$', column(row, 0))
+                if name_match:
+                    field_types[name_match.group(1)] = column(row, 1)
+            return field_types
+        return {}
 
     # -- Enums -------------------------------------------------------------
 

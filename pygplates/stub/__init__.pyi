@@ -122,13 +122,13 @@ class Crossover(NamedTuple):
 
     .. seealso:: :ref:`pygplates_primer_crossovers` in the *Primer* documentation.
     """
-    type: Any
-    time: Any
-    moving_plate_id: Any
-    young_crossover_fixed_plate_id: Any
-    old_crossover_fixed_plate_id: Any
-    young_crossover_rotation_sequence: Any
-    old_crossover_rotation_sequence: Any
+    type: int
+    time: float
+    moving_plate_id: int
+    young_crossover_fixed_plate_id: int
+    old_crossover_fixed_plate_id: int
+    young_crossover_rotation_sequence: list[GpmlTimeSample]
+    old_crossover_rotation_sequence: list[GpmlTimeSample]
 
 class CrossoverResult:
     """What :func:`synchronise_crossovers` did with a crossover.

@@ -298,7 +298,8 @@ that a Boost.Python enum inherits from `int`. The pure-Python `CrossoverType` an
 (classes of integer constants in `Crossovers.py`) follow the same pattern: a class docstring with
 the table of values, and an entry in the *Enumerations* section. The `Crossover` named tuple uses
 the same template, so that its page shows the table of fields in its docstring and not what
-`namedtuple` generates.
+`namedtuple` generates. That table's *Type* column is also where the stub generator finds each
+field's type (written as a type field is, though it may use a `:class:` role).
 
 Pure-Python API files (`src/qt-resources/python/api/*.py`) are exec'd into the `pygplates`
 module namespace, so every module-level name they define becomes a public attribute of
