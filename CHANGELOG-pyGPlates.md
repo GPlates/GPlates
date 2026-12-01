@@ -145,6 +145,7 @@ Changes since 1.0.0:
     * Multi-points written with other geometry types now always go in their own `<name>_multi_point` file (previously `<name>_point` when there were no points).
     * An export of points and multi-points goes in a `<name>` folder, like any other export of several geometry types (previously a Shapefile export put `<name>.shp` and `<name>_multi_point.shp` side by side).
   * Fixed rewriting an OGR GMT file of several geometry types deleting files of the same names (eg, `<name>_point.gmt`) in the current working directory.
+  * An export with nothing to write (eg, `TopologicalSnapshot.export_resolved_topologies()` at a time with no topologies of the type requested) over an existing GeoJSON file now removes it, as for Shapefile and OGR GMT, instead of leaving the previous export in place to be read as the current one. Exporting over an existing GeoJSON file no longer prints `ERROR 6: DeleteLayer() not supported by this dataset`.
   * Fixed the macOS pip wheels crashing (segmentation fault) whenever pyGPlates logged a warning or debug message, eg when writing a `.grot` file, or reading a rotation file with an invalid pole.
   * Velocities and net rotation:
     * `NetRotationModel()` can be created without `velocity_delta_time` and `velocity_delta_time_type`, which default to 1 Myr and `VelocityDeltaTimeType.t_plus_delta_t_to_t` as documented (previously raised `ArgumentError`).

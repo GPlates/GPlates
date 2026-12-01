@@ -5175,6 +5175,26 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
             self.assertTrue(tmp_export_resolved_topological_sections_filename.exists())
             tmp_export_resolved_topological_sections_filename.unlink()
     
+    def test_export_nothing_over_existing_file(self):
+        # An export with nothing to write leaves no file, in every OGR format. GeoJSON (whose layers can't be
+        # deleted) left the previous export's file in place, to be read as the current one.
+        rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
+        # The unit tests' topologies have a topological line, and the sample-code fixture's have none.
+        with_lines = pygplates.TopologicalSnapshot(os.path.join(FIXTURES, 'topologies.gpml'), rotation_model, 10)
+        without_lines = pygplates.TopologicalSnapshot(os.path.join(FIXTURES, 'sample-code', 'topologies.gpml'), rotation_model, 10)
+        self.assertTrue(with_lines.get_resolved_topologies(pygplates.ResolveTopologyType.line))
+        self.assertFalse(without_lines.get_resolved_topologies(pygplates.ResolveTopologyType.line))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for extension in ('geojson', 'json', 'shp', 'gmt'):
+                filename = os.path.join(tmp_dir, 'lines.' + extension)
+                with_lines.export_resolved_topologies(filename, pygplates.ResolveTopologyType.line)
+                self.assertTrue(os.path.isfile(filename))
+                # Exporting again over the file rewrites it.
+                with_lines.export_resolved_topologies(filename, pygplates.ResolveTopologyType.line)
+                self.assertEqual(len(pygplates.FeatureCollection(filename)), 1)
+                without_lines.export_resolved_topologies(filename, pygplates.ResolveTopologyType.line)
+                self.assertFalse(os.path.exists(filename))
+
     def test_calculate_plate_boundary_statistics(self):
         snapshot = pygplates.TopologicalSnapshot(
             os.path.join(FIXTURES, 'topologies.gpml'),

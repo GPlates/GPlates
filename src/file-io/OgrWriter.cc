@@ -79,7 +79,12 @@ namespace{
 	file_type_does_not_support_layer_deletion(
 			const QString &extension)
 	{
-		return ((extension == "GMT") || (extension == "gmt"));
+		// The GeoJSON driver can't delete a layer: GDAL prints "ERROR 6: DeleteLayer() not
+		// supported by this dataset" and leaves the file as it was. So an export with nothing to
+		// write left the previous export's file in place, to be read as the current one (where
+		// other formats leave no file).
+		return ((extension == "GMT") || (extension == "gmt") ||
+				(extension == "geojson") || (extension == "json"));
 	}
 
 	enum ogr_driver_string
