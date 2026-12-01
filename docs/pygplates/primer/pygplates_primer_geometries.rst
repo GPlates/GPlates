@@ -54,7 +54,7 @@ PyGPlates models the globe as a sphere of radius one. Everything follows from th
 
 A latitude must be in the range [-90, 90] and a longitude in the range [-360, 360], otherwise
 :class:`pygplates.InvalidLatLonError` is raised. Since the point is stored as a vector, the longitude is not
-remembered: a longitude of 190 comes back from :meth:`pygplates.PointOnSphere.to_lat_lon` as -170 (see
+remembered: a longitude of 190 comes back from :meth:`~pygplates.PointOnSphere.to_lat_lon` as -170 (see
 :ref:`pygplates_primer_date_line_wrapping` to control the range of longitudes). A point can also be created from
 (x, y, z), which must have length one unless *normalise* is ``True``. :class:`pygplates.LatLonPoint` is a second
 point class, that does store a latitude and longitude. There is rarely a need for it, since a ``PointOnSphere``
@@ -62,7 +62,7 @@ converts to and from latitude and longitude itself.
 
 Wherever pyGPlates accepts a *point*, it accepts any of the following (and wherever it accepts a sequence of points,
 it also accepts a ``numpy`` array of them). A function that accepts a *geometry*, such as
-:meth:`pygplates.GeometryOnSphere.distance`, needs an actual :class:`pygplates.PointOnSphere`:
+:meth:`pygplates.GeometryOnSphere.distance`, needs an actual ``PointOnSphere``:
 ::
 
    pygplates.PointOnSphere(10, 20)
@@ -89,7 +89,7 @@ Geometry                              What it is                                
 ===================================== ================================================= ==========================
 
 The last three are created from a sequence of points, and then behave like a read-only Python sequence of
-:class:`pygplates.PointOnSphere`:
+``PointOnSphere``:
 ::
 
    polyline = pygplates.PolylineOnSphere([(0, 0), (0, 10), (10, 10)])
@@ -234,7 +234,7 @@ There are two ways to add points along a polyline or polygon, for two different 
   is unchanged. Use it before drawing a geometry on a map, or converting it to latitude and longitude for
   software that joins points with straight lines. The added points are evenly spaced within each segment, but the
   spacing differs from one segment to the next.
-* :meth:`pygplates.PolylineOnSphere.to_uniform_points` returns a list of points that are **evenly spaced along the
+* :meth:`~pygplates.PolylineOnSphere.to_uniform_points` returns a list of points that are **evenly spaced along the
   whole geometry**, starting at its first point. The other original points are generally not among them. Use it to sample
   something at regular intervals along a line, such as the convergence rate along a trench. It can also return which
   segment each point is on, from which the local direction of the line can be found.
@@ -272,16 +272,16 @@ A point inside a hole is outside the polygon, and the area of a hole is subtract
    print(polygon_with_hole.is_point_in_polygon((5, 5)))    # False
 
 Iterating over a polygon (and :meth:`pygplates.GeometryOnSphere.get_points`, and
-:meth:`pygplates.PolygonOnSphere.get_segments`) visits the exterior ring followed by each interior ring. The rings
-are available separately from :meth:`pygplates.PolygonOnSphere.get_exterior_ring_points`,
-:meth:`pygplates.PolygonOnSphere.get_interior_ring_points` and their ``..._segments`` equivalents.
+:meth:`~pygplates.PolygonOnSphere.get_segments`) visits the exterior ring followed by each interior ring. The rings
+are available separately from :meth:`~pygplates.PolygonOnSphere.get_exterior_ring_points`,
+:meth:`~pygplates.PolygonOnSphere.get_interior_ring_points` and their ``..._segments`` equivalents.
 
 A point on the outline of a polygon counts as inside it, and so does a point within about 9 metres of the outline. So
 a point on a boundary that two polygons share is inside both of them.
 
 .. warning:: ``point in polygon`` does **not** test whether the point is inside the polygon. A polygon is a sequence
    of points, so ``in`` tests whether the point is one of its *vertices*, as it would for a ``list``. Use
-   :meth:`pygplates.PolygonOnSphere.is_point_in_polygon`.
+   :meth:`~pygplates.PolygonOnSphere.is_point_in_polygon`.
    ::
 
       print(pygplates.PointOnSphere(5, 5) in polygon)     # False: inside, but not a vertex.
@@ -306,8 +306,8 @@ reversing the points of a polygon does not turn it inside out: the same points a
    number of its rings. That is why a point inside an interior ring is outside the polygon.
 
 The order of the points is still recorded, as the orientation of the polygon *when viewed from above the surface of
-the globe*. :meth:`pygplates.PolygonOnSphere.get_orientation` returns it, and it is the sign of
-:meth:`pygplates.PolygonOnSphere.get_signed_area` (positive for counter-clockwise):
+the globe*. :meth:`~pygplates.PolygonOnSphere.get_orientation` returns it, and it is the sign of
+:meth:`~pygplates.PolygonOnSphere.get_signed_area` (positive for counter-clockwise):
 ::
 
    print(polygon.get_orientation())     # counter_clockwise
@@ -407,8 +407,8 @@ As there, each of the four methods drops the pieces that are narrower than its *
 9 metres by default).
 
 No ring of a polygon can enclose more than half of the sphere (see :ref:`pygplates_primer_polygon_orientation`). So
-``union`` and ``symmetric_difference`` raise :class:`pygplates.PartitionError` when a ring of their result would have
-to, as with the union of two polygons that overlap and together cover more than half of the sphere.
+``union()`` and ``symmetric_difference()`` raise :class:`pygplates.PartitionError` when a ring of their result would
+have to, as with the union of two polygons that overlap and together cover more than half of the sphere.
 
 The sample code :ref:`pygplates_find_overlap_union_and_difference_of_polygons` uses these methods to find how much of
 a region each plate covers, and to compare two positions of a polygon.
@@ -421,10 +421,10 @@ Centroids
 Every type of geometry has a ``get_centroid()`` method. A polygon has two kinds of centroid. Its *boundary
 centroid* (:meth:`pygplates.PolygonOnSphere.get_boundary_centroid`) is the average of the mid-points of the segments
 of its exterior ring, weighted by the length of each segment. It ignores any interior rings. Its *interior centroid*
-(:meth:`pygplates.PolygonOnSphere.get_interior_centroid`, which is what ``get_centroid()`` returns for a polygon) is
-the centre of mass of the polygon's interior, with any interior rings cut out of it, projected onto the surface of
-the sphere. For a pear-shaped polygon the interior centroid is nearer the wide end. Neither is guaranteed to be
-*inside* a concave polygon.
+(:meth:`~pygplates.PolygonOnSphere.get_interior_centroid`, which is what
+:meth:`~pygplates.PolygonOnSphere.get_centroid` returns for a polygon) is the centre of mass of the polygon's
+interior, with any interior rings cut out of it, projected onto the surface of the sphere. For a pear-shaped polygon
+the interior centroid is nearer the wide end. Neither is guaranteed to be *inside* a concave polygon.
 
 
 .. _pygplates_primer_rotation_interpolation:
@@ -608,10 +608,10 @@ sphere, since a point on the sphere cannot tell longitude 180 from -180:
    # [(0.0, 170.0), (5.11..., 180.0)]
    # [(5.11..., -180.0), (10.0, -170.0)]
 
-The type of the result depends on the type of geometry. A point gives a :class:`pygplates.LatLonPoint` and a
+The type of the result depends on the type of geometry. A point gives a ``LatLonPoint`` and a
 multi-point gives a single wrapped multi-point, since neither can be cut. A polyline gives a *list* of wrapped
 polylines, and a polygon gives a *list* of wrapped polygons, with one entry if the geometry does not cross the date
-line. :meth:`pygplates.DateLineWrapper.wrap` lists the methods of each wrapped type.
+line. :meth:`~pygplates.DateLineWrapper.wrap` lists the methods of each wrapped type.
 
 Two options matter for maps:
 
@@ -621,7 +621,7 @@ Two options matter for maps:
   above is not cut at all, and its longitudes become 170 and 190. A central meridian outside the range [-180, 180] is
   first wrapped into it, so 270 becomes -90.
 * **Tessellation.** ``wrap(geometry, tessellate_degrees)`` also adds points along each segment, as
-  :ref:`to_tessellated() <pygplates_primer_tessellation>` does. This matters most for wrapped *polygons* on a map
+  tessellation does (see :ref:`pygplates_primer_tessellation`). This matters most for wrapped *polygons* on a map
   whose edge is curved (such as Mollweide): without the extra points, the side of the polygon that runs along the
   edge of the map is drawn as a straight line that cuts the corner.
 
@@ -673,7 +673,7 @@ vector at that point between geocentric and local coordinates:
    # The geocentric y axis points East from here.
    print(local_cartesian.from_geocentric_to_north_east_down(0, 1, 0).to_xyz())    # North 0, East 1, Down 0
 
-The result is again a :class:`pygplates.Vector3D`, but its x, y and z are now the North, East and Down components.
+The result is again a ``Vector3D``, but its x, y and z are now the North, East and Down components.
 For a vector that lies in the surface, such as a plate velocity, the Down component is zero.
 
 A local vector can also be expressed as a **magnitude**, an **azimuth** and an **inclination**:

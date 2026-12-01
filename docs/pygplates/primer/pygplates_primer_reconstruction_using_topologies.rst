@@ -796,11 +796,11 @@ Each scalar *type* belongs to one of two categories:
 
 *  *Built-in scalar types*, whose scalar values *change* over time due to deformation. These are:
 
-   * :class:`pygplates.ScalarType.gpml_crustal_thickness <pygplates.ScalarType>`,
-     :class:`gpml_crustal_stretching_factor <pygplates.ScalarType>` and
-     :class:`gpml_crustal_thinning_factor <pygplates.ScalarType>` - see
+   * :attr:`pygplates.ScalarType.gpml_crustal_thickness`,
+     :attr:`~pygplates.ScalarType.gpml_crustal_stretching_factor` and
+     :attr:`~pygplates.ScalarType.gpml_crustal_thinning_factor` - see
      :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors`
-   * :class:`gpml_tectonic_subsidence <pygplates.ScalarType>` - see
+   * :attr:`~pygplates.ScalarType.gpml_tectonic_subsidence` - see
      :ref:`pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence`
 
    Scalar values for these scalar types are always available. And their initial scalar values have default values (at
@@ -906,9 +906,9 @@ crustal thickness factor :math:`F(t)`. Each is calculated from :math:`F(t)` and 
 
 You can specify a different initial value for *each* initial geometry point, using the *initial_scalars* argument of
 :meth:`pygplates.TopologicalModel.reconstruct_geometry` with the scalar type of the scalar value
-(:class:`pygplates.ScalarType.gpml_crustal_thickness <pygplates.ScalarType>`,
-:class:`gpml_crustal_stretching_factor <pygplates.ScalarType>` or
-:class:`gpml_crustal_thinning_factor <pygplates.ScalarType>`). For example, to specify the initial crustal
+(:attr:`pygplates.ScalarType.gpml_crustal_thickness`,
+:attr:`~pygplates.ScalarType.gpml_crustal_stretching_factor` or
+:attr:`~pygplates.ScalarType.gpml_crustal_thinning_factor`). For example, to specify the initial crustal
 thicknesses of the three points in the deforming zone (see
 :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates`):
 ::

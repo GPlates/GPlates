@@ -53,7 +53,7 @@ created here, rather than loaded from a plate model, so that the results on this
 
    pygplates.FeatureCollection([west, east]).write('static_polygons.gpml')
 
-The simplest question to ask is which plate contains a point. :meth:`pygplates.PlatePartitioner.partition_point`
+The simplest question to ask is which plate contains a point. :meth:`~pygplates.PlatePartitioner.partition_point`
 answers with the partitioning plate, or ``None`` if the point is outside them all:
 ::
 
@@ -203,9 +203,9 @@ Splitting, or choosing the most overlapping plate
 A geometry can lie across more than one plate. The *partition_method* argument, a :class:`pygplates.PartitionMethod`,
 decides what happens then.
 
-``PartitionMethod.split_into_plates``, the default, cuts the geometry along the plate boundaries and returns one
-feature per plate, plus one for whatever is outside all plates. The fault below starts in *West*, crosses *East* and
-ends beyond both:
+:class:`split_into_plates <pygplates.PartitionMethod>`, the default, cuts the geometry along the plate boundaries and
+returns one feature per plate, plus one for whatever is outside all plates. The fault below starts in *West*, crosses
+*East* and ends beyond both:
 ::
 
    fault = pygplates.Feature.create_reconstructable_feature(
@@ -247,8 +247,8 @@ polygon in each:
    # 801 PolygonOnSphere 10 20
    # 701 PolygonOnSphere 20 30
 
-``PartitionMethod.most_overlapping_plate`` does not cut anything. Each feature is returned whole, with the properties
-of the plate that contains the most of it:
+:class:`most_overlapping_plate <pygplates.PartitionMethod>` does not cut anything. Each feature is returned whole,
+with the properties of the plate that contains the most of it:
 ::
 
    most_overlapping_features = plate_partitioner.partition_features(
@@ -265,13 +265,13 @@ length only breaks a tie in area, and the number of points only breaks a tie in 
 line with points, the points count for nothing unless no plate contains any of the line. A feature that overlaps no
 plate is unpartitioned, as before.
 
-Choose *split_into_plates* when each piece should move with its own plate, such as a long coastline or a set of
-sample points in one multi-point. Choose *most_overlapping_plate* when a feature must stay in one piece, such as a
+Choose ``split_into_plates`` when each piece should move with its own plate, such as a long coastline or a set of
+sample points in one multi-point. Choose ``most_overlapping_plate`` when a feature must stay in one piece, such as a
 polygon outline that slightly overhangs a neighbouring plate.
 
 A few details are worth knowing:
 
-* With *split_into_plates*, the pieces of a geometry that fall in the **same** plate normally stay together in one
+* With ``split_into_plates``, the pieces of a geometry that fall in the **same** plate normally stay together in one
   feature. A line that leaves a plate and re-enters it gives that plate's feature two geometries, so
   ``feature.get_geometry()`` returns ``None`` for it and :meth:`pygplates.Feature.get_geometries` should be used
   instead. Only if the feature's type refuses several geometries in that property is an extra feature returned for
@@ -286,8 +286,9 @@ A few details are worth knowing:
 * A feature with nothing to partition is returned whole, as unpartitioned: one with no geometry, a topological
   feature, or one whose geometry is stored in time windows (a :class:`pygplates.GpmlPiecewiseAggregation` is
   partitioned only if it has a single time window, and that window contains the reconstruction time).
-* A virtual geomagnetic pole feature (``FeatureType.gpml_virtual_geomagnetic_pole``) ignores *partition_method*. It
-  is always partitioned, whole, by its average sample site position. Its pole position takes no part.
+* A virtual geomagnetic pole feature (:attr:`pygplates.FeatureType.gpml_virtual_geomagnetic_pole`) ignores
+  *partition_method*. It is always partitioned, whole, by its average sample site position. Its pole position takes no
+  part.
 * A *point* on the shared boundary of two plates is inside both, so it goes to whichever is searched first
   (see :ref:`pygplates_primer_partition_sort_order`).
 
@@ -315,13 +316,14 @@ The *properties_to_copy* argument lists what is copied from a partitioning plate
 Samples *A* and *B* now carry the name and the valid time of their plates. Sample *C* is untouched, and is still valid
 for all time.
 
-Bear in mind that the list *replaces* the default. If you leave out ``PartitionProperty.reconstruction_plate_id`` then
-the plate ID is not copied.
+Bear in mind that the list *replaces* the default. If you leave out
+:class:`reconstruction_plate_id <pygplates.PartitionProperty>` then the plate ID is not copied.
 
-Copying the valid time stops a feature appearing before its plate exists. ``PartitionProperty.valid_time_begin`` and
-``PartitionProperty.valid_time_end`` copy just one end of the period, and leave the other end as it is in the feature
-being partitioned. Since that could leave a period that ends before it begins, the copied time is clamped to the other
-end: copying a begin time of 100 Ma into a feature valid from 300 Ma to 200 Ma gives a period from 200 Ma to 200 Ma.
+Copying the valid time stops a feature appearing before its plate exists.
+:class:`valid_time_begin <pygplates.PartitionProperty>` and :class:`valid_time_end <pygplates.PartitionProperty>` copy
+just one end of the period, and leave the other end as it is in the feature being partitioned. Since that could leave
+a period that ends before it begins, the copied time is clamped to the other end: copying a begin time of 100 Ma into
+a feature valid from 300 Ma to 200 Ma gives a period from 200 Ma to 200 Ma.
 
 A property name copies every property of that name, replacing any the feature already has. A property that the
 feature's type does not support is silently not copied, so partitioning a mixed bag of feature types does not fail
@@ -356,8 +358,8 @@ By default one list is returned, with the partitioned features first and the unp
 *partition_return* argument, a :class:`pygplates.PartitionReturn`, selects two other forms. It applies whichever
 *partition_method* is used.
 
-``PartitionReturn.separate_partitioned_and_unpartitioned`` returns the two lists separately. This is the way to reset
-the plate ID of the features that no plate claimed:
+:class:`separate_partitioned_and_unpartitioned <pygplates.PartitionReturn>` returns the two lists separately. This is
+the way to reset the plate ID of the features that no plate claimed:
 ::
 
    partitioned_features, unpartitioned_features = plate_partitioner.partition_features(
@@ -369,8 +371,8 @@ the plate ID of the features that no plate claimed:
 
    print(len(partitioned_features), len(unpartitioned_features))    # 2 1
 
-``PartitionReturn.partitioned_groups_and_unpartitioned`` also groups the partitioned features by the plate that
-contains them. Each group is a tuple of a partitioning plate and a list of features:
+:class:`partitioned_groups_and_unpartitioned <pygplates.PartitionReturn>` also groups the partitioned features by the
+plate that contains them. Each group is a tuple of a partitioning plate and a list of features:
 ::
 
    partitioned_groups, unpartitioned_features = plate_partitioner.partition_features(
@@ -412,12 +414,12 @@ kind). The point below is a position at 30 Ma, where it lies inside the reconstr
    print(round(latitude, 2), round(longitude, 2))                                # -1.67 12.36
 
 A feature stores its geometry at present day (see :ref:`pygplates_primer_present_day_geometry`). So, having assigned
-the plate ID, ``partition_features()`` *reverse reconstructs* each partitioned feature from the reconstruction time to
-present day, using the plate ID it now has, and the rotation model and anchor plate of the partitioner. The returned
-feature is therefore a normal one: reconstructing it to 30 Ma puts it back at latitude 5 and longitude 5. A feature
-that is cut into several plates has each piece reverse reconstructed by its own plate. The reverse reconstruction also
-sets the *geometry import time* of each partitioned feature to the reconstruction time (zero included), which matters
-for a mid-ocean ridge that is reconstructed by half-stage rotations.
+the plate ID, :meth:`pygplates.PlatePartitioner.partition_features` *reverse reconstructs* each partitioned feature
+from the reconstruction time to present day, using the plate ID it now has, and the rotation model and anchor plate of
+the partitioner. The returned feature is therefore a normal one: reconstructing it to 30 Ma puts it back at latitude 5
+and longitude 5. A feature that is cut into several plates has each piece reverse reconstructed by its own plate. The
+reverse reconstruction also sets the *geometry import time* of each partitioned feature to the reconstruction time
+(zero included), which matters for a mid-ocean ridge that is reconstructed by half-stage rotations.
 
 Unpartitioned features get no such treatment: only the partitioned features are reverse reconstructed, so the geometry
 of an unpartitioned feature is returned exactly as it was given. At a past time that is a trap. The unpartitioned
@@ -495,14 +497,14 @@ There are three things the order can be based on:
 
 Separately,
 :class:`pygplates.SortPartitioningPlates.by_partition_type_then_plate_id <pygplates.SortPartitioningPlates>` and
-:class:`pygplates.SortPartitioningPlates.by_partition_type_then_plate_area <pygplates.SortPartitioningPlates>` first
+:class:`by_partition_type_then_plate_area <pygplates.SortPartitioningPlates>` first
 group the plates by kind: resolved networks are searched first, then resolved plate boundaries, then reconstructed
 static polygons. This lets a deforming network claim its region before the plate polygon underneath it does. The plate
 ID or plate area order is then applied within each group.
-:class:`pygplates.SortPartitioningPlates.by_partition_type <pygplates.SortPartitioningPlates>` groups in the same way
+:class:`by_partition_type <pygplates.SortPartitioningPlates>` groups in the same way
 without sorting, so each group stays in the order that its plates were passed in.
-:class:`pygplates.SortPartitioningPlates.by_plate_id <pygplates.SortPartitioningPlates>` and
-:class:`pygplates.SortPartitioningPlates.by_plate_area <pygplates.SortPartitioningPlates>` sort without grouping.
+:class:`by_plate_id <pygplates.SortPartitioningPlates>` and
+:class:`by_plate_area <pygplates.SortPartitioningPlates>` sort without grouping.
 
 
 .. _pygplates_primer_partition_geometry:
@@ -567,7 +569,9 @@ snapshots have a method that takes them all in one call, and returns a result fo
 The first has the same concern with overlapping polygons, and its own *sort_reconstructed_static_polygons* argument
 to control the order they are searched. The sample codes :ref:`pygplates_calculate_velocities_in_static_polygons` and
 :ref:`pygplates_calculate_velocities_in_dynamic_plates` locate the points of a velocity grid in static polygons and in
-topologies.
+topologies. The sample code :ref:`pygplates_find_plates_and_strain_rates_at_static_points` goes further with the
+topology locations: at each of a series of times it tells apart the points in a rigid plate, in the deforming
+region of a network, and in a rigid block inside a network.
 
 
 .. _pygplates_primer_partition_into_plates_function:
@@ -576,7 +580,7 @@ The partition_into_plates function
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 :func:`pygplates.partition_into_plates` does everything in one call. It takes the arguments of the
-:class:`pygplates.PlatePartitioner` constructor and of :meth:`pygplates.PlatePartitioner.partition_features`
+:class:`pygplates.PlatePartitioner` constructor and of :meth:`~pygplates.PlatePartitioner.partition_features`
 together, creates a partitioner, and partitions with it:
 ::
 

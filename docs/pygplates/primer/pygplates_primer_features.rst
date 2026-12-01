@@ -81,8 +81,8 @@ A collection can also be created from features that are already in memory, or cr
            old_volcanoes.add(volcano)
 
 Like a feature, a collection is *unordered*. It can be iterated over, and indexed (``volcanoes[0]`` above is simply
-*a* volcano), but :meth:`pygplates.FeatureCollection.add` has no position argument and the order has no meaning. To
-find features use :meth:`pygplates.FeatureCollection.get` (or a list comprehension, as above) with a feature type, a
+*a* volcano), but :meth:`~pygplates.FeatureCollection.add` has no position argument and the order has no meaning. To
+find features use :meth:`~pygplates.FeatureCollection.get` (or a list comprehension, as above) with a feature type, a
 feature ID, or a function that accepts a feature:
 ::
 
@@ -208,11 +208,11 @@ The value is an instance of one of the classes derived from :class:`pygplates.Pr
 
 The generic methods of :class:`pygplates.Feature` work with any property:
 
-* :meth:`pygplates.Feature.add` adds a property (or several). Properties are unordered, so there is no position.
-* :meth:`pygplates.Feature.set` replaces all properties of a name. It is the same as removing, then adding.
-* :meth:`pygplates.Feature.remove` removes properties by name, by instance, or by a function that accepts a property.
-* :meth:`pygplates.Feature.get` returns the properties matching a name (or function), and
-  :meth:`pygplates.Feature.get_value` returns their *values*, which is usually what is wanted.
+* :meth:`~pygplates.Feature.add` adds a property (or several). Properties are unordered, so there is no position.
+* :meth:`~pygplates.Feature.set` replaces all properties of a name. It is the same as removing, then adding.
+* :meth:`~pygplates.Feature.remove` removes properties by name, by instance, or by a function that accepts a property.
+* :meth:`~pygplates.Feature.get` returns the properties matching a name (or function), and
+  :meth:`~pygplates.Feature.get_value` returns their *values*, which is usually what is wanted.
 
 ::
 
@@ -230,9 +230,10 @@ The generic methods of :class:`pygplates.Feature` work with any property:
 
 Because a name can occur more than once (``gml:name`` above), every query takes a
 :class:`pygplates.PropertyReturn` argument, which works the same way as
-:class:`pygplates.FeatureReturn` does for a feature collection. The default, ``exactly_one``, returns ``None``
-both when there is no match and when there is more than one. So test the result before using it, even for a property
-that the GPGIM says occurs exactly once: a feature loaded from a file need not follow the GPGIM (see below).
+:class:`pygplates.FeatureReturn` does for a feature collection. The default,
+:class:`exactly_one <pygplates.PropertyReturn>`, returns ``None`` both when there is no match and when there is more
+than one. So test the result before using it, even for a property that the GPGIM says occurs exactly once: a feature
+loaded from a file need not follow the GPGIM (see below).
 
 .. _pygplates_primer_information_model:
 
@@ -274,9 +275,9 @@ to any method that adds or sets a property, in order to store a property that is
    :class:`pygplates.PropertyValue`, whose content cannot be queried (it can only be saved again).
 
    Loading a file does not enforce the GPGIM, and raises no error when a feature breaks its rules. So a loaded
-   feature can contain properties that :meth:`pygplates.Feature.add` would have rejected, and can lack properties
+   feature can contain properties that :meth:`~pygplates.Feature.add` would have rejected, and can lack properties
    that its feature type requires. Where a GPML file has more properties of one name than the GPGIM allows, all of
-   them come back as opaque :class:`pygplates.PropertyValue` objects.
+   them come back as opaque ``PropertyValue`` objects.
 
 .. _pygplates_primer_feature_convenience_methods:
 
@@ -318,7 +319,7 @@ convenience method returns a *default* value that means "not specified": plate I
 of all time, a geometry import time of present day. That default is usually what the rest of pyGPlates assumes
 for a feature without that property, so code using the convenience methods tends to need no special cases. To find
 out whether the property is actually there, ask for a default of ``None`` (the few convenience methods that have no
-*default* argument, such as :meth:`pygplates.Feature.get_geometry` and :meth:`pygplates.Feature.get_times`, already
+*default* argument, such as ``get_geometry()`` and ``get_times()``, already
 return ``None`` when the property is missing):
 ::
 
@@ -327,15 +328,15 @@ return ``None`` when the property is missing):
        print('Feature has no reconstruction plate ID.')
 
 For a property that has no convenience method of its own, there are convenience methods for its *type* of value:
-:meth:`pygplates.Feature.get_string`, :meth:`pygplates.Feature.get_double`, :meth:`pygplates.Feature.get_integer`,
-:meth:`pygplates.Feature.get_boolean` and :meth:`pygplates.Feature.get_enumeration` (each with a ``set_...()``).
+:meth:`~pygplates.Feature.get_string`, :meth:`~pygplates.Feature.get_double`, :meth:`~pygplates.Feature.get_integer`,
+:meth:`~pygplates.Feature.get_boolean` and :meth:`~pygplates.Feature.get_enumeration` (each with a ``set_...()``).
 An enumeration is a string restricted to the values that the GPGIM lists for that property:
 ::
 
    feature.set_enumeration(pygplates.PropertyName.gpml_subduction_polarity, 'Left')
    feature.set_double(pygplates.PropertyName.create_gpml('subductionZoneAge'), 12.5)
 
-Anything else needs :meth:`pygplates.Feature.get_value` and the property value classes.
+Anything else needs :meth:`~pygplates.Feature.get_value` and the property value classes.
 
 .. _pygplates_primer_feature_geometry:
 
@@ -345,7 +346,7 @@ Geometry
 A geometry is stored in a property like anything else, and most feature types allow geometry properties of several
 names. A coastline, for example, allows both ``gpml:centerLineOf`` and ``gpml:unclassifiedGeometry``. One of them is
 the *default geometry property* of the feature type (:meth:`pygplates.FeatureType.get_default_geometry_property_name`),
-and it is the one that :meth:`pygplates.Feature.set_geometry` and :meth:`pygplates.Feature.get_geometry` use unless
+and it is the one that :meth:`pygplates.Feature.set_geometry` and :meth:`~pygplates.Feature.get_geometry` use unless
 they are given a property name:
 ::
 
@@ -354,14 +355,14 @@ they are given a property name:
 
 So the same two methods work for every feature type, without knowing what its geometry property is called. When no
 property name is given, and the feature has no geometry in its default property, ``get_geometry()`` falls back to
-the geometry in its other properties. :meth:`pygplates.Feature.get_geometries` returns a list, for a feature with
-more than one default geometry, and :meth:`pygplates.Feature.get_all_geometries` returns the geometries of every
+the geometry in its other properties. :meth:`~pygplates.Feature.get_geometries` returns a list, for a feature with
+more than one default geometry, and :meth:`~pygplates.Feature.get_all_geometries` returns the geometries of every
 geometry property.
 
 A geometry can also carry scalar values, one per point (velocities, or crustal thicknesses, say). For a polygon that
 is one for each point of every ring, interior rings included. The two together are a *coverage*, which
-:meth:`pygplates.Feature.set_geometry` accepts in place of a geometry, and which
-:meth:`pygplates.Feature.get_geometry` returns when asked for :class:`pygplates.CoverageReturn.geometry_and_scalars
+``set_geometry()`` accepts in place of a geometry, and which
+``get_geometry()`` returns when asked for :class:`pygplates.CoverageReturn.geometry_and_scalars
 <pygplates.CoverageReturn>`.
 
 The information model also restricts the *type* of geometry. A volcano's ``gpml:position`` must be a point, so
@@ -415,7 +416,7 @@ Function                                                                  Create
 The functions that accept a feature type raise :class:`pygplates.InformationModelError` if the GPGIM does not
 list it as one of that family (the others create a single feature type). A mid-ocean ridge, for example, is both a
 tectonic section and a reconstructable feature, so either function creates one, but only
-:meth:`pygplates.Feature.create_tectonic_section` has arguments for its left and right plates. Properties that a
+``create_tectonic_section()`` has arguments for its left and right plates. Properties that a
 function has no argument for can be passed in its *other_properties* argument, or added afterwards.
 
 Either way, nothing checks that a feature is *complete*. Adding a property is checked against the GPGIM (see
@@ -453,7 +454,7 @@ Swapping them, as in ``feature.set_valid_time(40, 100)``, raises
 
 Most features have no known beginning, or still exist today, and for them a period is open-ended. The *distant past*
 is a time earlier than all others and the *distant future* is later than all others. They are created with
-:meth:`pygplates.GeoTimeInstant.create_distant_past` and :meth:`pygplates.GeoTimeInstant.create_distant_future`, and
+:meth:`~pygplates.GeoTimeInstant.create_distant_past` and :meth:`~pygplates.GeoTimeInstant.create_distant_future`, and
 are returned as ``float('inf')`` and ``float('-inf')``:
 ::
 
@@ -467,7 +468,7 @@ They can also be passed as ``float('inf')`` and ``float('-inf')``, but the two f
 A feature with no valid time property is also valid for all time. Note that a feature whose valid time ends at
 present day (``0``) is not valid at any time in the future, which matters only if you reconstruct to negative times.
 
-:class:`pygplates.GeoTimeInstant` exists for comparing times. Its comparison operators treat two times as equal when
+``GeoTimeInstant`` exists for comparing times. Its comparison operators treat two times as equal when
 they differ by less than a tiny tolerance, which a ``float`` comparison does not, and it can be compared directly
 with a ``float``:
 ::
@@ -477,7 +478,7 @@ with a ``float``:
    pygplates.GeoTimeInstant(float('inf')).is_distant_past()      # True
 
 The tolerance is also why a ``GeoTimeInstant`` is not hashable: it cannot be a key of a ``dict``, or a member of a
-``set``. Use the ``float`` returned by :meth:`pygplates.GeoTimeInstant.get_value` for that.
+``set``. Use the ``float`` returned by :meth:`~pygplates.GeoTimeInstant.get_value` for that.
 
 
 .. _pygplates_primer_time_dependent_properties:
@@ -497,17 +498,17 @@ themselves property values:
 
 In practice nearly every time-dependent property is a constant value. Reconstruction plate IDs, and most geometry
 properties (such as ``gpml:centerLineOf``), are declared time-dependent and are wrapped in a
-:class:`pygplates.GpmlConstantValue`. Other properties are not time-dependent at all, and hold their value directly:
+``GpmlConstantValue``. Other properties are not time-dependent at all, and hold their value directly:
 names, valid times, and some geometry properties (such as the ``gpml:position`` of a volcano). The important
-exception is the total reconstruction pole of a rotation feature, which is a :class:`pygplates.GpmlIrregularSampling`
+exception is the total reconstruction pole of a rotation feature, which is a ``GpmlIrregularSampling``
 of :class:`finite rotations <pygplates.GpmlFiniteRotation>` (one time sample per line of a rotation file).
 
 The wrappers mostly stay out of the way, because pyGPlates unwraps and wraps for you:
 
 * :meth:`pygplates.Feature.get_value` and :meth:`pygplates.Property.get_value` accept a *time* (default present day)
   and return the value *at that time*, never a wrapper.
-* :meth:`pygplates.Feature.add` and :meth:`pygplates.Feature.set` wrap a value in a
-  :class:`pygplates.GpmlConstantValue` if the GPGIM says the property is time-dependent. (Creating a
+* :meth:`~pygplates.Feature.add` and :meth:`~pygplates.Feature.set` wrap a value in a
+  ``GpmlConstantValue`` if the GPGIM says the property is time-dependent. (Creating a
   :class:`pygplates.Property` directly does not. Let the feature create its properties.)
 * The :ref:`convenience methods <pygplates_primer_feature_convenience_methods>` do both.
 
@@ -520,7 +521,7 @@ The wrappers mostly stay out of the way, because pyGPlates unwraps and wraps for
    print(type(property.get_value()).__name__)                   # GpmlPlateId
    print(type(property.get_time_dependent_value()).__name__)    # GpmlConstantValue
 
-:meth:`pygplates.Property.get_time_dependent_value` returns the wrapper itself, which is needed in order to look at
+:meth:`~pygplates.Property.get_time_dependent_value` returns the wrapper itself, which is needed in order to look at
 all the time samples or time windows, rather than the value at one time. For example, to print the times of the
 rotation poles of each moving plate in a rotation file:
 ::
@@ -548,11 +549,11 @@ Support for values that really do change with time is limited to what plate reco
   of them covers just the time of that sample: it gives the value there, and ``None`` at any other time.
 * Only :class:`pygplates.GpmlFiniteRotation` and :class:`pygplates.XsDouble` values can be interpolated. An irregular
   sampling of any other type of value always extracts as ``None``.
-* A geometry is always extracted at present day. :meth:`pygplates.Feature.get_geometry` looks inside a
-  :class:`pygplates.GpmlConstantValue`, and inside the time window of a :class:`pygplates.GpmlPiecewiseAggregation`
-  that contains present day, but not inside a :class:`pygplates.GpmlIrregularSampling`. How a geometry changes with
+* A geometry is always extracted at present day. :meth:`~pygplates.Feature.get_geometry` looks inside a
+  ``GpmlConstantValue``, and inside the time window of a ``GpmlPiecewiseAggregation``
+  that contains present day, but not inside a ``GpmlIrregularSampling``. How a geometry changes with
   time is determined by reconstructing it, not by storing it.
-* The wrapper must be the one the GPGIM expects. Adding a :class:`pygplates.GpmlPiecewiseAggregation` of plate IDs as
+* The wrapper must be the one the GPGIM expects. Adding a ``GpmlPiecewiseAggregation`` of plate IDs as
   a ``gpml:reconstructionPlateId``, for example, raises :class:`pygplates.InformationModelError`. And nothing in
   pyGPlates reconstructs a feature using a plate ID that changes with time.
 
@@ -593,6 +594,9 @@ with a geometry:
 
    print(volcano.get_geometry().to_lat_lon())   # The present day position: no longer (10, 20).
 
+The sample code :ref:`pygplates_create_conjugate_isochrons_from_ridge` creates isochrons in this way, from
+mid-ocean ridges that it first reconstructs to the time of each isochron.
+
 The second is :func:`pygplates.reverse_reconstruct`, which does the same to features that already exist (any
 :ref:`features argument <pygplates_primer_features_function_argument>`, including a filename, in which case the file
 is rewritten):
@@ -615,11 +619,11 @@ is rewritten):
       volcano.set_geometry(pygplates.PointOnSphere(10, 20), reverse_reconstruct=(rotation_model, 50))
       volcano.set_reconstruction_plate_id(801)   # Too late.
 
-   The functions that create features, such as :meth:`pygplates.Feature.create_reconstructable_feature`, set their
+   The functions that create features, such as :meth:`~pygplates.Feature.create_reconstructable_feature`, set their
    properties in the right order.
 
 Reverse reconstructing also sets the *geometry import time* of the feature
-(:meth:`pygplates.Feature.get_geometry_import_time`) to the time that the geometry was reverse reconstructed from,
+(:meth:`~pygplates.Feature.get_geometry_import_time`) to the time that the geometry was reverse reconstructed from,
 for every type of feature that can have that property.
 Rigidly reconstructing a feature by its plate ID does not depend on it. But a mid-ocean ridge that uses the
 ``HalfStageRotationVersion3`` reconstruction method (see :ref:`pygplates_primer_what_reconstruction_does`) spreads

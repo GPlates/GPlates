@@ -3,8 +3,9 @@
 Hierarchy of plate rotations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-This example traverses the :ref:`plate rotation hierarchy<pygplates_primer_plate_reconstruction_hierarchy>`
-at a reconstruction time, and prints the relative and equivalent total rotations of each plate.
+This example traverses the
+:ref:`plate reconstruction hierarchy<pygplates_primer_plate_reconstruction_hierarchy>` at a
+reconstruction time, and prints the relative and equivalent total rotations of each plate.
 
 The output is similar to the ``Reconstruction Tree`` tab of the ``Total Reconstruction Poles``
 dialog in `GPlates <http://www.gplates.org>`_.
@@ -34,7 +35,7 @@ The rotations are loaded from a rotation file into a :class:`pygplates.RotationM
 .. sample-code:: pygplates_plate_rotation_hierarchy.py
    :fragment: load-rotations
 
-The :ref:`plate rotation hierarchy<pygplates_primer_plate_reconstruction_hierarchy>` at a
+The :ref:`plate reconstruction hierarchy<pygplates_primer_plate_reconstruction_hierarchy>` at a
 reconstruction time is held in a :class:`reconstruction tree<pygplates.ReconstructionTree>`.
 :meth:`pygplates.RotationModel.get_reconstruction_tree` returns the tree at the reconstruction
 time, here 60Ma.

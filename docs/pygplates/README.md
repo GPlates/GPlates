@@ -308,8 +308,7 @@ module namespace, so every module-level name they define becomes a public attrib
 
 These rules are for the prose of the Primer pages (`primer/*.rst`); docstrings keep the conventions
 above. A *sub-section* here is the text under one heading, down to the next heading of any level.
-So far the rules have been applied to the Topologies, Reconstruction using topologies and
-Deformation pages only.
+The rules apply to every Primer page.
 
 1. **Link every pyGPlates name at its first mention in each sub-section**, whether or not it is
    the subject of the sentence. Do not link a repeat in the same sub-section: write it as an

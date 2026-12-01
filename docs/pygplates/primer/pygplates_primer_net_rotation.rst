@@ -111,7 +111,7 @@ two lines of each one cross at both ends), and calculates their net rotation at 
 
    total_net_rotation = net_rotation_snapshot.get_total_net_rotation()
 
-A snapshot answers two questions. :meth:`pygplates.NetRotationSnapshot.get_total_net_rotation` is the net rotation of
+A snapshot answers two questions. :meth:`~pygplates.NetRotationSnapshot.get_total_net_rotation` is the net rotation of
 everything, and :meth:`~pygplates.NetRotationSnapshot.get_net_rotation` is the net rotation of a single resolved
 topology (or, with no argument, a ``dict`` of all of them). Each is a :class:`pygplates.NetRotation`.
 
@@ -146,7 +146,7 @@ is the rate in radians per million years. :meth:`~pygplates.NetRotation.get_fini
 * A zero net rotation has no pole: the rotation rate vector is the zero vector (so normalising it, as above, raises an
   error), and the finite rotation is the identity rotation.
 * :meth:`~pygplates.NetRotation.get_area` is the area that was sampled, in steradians (multiply by the square of
-  :class:`pygplates.Earth.mean_radius_in_kms <pygplates.Earth>` for square kilometres). It is the sum of the areas of
+  :attr:`pygplates.Earth.mean_radius_in_kms` for square kilometres). It is the sum of the areas of
   the sample points, so it is only as accurate as the sample points are dense. For an accurate area use
   :meth:`pygplates.PolygonOnSphere.get_area` on the resolved boundary.
 * Net rotations can be added, with ``+`` and ``+=``. They cannot be compared: ``==`` and ``!=`` raise ``TypeError``,

@@ -40,8 +40,8 @@ crust inside it is stretched, shortened or sheared as it moves. Two quantities d
   :ref:`reconstructed through the topologies <pygplates_primer_topologically_reconstruct_geometries>`. It has no
   units.
 
-Both are zero inside a rigid plate: the strain rate is ``pygplates.StrainRate.zero``, and a parcel that has only ever
-been inside rigid plates has the strain ``pygplates.Strain.identity``.
+Both are zero inside a rigid plate: the strain rate is :attr:`pygplates.StrainRate.zero`, and a parcel that has only
+ever been inside rigid plates has the strain :attr:`pygplates.Strain.identity`.
 
 .. note:: Neither of them describes a change in the thickness of the crust. A strain is a stretch along the surface.
    Crustal thinning is derived from it (ask
@@ -67,10 +67,10 @@ Which method to use depends on where the positions come from:
   position it has reached at the requested time. See
   :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates`.
 * **The triangulation of a network.** Each :class:`pygplates.NetworkTriangulation.Triangle` and
-  :class:`pygplates.NetworkTriangulation.Vertex` has a ``strain_rate``. These are what the first two interpolate. See
-  :ref:`pygplates_primer_strain_rates_in_triangulation`.
+  :class:`pygplates.NetworkTriangulation.Vertex` has a :attr:`~pygplates.NetworkTriangulation.Triangle.strain_rate`.
+  These are what the first two interpolate. See :ref:`pygplates_primer_strain_rates_in_triangulation`.
 * **Points along plate boundaries.** :attr:`pygplates.PlateBoundaryStatistic.left_plate_strain_rate` and
-  :attr:`pygplates.PlateBoundaryStatistic.right_plate_strain_rate` are the strain rates on each side of a boundary
+  :attr:`~pygplates.PlateBoundaryStatistic.right_plate_strain_rate` are the strain rates on each side of a boundary
   point. See :ref:`pygplates_primer_plate_boundary_statistics`.
 
 The topologies in the :ref:`example files <pygplates_primer_example_files>` do not move, so nothing in them deforms.
@@ -151,8 +151,8 @@ is inside the zone only, and the fourth is outside both:
    # (-25, 130) -1.145e-15
    # (-5, 130) None
 
-* A point inside a rigid plate gets ``pygplates.StrainRate.zero``. A point inside one of a network's interior rigid
-  blocks (see :ref:`pygplates_primer_rigid_blocks`) does too.
+* A point inside a rigid plate gets :attr:`pygplates.StrainRate.zero`. A point inside one of a network's interior
+  rigid blocks (see :ref:`pygplates_primer_rigid_blocks`) does too.
 * A point that is not inside any resolved topology gets ``None``. So ``None`` means *unknown* and zero means *rigid*.
   Test with ``is None`` and not by truth (every strain rate is true, the zero one included). This is true of a
   snapshot. In a :class:`pygplates.ReconstructedGeometryTimeSpan` a point outside every topology gets a zero strain
@@ -163,7 +163,8 @@ is inside the zone only, and the fourth is outside both:
   each point, and ``resolve_topology_types`` to restrict the search.
 
 Unlike a velocity, a strain rate has no time interval or Earth radius to choose. The velocities behind it are
-always calculated over the 1 Myr from :math:`t + 1` to :math:`t` (``t_plus_delta_t_to_t`` in
+always calculated over the 1 Myr from :math:`t + 1` to :math:`t`
+(:class:`pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t <pygplates.VelocityDeltaTimeType>` in
 :ref:`pygplates_primer_velocity_time_interval`). They are calculated with the equatorial radius of the Earth, and the
 distances that their gradients are taken over use the mean radius, which makes every strain rate about 0.1 % larger
 than it would be with one radius throughout. They are converted to metres per second with a year of 365.25 days.
@@ -188,14 +189,14 @@ the direction of the coordinate axes, and these are what is usually mapped:
    seconds_per_myr = 1e6 * 365.25 * 24 * 60 * 60
    print(strain_rate.get_dilatation_rate() * seconds_per_myr)     # -0.036
 
-* :meth:`Dilatation rate<pygplates.StrainRate.get_dilatation_rate>` is the rate of change of area, per unit area.
-  It is positive where the crust is extending and negative where it is shortening. The parcel above is losing 3.6 %
-  of its area per million years.
-* :meth:`Total strain rate<pygplates.StrainRate.get_total_strain_rate>` is the magnitude of the deformation, with
-  shear included. It is never negative. It is the quantity that is
+* The dilatation rate, :meth:`pygplates.StrainRate.get_dilatation_rate`, is the rate of change of area, per unit
+  area. It is positive where the crust is extending and negative where it is shortening. The parcel above is losing
+  3.6 % of its area per million years.
+* The total strain rate, :meth:`~pygplates.StrainRate.get_total_strain_rate`, is the magnitude of the deformation,
+  with shear included. It is never negative. It is the quantity that is
   :ref:`clamped <pygplates_primer_strain_rate_clamping>`.
-* :meth:`Strain rate style<pygplates.StrainRate.get_strain_rate_style>` says what kind of deformation it is: -1 is
-  shortening (pure reverse faulting), 0 is pure strike-slip, and 1 is extension (pure normal faulting). It is
+* The strain rate style, :meth:`~pygplates.StrainRate.get_strain_rate_style`, says what kind of deformation it is:
+  -1 is shortening (pure reverse faulting), 0 is pure strike-slip, and 1 is extension (pure normal faulting). It is
   ``NaN`` for a zero strain rate (zero divided by zero), so filter the rigid points out first. And it goes beyond -1 or
   1 when both principal values have the same sign (as far as -2 or 2, when they are equal).
 
@@ -227,8 +228,8 @@ network, in three steps:
 
 #. Each :class:`triangle <pygplates.NetworkTriangulation.Triangle>` is assigned a strain rate that is *constant*
    across the triangle. It is calculated from the velocities at the three vertices of the triangle. It is zero if the
-   triangle is not :attr:`deforming <pygplates.NetworkTriangulation.Triangle.is_in_deforming_region>`. The strain rate
-   of each triangle can optionally be :ref:`clamped to a maximum <pygplates_primer_strain_rate_clamping>`.
+   triangle is not deforming (:attr:`~pygplates.NetworkTriangulation.Triangle.is_in_deforming_region`). The strain
+   rate of each triangle can optionally be :ref:`clamped to a maximum <pygplates_primer_strain_rate_clamping>`.
 #. Each :class:`vertex <pygplates.NetworkTriangulation.Vertex>` is assigned a strain rate that is the area-weighted
    average of the (clamped) strain rates of the deforming triangles that meet at the vertex.
 #. The strain rate at an arbitrary position is either that of the triangle containing the position, or is
@@ -275,17 +276,17 @@ Strain rates can optionally be clamped to a maximum strain rate, to avoid excess
 compression in some triangles of a deforming triangulation. This can happen in some topological networks, depending on
 how they were built.
 
-It is the :meth:`total strain rate <pygplates.StrainRate.get_total_strain_rate>` that is clamped, since it includes
+It is the total strain rate, :meth:`pygplates.StrainRate.get_total_strain_rate`, that is clamped, since it includes
 both the normal and shear components of deformation. When a strain rate is clamped, all the components of its tensor
-(its :meth:`spatial gradients of velocity <pygplates.StrainRate.get_velocity_spatial_gradient>`) are scaled equally, so
-that its total strain rate equals the maximum total strain rate.
+(its spatial gradients of velocity, :meth:`~pygplates.StrainRate.get_velocity_spatial_gradient`) are scaled equally,
+so that its total strain rate equals the maximum total strain rate.
 
 Strain rate clamping is determined by :attr:`pygplates.ResolveTopologyParameters.enable_strain_rate_clamping` when
 topological networks are resolved at a reconstruction time (using :class:`pygplates.TopologicalModel`,
 :class:`pygplates.TopologicalSnapshot` or :func:`pygplates.resolve_topologies`). And the maximum strain rate is
-:attr:`pygplates.ResolveTopologyParameters.max_clamped_strain_rate`. For example, to enable strain rate clamping (which
-is disabled by default) for a topological model, but keep the default maximum strain rate (:math:`5 \times 10^{-15}`
-per second):
+:attr:`~pygplates.ResolveTopologyParameters.max_clamped_strain_rate`. For example, to enable strain rate clamping
+(which is disabled by default) for a topological model, but keep the default maximum strain rate
+(:math:`5 \times 10^{-15}` per second):
 ::
 
    topological_model = pygplates.TopologicalModel(
@@ -305,13 +306,13 @@ triangulation (due to each triangle having a *constant* strain rate across its f
 The strain rate at an arbitrary location within a deforming triangulation is affected by the smoothing value (see
 :class:`pygplates.StrainRateSmoothing`):
 
-* ``pygplates.StrainRateSmoothing.none`` - No smoothing. The strain rate is equal to the (constant) strain rate of the
-  :class:`triangle <pygplates.NetworkTriangulation.Triangle>` containing the query location.
-* ``pygplates.StrainRateSmoothing.barycentric`` - Use linear interpolation of the strain rates of the 3
+* :class:`none <pygplates.StrainRateSmoothing>` - No smoothing. The strain rate is equal to the (constant) strain rate
+  of the :class:`triangle <pygplates.NetworkTriangulation.Triangle>` containing the query location.
+* :class:`barycentric <pygplates.StrainRateSmoothing>` - Use linear interpolation of the strain rates of the 3
   :class:`vertices <pygplates.NetworkTriangulation.Vertex>` of the
-  :class:`triangle <pygplates.NetworkTriangulation.Triangle>` containing the query location.
-* ``pygplates.StrainRateSmoothing.natural_neighbour`` - Use natural neighbour interpolation of the strain rates of
-  triangulation :class:`vertices <pygplates.NetworkTriangulation.Vertex>` near the query location.
+  triangle containing the query location.
+* :class:`natural_neighbour <pygplates.StrainRateSmoothing>` - Use natural neighbour interpolation of the strain rates
+  of triangulation vertices near the query location.
 
 Strain rate smoothing is determined by :attr:`pygplates.ResolveTopologyParameters.strain_rate_smoothing` when
 topological networks are resolved at a reconstruction time (using :class:`pygplates.TopologicalModel`,
@@ -341,7 +342,7 @@ A strain belongs to a parcel of crust that has been followed through time, so it
 through the topologies with :meth:`pygplates.TopologicalModel.reconstruct_geometry` (see
 :ref:`pygplates_primer_topologically_reconstruct_geometries`), and then asking the resulting
 :class:`pygplates.ReconstructedGeometryTimeSpan` with
-:meth:`get_strains() <pygplates.ReconstructedGeometryTimeSpan.get_strains>`. Here the first point starts inside the
+:meth:`~pygplates.ReconstructedGeometryTimeSpan.get_strains`. Here the first point starts inside the
 zone at 20 Ma, and the second starts inside the rigid plate:
 ::
 
@@ -378,7 +379,7 @@ range, is covered in :ref:`pygplates_primer_reconstructed_geometry_time_span_que
 Reading a strain
 ^^^^^^^^^^^^^^^^
 
-:meth:`Dilatation <pygplates.Strain.get_dilatation>` is the change in area, as a fraction of the initial area: -0.504
+Dilatation, :meth:`pygplates.Strain.get_dilatation`, is the change in area, as a fraction of the initial area: -0.504
 above is a loss of 50.4 %. For the directions of the deformation, ask for the *principal strains*
 (:meth:`pygplates.Strain.get_principal_strain`):
 ::
@@ -400,11 +401,13 @@ negative is shortening. Here the crust has been extended by 5.8 % along an azimu
 and shortened by 53.1 % at right angles to that (roughly North-South), which is the direction that plate 801 moves in.
 
 The angle is that of the *major* principal axis (the one with the larger strain). A
-:class:`pygplates.PrincipalAngleType` selects how it is measured: clockwise from North (``major_azimuth``, as above),
-or anti-clockwise from South (``major_south``, the default) or from East (``major_east``). In every case the minor
-principal axis is 90 degrees anti-clockwise from the major one, when observed from above the globe.
+:class:`pygplates.PrincipalAngleType` selects how it is measured: clockwise from North
+(:class:`major_azimuth <pygplates.PrincipalAngleType>`, as above), or anti-clockwise from South
+(:class:`major_south <pygplates.PrincipalAngleType>`, the default) or from East
+(:class:`major_east <pygplates.PrincipalAngleType>`). In every case the minor principal axis is 90 degrees
+anti-clockwise from the major one, when observed from above the globe.
 
-The deformation gradient itself is returned by :meth:`pygplates.Strain.get_deformation_gradient`, in the same order,
+The deformation gradient itself is returned by :meth:`~pygplates.Strain.get_deformation_gradient`, in the same order,
 and with the same South and East axes, as the tensors of a strain rate.
 
 
@@ -467,9 +470,9 @@ dimension ignored:
    \end{bmatrix}
 
 ...where :math:`\boldsymbol v = (v_\theta, v_\phi)` is the velocity (in :math:`m / s`) in the local South-East
-coordinate system at a location (:math:`\theta, \phi`), and :math:`R` is the
-:class:`mean radius of the Earth<pygplates.Earth>` (in :math:`m`). :math:`\theta` is **co**-latitude, and so increases
-from North to South, and :math:`\phi` is longitude, increasing from West to East.
+coordinate system at a location (:math:`\theta, \phi`), and :math:`R` is the mean radius of the Earth
+(:attr:`pygplates.Earth.mean_radius_in_kms`, in :math:`m`). :math:`\theta` is **co**-latitude, and so increases from
+North to South, and :math:`\phi` is longitude, increasing from West to East.
 
 For each :ref:`triangle <pygplates_primer_strain_rates_in_triangulation>` of a network, the partial derivatives come
 from the velocities at the three vertices of the triangle (a velocity that varies linearly across the triangle has
@@ -525,7 +528,7 @@ Dilatation rate, total strain rate and style
 The elements of :math:`\boldsymbol D` change if the coordinate axes are turned. These three measures do not, since
 each is a function of the invariants of :math:`\boldsymbol D` (see Chapter 3.6 in Mase, below).
 
-The :meth:`dilatation rate<pygplates.StrainRate.get_dilatation_rate>` is the trace of :math:`\boldsymbol D`, which is
+The dilatation rate, :meth:`pygplates.StrainRate.get_dilatation_rate`, is the trace of :math:`\boldsymbol D`, which is
 its *first invariant*. If :math:`A` is the area of a parcel of crust then it is the rate of change of area per unit
 area (see Chapter 4.11 in Mase for the material derivative of volume, which becomes area when the radial dimension is
 ignored):
@@ -536,7 +539,7 @@ ignored):
 
 The off-diagonal elements are left out of it, because shear does not change an area.
 
-The :meth:`total strain rate<pygplates.StrainRate.get_total_strain_rate>` includes both the normal and the shear
+The total strain rate, :meth:`~pygplates.StrainRate.get_total_strain_rate`, includes both the normal and the shear
 components:
 
 .. math::
@@ -547,7 +550,7 @@ This is the geodetic definition of the second invariant used by Kreemer et al. (
 first invariant and the usual *second invariant*,
 :math:`\frac{1}{2} \left[trace(\boldsymbol{D})^2 - trace(\boldsymbol{D}^2)\right]`, and hence is also invariant.
 
-The :meth:`strain rate style<pygplates.StrainRate.get_strain_rate_style>` is also that of Kreemer et al. (2014):
+The strain rate style, :meth:`~pygplates.StrainRate.get_strain_rate_style`, is also that of Kreemer et al. (2014):
 
 .. math::
 
@@ -673,7 +676,7 @@ in the current configuration:
 Dilatation
 """"""""""
 
-The :meth:`dilatation<pygplates.Strain.get_dilatation>` is the absolute value of the determinant of
+The dilatation, :meth:`pygplates.Strain.get_dilatation`, is the absolute value of the determinant of
 :math:`\boldsymbol F`, minus one. If :math:`A` is the area of a parcel of crust in the initial configuration then (see
 Chapter 4.11 in Mase for the change in volume, which becomes area when the radial dimension is ignored):
 
@@ -689,7 +692,7 @@ large a time increment can have a determinant that is not positive (see :ref:`py
 Principal strains
 """""""""""""""""
 
-The :meth:`principal strains<pygplates.Strain.get_principal_strain>` are the maximum and minimum normal strains, and
+The principal strains, :meth:`pygplates.Strain.get_principal_strain`, are the maximum and minimum normal strains, and
 they occur along the principal axes, between which the shear strain is zero. The principal axes are the South and East
 coordinate axes turned anti-clockwise (when observed from above the globe) by an angle :math:`\alpha`, which is defined
 by the Eulerian deformation tensor :math:`\boldsymbol c`:
@@ -752,7 +755,7 @@ is the *younger* of the two geological times.
    one). A step multiplies :math:`\det \boldsymbol F` by :math:`\det(\boldsymbol I + \boldsymbol{L}_{t}
    \frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})`, which changes sign
    once a strain rate times :math:`\frac{\Delta t}{2}` passes about one. The strain is then not physical: its
-   determinant is not positive, and :meth:`pygplates.Strain.get_principal_strain` returns ``(0, 0, 0)`` for it. For
+   determinant is not positive, and :meth:`~pygplates.Strain.get_principal_strain` returns ``(0, 0, 0)`` for it. For
    scale, a strain rate of :math:`5 \times 10^{-15}` per second (the default maximum of
    :ref:`clamping <pygplates_primer_strain_rate_clamping>`) times 1 Myr is 0.16.
 

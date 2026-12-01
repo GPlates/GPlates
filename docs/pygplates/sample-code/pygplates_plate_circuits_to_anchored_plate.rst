@@ -4,7 +4,7 @@ Plate circuits to anchored plate
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This example prints the plate circuit path from each plate in the
-:ref:`plate rotation hierarchy<pygplates_primer_plate_reconstruction_hierarchy>`
+:ref:`plate reconstruction hierarchy<pygplates_primer_plate_reconstruction_hierarchy>`
 to the anchor plate, at a reconstruction time.
 
 The output is similar to the ``Plate Circuits to Anchored Plate`` tab of the
@@ -36,7 +36,7 @@ The rotations are loaded from a rotation file into a :class:`pygplates.RotationM
 .. sample-code:: pygplates_plate_circuits_to_anchored_plate.py
    :fragment: load-rotations
 
-The :ref:`plate rotation hierarchy<pygplates_primer_plate_reconstruction_hierarchy>` at a
+The :ref:`plate reconstruction hierarchy<pygplates_primer_plate_reconstruction_hierarchy>` at a
 reconstruction time is held in a :class:`reconstruction tree<pygplates.ReconstructionTree>`.
 :meth:`pygplates.RotationModel.get_reconstruction_tree` returns the tree at the reconstruction
 time, here 60Ma.

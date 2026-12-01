@@ -562,7 +562,7 @@ belongs to no plate.
 * **Two identical lines look like a gap.** If each of two neighbouring plates uses its own copy of the same line then
   each copy has a plate on one side only, as above, even though nothing is visibly wrong. The numbers are wrong,
   though. The length of the boundary is counted twice,
-  :meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates` returns ``None`` along
+  :meth:`~pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates` returns ``None`` along
   both copies, and :ref:`pygplates_primer_plate_boundary_statistics` has points along both copies, each with a plate
   on both sides (since a side that no sharing topology is on is searched for among all the resolved topologies).
 * **A missing section is a different problem.** Without the north edge, the north plate above still resolves, from
@@ -779,7 +779,8 @@ format comes from the filename extension (``.shp``, ``.geojson`` or ``.json``, `
   :ref:`pygplates_primer_exporting_reconstructed_geometries`). GPML is not an export format here. To write resolved
   features to a ``.gpml`` file, put the feature that each resolved topology returns from
   :meth:`pygplates.ResolvedTopologicalBoundary.get_resolved_feature` in a :class:`pygplates.FeatureCollection` and
-  write that, as :ref:`pygplates_detect_topology_gaps_and_overlaps` does.
+  write that. The sample code :ref:`pygplates_detect_topology_gaps_and_overlaps` does so with the features of shared
+  sub-segments (:meth:`pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature`).
 * Both methods take the types to export, as :meth:`~pygplates.TopologicalSnapshot.get_resolved_topologies` and
   :meth:`~pygplates.TopologicalSnapshot.get_resolved_topological_sections` do, and both write in the order of the
   topological features.

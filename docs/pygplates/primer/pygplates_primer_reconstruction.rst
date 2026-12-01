@@ -62,7 +62,7 @@ A feature without one is on plate zero, so it stays still only while the anchor 
 not have: the feature is simply not moved, whatever the anchor plate. So a feature that has not moved when you
 expected it to usually has a missing, or mistyped, plate ID.
 
-**Its valid time**, the period it exists for (:meth:`pygplates.Feature.get_valid_time`). A feature is only
+**Its valid time**, the period it exists for (:meth:`~pygplates.Feature.get_valid_time`). A feature is only
 reconstructed to times within its valid time. At any other time it produces **no result**, and again no error. A
 feature without a valid time exists for all time. So the *number* of reconstructed geometries changes with the
 reconstruction time:
@@ -80,7 +80,7 @@ reconstruction time:
    # 45 0
 
 Most features are reconstructed by their plate ID, as above. A feature can ask to be reconstructed differently with
-its reconstruction method (:meth:`pygplates.Feature.get_reconstruction_method`). A mid-ocean ridge usually does. It
+its reconstruction method (:meth:`~pygplates.Feature.get_reconstruction_method`). A mid-ocean ridge usually does. It
 sits between two plates, so it is given a half-stage reconstruction method, and left and right plate IDs instead of a
 reconstruction plate ID, and is then reconstructed using *half* the stage rotation between those two plates. (It is
 the reconstruction method that decides this, not the feature type. A mid-ocean ridge that only has a reconstruction
@@ -164,9 +164,9 @@ is ``True``.)
        print(feature.get_reconstruction_plate_id(), reconstructed_geometry.to_lat_lon())
 
 There is one for each *geometry*, not one for each feature. A feature that has two geometries produces two, each of
-which also knows which :meth:`property <pygplates.ReconstructedFeatureGeometry.get_property>` of the feature it came
-from. When that matters, :meth:`pygplates.ReconstructSnapshot.get_reconstructed_features` returns them grouped by
-feature instead:
+which also knows which property of the feature it came from
+(:meth:`~pygplates.ReconstructedFeatureGeometry.get_property`). When that matters,
+:meth:`pygplates.ReconstructSnapshot.get_reconstructed_features` returns them grouped by feature instead:
 ::
 
    for feature, reconstructed_feature_geometries in snapshot.get_reconstructed_features():
@@ -174,10 +174,10 @@ feature instead:
 
 A reconstructed feature geometry can also return the velocity of each of its points. For a feature that is
 reconstructed by its plate ID, that is the velocity of its plate at that point and time
-(:meth:`pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities`, see
+(:meth:`~pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities`, see
 :ref:`pygplates_primer_reconstructed_feature_velocities`). And a snapshot can find
 which reconstructed polygon contains each of a set of points, which is how points are assigned to plates using static
-polygons (:meth:`pygplates.ReconstructSnapshot.get_point_locations`).
+polygons (:meth:`~pygplates.ReconstructSnapshot.get_point_locations`).
 
 .. _pygplates_primer_reconstruct_types:
 
@@ -187,17 +187,18 @@ Types of reconstructed geometry
 Regular features, motion paths and flowlines produce three different types of result, so a snapshot returns only one
 type unless asked for more. :class:`pygplates.ReconstructType` selects them, and the default is regular features:
 
-==================================================== ==========================================
-Reconstruct type                                     Returns
-==================================================== ==========================================
-``pygplates.ReconstructType.feature_geometry``       :class:`pygplates.ReconstructedFeatureGeometry`
-``pygplates.ReconstructType.motion_path``            :class:`pygplates.ReconstructedMotionPath`
-``pygplates.ReconstructType.flowline``               :class:`pygplates.ReconstructedFlowline`
-==================================================== ==========================================
+====================================================== ==========================================
+Reconstruct type                                       Returns
+====================================================== ==========================================
+:class:`feature_geometry <pygplates.ReconstructType>`  :class:`pygplates.ReconstructedFeatureGeometry`
+:class:`motion_path <pygplates.ReconstructType>`       :class:`pygplates.ReconstructedMotionPath`
+:class:`flowline <pygplates.ReconstructType>`          :class:`pygplates.ReconstructedFlowline`
+====================================================== ==========================================
 
-So a motion path or flowline feature is **not** in the list returned by a plain ``get_reconstructed_geometries()``.
-That is the usual reason for getting an empty list from a file of flowlines. The types can be combined with ``|``
-when querying a snapshot (but not when exporting, which writes one type to a file):
+So a motion path or flowline feature is **not** in the list returned by a plain
+:meth:`pygplates.ReconstructSnapshot.get_reconstructed_geometries`. That is the usual reason for getting an empty list
+from a file of flowlines. The types can be combined with ``|`` when querying a snapshot (but not when exporting, which
+writes one type to a file):
 ::
 
    reconstructed_motion_paths = snapshot.get_reconstructed_geometries(pygplates.ReconstructType.motion_path)
@@ -240,7 +241,7 @@ frame) as seen from that plate. A motion path feature
        print(seed_point.to_lat_lon(), [point.to_lat_lon() for point in motion_path])
 
 There is **one reconstructed motion path for each seed point**, so the feature above produces two. Each
-:meth:`motion path <pygplates.ReconstructedMotionPath.get_motion_path>` is a polyline that starts at the oldest time
+motion path (:meth:`pygplates.ReconstructedMotionPath.get_motion_path`) is a polyline that starts at the oldest time
 and ends at the reconstructed seed point. Its points are those of the feature's times that are *older* than the
 reconstruction time, followed by the reconstruction time itself. So the same feature reconstructed to 20 Ma gives a
 path of three points (40, 30 and 20 Ma) rather than five, and reconstructed to 15 Ma gives four (40, 30, 20 and
@@ -295,10 +296,10 @@ not at the reconstructed seed point. A flowline drawn over a grid of ocean floor
 zones, which makes flowlines a check on the rotations between the two plates.
 
 Like a mid-ocean ridge that uses the ``HalfStageRotationVersion3`` reconstruction method, the seed point spreads from
-where it is at the geometry import time (:meth:`pygplates.Feature.get_geometry_import_time`). ``create_flowline`` sets
-that time to the youngest of the times, which suits a seed point that is on the ridge at present day and times that
-start at 0. To give the seed point at a past time instead, pass that time in the *reverse_reconstruct* argument (see
-:ref:`pygplates_primer_present_day_geometry`), which sets the geometry import time to it:
+where it is at the geometry import time (:meth:`~pygplates.Feature.get_geometry_import_time`). ``create_flowline``
+sets that time to the youngest of the times, which suits a seed point that is on the ridge at present day and times
+that start at 0. To give the seed point at a past time instead, pass that time in the *reverse_reconstruct* argument
+(see :ref:`pygplates_primer_present_day_geometry`), which sets the geometry import time to it:
 ::
 
    flowline_feature = pygplates.Feature.create_flowline(
@@ -389,7 +390,7 @@ a loop. Its keyword arguments correspond to the methods of a snapshot: *reconstr
 :ref:`type <pygplates_primer_reconstruct_types>`, ``group_with_feature=True`` returns what
 :meth:`pygplates.ReconstructSnapshot.get_reconstructed_features` does, and *export_wrap_to_dateline* and
 *export_force_boundary_orientation* are the *wrap_to_dateline* and *force_polygon_orientation* arguments of
-:meth:`pygplates.ReconstructSnapshot.export_reconstructed_geometries`.
+:meth:`~pygplates.ReconstructSnapshot.export_reconstructed_geometries`.
 
 :func:`pygplates.reverse_reconstruct` is its opposite, and has no class equivalent. It moves geometries that belong to
 a past time forward to present day, modifying the features (see :ref:`pygplates_primer_present_day_geometry`).

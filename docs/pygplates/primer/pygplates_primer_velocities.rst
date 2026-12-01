@@ -105,7 +105,7 @@ rotation moves the point*, so choose by what you have:
 * **A rotation that is not simply a plate's motion relative to the anchor plate,** such as a rotation you have
   composed yourself. Then call :func:`pygplates.calculate_velocities` with it, as above.
 
-All of them except :func:`pygplates.calculate_velocities` take the same four optional arguments
+All of them except ``calculate_velocities()`` take the same four optional arguments
 (``velocity_delta_time``, ``velocity_delta_time_type``, ``velocity_units`` and ``earth_radius_in_kms``), which are
 covered in :ref:`pygplates_primer_velocity_units` and :ref:`pygplates_primer_velocity_time_interval`.
 
@@ -181,10 +181,10 @@ of :class:`pygplates.VelocityUnits` differ by a factor of ten: 1 cm/yr is 10 km/
    print(site_velocity.get_magnitude())    # 6.04 (centimetres per year)
 
 A rotation gives an *angular* velocity, and it takes a radius to turn that into a speed over the ground. That is
-``earth_radius_in_kms``, which defaults to the mean radius ``pygplates.Earth.mean_radius_in_kms`` (6371.009). Every
-speed scales with it: the site above moves at 60.50 km/Myr with ``pygplates.Earth.equatorial_radius_in_kms`` instead of
-60.44. Use one radius throughout a piece of work, the same one as for any distances it is compared with (see
-:ref:`pygplates_primer_distances`).
+``earth_radius_in_kms``, which defaults to the mean radius :attr:`pygplates.Earth.mean_radius_in_kms` (6371.009).
+Every speed scales with it: the site above moves at 60.50 km/Myr with
+:attr:`~pygplates.Earth.equatorial_radius_in_kms` instead of 60.44. Use one radius throughout a piece of work, the
+same one as for any distances it is compared with (see :ref:`pygplates_primer_distances`).
 
 
 .. _pygplates_primer_velocity_time_interval:
@@ -247,9 +247,10 @@ An interval can reach a time at which the rotation model has no rotation for the
 to happen, and the methods that find their own stage rotation handle both by moving the interval:
 
 * **The young end of the interval is in the future** (a negative time), as it is at present day with
-  ``t_to_t_minus_delta_t``. Most rotation files stop at 0 Ma, so the interval from :math:`\delta t` to 0 is used
-  instead. At present day all three interval types then give the same velocity (60.43 km/Myr for the site). This
-  only happens when the old end of the interval is not in the future as well.
+  :class:`pygplates.VelocityDeltaTimeType.t_to_t_minus_delta_t <pygplates.VelocityDeltaTimeType>`. Most rotation files
+  stop at 0 Ma, so the interval from :math:`\delta t` to 0 is used instead. At present day all three interval types
+  then give the same velocity (60.43 km/Myr for the site). This only happens when the old end of the interval is not
+  in the future as well.
 * **The old end of the interval is older than the plate's oldest rotation.** Then the interval from :math:`t` to
   :math:`t - \delta t` is used instead.
 
@@ -311,7 +312,7 @@ zero, since a velocity is tangent to the surface.
    speed, azimuth, inclination = local_cartesian.from_geocentric_to_magnitude_azimuth_inclination(site_velocity)
    print(speed, math.degrees(azimuth))    # 60.4 km/Myr, towards 18.5 degrees East of North
 
-The static functions :meth:`pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down` and
+The static functions :meth:`~pygplates.LocalCartesian.convert_from_geocentric_to_north_east_down` and
 :meth:`~pygplates.LocalCartesian.convert_from_geocentric_to_magnitude_azimuth_inclination` take a sequence of points
 and a sequence of velocities, and convert each velocity at its own point (the grid of velocities below uses one).
 North and East are different directions at different places, so the point given with a velocity must be the
@@ -519,8 +520,9 @@ from -37 to -30:
   :ref:`pygplates_primer_rigid_blocks`) gets the velocity of that block.
 * A network takes priority over a rigid plate, since networks are usually laid over the plates. The second point
   above is inside both.
-* ``resolve_topology_types`` restricts the search. With ``pygplates.ResolveTopologyType.boundary`` the networks are
-  ignored, the second point gets the rigid velocity of the plate (60.9), and the third point gets ``None``.
+* ``resolve_topology_types`` restricts the search. With
+  :class:`pygplates.ResolveTopologyType.boundary <pygplates.ResolveTopologyType>` the networks are ignored, the second
+  point gets the rigid velocity of the plate (60.9), and the third point gets ``None``.
 
 Each :class:`pygplates.TopologyPointLocation` says which resolved topology was used, which is how to tell a rigid
 velocity from a deforming one afterwards. To ask a single resolved topology rather than the whole snapshot, use
@@ -566,8 +568,10 @@ The boundary of a resolved topology is assembled from pieces of other features, 
 each of those features moves in its own way: a trench with its plate ID, a ridge by half-stage rotation. So the
 velocity of a point *on* the boundary is the velocity of the feature that contributed it, and not the velocity of the
 plate that the boundary encloses.
-``get_resolved_geometry_point_velocities()`` returns them, in the order of ``get_resolved_geometry_points()``, and
-``get_resolved_geometry_point_features()`` returns the feature behind each one:
+:meth:`pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities` returns them, in the order of
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points`, and
+:meth:`~pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_features` returns the feature behind each
+one:
 ::
 
    for resolved_topology in topological_snapshot.get_resolved_topologies():
