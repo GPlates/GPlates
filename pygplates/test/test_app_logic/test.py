@@ -173,6 +173,29 @@ class CrossoverTestCase(unittest.TestCase):
             self.assertFalse(written)
             self.assertTrue(contents == previous_contents)
 
+    def test_synchronise_crossovers_from_same_features(self):
+        # Crossovers given as a sequence must be found in the same rotation features. Given only a filename, those
+        # are loaded afresh, so the crossovers (found from the same filename) were in another copy: their time
+        # samples were changed, and the file was rewritten unchanged, while reporting them synchronised.
+        rotation_filename = os.path.join(FIXTURES, 'rotations.rot')
+        def find_crossovers(rotation_features):
+            return pygplates.find_crossovers(
+                    rotation_features, lambda crossover: crossover.time <= 20, pygplates.CrossoverType.synch_old_crossover_and_stages)
+        self.assertRaises(ValueError, pygplates.synchronise_crossovers, rotation_filename, find_crossovers(rotation_filename))
+        self.assertRaises(ValueError, pygplates.synchronise_crossovers, [rotation_filename], find_crossovers(rotation_filename))
+        # No rotation features at all can't hold them either.
+        self.assertRaises(ValueError, pygplates.synchronise_crossovers, [], find_crossovers(rotation_filename))
+        # An empty sequence has nothing to synchronise.
+        self.assertTrue(pygplates.synchronise_crossovers(rotation_filename, []) is True)
+        # Found in the features passed to both, they are synchronised (some need it), after which none need it.
+        rotation_features = pygplates.FeatureCollection(rotation_filename)
+        crossover_results = []
+        self.assertTrue(pygplates.synchronise_crossovers(rotation_features, find_crossovers(rotation_features), 0.01, None, crossover_results))
+        self.assertTrue(any(result == pygplates.CrossoverResult.synchronised for _, result in crossover_results))
+        crossover_results = []
+        pygplates.synchronise_crossovers(rotation_features, find_crossovers(rotation_features), 0.01, None, crossover_results)
+        self.assertFalse(any(result == pygplates.CrossoverResult.synchronised for _, result in crossover_results))
+
 
 class InterpolateTotalReconstructionSequenceTestCase(unittest.TestCase):
     def setUp(self):

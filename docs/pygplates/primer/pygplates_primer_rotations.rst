@@ -1147,6 +1147,11 @@ Things to know:
   features are written back to those files when at least one crossover was synchronised, whatever the function
   returns. The whole file is written again, so its layout can change where its rotations do not. Pass a
   :class:`pygplates.FeatureCollection` that you have loaded when you want to decide that for yourself.
+* **Crossovers that you pass must come from the same features.** *crossover_filter* can be a list of crossovers
+  instead of a function, such as some of those from :func:`pygplates.find_crossovers`. It is their time samples that
+  are changed, so they must have been found in the rotation features that you pass. A filename is loaded again by
+  each call, so load a rotation file once, as a ``FeatureCollection``, and pass that to both functions. The function
+  raises ``ValueError`` if it is given crossovers and only filenames.
 * **Unknown types fail.** The function returns ``False`` if any crossover has the type
   :class:`pygplates.CrossoverType.unknown <pygplates.CrossoverType>`. It still synchronises the others. With the
   default *crossover_type_function*, a rotation file that has no tags gives ``False`` and no rotation changes.

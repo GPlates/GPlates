@@ -18705,7 +18705,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types - all features are used as input and output
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
-    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
+    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise, found in the same *rotation_features* (see below) - if nothing is specified then all crossovers         (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude,         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by         more than this amount
@@ -18719,6 +18719,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
 
     :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
+    :raises ValueError: if *crossover_filter* is a non-empty sequence of crossovers and *rotation_features* has         no features other than those loaded from filenames (so the crossovers can't have been found in them)
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
     to another (fixed) plate at a particular geological time. Synchronising a crossover involves adjusting the finite rotations
@@ -18742,6 +18743,11 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     predicate test will be synchronised. If *crossover_filter* is a sequence of crossovers then only crossovers in that sequence will be
     synchronised (and you must ensure that both the young and old sequences in each crossover have at least one enabled time sample
     otherwise the crossover can't really be a crossover).
+
+    .. note:: A sequence of crossovers must have been found (eg, with :func:`find_crossovers`) in the same feature objects
+       as *rotation_features*, since it is their time samples that are changed. A filename is loaded afresh by each call,
+       so load a rotation file once (eg, as a :class:`FeatureCollection`) and pass it to both functions, rather than passing
+       its filename to each. ``ValueError`` is raised if all of *rotation_features* are filenames.
 
     .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
 
@@ -18776,4 +18782,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_
        (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+    .. versionchanged:: 1.1
+       Raises ``ValueError`` for a sequence of crossovers when all of *rotation_features* are filenames.
     """
