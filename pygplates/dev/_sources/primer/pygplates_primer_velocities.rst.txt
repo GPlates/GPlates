@@ -273,11 +273,9 @@ velocity is **zero, and there is no error**:
 So a band of zero velocities in the oldest part of a result usually means that the rotation model has run out, not
 that the plates stood still.
 
-.. note:: A geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or a flowline, has its
-   interval moved if either of its two plates has no rotation at one end. But where that does not help, its velocity
-   is not set to zero. It is calculated over the interval as it was, with a plate that has no rotation counted as not
-   rotated, and can be far too large. So do not use the velocity of such a geometry at a time older than the rotations
-   of either of its plates.
+.. note:: The same applies to a geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or a
+   flowline: its interval is moved if either of its two plates has no rotation at one end, and its velocity is zero
+   where that does not help.
 
 .. warning:: None of this happens when calculating by hand. When a :class:`pygplates.RotationModel` cannot find the
    plate at *either* end of a stage rotation, the whole stage rotation is the identity rotation. So every velocity

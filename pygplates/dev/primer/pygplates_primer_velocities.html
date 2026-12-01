@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velocities &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>Velocities &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_velocities.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -397,11 +397,9 @@ velocity is <strong>zero, and there is no error</strong>:</p>
 that the plates stood still.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>A geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or a flowline, has its
-interval moved if either of its two plates has no rotation at one end. But where that does not help, its velocity
-is not set to zero. It is calculated over the interval as it was, with a plate that has no rotation counted as not
-rotated, and can be far too large. So do not use the velocity of such a geometry at a time older than the rotations
-of either of its plates.</p>
+<p>The same applies to a geometry that is reconstructed by half-stage rotation, such as a mid-ocean ridge or a
+flowline: its interval is moved if either of its two plates has no rotation at one end, and its velocity is zero
+where that does not help.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>

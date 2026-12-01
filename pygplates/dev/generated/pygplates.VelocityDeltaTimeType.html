@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.VelocityDeltaTimeType &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>pygplates.VelocityDeltaTimeType &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.VelocityDeltaTimeType.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -143,7 +143,7 @@
 </tr>
 </tbody>
 </table>
-<p>If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at <span class="math notranslate nohighlight">\(t\)</span> (if its older end is older than the rotations of the plate). This includes either plate of a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), and the rigid plates of a <a class="reference internal" href="pygplates.NetRotationSnapshot.html#pygplates.NetRotationSnapshot" title="pygplates.NetRotationSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">net</span> <span class="pre">rotation</span></code></a>. A velocity is zero if the plate still has no rotation at one end of its interval, except for a geometry reconstructed by half-stage rotation: its velocity is then calculated over the interval that was not moved, and should not be relied on.</p>
+<p>If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at <span class="math notranslate nohighlight">\(t\)</span> (if its older end is older than the rotations of the plate). This includes either plate of a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), and the rigid plates of a <a class="reference internal" href="pygplates.NetRotationSnapshot.html#pygplates.NetRotationSnapshot" title="pygplates.NetRotationSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">net</span> <span class="pre">rotation</span></code></a>. A velocity is zero if the plate still has no rotation at one end of its interval.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Geological time increases into the past, so <span class="math notranslate nohighlight">\(t + \delta t\)</span> is <em>older</em> than <span class="math notranslate nohighlight">\(t\)</span>.</p>

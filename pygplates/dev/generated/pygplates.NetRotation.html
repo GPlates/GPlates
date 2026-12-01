@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.NetRotation &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>pygplates.NetRotation &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.NetRotation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -173,9 +173,13 @@
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a></p>
 </dd>
 </dl>
+<p>An identity rotation (no rotation) gives a zero vector.</p>
 <p>To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">net_rotation_rate_vector</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">NetRotation</span><span class="o">.</span><span class="n">convert_finite_rotation_to_rotation_rate_vector</span><span class="p">(</span><span class="n">net_finite_rotation_over_10myr</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
 </pre></div>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.1: </span>An identity rotation gives a zero vector (previously raised <code class="docutils literal notranslate"><span class="pre">IndeterminateResultError</span></code>).</p>
 </div>
 </dd></dl>
 

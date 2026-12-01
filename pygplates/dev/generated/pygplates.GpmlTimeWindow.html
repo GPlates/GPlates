@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlTimeWindow &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>pygplates.GpmlTimeWindow &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlTimeWindow.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -278,13 +278,17 @@
 <dd><p>Sets the property value associated with this time window.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>property_value</strong> (<a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – property value of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a></p>
+<dd class="field-odd"><p><strong>property_value</strong> (<a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – property value of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a>, or a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> containing one</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>property_value</em> is not of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>property_value</em> is not of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a>, and is not a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> containing one</p>
 </dd>
 </dl>
 <p>This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> using its property value methods.</p>
+<p>A time window read from a GPML file holds its value in a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a>, and <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a> is the type of the value inside it. A <em>property_value</em> of that type is then wrapped in a new <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> (with the same description), since the window needs the wrapper to be written to a file correctly.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a property value of another type, and wraps the value of a window read from a file.</p>
+</div>
 </dd></dl>
 
 </dd></dl>

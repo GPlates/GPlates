@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.PolylineOnSphere &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>pygplates.PolylineOnSphere &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.PolylineOnSphere.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -496,7 +496,7 @@ of joined polylines.</p>
 <li><p><strong>interpolate</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – if a single number then <em>interpolate</em> is the interval spacing, in radians, between <em>from_polyline</em> and <em>to_polyline</em> at which to generate interpolated polylines - otherwise if a sequence of numbers (eg, list or tuple) then <em>interpolate</em> is the sequence of interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning <em>from_polyline</em> and 1 meaning <em>to_polyline</em>)</p></li>
 <li><p><strong>minimum_latitude_overlap_radians</strong> (<em>float - defaults to zero</em>) – required amount of latitude overlap of polylines</p></li>
 <li><p><strong>maximum_latitude_non_overlap_radians</strong> (<em>float - defaults to zero</em>) – allowed non-overlapping latitude region</p></li>
-<li><p><strong>maximum_distance_threshold_radians</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><em>None</em>) – maximum distance (in radians) between <em>from_polyline</em> and <em>to_polyline</em> - if specified and if exceeded then <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned</p></li>
+<li><p><strong>maximum_distance_threshold_radians</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><em>None</em>) – maximum distance (in radians) between <em>from_polyline</em> and <em>to_polyline</em> - if specified and if exceeded then <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned (a threshold larger than pi is the same as pi)</p></li>
 <li><p><strong>flatten_longitude_overlaps</strong> (<a class="reference internal" href="pygplates.FlattenLongitudeOverlaps.html#pygplates.FlattenLongitudeOverlaps" title="pygplates.FlattenLongitudeOverlaps"><em>FlattenLongitudeOverlaps</em></a>) – whether or not to ensure <em>from_polyline</em> and <em>to_polyline</em> do not overlap in longitude (in North pole reference frame of <em>rotation_pole</em>) and how to correct the overlap (defaults to <em>FlattenLongitudeOverlaps.no</em>)</p></li>
 <li><p><strong>polyline_conversion</strong> (<a class="reference internal" href="pygplates.PolylineConversion.html#pygplates.PolylineConversion" title="pygplates.PolylineConversion"><em>PolylineConversion</em></a>) – whether to raise error, convert to <a class="reference internal" href="#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> or ignore <em>from_polyline</em> and <em>to_polyline</em> if they are not <a class="reference internal" href="#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> (ignoring equates to returning <code class="docutils literal notranslate"><span class="pre">None</span></code>) - defaults to <em>PolylineConversion.ignore_non_polyline</em></p></li>
 </ul>
@@ -510,7 +510,7 @@ of joined polylines.</p>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.GeometryTypeError.html#pygplates.GeometryTypeError" title="pygplates.GeometryTypeError"><strong>GeometryTypeError</strong></a> – if <em>from_polyline</em> or <em>to_polyline</em> are not of type <a class="reference internal" href="#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> (and <em>polyline_conversion</em> is <em>PolylineConversion.raise_if_non_polyline</em>)</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>interpolate</em> is a single number that is not positive (or is so small that the number of interpolated polylines doesn’t fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1]</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>interpolate</em> is a single number that is not positive (or is so small that the number of interpolated polylines doesn’t fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1], or if <em>minimum_latitude_overlap_radians</em>, <em>maximum_latitude_non_overlap_radians</em> or <em>maximum_distance_threshold_radians</em> is negative or NaN</p></li>
 </ul>
 </dd>
 </dl>

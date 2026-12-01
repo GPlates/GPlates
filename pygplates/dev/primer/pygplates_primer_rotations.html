@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rotations &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>Rotations &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_rotations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -1170,6 +1170,11 @@ plates, so the rotation features should be the whole rotation model, not only th
 features are written back to those files when at least one crossover was synchronised, whatever the function
 returns. The whole file is written again, so its layout can change where its rotations do not. Pass a
 <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> that you have loaded when you want to decide that for yourself.</p></li>
+<li><p><strong>Crossovers that you pass must come from the same features.</strong> <em>crossover_filter</em> can be a list of crossovers
+instead of a function, such as some of those from <a class="reference internal" href="../generated/pygplates.find_crossovers.html#pygplates.find_crossovers" title="pygplates.find_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.find_crossovers()</span></code></a>. It is their time samples that
+are changed, so they must have been found in the rotation features that you pass. A filename is loaded again by
+each call, so load a rotation file once, as a <code class="docutils literal notranslate"><span class="pre">FeatureCollection</span></code>, and pass that to both functions. The function
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if it is given crossovers and only filenames.</p></li>
 <li><p><strong>Unknown types fail.</strong> The function returns <code class="docutils literal notranslate"><span class="pre">False</span></code> if any crossover has the type
 <a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverType.unknown</span></code></a>. It still synchronises the others. With the
 default <em>crossover_type_function</em>, a rotation file that has no tags gives <code class="docutils literal notranslate"><span class="pre">False</span></code> and no rotation changes.</p></li>

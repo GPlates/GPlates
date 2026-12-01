@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.PointOnSphere &mdash; pygplates 1.2.0.dev10 documentation</title>
+  <title>pygplates.PointOnSphere &mdash; pygplates 1.2.0.dev11 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.PointOnSphere.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9260870d"></script>
+      <script src="../_static/documentation_options.js?v=36180314"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -194,6 +194,7 @@
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.ViolatedUnitVectorInvariantError.html#pygplates.ViolatedUnitVectorInvariantError" title="pygplates.ViolatedUnitVectorInvariantError"><strong>ViolatedUnitVectorInvariantError</strong></a> – if <em>normalise</em> is <code class="docutils literal notranslate"><span class="pre">False</span></code> and the resulting vector does not have unit magnitude</p></li>
 <li><p><a class="reference internal" href="pygplates.UnableToNormaliseZeroVectorError.html#pygplates.UnableToNormaliseZeroVectorError" title="pygplates.UnableToNormaliseZeroVectorError"><strong>UnableToNormaliseZeroVectorError</strong></a> – if <em>normalise</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code> and the resulting vector is (0,0,0) (ie, has zero magnitude)</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>normalise</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code> and <em>x</em>, <em>y</em> or <em>z</em> is NaN or infinite</p></li>
 </ul>
 </dd>
 </dl>
