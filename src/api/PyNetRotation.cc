@@ -927,10 +927,15 @@ export_net_rotation()
 				"  :raises ValueError: if *time_interval* is not positive and finite\n"
 				"  :rtype: Vector3D\n"
 				"\n"
+				"  An identity rotation (no rotation) gives a zero vector.\n"
+				"\n"
 				"  To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):"
 				"  ::\n"
 				"\n"
-				"    net_rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(net_finite_rotation_over_10myr, 10)\n")
+				"    net_rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(net_finite_rotation_over_10myr, 10)\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     An identity rotation gives a zero vector (previously raised ``IndeterminateResultError``).\n")
 		.staticmethod("convert_finite_rotation_to_rotation_rate_vector")
 		.def("convert_rotation_rate_vector_to_finite_rotation",
 				&GPlatesApi::net_rotation_convert_rotation_rate_vector_to_finite_rotation,

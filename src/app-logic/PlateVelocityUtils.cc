@@ -1154,7 +1154,7 @@ GPlatesAppLogic::PlateVelocityUtils::calculate_stage_rotation(
 }
 
 
-std::pair<double, double>
+boost::optional<std::pair<double, double>>
 GPlatesAppLogic::PlateVelocityUtils::get_half_stage_rotation_velocity_time_range(
 		const GPlatesModel::integer_plate_id_type &left_plate_id,
 		const GPlatesModel::integer_plate_id_type &right_plate_id,
@@ -1222,18 +1222,18 @@ GPlatesAppLogic::PlateVelocityUtils::get_half_stage_rotation_velocity_time_range
 			};
 
 	// Move the time range if a plate has no rotation at one end of it.
-	const boost::optional<std::pair<double, double>> time_range =
-			VelocityDeltaTime::get_time_range_with_rotations(
-					velocity_delta_time_type,
-					reconstruction_time,
-					velocity_delta_time,
-					has_rotation_at_time);
-	if (!time_range)
-	{
-		return unmoved_time_range;
-	}
-
-	return time_range.get();
+	//
+	// If no moved range has rotations either then return none (a zero velocity), as plate
+	// velocities do. That happens only when a plate in 'plate_ids' has a rotation at exactly one
+	// end of the unmoved range (with rotations at both ends the unmoved range is returned), which
+	// is the harmful case above: the unmoved range would give the plate's total rotation (eg, far
+	// too large just past the oldest rotation of a plate with the 't_to_t_minus_delta_t' type).
+	// It used to fall back to the unmoved range.
+	return VelocityDeltaTime::get_time_range_with_rotations(
+			velocity_delta_time_type,
+			reconstruction_time,
+			velocity_delta_time,
+			has_rotation_at_time);
 }
 
 

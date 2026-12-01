@@ -173,6 +173,29 @@ class CrossoverTestCase(unittest.TestCase):
             self.assertFalse(written)
             self.assertTrue(contents == previous_contents)
 
+    def test_synchronise_crossovers_from_same_features(self):
+        # Crossovers given as a sequence must be found in the same rotation features. Given only a filename, those
+        # are loaded afresh, so the crossovers (found from the same filename) were in another copy: their time
+        # samples were changed, and the file was rewritten unchanged, while reporting them synchronised.
+        rotation_filename = os.path.join(FIXTURES, 'rotations.rot')
+        def find_crossovers(rotation_features):
+            return pygplates.find_crossovers(
+                    rotation_features, lambda crossover: crossover.time <= 20, pygplates.CrossoverType.synch_old_crossover_and_stages)
+        self.assertRaises(ValueError, pygplates.synchronise_crossovers, rotation_filename, find_crossovers(rotation_filename))
+        self.assertRaises(ValueError, pygplates.synchronise_crossovers, [rotation_filename], find_crossovers(rotation_filename))
+        # No rotation features at all can't hold them either.
+        self.assertRaises(ValueError, pygplates.synchronise_crossovers, [], find_crossovers(rotation_filename))
+        # An empty sequence has nothing to synchronise.
+        self.assertTrue(pygplates.synchronise_crossovers(rotation_filename, []) is True)
+        # Found in the features passed to both, they are synchronised (some need it), after which none need it.
+        rotation_features = pygplates.FeatureCollection(rotation_filename)
+        crossover_results = []
+        self.assertTrue(pygplates.synchronise_crossovers(rotation_features, find_crossovers(rotation_features), 0.01, None, crossover_results))
+        self.assertTrue(any(result == pygplates.CrossoverResult.synchronised for _, result in crossover_results))
+        crossover_results = []
+        pygplates.synchronise_crossovers(rotation_features, find_crossovers(rotation_features), 0.01, None, crossover_results)
+        self.assertFalse(any(result == pygplates.CrossoverResult.synchronised for _, result in crossover_results))
+
 
 class InterpolateTotalReconstructionSequenceTestCase(unittest.TestCase):
     def setUp(self):
@@ -1463,6 +1486,15 @@ class NetRotationTestCase(unittest.TestCase):
             self.assertRaises(ValueError, pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation,
                     pygplates.Vector3D(0, 0, 0.1), time_interval)
 
+    def test_identity_rotation_rate_vector(self):
+        # An identity rotation converts to a zero rotation rate vector (previously IndeterminateResultError), and back.
+        identity_rotation = pygplates.FiniteRotation.create_identity_rotation()
+        for time_interval in (1.0, 10.0):
+            rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(identity_rotation, time_interval)
+            self.assertTrue(rotation_rate_vector.is_zero_magnitude())
+            self.assertTrue(pygplates.NetRotation.convert_rotation_rate_vector_to_finite_rotation(
+                    rotation_rate_vector, time_interval).represents_identity_rotation())
+
     def test_pickle(self):
         # Pickle a NetRotationModel.
         pickled_net_rotation_model = pickle.loads(pickle.dumps(self.net_rotation_model))
@@ -1632,6 +1664,46 @@ class VelocityTimeIntervalTestCase(unittest.TestCase):
                         velocity_delta_time_type=velocity_delta_time_type)
                     for velocity in velocities:
                         self.assertAlmostEqual(velocity.get_magnitude(), expected_speed, places=6)
+
+    def test_half_stage_rotation_velocities_past_oldest_rotation(self):
+        # Past the oldest rotation of plate 1 (100 Ma), where no moved interval has a rotation of plate 1 at both
+        # ends, the velocity of a geometry reconstructed by half-stage rotation is zero, as for a plate. It was
+        # calculated over the unmoved interval, giving plate 1's whole total rotation (about 100 times too large).
+        # The velocity of a mid-ocean ridge, a flowline's seed point, and a topological line made from the ridge
+        # (the three ways a half-stage velocity is calculated).
+        mid_ocean_ridge_feature = pygplates.Feature.create_tectonic_section(
+            pygplates.FeatureType.gpml_mid_ocean_ridge,
+            pygplates.PolylineOnSphere([(0, 0), (0, 10)]),
+            left_plate=1,
+            right_plate=0,
+            reconstruction_method='HalfStageRotationVersion3')
+        flowline_feature = pygplates.Feature.create_flowline(
+            pygplates.PointOnSphere(0, 5), list(range(0, 121, 10)), left_plate=1, right_plate=0)
+        topological_line_feature = pygplates.Feature.create_topological_feature(
+            pygplates.FeatureType.gpml_unclassified_feature,
+            pygplates.GpmlTopologicalLine([
+                pygplates.GpmlTopologicalSection.create(mid_ocean_ridge_feature, topological_geometry_type=pygplates.GpmlTopologicalLine)]))
+        def speeds(reconstruction_time, velocity_delta_time_type):
+            reconstructed_ridge, = pygplates.ReconstructSnapshot(
+                mid_ocean_ridge_feature, self.rotation_model, reconstruction_time).get_reconstructed_geometries()
+            reconstructed_flowline, = pygplates.ReconstructSnapshot(
+                flowline_feature, self.rotation_model, reconstruction_time).get_reconstructed_geometries(pygplates.ReconstructType.flowline)
+            resolved_line, = pygplates.TopologicalSnapshot(
+                [topological_line_feature, mid_ocean_ridge_feature], self.rotation_model, reconstruction_time).get_resolved_topologies(
+                    pygplates.ResolveTopologyType.line)
+            return ([velocity.get_magnitude() for velocity in reconstructed_ridge.get_reconstructed_geometry_point_velocities(
+                        velocity_delta_time_type=velocity_delta_time_type)] +
+                    [reconstructed_flowline.get_reconstructed_seed_point_velocity(
+                        velocity_delta_time_type=velocity_delta_time_type).get_magnitude()] +
+                    [velocity.get_magnitude() for velocity in resolved_line.get_resolved_geometry_point_velocities(
+                        velocity_delta_time_type=velocity_delta_time_type)])
+        expected_speed = 0.5 * math.radians(1) * pygplates.Earth.mean_radius_in_kms
+        for velocity_delta_time_type in self.velocity_delta_time_types:
+            for speed in speeds(99.5, velocity_delta_time_type):
+                self.assertAlmostEqual(speed, expected_speed, places=6)
+            for reconstruction_time in (100.25, 101):
+                for speed in speeds(reconstruction_time, velocity_delta_time_type):
+                    self.assertEqual(speed, 0)
 
     def test_net_rotation(self):
         # A rigid plate (plate 1) covering the northern hemisphere, from a single polygon section.
@@ -4224,6 +4296,14 @@ class TopologicalModelTestCase(unittest.TestCase):
                 100.0,
                 oldest_time=4,
                 time_increment=float('nan'))
+        # An infinite time increment (previously PreconditionViolationError).
+        self.assertRaises(
+                ValueError,
+                self.topological_model.reconstruct_geometry,
+                multipoint,
+                100.0,
+                oldest_time=4,
+                time_increment=float('inf'))
         # At most 100,000 time slots (previously, a tiny increment could overflow the slot count and exhaust memory).
         for time_increment in (100 / 2**31, 1e-7, 0.0009):
             self.assertRaises(
@@ -4256,6 +4336,30 @@ class TopologicalModelTestCase(unittest.TestCase):
             deactivate_points = pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints()
             active_points(deactivate_points, earlier_initial_time, earlier_time_increment)
             self.assertEqual(active_points(deactivate_points, 20, 20), fresh)
+
+    def test_strain_rates_between_time_slots(self):
+        # Between two time slots, a point in a deforming network gets the strain rate interpolated between
+        # the two slots (it was recalculated at the interpolated position instead). The sample-code fixture
+        # has a network that deforms over these times (the unit tests' topologies are static).
+        topological_model = pygplates.TopologicalModel(
+                os.path.join(FIXTURES, 'sample-code', 'topologies.gpml'), self.rotation_model)
+        points = [(lat, lon) for lat in (6, 8, 10) for lon in (151, 153, 155)]
+        network, = topological_model.topological_snapshot(10).get_resolved_topologies(pygplates.ResolveTopologyType.network)
+        for point in points:
+            self.assertTrue(network.get_point_location(pygplates.PointOnSphere(point)).located_in_resolved_network_deforming_region())
+        time_span = topological_model.reconstruct_geometry(points, initial_time=10, oldest_time=12, youngest_time=8)
+        # Older and younger than the initial time (interpolated reconstructing backward and forward in time).
+        for older_time, younger_time, time in ((11, 10, 10.5), (10, 9, 9.25)):
+            older_rates = time_span.get_strain_rates(older_time)
+            younger_rates = time_span.get_strain_rates(younger_time)
+            rates = time_span.get_strain_rates(time)
+            interpolate = (older_time - time) / (older_time - younger_time)
+            for older_rate, younger_rate, rate in zip(older_rates, younger_rates, rates):
+                self.assertNotEqual(older_rate.get_dilatation_rate(), 0)
+                self.assertNotEqual(older_rate.get_dilatation_rate(), younger_rate.get_dilatation_rate())
+                expected_dilatation_rate = (
+                        (1 - interpolate) * older_rate.get_dilatation_rate() + interpolate * younger_rate.get_dilatation_rate())
+                self.assertAlmostEqual(rate.get_dilatation_rate() / expected_dilatation_rate, 1, places=9)
 
     def test_get_reconstructed_data(self):
         multipoint =  pygplates.MultiPointOnSphere([(0,0), (0,-30), (0,-60)])
@@ -5080,6 +5184,26 @@ class TopologicalSnapshotTestCase(unittest.TestCase):
             self.assertTrue(tmp_export_resolved_topological_sections_filename.exists())
             tmp_export_resolved_topological_sections_filename.unlink()
     
+    def test_export_nothing_over_existing_file(self):
+        # An export with nothing to write leaves no file, in every OGR format. GeoJSON (whose layers can't be
+        # deleted) left the previous export's file in place, to be read as the current one.
+        rotation_model = pygplates.RotationModel(os.path.join(FIXTURES, 'rotations.rot'))
+        # The unit tests' topologies have a topological line, and the sample-code fixture's have none.
+        with_lines = pygplates.TopologicalSnapshot(os.path.join(FIXTURES, 'topologies.gpml'), rotation_model, 10)
+        without_lines = pygplates.TopologicalSnapshot(os.path.join(FIXTURES, 'sample-code', 'topologies.gpml'), rotation_model, 10)
+        self.assertTrue(with_lines.get_resolved_topologies(pygplates.ResolveTopologyType.line))
+        self.assertFalse(without_lines.get_resolved_topologies(pygplates.ResolveTopologyType.line))
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for extension in ('geojson', 'json', 'shp', 'gmt'):
+                filename = os.path.join(tmp_dir, 'lines.' + extension)
+                with_lines.export_resolved_topologies(filename, pygplates.ResolveTopologyType.line)
+                self.assertTrue(os.path.isfile(filename))
+                # Exporting again over the file rewrites it.
+                with_lines.export_resolved_topologies(filename, pygplates.ResolveTopologyType.line)
+                self.assertEqual(len(pygplates.FeatureCollection(filename)), 1)
+                without_lines.export_resolved_topologies(filename, pygplates.ResolveTopologyType.line)
+                self.assertFalse(os.path.exists(filename))
+
     def test_calculate_plate_boundary_statistics(self):
         snapshot = pygplates.TopologicalSnapshot(
             os.path.join(FIXTURES, 'topologies.gpml'),

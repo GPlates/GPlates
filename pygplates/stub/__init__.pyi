@@ -3995,6 +3995,7 @@ class FiniteRotation:
         :type angle_radians: float
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
+        :raises ValueError: if *angle_radians* is NaN or infinite
 
         The following example shows a few different ways to use this method:
         ::
@@ -7108,11 +7109,16 @@ class GpmlTimeWindow:
     def set_value(self, property_value: PropertyValue) -> None:
         """Sets the property value associated with this time window.
 
-        :param property_value: property value of the same type as :meth:`get_value_type`
+        :param property_value: property value of the same type as :meth:`get_value_type`, or a :class:`GpmlConstantValue` containing one
         :type property_value: PropertyValue
-        :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`
+        :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`, and is not a :class:`GpmlConstantValue` containing one
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
+
+        A time window read from a GPML file holds its value in a :class:`GpmlConstantValue`, and :meth:`get_value_type` is the type of the value inside it. A *property_value* of that type is then wrapped in a new :class:`GpmlConstantValue` (with the same description), since the window needs the wrapper to be written to a file correctly.
+
+        .. versionchanged:: 1.1
+           Raises ``ValueError`` for a property value of another type, and wraps the value of a window read from a file.
         """
 
 class GpmlTimeWindowList:
@@ -8866,9 +8872,14 @@ class NetRotation:
         :raises ValueError: if *time_interval* is not positive and finite
         :rtype: Vector3D
 
+        An identity rotation (no rotation) gives a zero vector.
+
         To convert a finite rotation over 10Myr to a rotation rate vector (in radians per Myr):  ::
 
           net_rotation_rate_vector = pygplates.NetRotation.convert_finite_rotation_to_rotation_rate_vector(net_finite_rotation_over_10myr, 10)
+
+        .. versionchanged:: 1.1
+           An identity rotation gives a zero vector (previously raised ``IndeterminateResultError``).
         """
 
     @staticmethod
@@ -10499,6 +10510,7 @@ class PointOnSphere(GeometryOnSphere):
         :type normalise: bool
         :raises ViolatedUnitVectorInvariantError: if *normalise* is ``False`` and the resulting vector does not have unit magnitude
         :raises UnableToNormaliseZeroVectorError: if *normalise* is ``True`` and the resulting vector is (0,0,0) (ie, has zero magnitude)
+        :raises ValueError: if *normalise* is ``True`` and *x*, *y* or *z* is NaN or infinite
 
         **NOTE:** If the length of the 3D vector (x,y,z) is not 1.0 then you should set *normalise* to ``True`` (to normalise the vector components such that the 3D vector has unit magnitude). Otherwise if (x,y,z) is not unit magnitude then *ViolatedUnitVectorInvariantError* is raised.
         ::
@@ -11751,7 +11763,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :type minimum_latitude_overlap_radians: float - defaults to zero
         :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region
         :type maximum_latitude_non_overlap_radians: float - defaults to zero
-        :param maximum_distance_threshold_radians: maximum distance (in radians) between *from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned
+        :param maximum_distance_threshold_radians: maximum distance (in radians) between *from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned (a threshold larger than pi is the same as pi)
         :type maximum_distance_threshold_radians: float, or None
         :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to correct the overlap (defaults to *FlattenLongitudeOverlaps.no*)
         :type flatten_longitude_overlaps: FlattenLongitudeOverlaps
@@ -11760,7 +11772,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :returns: list of interpolated polylines - or ``None`` if polylines do not have overlapping latitude ranges or if maximum distance threshold exceeded or if either polyline is not a :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.ignore_non_polyline*)
         :rtype: list of PolylineOnSphere, or None
         :raises GeometryTypeError: if *from_polyline* or *to_polyline* are not of type :class:`PolylineOnSphere` (and *polyline_conversion* is *PolylineConversion.raise_if_non_polyline*)
-        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1]
+        :raises ValueError: if *interpolate* is a single number that is not positive (or is so small that the number of interpolated polylines doesn't fit a 32-bit unsigned integer), or is a sequence containing a ratio outside the range [0,1], or if *minimum_latitude_overlap_radians*, *maximum_latitude_non_overlap_radians* or *maximum_distance_threshold_radians* is negative or NaN
 
         If *interpolate* is a single number then modified versions of *from_polyline* and *to_polyline* are returned along with the interpolated polylines between them.
 
@@ -16805,7 +16817,7 @@ class TopologicalModel:
         :rtype: ReconstructedGeometryTimeSpan
         :raises ValueError: if initial time, oldest time or youngest time is distant-past (``float('inf')``) or distant-future (``float('-inf')``).
         :raises ValueError: if oldest time is later than (or same as) youngest time.
-        :raises ValueError: if time increment is negative or zero (or NaN).
+        :raises ValueError: if time increment is negative or zero (or NaN, or infinite).
         :raises ValueError: if there would be more than 100,000 time slots.
         :raises ValueError: if oldest to youngest time period is not an integer multiple of the time increment.
         :raises ValueError: if *initial_scalars* is specified but: is empty, or each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values, or the number of scalars is not equal to the number of points in *geometry*
@@ -17714,7 +17726,7 @@ class VelocityDeltaTimeType(int):
       VelocityDeltaTimeType.t_plus_minus_half_delta_t From :math:`t + \delta t / 2` to :math:`t - \delta t / 2` - the interval is centred on the reconstruction time.
       =============================================== ==============
 
-      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). This includes either plate of a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), and the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval, except for a geometry reconstructed by half-stage rotation: its velocity is then calculated over the interval that was not moved, and should not be relied on.
+      If a plate has no rotation at one end of the interval then the interval is moved: to end at present day (if its younger end is in the future), or to start at :math:`t` (if its older end is older than the rotations of the plate). This includes either plate of a geometry reconstructed by half-stage rotation (such as a mid-ocean ridge or a flowline), and the rigid plates of a :class:`net rotation<NetRotationSnapshot>`. A velocity is zero if the plate still has no rotation at one end of its interval.
 
       .. note:: Geological time increases into the past, so :math:`t + \delta t` is *older* than :math:`t`.
 
@@ -18698,7 +18710,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     :param rotation_features: A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, ``list`` or ``tuple``)         of any combination of those four types - all features are used as input and output
     :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature,         or sequence of Feature, or sequence of any combination of those four types
 
-    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise - if nothing is specified then all crossovers (in *rotation_features*) are synchronised
+    :param crossover_filter: Optional predicate function (accepting a single crossover argument) that determines         which crossovers (in *rotation_features*) to synchronise, or an optional sequence of crossovers (in any order) to         synchronise, found in the same *rotation_features* (see below) - if nothing is specified then all crossovers         (in *rotation_features*) are synchronised
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude,         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by         more than this amount
@@ -18712,6 +18724,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
 
     :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
     :rtype: bool
+    :raises ValueError: if *crossover_filter* is a non-empty sequence of crossovers and *rotation_features* has         no features other than those loaded from filenames (so the crossovers can't have been found in them)
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
     to another (fixed) plate at a particular geological time. Synchronising a crossover involves adjusting the finite rotations
@@ -18735,6 +18748,11 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     predicate test will be synchronised. If *crossover_filter* is a sequence of crossovers then only crossovers in that sequence will be
     synchronised (and you must ensure that both the young and old sequences in each crossover have at least one enabled time sample
     otherwise the crossover can't really be a crossover).
+
+    .. note:: A sequence of crossovers must have been found (eg, with :func:`find_crossovers`) in the same feature objects
+       as *rotation_features*, since it is their time samples that are changed. A filename is loaded afresh by each call,
+       so load a rotation file once (eg, as a :class:`FeatureCollection`) and pass it to both functions, rather than passing
+       its filename to each. ``ValueError`` is raised if all of *rotation_features* are filenames.
 
     .. note:: *crossover_type_function* is ignored if *crossover_filter* is a sequence of crossovers (since the crossover types are already known).
 
@@ -18769,4 +18787,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     .. versionchanged:: 0.44
        Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_
        (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+
+    .. versionchanged:: 1.1
+       Raises ``ValueError`` for a sequence of crossovers when all of *rotation_features* are filenames.
     """

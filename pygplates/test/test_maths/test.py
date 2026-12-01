@@ -198,6 +198,10 @@ class FiniteRotationCase(unittest.TestCase):
         if imported_numpy:
             finite_rotation = pygplates.FiniteRotation(numpy.array(lat_lon_tuple), self.angle)
             self.assertTrue(isinstance(finite_rotation, pygplates.FiniteRotation))
+        # A NaN or infinite angle raises ValueError (it gave a rotation that reported itself as the identity
+        # but rotated points to (NaN, NaN, NaN)).
+        for angle in (float('nan'), float('inf')):
+            self.assertRaises(ValueError, pygplates.FiniteRotation, self.pole, angle)
     
     def test_create_great_circle_point_rotation(self):
         self.assertTrue(pygplates.FiniteRotation.create_great_circle_point_rotation((10,10), (55,132)) * pygplates.PointOnSphere(10,10)
