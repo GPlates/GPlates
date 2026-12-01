@@ -3995,6 +3995,7 @@ class FiniteRotation:
         :type angle_radians: float
         :raises InvalidLatLonError: if *latitude* or *longitude* is invalid
         :raises ViolatedUnitVectorInvariantError: if (x,y,z) is not unit magnitude
+        :raises ValueError: if *angle_radians* is NaN or infinite
 
         The following example shows a few different ways to use this method:
         ::
@@ -10504,6 +10505,7 @@ class PointOnSphere(GeometryOnSphere):
         :type normalise: bool
         :raises ViolatedUnitVectorInvariantError: if *normalise* is ``False`` and the resulting vector does not have unit magnitude
         :raises UnableToNormaliseZeroVectorError: if *normalise* is ``True`` and the resulting vector is (0,0,0) (ie, has zero magnitude)
+        :raises ValueError: if *normalise* is ``True`` and *x*, *y* or *z* is NaN or infinite
 
         **NOTE:** If the length of the 3D vector (x,y,z) is not 1.0 then you should set *normalise* to ``True`` (to normalise the vector components such that the 3D vector has unit magnitude). Otherwise if (x,y,z) is not unit magnitude then *ViolatedUnitVectorInvariantError* is raised.
         ::

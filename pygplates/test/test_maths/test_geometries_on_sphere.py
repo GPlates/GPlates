@@ -657,6 +657,14 @@ class PointOnSphereCase(unittest.TestCase):
         self.assertTrue(pygplates.PointOnSphere(2, 2, 2, True) == pygplates.PointOnSphere(1, 1, 1, True))
         # A zero-length vector raises error if normalisation requested.
         self.assertRaises(pygplates.UnableToNormaliseZeroVectorError, pygplates.PointOnSphere, 0, 0, 0, True)
+        # A NaN coordinate is not unit length either (it gave a point at (NaN, NaN, NaN)), wherever a point
+        # is given as (x,y,z). With normalisation, a NaN or infinite coordinate raises ValueError.
+        nan = float('nan')
+        self.assertRaises(pygplates.ViolatedUnitVectorInvariantError, pygplates.PointOnSphere, nan, 0, 0)
+        self.assertRaises(pygplates.ViolatedUnitVectorInvariantError, pygplates.PointOnSphere, (0, nan, 0))
+        self.assertRaises(pygplates.ViolatedUnitVectorInvariantError, pygplates.PolylineOnSphere, [(1, 0, 0), (0, 0, nan)])
+        for coordinate in (nan, float('inf')):
+            self.assertRaises(ValueError, pygplates.PointOnSphere, coordinate, 0, 1, True)
         
         lat, lon = 45, 60
         point = pygplates.PointOnSphere(lat, lon)
