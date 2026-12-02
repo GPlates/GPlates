@@ -548,7 +548,9 @@ export_strain()
 				"\n"
 				"  Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. *time_increment* is positive going forward in time, from the previous strain to the current strain.\n"
 				"\n"
-				"  .. note:: The strain rates multiplied by *time_increment* must stay small (well below one). Once a strain rate times half of *time_increment* passes about one, the scheme gives a non-physical strain (with :math:`\\det \\boldsymbol F` not positive).\n"
+				"  .. note:: The strain rates multiplied by *time_increment* must stay small (well below one). Once a strain rate times half of *time_increment* passes about one, the scheme gives a non-physical strain: "
+				"usually :math:`\\det \\boldsymbol F` is then not positive, but where both principal strain rates pass that limit together "
+				"(as an isotropic strain rate does), :math:`\\boldsymbol F` is turned through 180 degrees and its determinant stays positive.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_strain_accumulation` in the *Primer* documentation.\n")
 		.staticmethod("accumulate")

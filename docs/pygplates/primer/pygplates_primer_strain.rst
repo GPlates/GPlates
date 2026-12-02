@@ -752,10 +752,12 @@ is the *younger* of the two geological times.
 
 .. note:: The scheme is only accurate while each strain rate multiplied by :math:`\Delta t` is small (well below
    one). A step multiplies :math:`\det \boldsymbol F` by :math:`\det(\boldsymbol I + \boldsymbol{L}_{t}
-   \frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})`, which changes sign
-   once a strain rate times :math:`\frac{\Delta t}{2}` passes about one. The strain is then not physical: its
-   determinant is not positive, and :meth:`~pygplates.Strain.get_principal_strain` returns zero principal strains for
-   it (``(0, 0, 0)`` with the default angle type). For
+   \frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})`. Once a strain rate
+   times :math:`\frac{\Delta t}{2}` passes about one, the strain is not physical. Usually that factor then changes
+   sign, so the determinant is not positive, and :meth:`~pygplates.Strain.get_principal_strain` returns zero principal
+   strains for it (``(0, 0, 0)`` with the default angle type). But where both principal strain rates pass that limit
+   together (as an isotropic strain rate does), the factor stays positive: :math:`\boldsymbol F` is turned through
+   180 degrees, and its principal strains are not zero. For
    scale, a strain rate of :math:`5 \times 10^{-15}` per second (the default maximum of
    :ref:`clamping <pygplates_primer_strain_rate_clamping>`) times 1 Myr is 0.16.
 

@@ -744,10 +744,12 @@ a velocity. It is positive clockwise (looking down on the globe), and in the ran
   and the normal turns around with it, so the angle between them does not change.
 * The velocity of one plate is a different matter.
   :attr:`~pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity` within 90 degrees of zero means that the
-  left plate is moving away from the boundary. For
-  :attr:`~pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity` it means that the right plate is moving
-  towards the boundary.
-* :attr:`~pygplates.PlateBoundaryStatistic.boundary_velocity` is the velocity of the boundary line itself, from the
+  left plate's velocity points into the left plate, and for
+  :attr:`~pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity` that the right plate's velocity points
+  towards the left plate. Neither says whether a plate moves towards the boundary or away from it: both velocities are
+  relative to the anchor plate, and the boundary can move too. For a plate's motion relative to the boundary, subtract
+  :attr:`~pygplates.PlateBoundaryStatistic.boundary_velocity`.
+* ``boundary_velocity`` is the velocity of the boundary line itself, from the
   feature of the section at that point. It is how fast a trench advances or retreats.
 * An obliquity is zero when its velocity is zero.
 
