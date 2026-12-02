@@ -13485,13 +13485,13 @@ class ReconstructedGeometryTimeSpan:
     def get_crustal_stretching_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal stretching factors at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed crustal stretching factors. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract reconstructed crustal stretching factors. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return crustal stretching factors associated with inactive points. If ``True`` then each crustal stretching factor corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal stretching factors for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[float | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors` in the *Primer* documentation.
 
@@ -13501,13 +13501,13 @@ class ReconstructedGeometryTimeSpan:
     def get_crustal_thicknesses(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal thicknesses (in kms) at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed crustal thicknesses. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract reconstructed crustal thicknesses. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return crustal thicknesses associated with inactive points. If ``True`` then each crustal thickness corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thicknesses for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[float | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors` in the *Primer* documentation.
 
@@ -13517,13 +13517,13 @@ class ReconstructedGeometryTimeSpan:
     def get_crustal_thinning_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal thinning factors at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed crustal thinning factors. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract reconstructed crustal thinning factors. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return crustal thinning factors associated with inactive points. If ``True`` then each crustal thinning factor corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thinning factors for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[float | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_crustal_thickness_factors` in the *Primer* documentation.
 
@@ -13533,13 +13533,13 @@ class ReconstructedGeometryTimeSpan:
     def get_geometry_points(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[PointOnSphere | None] | None:
         """Returns geometry points at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed geometry points. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract reconstructed geometry points. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return inactive geometry points. If ``True`` then each inactive point stores ``None`` instead of a point and hence the size of the ``list`` of points is equal to the number of points in the initial geometry (which are all initially active). By default only active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`PointOnSphere`, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[PointOnSphere | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_geometry_points` in the *Primer* documentation.
         """
@@ -13547,7 +13547,7 @@ class ReconstructedGeometryTimeSpan:
     def get_scalar_values(self, reconstruction_time: float | GeoTimeInstant, scalar_type: ScalarType | None = ..., return_inactive_points: bool = False) -> list[float | None] | dict[ScalarType, list[float | None]] | None:
         """Returns scalar values at a specific reconstruction time either for a single scalar type (as a ``list``) or for all scalar types (as a ``dict``).
 
-        :param reconstruction_time: Time to extract reconstructed scalar values. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract reconstructed scalar values. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param scalar_type: Optional scalar type to retrieve scalar values for (returned as a ``list``). If not specified then all scalar values for all scalar types are returned (returned as a ``dict``).
         :type scalar_type: ScalarType, or None
@@ -13555,7 +13555,7 @@ class ReconstructedGeometryTimeSpan:
         :type return_inactive_points: bool
         :returns: If *scalar_type* is specified then a ``list`` of scalar values associated with *scalar_type* at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping available scalar types with their associated scalar values ``list`` at *reconstruction_time* (or ``None`` if no scalar types are available). Returns ``None`` if no points are active at *reconstruction_time*.
         :rtype: list[float | None], or dict[ScalarType, list[float | None]], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_scalar_values` in the *Primer* documentation.
         """
@@ -13563,13 +13563,13 @@ class ReconstructedGeometryTimeSpan:
     def get_strain_rates(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[StrainRate | None] | None:
         """Returns the strain rates at geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract strain rates. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract strain rates. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return strain rates associated with inactive points. If ``True`` then each strain rate corresponding to an inactive point stores ``None`` instead of a strain rate and hence the size of the ``list`` of strain rates is equal to the number of points in the initial geometry (which are all initially active). By default only strain rates for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`StrainRate`, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[StrainRate | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_strain_rates` in the *Primer* documentation.
 
@@ -13581,13 +13581,13 @@ class ReconstructedGeometryTimeSpan:
     def get_strains(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[Strain | None] | None:
         """Returns the strains accumulated at geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract accumulated strains. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract accumulated strains. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return strains associated with inactive points. If ``True`` then each strain corresponding to an inactive point stores ``None`` instead of a strain and hence the size of the ``list`` of strains is equal to the number of points in the initial geometry (which are all initially active). By default only strains for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`Strain`, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[Strain | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_strains` in the *Primer* documentation.
 
@@ -13597,13 +13597,13 @@ class ReconstructedGeometryTimeSpan:
     def get_tectonic_subsidences(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns tectonic subsidence values (in kms) at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed tectonic subsidence values. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract reconstructed tectonic subsidence values. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return tectonic subsidence values associated with inactive points. If ``True`` then each tectonic subsidence value corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only tectonic subsidence values for active points are returned.
         :type return_inactive_points: bool
         :returns: list of float, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[float | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_tectonic_subsidence` in the *Primer* documentation.
 
@@ -13626,13 +13626,13 @@ class ReconstructedGeometryTimeSpan:
     def get_topology_point_locations(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[TopologyPointLocation | None] | None:
         """Returns the locations of geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract topology point locations. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract topology point locations. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return topology locations associated with inactive points. If ``True`` then each topology location corresponding to an inactive point stores ``None`` instead of a topology location and hence the size of the ``list`` of topology locations is equal to the number of points in the initial geometry (which are all initially active). By default only topology locations for active points are returned.
         :type return_inactive_points: bool
         :returns: list of :class:`TopologyPointLocation`, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[TopologyPointLocation | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_topology_locations` in the *Primer* documentation.
         """
@@ -13640,7 +13640,7 @@ class ReconstructedGeometryTimeSpan:
     def get_velocities(self, reconstruction_time: float | GeoTimeInstant, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, return_inactive_points: bool = False) -> list[Vector3D | None] | None:
         """Returns the velocities at geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract velocities. Can be any non-negative time (doesn't have to be an integer and can be outside the :meth:`time span <get_time_span>`).
+        :param reconstruction_time: Time to extract velocities. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
         :type velocity_delta_time: float
@@ -13654,8 +13654,8 @@ class ReconstructedGeometryTimeSpan:
         :type return_inactive_points: bool
         :returns: list of :class:`Vector3D`, or ``None`` if no points are active at *reconstruction_time*
         :rtype: list[Vector3D | None], or None
-        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
-        :raises ValueError: if *velocity_delta_time* is negative or zero.
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
+        :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         .. seealso:: :ref:`pygplates_primer_reconstructed_geometry_time_span_velocities` in the *Primer* documentation.
 
