@@ -135,6 +135,8 @@ def get_name(feature, default='', property_return=PropertyReturn.exactly_one):
     empty name string *will* be added to the list.
     ======================================= ==============
     
+    *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsString`.
+    
     Return the name as a string (defaults to an empty string if not exactly one found):
     ::
     
@@ -340,6 +342,8 @@ def get_geometry_import_time(feature, default=0.0):
     This is a convenience method that wraps :meth:`get_value` for the common property
     `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_.
     
+    The geometry import time is the time at which the feature's geometry was digitised (see :meth:`set_geometry_import_time`).
+    
     Return the geometry import time as a float (defaults to present day if not exactly one found):
     ::
     
@@ -350,7 +354,7 @@ def get_geometry_import_time(feature, default=0.0):
     
       geometry_import_time = feature.get_geometry_import_time(None)
       # Compare with None since a geometry import time of zero evaluates to False.
-      if geometry_import_time:
+      if geometry_import_time is not None:
         ...
     
     .. seealso:: :meth:`set_geometry_import_time`
@@ -389,12 +393,20 @@ def set_geometry_import_time(feature, geometry_import_time, verify_information_m
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_.
     
+    The geometry import time is the time at which the feature's geometry was digitised, before it was reverse
+    reconstructed to present day (:meth:`set_geometry` sets it when it reverse reconstructs). Reconstructing by plate ID
+    does not depend on it, but a :meth:`flowline<create_flowline>`, and a feature with the 'HalfStageRotationVersion3'
+    :meth:`reconstruction method<set_reconstruction_method>`, spread from it: so changing it changes where they are
+    reconstructed (see :meth:`create_flowline`).
+    
     Set the geometry import time to 100Ma:
     ::
     
       feature.set_geometry_import_time(100)
     
     .. seealso:: :meth:`get_geometry_import_time`
+    
+    .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
     """
     
     return feature.set(PropertyName.gpml_geometry_import_time, GmlTimeInstant(geometry_import_time), verify_information_model)
@@ -756,6 +768,8 @@ def get_conjugate_plate_id(feature, default=0, property_return=PropertyReturn.ex
     a zero plate ID *will* be added to the list.
     ======================================= ==============
     
+    *default* is also returned if the property found (with ``all``, any of them) does not hold a :class:`GpmlPlateId`.
+    
     Return the conjugate plate ID as an integer (defaults to zero if not exactly one found):
     ::
     
@@ -1101,7 +1115,7 @@ def get_shapefile_attribute(feature, key, default_value=None):
     Return the integer value of the attribute associated with 'key' (default to zero if not present):
     ::
     
-      integer_value = feature.get_shapefile_attribute('key', 0))
+      integer_value = feature.get_shapefile_attribute('key', 0)
     
     .. seealso:: :meth:`get_shapefile_attributes`
     

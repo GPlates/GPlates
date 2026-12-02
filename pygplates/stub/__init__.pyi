@@ -735,6 +735,8 @@ class EnumerationType:
 class Feature:
     """The feature is an abstract model of some geological or plate-tectonic object or concept of interest defined by the `GPlates Geological Information Model <http://www.gplates.org/docs/gpgim>`_ (GPGIM). A feature consists of a collection of :class:`properties<Property>`, a :class:`feature type<FeatureType>` and a :class:`feature id<FeatureId>`.
 
+    The feature type restricts which properties the feature can have (see :meth:`__init__`), except that a feature of type *gpml:UnclassifiedFeature* (the default) accepts every property in the GPGIM, any number of times.
+
     The following operations for iterating over the properties in a feature are supported:
 
     =========================== ==========================================================
@@ -882,7 +884,7 @@ class Feature:
 
         See :class:`FeatureType` for a list of available feature types.
 
-        *feature_type* defaults to *gpml:UnclassifiedFeature* if not specified. There are no restrictions on the types and number of properties that can be added to features of type *gpml:UnclassifiedFeature* provided their property names are recognised by the `GPlates Geological Information Model <http://www.gplates.org/docs/gpgim>`_ (GPGIM). However all other feature types are restricted to a subset of recognised properties. The restriction is apparent when the features are created explicitly (see :meth:`add`) and when features are *read* from a GPML format file (there are no restrictions when the features are *written* to a GPML format file).
+        *feature_type* defaults to *gpml:UnclassifiedFeature* if not specified. There are no restrictions on the names and number of properties that can be added to features of type *gpml:UnclassifiedFeature* provided their property names are recognised by the `GPlates Geological Information Model <http://www.gplates.org/docs/gpgim>`_ (GPGIM) (each property value must still be of a type that its property name allows). However all other feature types are restricted to a subset of recognised properties (some of them to one per feature). The restriction is apparent when properties are added (see :meth:`add` and :meth:`set`). Reading a GPML format file does not apply the feature type's restrictions, but a property whose name is not in the GPGIM, or more properties of one name than the GPGIM allows, come back as opaque :class:`PropertyValue` objects (see :ref:`pygplates_primer_information_model` in the *Primer* documentation). There are no restrictions when the features are *written* to a GPML format file.
 
         If *feature_id* is not specified then a unique feature identifier is created. In most cases a specific *feature_id* should not be specified because it avoids the possibility of accidentally having two feature instances with the same identifier which can cause problems with *topological* geometries.
         ::
@@ -918,7 +920,7 @@ class Feature:
         :type verify_information_model: VerifyInformationModel
         :returns: the property added to the feature, or a ``list`` of properties added if *property_value* is an iterable of property values
         :rtype: Property, or list[Property]
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not a recognised property name or is not supported by the feature type, or if *property_value* does not have a property value type supported by *property_name*
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not a recognised property name or is not supported by the feature type, or if *property_value* does not have a property value type supported by *property_name*, or if *property_name* can occur at most once in a feature and this would add a second
 
         ::
 
@@ -943,7 +945,7 @@ class Feature:
         :type verify_information_model: VerifyInformationModel
         :returns: the list of properties added to the feature
         :rtype: list of Property
-        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and any of the property names are not recognised property names or not supported by the feature type, or if any property value type is not supported by its associated property name
+        :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and any of the property names are not recognised property names or not supported by the feature type, or if any property value type is not supported by its associated property name, or if a property name that can occur at most once in a feature would occur twice
 
         ::
 
@@ -954,7 +956,7 @@ class Feature:
 
           properties_added = feature.add([
               (property_name3, (property_value3a, property_value3b, property_value3c)),
-              (property_name4, [property_value4a, property_value4b])
+              (property_name4, [property_value4a, property_value4b]),
               (property_name5, property_value5)
               ])
           # assert(len(properties_added) == 6)
@@ -1494,11 +1496,21 @@ class Feature:
         all                                     Returns a ``list`` of ``bool`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
+        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsBoolean`.
+
         Return the active state (defaulting to False if not exactly one found):
         ::
 
           is_active = feature.get_boolean(
               pygplates.PropertyName.create_gpml('isActive'))
+
+        Return all the active states (an empty list if there are none):
+        ::
+
+          is_active_list = feature.get_boolean(
+              pygplates.PropertyName.create_gpml('isActive'),
+              [],
+              pygplates.PropertyReturn.all)
 
         .. seealso:: :meth:`set_boolean`
         """
@@ -1526,6 +1538,8 @@ class Feature:
         first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property -     however note that a feature is an *unordered* collection of properties. Returns *default*     if there are no 'gpml:conjugatePlateId' properties.
         all                                     Returns a ``list`` of integer plate IDs of 'gpml:conjugatePlateId' properties.     Returns *default* if there are no 'gpml:conjugatePlateId' properties. Note that any 'gpml:conjugatePlateId' property with     a zero plate ID *will* be added to the list.
         ======================================= ==============
+
+        *default* is also returned if the property found (with ``all``, any of them) does not hold a :class:`GpmlPlateId`.
 
         Return the conjugate plate ID as an integer (defaults to zero if not exactly one found):
         ::
@@ -1626,11 +1640,21 @@ class Feature:
         all                                     Returns a ``list`` of ``float`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
+        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsDouble`.
+
         Return the subduction zone depth (defaulting to 0.0 if not exactly one found):
         ::
 
           subduction_zone_depth = feature.get_double(
               pygplates.PropertyName.create_gpml('subductionZoneDepth'))
+
+        Return all the subduction zone depths (an empty list if there are none):
+        ::
+
+          subduction_zone_depths = feature.get_double(
+              pygplates.PropertyName.create_gpml('subductionZoneDepth'),
+              [],
+              pygplates.PropertyReturn.all)
 
         .. seealso:: :meth:`set_double`
         """
@@ -1774,6 +1798,8 @@ class Feature:
         This is a convenience method that wraps :meth:`get_value` for the common property
         `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_.
 
+        The geometry import time is the time at which the feature's geometry was digitised (see :meth:`set_geometry_import_time`).
+
         Return the geometry import time as a float (defaults to present day if not exactly one found):
         ::
 
@@ -1784,7 +1810,7 @@ class Feature:
 
           geometry_import_time = feature.get_geometry_import_time(None)
           # Compare with None since a geometry import time of zero evaluates to False.
-          if geometry_import_time:
+          if geometry_import_time is not None:
             ...
 
         .. seealso:: :meth:`set_geometry_import_time`
@@ -1813,11 +1839,21 @@ class Feature:
         all                                     Returns a ``list`` of ``int`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
+        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsInteger`.
+
         Return the subduction zone system order (defaulting to zero if not exactly one found):
         ::
 
           subduction_zone_system_order = feature.get_integer(
               pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'))
+
+        Return all the subduction zone system orders (an empty list if there are none):
+        ::
+
+          subduction_zone_system_orders = feature.get_integer(
+              pygplates.PropertyName.create_gpml('subductionZoneSystemOrder'),
+              [],
+              pygplates.PropertyReturn.all)
 
         .. seealso:: :meth:`set_integer`
         """
@@ -1872,6 +1908,8 @@ class Feature:
         first                                   Returns the name ``str`` of the first 'gml:name' property -     however note that a feature is an *unordered* collection of properties. Returns *default*     if there are no 'gml:name' properties.
         all                                     Returns a ``list`` of names (``str``) of 'gml:name' properties.     Returns *default* if there are no 'gml:name' properties. Note that any 'gml:name' property with an     empty name string *will* be added to the list.
         ======================================= ==============
+
+        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsString`.
 
         Return the name as a string (defaults to an empty string if not exactly one found):
         ::
@@ -2055,7 +2093,7 @@ class Feature:
         Return the integer value of the attribute associated with 'key' (default to zero if not present):
         ::
 
-          integer_value = feature.get_shapefile_attribute('key', 0))
+          integer_value = feature.get_shapefile_attribute('key', 0)
 
         .. seealso:: :meth:`get_shapefile_attributes`
 
@@ -2122,11 +2160,21 @@ class Feature:
         all                                     Returns a ``list`` of ``str`` of *property_name* properties. Returns *default* if there are no *property_name* properties. Note that any *property_name* property with an empty name string *will* be added to the list.
         ======================================= ==============
 
+        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsString`.
+
         Return the ship track name (defaulting to empty string if not exactly one found):
         ::
 
           ship_track_name = feature.get_string(
               pygplates.PropertyName.create_gpml('shipTrackName'))
+
+        Return all the ship track names (an empty list if there are none):
+        ::
+
+          ship_track_names = feature.get_string(
+              pygplates.PropertyName.create_gpml('shipTrackName'),
+              [],
+              pygplates.PropertyReturn.all)
 
         .. seealso:: :meth:`set_string`
         """
@@ -2544,6 +2592,7 @@ class Feature:
         :returns: the property containing the enumeration
         :rtype: Property
         :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not support an enumeration property named *property_name*, or *enumeration_content* is not a recognised enumeration content value for the enumeration type associated with *property_name*.
+        :raises InformationModelError: if *property_name* is not an enumeration property in the GPlates Geological Information Model (GPGIM), whatever *verify_information_model* is
 
         This is a convenience method that wraps :meth:`set` for :class:`Enumeration` properties.
 
@@ -2658,12 +2707,20 @@ class Feature:
         This is a convenience method that wraps :meth:`set` for the common property
         `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_.
 
+        The geometry import time is the time at which the feature's geometry was digitised, before it was reverse
+        reconstructed to present day (:meth:`set_geometry` sets it when it reverse reconstructs). Reconstructing by plate ID
+        does not depend on it, but a :meth:`flowline<create_flowline>`, and a feature with the 'HalfStageRotationVersion3'
+        :meth:`reconstruction method<set_reconstruction_method>`, spread from it: so changing it changes where they are
+        reconstructed (see :meth:`create_flowline`).
+
         Set the geometry import time to 100Ma:
         ::
 
           feature.set_geometry_import_time(100)
 
         .. seealso:: :meth:`get_geometry_import_time`
+
+        .. seealso:: :ref:`pygplates_primer_present_day_geometry` in the *Primer* documentation.
         """
 
     def set_integer(self, property_name: PropertyName, integer: int | Iterable[int], verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> Property | list[Property]:
@@ -5665,12 +5722,14 @@ class GpmlIrregularSampling(PropertyValue):
         This method overrides :meth:`PropertyValue.get_value`.
         """
 
-    def get_value_type(self) -> type[PropertyValue]:
+    def get_value_type(self) -> type[PropertyValue] | None:
         """Returns the type of property value returned by :meth:`get_value`.
 
         For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).
 
-        :rtype: a class object of the property type (derived from PropertyValue)
+        :rtype: a class object of the property type (derived from PropertyValue), or None
+
+        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper (eg, a :class:`GpmlConstantValue`). The type is that of its time samples (see :meth:`GpmlTimeSample.get_value_type`).
 
         .. versionadded:: 0.21
         """
@@ -5764,6 +5823,8 @@ class GpmlIrregularSampling(PropertyValue):
 class GpmlKeyValueDictionary(PropertyValue):
     """A dictionary of key/value pairs that associates string keys with integer, float or string values.
 
+    A ``bool`` value is stored as an integer, so ``True`` is returned as ``1`` (and so is a boolean value in a dictionary read from a file).
+
     This is typically used to store attributes imported from a Shapefile so that they are available for querying and can be written back out when saving to Shapefile.
 
     The following operations are supported:
@@ -5847,7 +5908,7 @@ class GpmlKeyValueDictionary(PropertyValue):
           value = dictionary.get('key')
           # Compare with None since an integer (or float) value of zero, or an empty string, evaluates to False.
           if value is not None:
-          ...
+              ...
           # ...or a less efficient approach...
           if 'key' in dictionary:
               value = dictionary.get('key')
@@ -6253,12 +6314,14 @@ class GpmlPiecewiseAggregation(PropertyValue):
         This method overrides :meth:`PropertyValue.get_value`.
         """
 
-    def get_value_type(self) -> type[PropertyValue]:
+    def get_value_type(self) -> type[PropertyValue] | None:
         """Returns the type of property value returned by :meth:`get_value`.
 
         For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).
 
-        :rtype: a class object of the property type (derived from PropertyValue)
+        :rtype: a class object of the property type (derived from PropertyValue), or None
+
+        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type). The type is that of its time windows (see :meth:`GpmlTimeWindow.get_value_type`).
 
         .. versionadded:: 0.21
         """
@@ -6760,12 +6823,14 @@ class GpmlTimeSample:
         :rtype: PropertyValue
         """
 
-    def get_value_type(self) -> type[PropertyValue]:
+    def get_value_type(self) -> type[PropertyValue] | None:
         """Returns the type of property value returned by :meth:`get_value`.
 
         For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).
 
-        :rtype: a class object of the property type (derived from PropertyValue)
+        :rtype: a class object of the property type (derived from PropertyValue), or None
+
+        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper (eg, a :class:`GpmlConstantValue`).
 
         .. versionadded:: 0.21
         """
@@ -12210,7 +12275,7 @@ class PropertyReturn(int):
       ========================== ==============
       PropertyReturn.exactly_one Return the single match only if *exactly one* property matches the query, otherwise return ``None``.
       PropertyReturn.first       Return the first match, or ``None`` if nothing matches. Note that a feature is an *unordered* collection of properties, so this is only meaningful when the order does not matter.
-      PropertyReturn.all         Return a ``list`` of all matches (empty if nothing matches).
+      PropertyReturn.all         Return a ``list`` of all matches (empty if nothing matches, except in the methods that return their *default* argument instead, such as :meth:`Feature.get_string`).
       ========================== ==============
     """
     exactly_one: ClassVar[PropertyReturn]
@@ -12311,10 +12376,9 @@ class PropertyValue:
         * :class:`GmlLineString`
         * :class:`GmlOrientableCurve` (a possible wrapper around :class:`GmlLineString`)
         * :class:`GpmlConstantValue` (a possible wrapper around any of the above)
+        * :class:`GpmlPiecewiseAggregation` (the geometry in its time window that contains present day, if any)
 
-        If this property value does not contain a geometry then ``None`` is returned.
-
-        Time-dependent geometry properties are *not* yet supported, so the only time-dependent property value wrapper currently supported by this function is :class:`GpmlConstantValue`.
+        It does not look inside a :class:`GpmlIrregularSampling`. If this property value does not contain a geometry then ``None`` is returned.
 
         To extract geometry from a specific feature property:
         ::
