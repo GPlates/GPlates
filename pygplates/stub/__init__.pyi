@@ -3402,9 +3402,12 @@ class FeatureCollection:
 
         :param filename: the name of the file to write
         :type filename: str, or os.PathLike
-        :raises OpenFileForWritingError: if the file is not writable
+        :raises OpenFileForWritingError: if the file is in a folder that does not exist, or (other than a Shapefile,
+          GeoJSON, GeoPackage or OGR GMT file) can't be opened for writing
         :raises FileFormatNotSupportedError: if the file format (identified by the filename extension) does not support writing
-        :raises GPlatesError: if the file format can store none of the features' geometries (for example, a Shapefile or GeoJSON file of only topological features, or of no features)
+        :raises GPlatesError: if the file is a Shapefile, GeoJSON, GeoPackage or OGR GMT file that can't be written
+          (eg, an existing file of that name is read-only), or its format can store none of the features' geometries
+          (for example, a Shapefile or GeoJSON file of only topological features, or of no features)
 
         ::
 
@@ -12856,7 +12859,10 @@ class ReconstructSnapshot:
         :type wrap_to_dateline: bool
         :param force_polygon_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to reconstructed feature geometries (excludes *motion paths* and *flowlines*) that are polygons. Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
         :type force_polygon_orientation: PolygonOnSphereOrientation, or None
-        :raises OpenFileForWritingError: if *export_filename* is not writeable
+        :raises OpenFileForWritingError: if *export_filename* is in a folder that does not exist, or is a GMT xy file
+          that can't be opened for writing
+        :raises GPlatesError: if *export_filename* is a Shapefile, GeoJSON or OGR GMT file that can't be written
+          (eg, an existing file of that name is read-only)
         :raises FileFormatNotSupportedError: if the format of *export_filename* (its extension) is not supported for writing
         :raises ValueError: if *reconstruct_type* is a :class:`ReconstructType` made from an integer that is not one of ``pygplates.ReconstructType.feature_geometry``, ``pygplates.ReconstructType.motion_path`` or ``pygplates.ReconstructType.flowline`` (such as ``pygplates.ReconstructType(3)``)
 
@@ -17016,7 +17022,10 @@ class TopologicalSnapshot:
         :type export_topological_line_sub_segments: bool
         :param wrap_to_dateline: Whether to wrap/clip resolved topological sections to the dateline (currently ignored unless exporting to an ESRI Shapefile format *file*). Defaults to ``True``.
         :type wrap_to_dateline: bool
-        :raises OpenFileForWritingError: if *export_filename* is not writeable
+        :raises OpenFileForWritingError: if *export_filename* is in a folder that does not exist, or is a GMT xy file
+          that can't be opened for writing
+        :raises GPlatesError: if *export_filename* is a Shapefile, GeoJSON or OGR GMT file that can't be written
+          (eg, an existing file of that name is read-only)
         :raises FileFormatNotSupportedError: if the format of *export_filename* (its extension) is not supported for writing
         :raises ValueError: if *resolve_topological_section_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
@@ -17057,7 +17066,10 @@ class TopologicalSnapshot:
         :type wrap_to_dateline: bool
         :param force_boundary_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to resolved topological *boundaries* and *networks* (excludes *lines*). Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
         :type force_boundary_orientation: PolygonOnSphereOrientation, or None
-        :raises OpenFileForWritingError: if *export_filename* is not writeable
+        :raises OpenFileForWritingError: if *export_filename* is in a folder that does not exist, or is a GMT xy file
+          that can't be opened for writing
+        :raises GPlatesError: if *export_filename* is a Shapefile, GeoJSON or OGR GMT file that can't be written
+          (eg, an existing file of that name is read-only)
         :raises FileFormatNotSupportedError: if the format of *export_filename* (its extension) is not supported for writing
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
@@ -18412,7 +18424,10 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     :type anchor_plate_id: int, or None
     :param output_parameters: variable number of keyword arguments specifying output parameters (see table below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
-    :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename and it is not writeable
+    :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename in a folder that does not exist,
+      or a GMT xy file that can't be opened for writing
+    :raises GPlatesError: if *reconstructed_geometries* is a Shapefile, GeoJSON or OGR GMT filename that can't be
+      written (eg, an existing file of that name is read-only)
     :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified), or if *reconstructed_geometries* is a filename and it is not supported for writing
     :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
@@ -18673,9 +18688,11 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
     :param anchor_plate_id: The anchored plate id used during reverse reconstruction. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
     :type anchor_plate_id: int, or None
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
-    :raises OpenFileForWritingError: if *reconstructable_features* specifies any filename that is not writeable (if any filenames are specified)
+    :raises OpenFileForWritingError: if *reconstructable_features* specifies a file that can't be opened for writing
+      (other than a Shapefile, GeoJSON, GeoPackage or OGR GMT file)
     :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading, or any reconstructable file format does not support writing (when filenames specified)
-    :raises GPlatesError: if a reconstructable file can't be written back in its format (for example, a Shapefile with no features)
+    :raises GPlatesError: if a reconstructable Shapefile, GeoJSON, GeoPackage or OGR GMT file can't be written back
+      (eg, it is read-only), or can't be written back in its format (for example, a Shapefile with no features)
     :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
     The effect of this function is to replace the present day geometries in each feature in *reconstructable_features* with reverse reconstructed versions of those geometries. This assumes that the original geometries, stored in *reconstructable_features*, are not in fact present day geometries (as they normally should be) but instead the already-reconstructed geometries corresponding to geological time *reconstruction_time*. This function reverses that reconstruction process to ensure present day geometries are stored in the features.
