@@ -102,7 +102,7 @@ _SKIP_CLASS_ATTRS = frozenset([
 # the type fields below, too: see 'src/qt-resources/python/api/ArgumentErrors.py'.)
 _SIG_LINE_RE = re.compile(r'^(\w+)\((.*)\)\s*$')
 
-# Sphinx info fields (one per line in the pygplates docstrings).
+# Sphinx info fields (a wrapped one is joined into one line first: '_join_type_field_continuations').
 _TYPE_FIELD_RE = re.compile(r'^\s*:type\s+([\w*]+):\s*(.*?)\s*$')
 _RTYPE_FIELD_RE = re.compile(r'^\s*:rtype:\s*(.*?)\s*$')
 _PROPERTY_TYPE_FIELD_RE = re.compile(r'^\s*:type:\s*(.*?)\s*$')
@@ -114,6 +114,36 @@ _PROPERTY_TYPE_FIELD_RE = re.compile(r'^\s*:type:\s*(.*?)\s*$')
 #   * **Return type**: bool
 _BULLET_TYPE_FIELD_RE = re.compile(r'^\s*\*\s+\*\*(\w+)\*\*\s+\((.*?)\):\s')
 _BULLET_RTYPE_FIELD_RE = re.compile(r'^\s*\*\s+\*\*Return type\*\*:\s*(.*?)\s*$')
+
+_TYPE_FIELD_RES = (_TYPE_FIELD_RE, _RTYPE_FIELD_RE, _PROPERTY_TYPE_FIELD_RE,
+                   _BULLET_TYPE_FIELD_RE, _BULLET_RTYPE_FIELD_RE)
+
+# The start of a field (':name:', ':type x:'), as opposed to a role (':class:`X`'), whose second
+# colon is followed by a backquote.
+_FIELD_MARKER_RE = re.compile(r':[^:`]+:(\s|$)')
+
+
+def _join_type_field_continuations(lines):
+    """
+    The docstring lines with each type field's continuation lines joined on to it.
+
+    A type field longer than the docstring line-width limit continues on lines indented past its
+    marker (*Line width* in 'docs/pygplates/README.md'), and reStructuredText reads them as one
+    field. A continuation line is a non-blank line, indented more than the field's line, that
+    doesn't start another field or bullet. 'ArgumentErrors.py' joins them the same way.
+    """
+    joined = []
+    field_indent = None
+    for line in lines:
+        stripped = line.strip()
+        indent = len(line) - len(line.lstrip())
+        if (field_indent is not None and stripped and indent > field_indent
+                and not _FIELD_MARKER_RE.match(stripped) and not stripped.startswith('* ')):
+            joined[-1] = joined[-1].rstrip() + ' ' + stripped
+            continue
+        joined.append(line)
+        field_indent = indent if any(field_re.match(line) for field_re in _TYPE_FIELD_RES) else None
+    return joined
 
 # A docstring body that is nothing but a delegation to another method, eg
 # 'Same as :meth:`get_resolved_boundary`.' - such bodies carry no ':rtype:' of their own,
@@ -1262,7 +1292,7 @@ def _extract_type_fields(body_lines):
     """Return ({param name: raw type text}, raw rtype text or None) from a block body."""
     type_map = {}
     rtype = None
-    for line in body_lines:
+    for line in _join_type_field_continuations(body_lines):
         match = _TYPE_FIELD_RE.match(line) or _BULLET_TYPE_FIELD_RE.match(line)
         if match:
             type_map.setdefault(match.group(1), match.group(2))
@@ -1815,7 +1845,7 @@ class StubGenerator(object):
     def _emit_static_property(self, cls, name, prop, qualified, indent):
         doc = prop.__doc__ or ''
         raw_type = None
-        for line in doc.split('\n'):
+        for line in _join_type_field_continuations(doc.split('\n')):
             match = _PROPERTY_TYPE_FIELD_RE.match(line)
             if match:
                 raw_type = match.group(1)
@@ -1834,7 +1864,7 @@ class StubGenerator(object):
     def _emit_property(self, name, prop, qualified, indent):
         doc = prop.__doc__ or ''
         raw_type = None
-        for line in doc.split('\n'):
+        for line in _join_type_field_continuations(doc.split('\n')):
             match = _PROPERTY_TYPE_FIELD_RE.match(line)
             if match:
                 raw_type = match.group(1)

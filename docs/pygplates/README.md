@@ -182,6 +182,10 @@ paragraph again, so the page is the same either way.
 
 - A line that continues a field (`:param x:`) or a bullet is indented past the field's or the
   bullet's marker, as reStructuredText requires (eg, four spaces for a field at two).
+- That includes the type fields (`:type x:`, `:rtype:`, `:type:`): `generate_stub.py` and the
+  `ArgumentError` messages (`ArgumentErrors.py`) join a type field's continuation lines before
+  reading it. A continuation line is a non-blank line indented more than the field, that doesn't
+  start another field or a bullet.
 - A simple table may let its last column run past the border, so a long row wraps its last column
   onto continuation lines, whose first column is blank. Sphinx gives the columns no widths, so the
   page does not change.

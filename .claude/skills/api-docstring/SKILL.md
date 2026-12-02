@@ -53,8 +53,9 @@ column-0 signature lines and re-emits the extras as directives.
 At most **150 columns** per docstring line, measured on the source line (tabs as 4), in both
 corpora. In a `.cc` file a long line becomes several docstring lines, each its own literal ending
 `\n` (not one line split across literals without `\n`, which leaves the stub's line long).
-Continuations of a field or bullet are indented past its marker; never wrap a literal block or the
-signature line. Details: *Line width* in `docs/pygplates/README.md`.
+Continuations of a field or bullet are indented past its marker (type fields too: the stub generator
+and `ArgumentErrors.py` join them); never wrap a literal block or the signature line. Details:
+*Line width* in `docs/pygplates/README.md`.
 
 ## Type fields (`:type x:` / `:rtype:`)
 
