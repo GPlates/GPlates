@@ -272,7 +272,7 @@ export_resolve_topology_parameters()
 			"\n"
 			"  .. versionchanged:: 0.49\n"
 			"     Added arguments *strain_rate_smoothing*, *rift_exponential_stretching_constant*, "
-			"*rift_strain_rate_resolution* and *rift_edge_length_threshold*\n"
+			"*rift_strain_rate_resolution* and *rift_edge_length_threshold_degrees*\n"
 			;
 
 	//
@@ -359,7 +359,7 @@ export_resolve_topology_parameters()
 				&GPlatesApi::ResolveTopologyParameters::get_strain_rate_smoothing,
 				"How deformation strain rates are smoothed (if at all) when queried at arbitrary locations (in deforming network).\n"
 				"\n"
-				"  :type: pygplates.StrainRateSmoothing.none, pygplates.StrainRateSmoothing.barycentric or pygplates.StrainRateSmoothing.natural_neighbour\n"
+				"  :type: StrainRateSmoothing\n"
 				"\n"
 				"  This can be no smoothing, barycentric smoothing or natural neighbour smoothing.\n"
 				"\n"

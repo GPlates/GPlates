@@ -292,6 +292,15 @@ and with them it rises towards the rift axis:
    # ['1.05e-15', '1.07e-15', '1.10e-15']    without the rift plate IDs
    # ['8.36e-16', '1.05e-15', '1.35e-15']    with them
 
+The points that the rift adds to the interior of the deforming triangulation (to give the exponential profile) are
+added only along the edges of the triangulation that run from a vertex that moves with the rift's left or right plate
+(on an un-stretched side of the rift) to a vertex that moves with neither (towards the rift axis), or to a vertex that
+moves with the other plate. A vertex moves with a plate if its stage rotation, over the 1 Myr before the reconstruction
+time, is that of the plate. So the sections along the un-stretched sides of the rift should be reconstructed with the
+rift's left and right plate IDs (or with plates that move in the same way), as they are above. If no vertex moves with
+either plate then no points are added to the triangulation, and the strain rate stays constant across the rift, as it
+does without the rift plate IDs.
+
 There are also three other rift parameters, in addition to the rift left/right plate IDs. They are optional, and each
 can be set in either of two places:
 

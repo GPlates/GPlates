@@ -9250,7 +9250,7 @@ class NetRotationSnapshot:
 class NetworkTriangulation:
     """The Delaunay triangulation of a :class:`resolved topological network <ResolvedTopologicalNetwork>`.
 
-    This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary (polygon), and any interior rigid blocks (polygons) and any interior geometries (points or lines).
+    This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary (polygon), and any interior rigid blocks (polygons) and any interior geometries (points or lines), and, for a rift network, the points added to give its exponential stretching profile (see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).
 
     .. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.
     .. versionadded:: 0.50
@@ -11989,10 +11989,12 @@ class PrincipalAngleType(int):
       ================================ ==============
       Value                            Description
       ================================ ==============
-      PrincipalAngleType.major_south   The major principal axis points South when the angle is zero. The angle ranges from :math:`-\pi` to :math:`\pi` radians **anti**-clockwise (observed from above the globe).
-      PrincipalAngleType.major_east    The major principal axis points East when the angle is zero. The angle ranges from :math:`-\pi` to :math:`\pi` radians **anti**-clockwise (observed from above the globe). This is equivalent to *MajorAngle* in the GPlates deformation export.
-      PrincipalAngleType.major_azimuth The major principal axis points North when the angle is zero. The angle ranges from :math:`0` to :math:`2\pi` radians **clockwise** (observed from above the globe). This is equivalent to *MajorAzimuth* in the GPlates deformation export.
+      PrincipalAngleType.major_south   The major principal axis points South when the angle is zero. The angle ranges from :math:`0` to :math:`\pi` radians **anti**-clockwise (observed from above the globe).
+      PrincipalAngleType.major_east    The major principal axis points East when the angle is zero. The angle ranges from :math:`-\frac{\pi}{2}` to :math:`\frac{\pi}{2}` radians **anti**-clockwise (observed from above the globe). This is equivalent to *MajorAngle* in the GPlates deformation export.
+      PrincipalAngleType.major_azimuth The major principal axis points North when the angle is zero. The angle ranges from :math:`0` to :math:`\pi` radians **clockwise** (observed from above the globe). This is equivalent to *MajorAzimuth* in the GPlates deformation export.
       ================================ ==============
+
+      Each range is half a turn, since the two ends of an axis are :math:`\pi` radians apart. Where the strain is the same in all directions, such as for :attr:`Strain.identity`, the angle is that of an axis pointing South.
 
       .. note:: Regardless of the value, the direction of the *minimum* principal axis is always an **anti-clockwise** rotation of :math:`\frac{\pi}{2}` radians (90 degrees) of the *major* principal axis (observed from above the globe).
 
@@ -13431,9 +13433,9 @@ class ReconstructedGeometryTimeSpan:
 
             * **Return type**: bool
 
-            The above parameters represent the previous and current position/location-in-topologies/time of a single point in the :meth:`geometry being reconstructed <TopologicalModel.reconstruct_geometry>`. If you return ``True`` then the point will be deactivated and will not have a position at the *next* time (where ``next_time = current_time + (current_time - prev_time)``).
+            The above parameters represent the previous and current position/location-in-topologies/time of a single point in the :meth:`geometry being reconstructed <TopologicalModel.reconstruct_geometry>`. If you return ``True`` then the point is deactivated at *current_time*: its last position is *prev_point* (at *prev_time*), and it has no position at *current_time*, nor at any time further from the initial time.
 
-            .. note:: If the current time is *younger* than the previous time (``current_time < prev_time``) then we are reconstructing *forward* in time and the next time will be *younger* than the current time (``next_time < current_time``). Conversely, if the current time is *older* than the previous time (``current_time > prev_time``) then we are reconstructing *backward* in time and the next time will be *older* than the current time (``next_time > current_time``).
+            .. note:: If the current time is *younger* than the previous time (``current_time < prev_time``) then we are reconstructing *forward* in time. Conversely, if the current time is *older* than the previous time (``current_time > prev_time``) then we are reconstructing *backward* in time.
 
             .. note:: This function is called for each point that is reconstructed using :meth:`TopologicalModel.reconstruct_geometry` at each time step.
 
@@ -14284,7 +14286,7 @@ class ResolveTopologyParameters:
         .. seealso:: :ref:`pygplates_primer_strain_rate_clamping`, :ref:`pygplates_primer_strain_rate_smoothing` and :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation.
 
         .. versionchanged:: 0.49
-           Added arguments *strain_rate_smoothing*, *rift_exponential_stretching_constant*, *rift_strain_rate_resolution* and *rift_edge_length_threshold*
+           Added arguments *strain_rate_smoothing*, *rift_exponential_stretching_constant*, *rift_strain_rate_resolution* and *rift_edge_length_threshold_degrees*
         """
 
     def __le__(self, other: Any) -> bool: ...
@@ -14366,7 +14368,7 @@ class ResolveTopologyParameters:
     def strain_rate_smoothing(self) -> StrainRateSmoothing:
         """How deformation strain rates are smoothed (if at all) when queried at arbitrary locations (in deforming network).
 
-        :type: pygplates.StrainRateSmoothing.none, pygplates.StrainRateSmoothing.barycentric or pygplates.StrainRateSmoothing.natural_neighbour
+        :type: StrainRateSmoothing
 
         This can be no smoothing, barycentric smoothing or natural neighbour smoothing.
 
@@ -16647,7 +16649,7 @@ class Strain:
 
         The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the *current* location. A principal *stretch* is a principal strain plus one.
 
-        .. note:: If :math:`\det \boldsymbol F` is not positive (which can only happen if strain was :meth:`accumulated <accumulate>` with too large a strain rate and time increment) then ``(0, 0, 0)`` is returned.
+        .. note:: If :math:`\det \boldsymbol F` is not positive (which can only happen if strain was :meth:`accumulated <accumulate>` with too large a strain rate and time increment) then both principal strains are zero, and the angle is that of an axis pointing South (so ``(0, 0, 0)`` is returned with the default *principal_angle_type*).
 
         To get the principal *stretches* (ie, *strains* plus one) with the angle (in degrees) of the major principal axis clockwise relative to North (ie, azimuth):
         ::
@@ -16879,11 +16881,13 @@ class TopologicalModel:
         :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param anchor_plate_id: The anchored plate id used for all reconstructions (resolving topologies, and reconstructing regular features and :meth:`geometries<reconstruct_geometry>`). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
         :type anchor_plate_id: int, or None
-        :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).
+        :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`.
         :type default_resolve_topology_parameters: ResolveTopologyParameters, or None
         :param topological_snapshot_cache_size: Number of topological snapshots to cache internally. Defaults to unlimited.
         :type topological_snapshot_cache_size: int, or None
         :raises ValueError: if *topological_snapshot_cache_size* is zero
+        :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
+        :raises FileFormatNotSupportedError: if any input file format (identified by any topological and rotation filename extensions) does not support reading (when filenames specified)
 
         .. seealso:: :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
 
@@ -16955,6 +16959,7 @@ class TopologicalModel:
         :raises ValueError: if there would be more than 100,000 time slots.
         :raises ValueError: if oldest to youngest time period is not an integer multiple of the time increment.
         :raises ValueError: if *initial_scalars* is specified but: is empty, or each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values, or the number of scalars is not equal to the number of points in *geometry*
+        :raises InsufficientPointsForMultiPointConstructionError: if *geometry* has no points
 
         .. seealso:: :ref:`pygplates_primer_topologically_reconstruct_geometries` in the *Primer* documentation.
 
@@ -17018,8 +17023,11 @@ class TopologicalSnapshot:
         :type reconstruction_time: float or GeoTimeInstant
         :param anchor_plate_id: The anchored plate id used for all reconstructions (resolving topologies, and reconstructing regular features). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
         :type anchor_plate_id: int, or None
-        :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).
+        :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`.
         :type default_resolve_topology_parameters: ResolveTopologyParameters, or None
+        :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
+        :raises FileFormatNotSupportedError: if any input file format (identified by any topological and rotation filename extensions) does not support reading (when filenames specified)
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
         .. seealso:: :ref:`pygplates_primer_topological_snapshot` in the *Primer* documentation.
 
@@ -17043,7 +17051,7 @@ class TopologicalSnapshot:
 
         :param uniform_point_spacing_radians: Spacing between uniform points along plate boundaries (in radians). See :meth:`PolylineOnSphere.to_uniform_points`.
         :type uniform_point_spacing_radians: float
-        :param first_uniform_point_spacing_radians: Spacing of first uniform point in each :class:`resolved topological section <ResolvedTopologicalSection>` (in radians). Each resolved topological section is associated with a specific boundary :class:`Feature` and represents the :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>` that are the parts of it that actually contribute to plate boundaries. So, this parameter is the distance from the *first* vertex of the *first* shared sub-segment (*along* the sub-segment). And note that the uniform spacing is continuous across adjacent shared sub-segments, unless there's a gap between them (eg, that no plate uses as part of its boundary), in which case the spacing is reset to *first_uniform_point_spacing_radians* for the next shared sub-segment (after the gap). See :meth:`PolylineOnSphere.to_uniform_points`. Defaults to half of *uniform_point_spacing_radians*.
+        :param first_uniform_point_spacing_radians: Spacing of first uniform point in each :class:`resolved topological section <ResolvedTopologicalSection>` (in radians). Each resolved topological section is associated with a specific boundary :class:`Feature` and represents the :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>` that are the parts of it that actually contribute to plate boundaries. So, this parameter is the distance from the *first* vertex of the *first* shared sub-segment (*along* the sub-segment). And note that the uniform spacing is continuous across adjacent shared sub-segments, unless there's a gap between them (eg, that no plate uses as part of its boundary), or the previous shared sub-segment has no statistics (it is too short to contain a point, or only networks share it and *include_network_boundaries* is ``False``), in which case the spacing is reset to *first_uniform_point_spacing_radians* for the next shared sub-segment. See :meth:`PolylineOnSphere.to_uniform_points`. Defaults to half of *uniform_point_spacing_radians*.
         :type first_uniform_point_spacing_radians: float, or None
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
         :type velocity_delta_time: float
@@ -17066,13 +17074,13 @@ class TopologicalSnapshot:
 
         .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation.
 
-        .. note:: If *return_shared_sub_segment_dict* is ``True`` then any shared sub-segments that are not long enough to contain any uniform points will be missing from the returned ``dict``.
+        .. note:: A shared sub-segment that is not long enough to contain any uniform points has no statistics: it is missing from the returned ``dict`` (if *return_shared_sub_segment_dict* is ``True``), and its length is not part of any :attr:`PlateBoundaryStatistic.boundary_length`.
 
         Each :class:`resolved topological section <ResolvedTopologicalSection>` is associated with a specific boundary :class:`Feature` and represents the :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>` that are the parts of it that actually contribute to plate boundaries. Along each shared sub-segment, uniform points are ordered from its start to its end.
 
         The statistics (or the ``dict`` entries) are returned in the order of the topological sections' features (see :meth:`constructor<__init__>`), including the order across any topological feature collections/files. Within each section they are in the order of its shared sub-segments, from the start of the section to its end.
 
-        Uniform points are **not** generated along *network* boundaries by default (unless they happen to also be a plate boundary) since not all parts of a network's boundary are necessarily along plate boundaries. But you can optionally generate points along them by setting *include_network_boundaries* to ``True``. Note that, regardless of this option, networks are always used when *calculating* plate statistics. This is because networks typically *overlay* rigid plates, and so need to be queried (at uniform points along plate boundaries) with a higher priority than the *underlying* rigid plate.
+        Uniform points are **not** generated along *network* boundaries by default (unless they happen to also be a plate boundary) since not all parts of a network's boundary are necessarily along plate boundaries. But you can optionally generate points along them by setting *include_network_boundaries* to ``True``. Regardless of this option, networks are used when *calculating* plate statistics, since they typically *overlay* rigid plates. A network is used on a side of a plate boundary where it shares that boundary section, or where no plate or network on that side shares it (see :attr:`PlateBoundaryStatistic.left_plate`). Where a plate shares the section but a network overlaying the plate does not (eg, a plate boundary that runs through a network, or under its edge), the statistics on that side are those of the rigid plate, with a zero strain rate.
 
         .. note:: The plate boundaries, *along* which uniform points are generated, can be further restricted using *boundary_section_filter*.
 
