@@ -9553,9 +9553,30 @@ class PickleBytes:
 class PlateBoundaryStatistic:
     r"""Statistics at a point *on* a plate boundary.
 
-      .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation (including :ref:`pygplates_primer_plate_boundary_left_right` and :ref:`pygplates_primer_plate_boundary_obliquity`).
+    :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics` returns one for each of the uniformly spaced points that it generates along the plate boundaries.
 
-      **Obliquity.** Every *obliquity* attribute is the angle (in radians) of a velocity vector relative to the :attr:`boundary normal <boundary_normal>`, which points towards the *left* plate (the plate on the left when following the vertices of the :attr:`shared sub-segment <shared_sub_segment>` that the boundary point is on). It is in the range :math:`[-\pi, \pi]`, with positive values representing clockwise angles (and negative values counter-clockwise). So :math:`\lvert obliquity \rvert < \frac{\pi}{2}` means the vector points towards the left plate and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` means it points towards the right plate.
+    .. seealso:: :ref:`pygplates_primer_plate_boundary_statistics` in the *Primer* documentation (including :ref:`pygplates_primer_plate_boundary_left_right` and :ref:`pygplates_primer_plate_boundary_obliquity`).
+
+    **Left and right.** The *left plate* and the *right plate* are the plates (or deforming networks) on the left and right of the plate boundary when following the points of the :attr:`shared sub-segment <shared_sub_segment>` that the :attr:`boundary point <boundary_point>` is on. The :attr:`boundary normal <boundary_normal>` points to the left. Each *right* attribute mirrors a *left* attribute, which is the one documented in full. If there is no plate (or network) on one side then:
+
+    * :meth:`TopologyPointLocation.not_located_in_resolved_topology` returns ``True`` for the plate on that side (:attr:`left_plate` or :attr:`right_plate`);
+    * the velocity of that plate, and the :attr:`convergence_velocity`, are ``None``;
+    * the ``float`` attributes of those two velocities are ``float('nan')``, which ``math.isnan()`` tests for.
+
+    **Velocities.** There are four: the :attr:`boundary_velocity`, the :attr:`left_plate_velocity`, the :attr:`right_plate_velocity` and the :attr:`convergence_velocity`.
+
+    * They are in kilometres per million years, unless the arguments of :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics` say otherwise (they also give the time interval of the velocities, and the radius of the Earth).
+    * The boundary velocity and the two plate velocities are relative to the anchor plate. For the velocity of a plate relative to the plate boundary, subtract the boundary velocity from the plate velocity.
+    * The convergence velocity is the right plate velocity minus the left plate velocity, so the motion of the anchor plate cancels out of it: its magnitude, obliquity and components are the same
+      whichever plate is anchored (apart from a small difference). The vector itself is in the frame of the anchor
+      plate, as the boundary point and the boundary normal are.
+    * Each has ``float`` attributes for its magnitude, its obliquity, and its orthogonal and parallel components.
+
+    **Obliquity.** An *obliquity* is the angle (in radians) from the :attr:`boundary normal <boundary_normal>` to a velocity. It is in the range :math:`[-\pi, \pi]`, with positive values representing clockwise angles (looking down on the globe) and negative values counter-clockwise. So :math:`\lvert obliquity \rvert < \frac{\pi}{2}` means that the velocity points to the left of the plate boundary (towards the left plate), and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` means that it points to the right (towards the right plate). For each velocity:
+
+    * the *orthogonal* component is the magnitude times :math:`\cos(obliquity)`, which is the component along the boundary normal (positive to the left);
+    * the *parallel* component is the magnitude times :math:`\sin(obliquity)`, which is the component along the plate boundary (positive in the direction of the points of the shared sub-segment);
+    * a velocity of :meth:`zero magnitude <Vector3D.is_zero_magnitude>` has a magnitude and an obliquity of zero.
 
     PlateBoundaryStatistics are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
@@ -9583,13 +9604,18 @@ class PlateBoundaryStatistic:
 
     @property
     def boundary_feature(self) -> Feature:
-        """Boundary feature associated with the :attr:`boundary point <boundary_point>`.
+        """The feature of the plate boundary at the :attr:`boundary point <boundary_point>`.
 
         :type: Feature
 
-        If the :attr:`shared sub-segment <shared_sub_segment>` containing the :attr:`boundary point <boundary_point>` is from a :class:`ReconstructedFeatureGeometry` then the returned feature matches the shared sub-segment's feature. However, if the shared sub-segment is from a :class:`ResolvedTopologicalLine` then the returned feature matches one of the resolved topological line's :meth:`sub-segments <ResolvedTopologicalLine.get_line_sub_segments>` (the one containing the boundary point).
+        * If the :attr:`shared sub-segment <shared_sub_segment>` that the boundary point is on is from a :class:`ReconstructedFeatureGeometry` then this is the feature of the shared sub-segment.
+        * If it is from a :class:`ResolvedTopologicalLine` then this is the feature of one of the :meth:`sub-segments <ResolvedTopologicalLine.get_line_sub_segments>` of that line: the feature of the nearer
+          of the two points of the shared sub-segment on either side of the boundary point. That is the sub-segment that
+          the boundary point is on (or is nearest to, on a rubber band beyond an end of the line), except near the middle
+          of a rubber band that joins two sub-segments of the line, where the shared sub-segment starts or ends part-way
+          along that rubber band.
 
-        .. note:: An example where this is useful is along a deforming trench line when you need to know the reconstruction plate ID associated with the sub-segment of the trench line that the :attr:`boundary point <boundary_point>` is on, since that plate ID more accurately represents motion of the trench near the boundary point.
+        For example, along a deforming trench that is a topological line, the reconstruction plate ID of this feature more accurately represents the motion of the trench near the boundary point.
 
         .. seealso:: :attr:`shared_sub_segment`
 
@@ -9598,42 +9624,50 @@ class PlateBoundaryStatistic:
 
     @property
     def boundary_length(self) -> float:
-        """Length (in radians) subtended on the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        """The length (in radians) of plate boundary that the :attr:`boundary point <boundary_point>` represents.
 
         :type: float
 
-        .. seealso:: :attr:`boundary_point` and :attr:`boundary_normal`
+        This is the part of the :attr:`shared sub-segment <shared_sub_segment>` from halfway to the previous point to halfway to the next point (from the start of the shared sub-segment for its first point, and to its end for its last point). So:
+
+        * it is the uniform point spacing, except for the first and last points of a shared sub-segment (the only point of a shared sub-segment represents all of it);
+        * the lengths of the points of a shared sub-segment sum to its length.
+
+        For example, to find the length (in kms) of plate boundary that is converging:
+        ::
+
+          converging_length_kms = pygplates.Earth.mean_radius_in_kms * sum(
+              plate_boundary_stat.boundary_length for plate_boundary_stat in plate_boundary_stats
+              if plate_boundary_stat.convergence_velocity_signed_magnitude > 0)
         """
 
     @property
     def boundary_normal(self) -> Vector3D:
-        """Normal to the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        """The normal to the plate boundary at the :attr:`boundary point <boundary_point>`, which points to the left.
 
         :type: Vector3D
 
-        .. note:: This is the unit-length normal of the :class:`great circle arc <GreatCircleArc>` segment (that the :attr:`boundary point <boundary_point>` is located on). And, as such, the normal is to the *left* of the segment (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
+        This is the unit-length :meth:`normal <GreatCircleArc.get_great_circle_normal>` of the :class:`great circle arc <GreatCircleArc>` segment that the boundary point is on. So it is to the *left* of that segment (see *Left and right* in :class:`PlateBoundaryStatistic`).
 
-        .. seealso:: :attr:`boundary_point` and :attr:`boundary_length`
+        .. seealso:: :attr:`boundary_normal_azimuth`
         """
 
     @property
     def boundary_normal_azimuth(self) -> float:
-        r"""Clockwise (East-wise) angle in radians (in the range :math:`[0, 2\pi]`) from North to the :attr:`plate boundary normal <boundary_normal>` (at the :attr:`boundary point <boundary_point>`).
+        r"""The azimuth (in radians) of the :attr:`boundary normal <boundary_normal>` at the :attr:`boundary point <boundary_point>`.
 
         :type: float
 
-        This is the equivalent of:
+        This is the clockwise (East-wise) angle from North to the boundary normal, in the range :math:`[0, 2\pi]`. It is the equivalent of:
         ::
 
           local_cartesian = pygplates.LocalCartesian(plate_boundary_stat.boundary_point)
           _, azimuth, _ = local_cartesian.from_geocentric_to_magnitude_azimuth_inclination(plate_boundary_stat.boundary_normal)
-
-        .. seealso:: :attr:`boundary_normal`
         """
 
     @property
     def boundary_point(self) -> PointOnSphere:
-        """Position of the point on a plate boundary.
+        """The position of the point on the plate boundary.
 
         :type: PointOnSphere
 
@@ -9642,222 +9676,140 @@ class PlateBoundaryStatistic:
 
     @property
     def boundary_velocity(self) -> Vector3D:
-        """Velocity vector of the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        """The velocity of the plate boundary itself at the :attr:`boundary point <boundary_point>`.
 
         :type: Vector3D
 
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
+        This is the velocity of the :class:`topological section <ResolvedTopologicalSection>` that contributes to the plate boundary at the boundary point. It is interpolated between the :meth:`velocities <ResolvedTopologicalSharedSubSegment.get_resolved_geometry_point_velocities>` of the two points of the :attr:`shared sub-segment <shared_sub_segment>` on either side of the boundary point.
 
-        This is the velocity of the plate boundary itself. In other words, the velocity of the :class:`topological section <ResolvedTopologicalSection>` that contributes to the plate boundary at the :attr:`boundary point <boundary_point>`.
+        See *Velocities* in :class:`PlateBoundaryStatistic` for its units, and for what it is relative to.
 
         .. seealso:: :attr:`left_plate_velocity` and :attr:`right_plate_velocity`
         """
 
     @property
     def boundary_velocity_magnitude(self) -> float:
-        """Magnitude of velocity vector of the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        """The magnitude of the :attr:`boundary velocity <boundary_velocity>`.
 
         :type: float
 
-        This is the equivalent of:
-        ::
-
-          plate_boundary_stat.boundary_velocity.get_magnitude()
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`boundary_velocity`
+        This is the equivalent of ``plate_boundary_stat.boundary_velocity.get_magnitude()``.
         """
 
     @property
     def boundary_velocity_obliquity(self) -> float:
-        r"""Obliquity (in radians) of velocity vector of the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        r"""The obliquity (in radians) of the :attr:`boundary velocity <boundary_velocity>`.
 
         :type: float
 
-        .. note:: Returns zero if the :attr:`boundary velocity magnitude <boundary_velocity_magnitude>` is zero.
+        This is the angle from the :attr:`boundary normal <boundary_normal>` to the boundary velocity (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention), or zero if the :attr:`boundary velocity magnitude <boundary_velocity_magnitude>` is zero.
 
-        This is the angle of the :attr:`boundary velocity vector <boundary_velocity>` relative to the :attr:`boundary normal <boundary_normal>` (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention).
-
-        An obliquity angle satisfying :math:`\lvert obliquity \rvert < \frac{\pi}{2}` represents movement towards the *left* plate and an angle satisfying :math:`\lvert obliquity \rvert > \frac{\pi}{2}` represents movement towards *right* plate.
-
-        .. seealso:: :attr:`boundary_velocity`
+        :math:`\lvert obliquity \rvert < \frac{\pi}{2}` means that the plate boundary is moving to its *left* (the side of the left plate), and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` means that it is moving to its *right* (the side of the right plate).
         """
 
     @property
     def boundary_velocity_orthogonal(self) -> float:
-        """Orthogonal component (in direction of boundary normal) of velocity vector of the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        """The orthogonal component of the :attr:`boundary velocity <boundary_velocity>` (in the direction of the :attr:`boundary normal <boundary_normal>`).
 
         :type: float
 
-        This is the equivalent of:
-        ::
-
-          boundary_velocity_orthogonal = (plate_boundary_stat.boundary_velocity_magnitude *
-                                          math.cos(plate_boundary_stat.boundary_velocity_obliquity))
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`boundary_velocity`
+        This is the :attr:`magnitude <boundary_velocity_magnitude>` times the cosine of the :attr:`obliquity <boundary_velocity_obliquity>`. So it is positive if the plate boundary is moving to its left (see *Obliquity* in :class:`PlateBoundaryStatistic`).
         """
 
     @property
     def boundary_velocity_parallel(self) -> float:
-        """Parallel component (in direction along boundary line) of velocity vector of the plate boundary (at the :attr:`boundary point <boundary_point>`).
+        """The parallel component of the :attr:`boundary velocity <boundary_velocity>` (in the direction along the plate boundary).
 
         :type: float
 
-        This is the equivalent of:
-        ::
-
-          boundary_velocity_parallel = (plate_boundary_stat.boundary_velocity_magnitude *
-                                        math.sin(plate_boundary_stat.boundary_velocity_obliquity))
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`boundary_velocity`
+        This is the :attr:`magnitude <boundary_velocity_magnitude>` times the sine of the :attr:`obliquity <boundary_velocity_obliquity>`. So it is positive in the direction of the points of the :attr:`shared sub-segment <shared_sub_segment>` (see *Obliquity* in :class:`PlateBoundaryStatistic`).
         """
 
     @property
     def convergence_velocity(self) -> Vector3D | None:
-        """Convergence velocity vector (at the :attr:`boundary point <boundary_point>`).
+        """The convergence velocity at the :attr:`boundary point <boundary_point>`: the velocity of the *right* plate relative to the *left* plate.
 
-        :type: Vector3D or None
+        :type: Vector3D, or None
 
-        This is the velocity of the *right* plate relative to the *left* plate.
+        This is the :attr:`right plate velocity <right_plate_velocity>` minus the :attr:`left plate velocity <left_plate_velocity>`. It is ``None`` if there is no :attr:`left plate <left_plate>` or no :attr:`right plate <right_plate>`.
 
-        .. note:: Returns ``None`` if there is no plate (or network) on the left or no plate (or network) on the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`left_plate_velocity` and :attr:`right_plate_velocity`
+        See *Velocities* in :class:`PlateBoundaryStatistic` for its units, and for which of its properties don't depend
+        on the anchor plate (the vector itself is in the frame of the anchor plate).
         """
 
     @property
     def convergence_velocity_magnitude(self) -> float:
-        """Magnitude of convergence velocity vector (at the :attr:`boundary point <boundary_point>`).
+        """The magnitude of the :attr:`convergence velocity <convergence_velocity>`.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) on the left or no plate (or network) on the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        .. note:: Returns zero if the :attr:`convergence velocity <convergence_velocity>` has :meth:`zero magnitude <Vector3D.is_zero_magnitude>`.
-
-        The magnitude is always positive (or zero or ``float('nan')``).
-
-        This is the equivalent of:
+        This is never negative (unlike :attr:`convergence_velocity_signed_magnitude`). It is ``float('nan')`` if there is no left plate or no right plate, and zero if the convergence velocity has :meth:`zero magnitude <Vector3D.is_zero_magnitude>`. It is the equivalent of:
         ::
 
-          if plate_boundary_stat.convergence_velocity:
+          if plate_boundary_stat.convergence_velocity is not None:
               if plate_boundary_stat.convergence_velocity.is_zero_magnitude():
                   convergence_velocity_magnitude = 0.0
               else:
                   convergence_velocity_magnitude = plate_boundary_stat.convergence_velocity.get_magnitude()
           else:
               convergence_velocity_magnitude = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`convergence_velocity_signed_magnitude` and :attr:`convergence_velocity`
         """
 
     @property
     def convergence_velocity_obliquity(self) -> float:
-        r"""Obliquity (in radians) of the convergence velocity vector (at the :attr:`boundary point <boundary_point>`).
+        r"""The obliquity (in radians) of the :attr:`convergence velocity <convergence_velocity>`.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) on the left or no plate (or network) on the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
+        This is the angle from the :attr:`boundary normal <boundary_normal>` to the convergence velocity (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention). It is ``float('nan')`` if there is no left plate or no right plate, and zero if the :attr:`convergence velocity magnitude <convergence_velocity_magnitude>` is zero.
 
-        .. note:: Returns zero if the :attr:`convergence velocity magnitude <convergence_velocity_magnitude>` is zero.
-
-        This is the angle of the :attr:`convergence velocity vector <convergence_velocity>` relative to the :attr:`boundary normal <boundary_normal>` (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention).
-
-        Since the :attr:`convergence velocity <convergence_velocity>` is the velocity of the *right* plate relative to the *left* plate, an obliquity angle satisfying :math:`\lvert obliquity \rvert < \frac{\pi}{2}` represents *convergence* and an angle satisfying :math:`\lvert obliquity \rvert > \frac{\pi}{2}` represents *divergence*.
-
-        .. seealso:: :attr:`convergence_velocity`
+        Since the convergence velocity is the velocity of the *right* plate relative to the *left* plate, :math:`\lvert obliquity \rvert < \frac{\pi}{2}` represents *convergence* and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` represents *divergence*.
         """
 
     @property
     def convergence_velocity_orthogonal(self) -> float:
-        """Orthogonal component (in direction of boundary normal) of convergence velocity vector (at the v).
+        """The orthogonal component of the :attr:`convergence velocity <convergence_velocity>` (in the direction of the :attr:`boundary normal <boundary_normal>`).
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) on the left or no plate (or network) on the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.convergence_velocity:
-              convergence_velocity_orthogonal = (plate_boundary_stat.convergence_velocity_magnitude *
-                                                 math.cos(plate_boundary_stat.convergence_velocity_obliquity))
-          else:
-              convergence_velocity_orthogonal = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`convergence_velocity`
+        This is the :attr:`magnitude <convergence_velocity_magnitude>` times the cosine of the :attr:`obliquity <convergence_velocity_obliquity>`. So it is positive if the plates are converging and negative if they are diverging (see *Obliquity* in :class:`PlateBoundaryStatistic`), and ``float('nan')`` if there is no left plate or no right plate.
         """
 
     @property
     def convergence_velocity_parallel(self) -> float:
-        """Parallel component (in direction along boundary line) of convergence velocity vector (at the :attr:`boundary point <boundary_point>`).
+        """The parallel component of the :attr:`convergence velocity <convergence_velocity>` (in the direction along the plate boundary).
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) on the left or no plate (or network) on the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.convergence_velocity:
-              convergence_velocity_parallel = (plate_boundary_stat.convergence_velocity_magnitude *
-                                               math.sin(plate_boundary_stat.convergence_velocity_obliquity))
-          else:
-              convergence_velocity_parallel = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`convergence_velocity`
+        This is the :attr:`magnitude <convergence_velocity_magnitude>` times the sine of the :attr:`obliquity <convergence_velocity_obliquity>`. So it is positive if the right plate is moving, relative to the left plate, in the direction of the points of the :attr:`shared sub-segment <shared_sub_segment>` (see *Obliquity* in :class:`PlateBoundaryStatistic`), and ``float('nan')`` if there is no left plate or no right plate.
         """
 
     @property
     def convergence_velocity_signed_magnitude(self) -> float:
-        """Signed magnitude of convergence velocity vector (at the :attr:`boundary point <boundary_point>`).
+        """The magnitude of the :attr:`convergence velocity <convergence_velocity>`, made negative if the plates are diverging.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) on the left or no plate (or network) on the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        .. note:: Returns zero if the :attr:`convergence velocity <convergence_velocity>` has :meth:`zero magnitude <Vector3D.is_zero_magnitude>`.
-
-        The *signed* magnitude is positive if the plates are *converging* and negative if they're *diverging*. Otherwise it's zero or ``float('nan')``.
-
-        This is the equivalent of:
+        This is positive if the plates are *converging* and negative if they are *diverging*. Otherwise it is zero or ``float('nan')``, as :attr:`convergence_velocity_magnitude` is. It is the equivalent of:
         ::
 
           convergence_velocity_signed_magnitude = plate_boundary_stat.convergence_velocity_magnitude
           if (not math.isnan(convergence_velocity_signed_magnitude) and
               abs(plate_boundary_stat.convergence_velocity_obliquity) > math.pi/2):
               convergence_velocity_signed_magnitude = -convergence_velocity_signed_magnitude
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`convergence_velocity_magnitude` and :attr:`convergence_velocity`
         """
 
     @property
     def distance_from_start_of_shared_sub_segment(self) -> float:
-        """Distance (in radians) from the *start* of the shared sub-segment geometry.
+        """The distance (in radians) from the *start* of the :attr:`shared sub-segment <shared_sub_segment>` to the :attr:`boundary point <boundary_point>`.
 
         :type: float
 
-        A :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` represents a part of a resolved topological section that *uniquely* contributes to the boundaries of one or more resolved topologies. So this is the distance from the *start* of that shared part.
+        A :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` represents a part of a resolved topological section that *uniquely* contributes to the boundaries of one or more resolved topologies. The distance is along its geometry.
 
-        .. note:: The shared sub-segment geometry *includes* any rubber banding. So if the shared sub-segment (containing the :attr:`boundary point <boundary_point>`) is the first shared sub-segment of the topological section, and the start of the topological section has rubber banding, then the *start* of the shared sub-segment will be halfway along the rubber band (the line segment joining start of topological section with adjacent topological section in a plate boundary).
+        .. note:: The shared sub-segment geometry *includes* any rubber banding. Where a rubber band joins the start of the topological section to the adjacent topological section (in a plate boundary), the shared sub-segment starts halfway along the rubber band.
 
-        To find the distance from the :attr:`boundary point <boundary_point>` to the nearest edge (start or end) of the shared sub-segment (containing the boundary point):
+        To find the distance (in kms) from the boundary point to the nearest edge (start or end) of the shared sub-segment that it is on:
         ::
 
           distance_to_nearest_shared_edge_kms = (pygplates.Earth.mean_radius_in_kms *
@@ -9869,339 +9821,227 @@ class PlateBoundaryStatistic:
 
     @property
     def distance_from_start_of_topological_section(self) -> float:
-        """Distance (in radians) from the *start* of the resolved topological section geometry.
+        """The distance (in radians) from the *start* of the resolved topological section to the :attr:`boundary point <boundary_point>`.
 
         :type: float
 
         For example, if the topological section is a subduction zone then this could be considered the distance from the start of the trench (depending on how the topological model is built).
 
-        This is **not** necessarily from the start of the *entire* :meth:`topological section geometry <ResolvedTopologicalSection.get_topological_section_geometry>`. A resolved topological section represents a distinct feature that is used by one or more plates as part of their boundaries. But typically only the interior part of the topological section polyline actually contributes to plate boundaries (due to the intersecting adjacent topological sections when resolving the boundary of a plate at a particular reconstruction time). And there can be more than one of these interior intersected segments for each topological section geometry (these are its :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>`). So, this distance is the distance from the *start* of the first vertex (eg, intersection) of all these shared sub-segments along the topological section geometry.
+        The distance is along the :meth:`topological section geometry <ResolvedTopologicalSection.get_topological_section_geometry>`, but **not** necessarily from the start of the *entire* geometry:
 
-        To find the distance from the :attr:`boundary point <boundary_point>` to the nearest edge (start or end) of the topological section (containing the boundary point):
+        * A resolved topological section represents a distinct feature that one or more plates use as part of their boundaries. Typically only the interior part of its geometry contributes to plate boundaries, because the adjacent topological sections intersect it when the boundary of a plate is resolved.
+        * There can be more than one such part. These are its :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>`.
+        * So the distance is from where the first of these shared sub-segments starts on the geometry (eg, at an intersection), and it includes any gaps between them.
+
+        This is the absolute value of :attr:`signed_distance_from_start_of_topological_section`, which differs only if the boundary point is on a rubber band (where the signed distance is negative).
+
+        To find the distance (in kms) from the boundary point to the nearest edge (start or end) of the topological section that it is on:
         ::
 
           distance_to_nearest_edge_kms = (pygplates.Earth.mean_radius_in_kms *
                                           min(plate_boundary_stat.distance_from_start_of_topological_section,
                                               plate_boundary_stat.distance_to_end_of_topological_section))
-
-        .. note:: This is the absolute value of :attr:`signed_distance_from_start_of_topological_section` and hence only differs from it when the :attr:`boundary point <boundary_point>` is on a rubber-band part of a plate boundary (where it'll be positive here and negative there).
 
         .. seealso:: :attr:`distance_from_start_of_shared_sub_segment`
         """
 
     @property
     def distance_to_end_of_shared_sub_segment(self) -> float:
-        """Distance (in radians) to the *end* of the shared sub-segment geometry.
+        """The distance (in radians) from the :attr:`boundary point <boundary_point>` to the *end* of the :attr:`shared sub-segment <shared_sub_segment>`.
 
         :type: float
 
-        A :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` represents a part of a resolved topological section that *uniquely* contributes to the boundaries of one or more resolved topologies. So this is the distance to the *end* of that shared part.
-
-        .. note:: The shared sub-segment geometry *includes* any rubber banding. So if the shared sub-segment (containing the :attr:`boundary point <boundary_point>`) is the last shared sub-segment of the topological section, and the end of the topological section has rubber banding, then the *end* of the shared sub-segment will be halfway along the rubber band (the line segment joining end of topological section with adjacent topological section in a plate boundary).
-
-        To find the distance from the :attr:`boundary point <boundary_point>` to the nearest edge (start or end) of the shared sub-segment (containing the boundary point):
-        ::
-
-          distance_to_nearest_shared_edge_kms = (pygplates.Earth.mean_radius_in_kms *
-                                                 min(plate_boundary_stat.distance_from_start_of_shared_sub_segment,
-                                                     plate_boundary_stat.distance_to_end_of_shared_sub_segment))
+        This is the counterpart of :attr:`distance_from_start_of_shared_sub_segment` (the two distances sum to the length of the shared sub-segment). Likewise, where a rubber band joins the end of the topological section to the adjacent topological section, the shared sub-segment ends halfway along the rubber band.
 
         .. seealso:: :attr:`distance_to_end_of_topological_section`
         """
 
     @property
     def distance_to_end_of_topological_section(self) -> float:
-        """Distance (in radians) to the *end* of the resolved topological section geometry.
+        """The distance (in radians) from the :attr:`boundary point <boundary_point>` to the *end* of the resolved topological section.
 
         :type: float
 
-        For example, if the topological section is a subduction zone then this could be considered the distance to the end of the trench (depending on how the topological model is built).
+        This is the counterpart of :attr:`distance_from_start_of_topological_section` (in its example, the distance to the end of the trench). The distance is to where the last of the shared sub-segments ends on the topological section geometry, which is not necessarily the end of the entire geometry.
 
-        This is **not** necessarily to the end of the *entire* :meth:`topological section geometry <ResolvedTopologicalSection.get_topological_section_geometry>`. A resolved topological section represents a distinct feature that is used by one or more plates as part of their boundaries. But typically only the interior part of the topological section polyline actually contributes to plate boundaries (due to the intersecting adjacent topological sections when resolving the boundary of a plate at a particular reconstruction time). And there can be more than one of these interior intersected segments for each topological section geometry (these are its :meth:`shared sub-segments <ResolvedTopologicalSection.get_shared_sub_segments>`). So, this distance is the distance to the *end* of the last vertex (eg, intersection) of all these shared sub-segments along the topological section geometry.
-
-        To find the distance from the :attr:`boundary point <boundary_point>` to the nearest edge (start or end) of the topological section (containing the boundary point):
-        ::
-
-          distance_to_nearest_edge_kms = (pygplates.Earth.mean_radius_in_kms *
-                                          min(plate_boundary_stat.distance_from_start_of_topological_section,
-                                              plate_boundary_stat.distance_to_end_of_topological_section))
-
-        .. note:: This is the absolute value of :attr:`signed_distance_to_end_of_topological_section` and hence only differs from it when the :attr:`boundary point <boundary_point>` is on a rubber-band part of a plate boundary (where it'll be positive here and negative there).
-
-        .. seealso:: :attr:`distance_to_end_of_shared_sub_segment`
+        It is the absolute value of :attr:`signed_distance_to_end_of_topological_section`, which differs only if the boundary point is on a rubber band (where the signed distance is negative).
         """
 
     @property
     def left_plate(self) -> TopologyPointLocation:
-        """The left plate (at the :attr:`boundary point <boundary_point>`).
+        """The plate (or deforming network) on the left of the plate boundary at the :attr:`boundary point <boundary_point>`.
 
         :type: TopologyPointLocation
 
-        .. note:: :meth:`TopologyPointLocation.not_located_in_resolved_topology` will return ``True`` if there is no plate (or network) to the left (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        To get the polygon boundary of the left resolved topological :class:`plate <ResolvedTopologicalBoundary>` or :class:`network <ResolvedTopologicalNetwork>` (or ``None`` if neither):
+        :meth:`TopologyPointLocation.not_located_in_resolved_topology` returns ``True`` if there is no plate (or network) on the left. To get the polygon boundary of the left :class:`plate <ResolvedTopologicalBoundary>` or :class:`network <ResolvedTopologicalNetwork>` (or ``None`` if neither):
         ::
 
           left_plate = plate_boundary_stat.left_plate
-          if left_plate.located_in_resolved_boundary():
+          if left_plate.located_in_resolved_boundary() is not None:
               left_topology_boundary = left_plate.located_in_resolved_boundary().get_resolved_boundary()
-          elif left_plate.located_in_resolved_network():
+          elif left_plate.located_in_resolved_network() is not None:
               left_topology_boundary = left_plate.located_in_resolved_network().get_resolved_boundary()
           else:
               left_topology_boundary = None
 
-        If both a left :class:`plate <ResolvedTopologicalBoundary>` and a left :class:`network <ResolvedTopologicalNetwork>` share the plate boundary (at the :attr:`boundary point <boundary_point>`) then the :class:`network <ResolvedTopologicalNetwork>` is returned. This is because a network typically overlays its underlying plate. The same applies if there are *multiple* left plates and a single overlayed left network. However, if there are multiple overlaying left networks then it is undefined which network is returned (the topological model was likely constructed incorrectly in this case). Furthermore, if a left plate shares the plate boundary but an overlaying network does not (eg, the network crosses the plate boundary rather than sharing a boundary with it) then the left plate is returned (the network is not discovered in this case).
+        The left plate is looked for among the plates and networks that *share* the plate boundary at the boundary point (the :attr:`shared sub-segment <shared_sub_segment>` is part of their own boundaries) and are on its left:
+
+        * If a network shares it then the network is returned, even if one or more plates share it too. This is because a network typically overlays its underlying plate.
+        * If more than one network shares it then it is undefined which network is returned (the topological model was likely constructed incorrectly in this case).
+        * If only a plate shares it then the plate is returned. A network that overlays that plate without sharing the plate boundary is not found (eg, a network that crosses the plate boundary rather than sharing a boundary with it).
+        * If no plate or network shares it on the left then the plate or network just to the left of the boundary point is returned, if there is one (a network in preference to a plate). This happens where two adjacent plates each use their own copy of a boundary line, for example.
 
         .. seealso:: :attr:`right_plate`
         """
 
     @property
     def left_plate_strain_rate(self) -> StrainRate:
-        """Strain rate of the left plate (at the :attr:`boundary point <boundary_point>`).
+        """The strain rate of the :attr:`left plate <left_plate>` at the :attr:`boundary point <boundary_point>`.
 
         :type: StrainRate
 
-        Returns ``pygplates.StrainRate.zero`` (no deformation) if there's no left deforming network (eg, there's just a rigid plate with no deforming network overlaid on top) or if :attr:`boundary point <boundary_point>` is inside an interior rigid block of the left deforming network. See :attr:`left_plate` for details on how the left plate is determined.
+        This is ``pygplates.StrainRate.zero`` (no deformation):
+
+        * if the left plate is not a deforming network (eg, it is a rigid plate: a network that overlays the plate
+          without sharing the plate boundary is not found, see :attr:`left_plate`); or
+        * if the boundary point is inside an interior rigid block of the left deforming network.
+
+        See :attr:`left_plate` for how the left plate (or network) is found.
 
         .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).
 
-        .. seealso:: :attr:`left_plate` and :attr:`left_plate_velocity`
+        .. seealso:: :attr:`left_plate_velocity`
         """
 
     @property
     def left_plate_velocity(self) -> Vector3D | None:
-        """Velocity vector of the left plate (at the :attr:`boundary point <boundary_point>`).
+        """The velocity of the :attr:`left plate <left_plate>` at the :attr:`boundary point <boundary_point>`.
 
-        :type: Vector3D or None
+        :type: Vector3D, or None
 
-        Returns ``None`` if there is no plate (or network) to the left (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on). See :attr:`left_plate` for details on how the left plate is determined.
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
+        This is ``None`` if there is no left plate. See :attr:`left_plate` for how the left plate is found, and *Velocities* in :class:`PlateBoundaryStatistic` for the units of the velocity and what it is relative to.
 
         .. seealso:: :attr:`right_plate_velocity` and :attr:`boundary_velocity`
         """
 
     @property
     def left_plate_velocity_magnitude(self) -> float:
-        """Magnitude of velocity vector of the left plate (at the :attr:`boundary point <boundary_point>`).
+        """The magnitude of the :attr:`left plate velocity <left_plate_velocity>`.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the left (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
+        This is ``float('nan')`` if there is no :attr:`left plate <left_plate>`. It is the equivalent of:
         ::
 
-          if plate_boundary_stat.left_plate_velocity:
+          if plate_boundary_stat.left_plate_velocity is not None:
               left_plate_velocity_magnitude = plate_boundary_stat.left_plate_velocity.get_magnitude()
           else:
               left_plate_velocity_magnitude = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`left_plate_velocity`
         """
 
     @property
     def left_plate_velocity_obliquity(self) -> float:
-        r"""Obliquity (in radians) of velocity vector of the left plate (at the :attr:`boundary point <boundary_point>`).
+        r"""The obliquity (in radians) of the :attr:`left plate velocity <left_plate_velocity>`.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the left (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
+        This is the angle from the :attr:`boundary normal <boundary_normal>` to the left plate velocity (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention). It is ``float('nan')`` if there is no :attr:`left plate <left_plate>`, and zero if the :attr:`left plate velocity magnitude <left_plate_velocity_magnitude>` is zero.
 
-        .. note:: Returns zero if the :attr:`left plate velocity magnitude <left_plate_velocity_magnitude>` is zero.
+        :math:`\lvert obliquity \rvert < \frac{\pi}{2}` means that the left plate velocity points to the *left* of the plate boundary (into the left plate), and :math:`\lvert obliquity \rvert > \frac{\pi}{2}` means that it points to the *right* (towards the right plate).
 
-        This is the angle of the :attr:`left plate velocity vector <left_plate_velocity>` relative to the :attr:`boundary normal <boundary_normal>` (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention).
-
-        An obliquity angle satisfying :math:`\lvert obliquity \rvert < \frac{\pi}{2}` represents movement of the left plate *away* from the boundary and an angle satisfying :math:`\lvert obliquity \rvert > \frac{\pi}{2}` represents movement *towards* the boundary.
-
-        .. seealso:: :attr:`left_plate_velocity`
+        .. note:: That does not say whether the left plate is moving away from the plate boundary or towards it: the velocity is relative to the anchor plate, and the plate boundary can move too. For the motion of the left plate relative to the plate boundary, subtract :attr:`boundary_velocity` from :attr:`left_plate_velocity`.
         """
 
     @property
     def left_plate_velocity_orthogonal(self) -> float:
-        """Orthogonal component (in direction of boundary normal) of velocity vector of the left plate (at the :attr:`boundary point <boundary_point>`).
+        """The orthogonal component of the :attr:`left plate velocity <left_plate_velocity>` (in the direction of the :attr:`boundary normal <boundary_normal>`).
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the left (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.left_plate_velocity:
-              left_plate_velocity_orthogonal = (plate_boundary_stat.left_plate_velocity_magnitude *
-                                                math.cos(plate_boundary_stat.left_plate_velocity_obliquity))
-          else:
-              left_plate_velocity_orthogonal = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`left_plate_velocity`
+        This is the :attr:`magnitude <left_plate_velocity_magnitude>` times the cosine of the :attr:`obliquity <left_plate_velocity_obliquity>`. So it is positive if the velocity points to the left of the plate boundary (see the note in :attr:`left_plate_velocity_obliquity`), and ``float('nan')`` if there is no :attr:`left plate <left_plate>`.
         """
 
     @property
     def left_plate_velocity_parallel(self) -> float:
-        """Parallel component (in direction along boundary line) of velocity vector of the left plate (at the :attr:`boundary point <boundary_point>`).
+        """The parallel component of the :attr:`left plate velocity <left_plate_velocity>` (in the direction along the plate boundary).
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the left (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.left_plate_velocity:
-              left_plate_velocity_parallel = (plate_boundary_stat.left_plate_velocity_magnitude *
-                                              math.sin(plate_boundary_stat.left_plate_velocity_obliquity))
-          else:
-              left_plate_velocity_parallel = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`left_plate_velocity`
+        This is the :attr:`magnitude <left_plate_velocity_magnitude>` times the sine of the :attr:`obliquity <left_plate_velocity_obliquity>`. So it is positive in the direction of the points of the :attr:`shared sub-segment <shared_sub_segment>` (see *Obliquity* in :class:`PlateBoundaryStatistic`), and ``float('nan')`` if there is no :attr:`left plate <left_plate>`.
         """
 
     @property
     def right_plate(self) -> TopologyPointLocation:
-        """The right plate (at the :attr:`boundary point <boundary_point>`).
+        """The plate (or deforming network) on the right of the plate boundary at the :attr:`boundary point <boundary_point>`.
 
         :type: TopologyPointLocation
 
-        .. note:: :meth:`TopologyPointLocation.not_located_in_resolved_topology` will return ``True`` if there is no plate (or network) to the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        To get the polygon boundary of the right resolved topological :class:`plate <ResolvedTopologicalBoundary>` or :class:`network <ResolvedTopologicalNetwork>` (or ``None`` if neither):
-        ::
-
-          right_plate = plate_boundary_stat.right_plate
-          if right_plate.located_in_resolved_boundary():
-              right_topology_boundary = right_plate.located_in_resolved_boundary().get_resolved_boundary()
-          elif right_plate.located_in_resolved_network():
-              right_topology_boundary = right_plate.located_in_resolved_network().get_resolved_boundary()
-          else:
-              right_topology_boundary = None
-
-        If both a right :class:`plate <ResolvedTopologicalBoundary>` and a right :class:`network <ResolvedTopologicalNetwork>` share the plate boundary (at the :attr:`boundary point <boundary_point>`) then the :class:`network <ResolvedTopologicalNetwork>` is returned. This is because a network typically overlays its underlying plate. The same applies if there are *multiple* right plates and a single overlayed right network. However, if there are multiple overlaying right networks then it is undefined which network is returned (the topological model was likely constructed incorrectly in this case). Furthermore, if a right plate shares the plate boundary but an overlaying network does not (eg, the network crosses the plate boundary rather than sharing a boundary with it) then the right plate is returned (the network is not discovered in this case).
-
-        .. seealso:: :attr:`left_plate`
+        This is the mirror of :attr:`left_plate`, which describes how the plate on each side is found.
         """
 
     @property
     def right_plate_strain_rate(self) -> StrainRate:
-        """Strain rate of the right plate (at the :attr:`boundary point <boundary_point>`).
+        """The strain rate of the :attr:`right plate <right_plate>` at the :attr:`boundary point <boundary_point>`.
 
         :type: StrainRate
 
-        Returns ``pygplates.StrainRate.zero`` (no deformation) if there's no right deforming network (eg, there's just a rigid plate with no deforming network overlaid on top) or if :attr:`boundary point <boundary_point>` is inside an interior rigid block of the right deforming network. See :attr:`right_plate` for details on how the right plate is determined.
-
-        .. note:: Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).
-
-        .. seealso:: :attr:`right_plate` and :attr:`right_plate_velocity`
+        This is the mirror of :attr:`left_plate_strain_rate`: it is ``pygplates.StrainRate.zero`` (no deformation) if there is no deforming network on the right, or if the boundary point is inside an interior rigid block of the right deforming network.
         """
 
     @property
     def right_plate_velocity(self) -> Vector3D | None:
-        """Velocity vector of the right plate (at the :attr:`boundary point <boundary_point>`).
+        """The velocity of the :attr:`right plate <right_plate>` at the :attr:`boundary point <boundary_point>`.
 
-        :type: Vector3D or None
+        :type: Vector3D, or None
 
-        Returns ``None`` if there is no plate (or network) to the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on). See :attr:`right_plate` for details on how the right plate is determined.
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`left_plate_velocity` and :attr:`boundary_velocity`
+        This is the mirror of :attr:`left_plate_velocity`: it is ``None`` if there is no right plate.
         """
 
     @property
     def right_plate_velocity_magnitude(self) -> float:
-        """Magnitude of velocity vector of the right plate (at the :attr:`boundary point <boundary_point>`).
+        """The magnitude of the :attr:`right plate velocity <right_plate_velocity>`.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.right_plate_velocity:
-              right_plate_velocity_magnitude = plate_boundary_stat.right_plate_velocity.get_magnitude()
-          else:
-              right_plate_velocity_magnitude = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`right_plate_velocity`
+        This is the mirror of :attr:`left_plate_velocity_magnitude`: it is ``float('nan')`` if there is no :attr:`right plate <right_plate>`.
         """
 
     @property
     def right_plate_velocity_obliquity(self) -> float:
-        r"""Obliquity (in radians) of velocity vector of the right plate (at the :attr:`boundary point <boundary_point>`).
+        r"""The obliquity (in radians) of the :attr:`right plate velocity <right_plate_velocity>`.
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
+        This is the mirror of :attr:`left_plate_velocity_obliquity`: it is ``float('nan')`` if there is no :attr:`right plate <right_plate>`, and zero if the :attr:`right plate velocity magnitude <right_plate_velocity_magnitude>` is zero.
 
-        .. note:: Returns zero if the :attr:`right plate velocity magnitude <right_plate_velocity_magnitude>` is zero.
-
-        This is the angle of the :attr:`right plate velocity vector <right_plate_velocity>` relative to the :attr:`boundary normal <boundary_normal>` (see *Obliquity* in :class:`PlateBoundaryStatistic` for the sign convention).
-
-        An obliquity angle satisfying :math:`\lvert obliquity \rvert < \frac{\pi}{2}` represents movement of the right plate *towards* the boundary and an angle satisfying :math:`\lvert obliquity \rvert > \frac{\pi}{2}` represents movement *away* from the boundary.
-
-        .. seealso:: :attr:`right_plate_velocity`
+        The sign convention is not mirrored, because the :attr:`boundary normal <boundary_normal>` points to the left for both plates. So :math:`\lvert obliquity \rvert < \frac{\pi}{2}` still means that the velocity points to the *left* of the plate boundary, which for the right plate is towards the left plate. And :math:`\lvert obliquity \rvert > \frac{\pi}{2}` still means that it points to the *right*, which is into the right plate. The note in :attr:`left_plate_velocity_obliquity` applies to the right plate too.
         """
 
     @property
     def right_plate_velocity_orthogonal(self) -> float:
-        """Orthogonal component (in direction of boundary normal) of velocity vector of the right plate (at the :attr:`boundary point <boundary_point>`).
+        """The orthogonal component of the :attr:`right plate velocity <right_plate_velocity>` (in the direction of the :attr:`boundary normal <boundary_normal>`).
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.right_plate_velocity:
-              right_plate_velocity_orthogonal = (plate_boundary_stat.right_plate_velocity_magnitude *
-                                                 math.cos(plate_boundary_stat.right_plate_velocity_obliquity))
-          else:
-              right_plate_velocity_orthogonal = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`right_plate_velocity`
+        This is the mirror of :attr:`left_plate_velocity_orthogonal`. Its sign is not mirrored: it is still positive if the velocity points to the *left* of the plate boundary, which for the right plate is towards the left plate.
         """
 
     @property
     def right_plate_velocity_parallel(self) -> float:
-        """Parallel component (in direction along boundary line) of velocity vector of the right plate (at the :attr:`boundary point <boundary_point>`).
+        """The parallel component of the :attr:`right plate velocity <right_plate_velocity>` (in the direction along the plate boundary).
 
         :type: float
 
-        .. note:: Returns ``float('nan')`` if there is no plate (or network) to the right (when following the vertices of the :class:`shared sub-segment <ResolvedTopologicalSharedSubSegment>` that the :attr:`boundary point <boundary_point>` is located on).
-
-        This is the equivalent of:
-        ::
-
-          if plate_boundary_stat.right_plate_velocity:
-              right_plate_velocity_parallel = (plate_boundary_stat.right_plate_velocity_magnitude *
-                                               math.sin(plate_boundary_stat.right_plate_velocity_obliquity))
-          else:
-              right_plate_velocity_parallel = float('nan')
-
-        .. note:: The velocity units are determined by the call to :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics`.
-
-        .. seealso:: :attr:`right_plate_velocity`
+        This is the mirror of :attr:`left_plate_velocity_parallel`. Its sign is not mirrored: it is still positive in the direction of the points of the :attr:`shared sub-segment <shared_sub_segment>`.
         """
 
     @property
     def shared_sub_segment(self) -> ResolvedTopologicalSharedSubSegment:
-        """Shared sub-segment containing the :attr:`boundary point <boundary_point>`.
+        """The shared sub-segment that the :attr:`boundary point <boundary_point>` is on.
 
         :type: ResolvedTopologicalSharedSubSegment
 
-        .. note:: Another way to get the shared sub-segment is to call :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics` with ``return_shared_sub_segment_dict=True`` (which associates each shared sub-segment with a list of boundary point statistics).
+        .. note:: To get the statistics grouped by shared sub-segment, call :meth:`TopologicalSnapshot.calculate_plate_boundary_statistics` with ``return_shared_sub_segment_dict=True`` (it then returns a ``dict`` that maps each shared sub-segment to a list of its statistics).
 
         .. seealso:: :attr:`boundary_feature`
 
@@ -10210,36 +10050,30 @@ class PlateBoundaryStatistic:
 
     @property
     def signed_distance_from_start_of_topological_section(self) -> float:
-        """Signed distance (in radians) from the *start* of the resolved topological section geometry.
+        """The signed distance (in radians) from the *start* of the resolved topological section to the :attr:`boundary point <boundary_point>`.
 
         :type: float
 
-        This distance is *signed* because it is negative if the :attr:`boundary point <boundary_point>` is on a rubber-band part of a plate boundary. That is, it's not on the actual :meth:`resolved topological section geometry <ResolvedTopologicalSection.get_topological_section_geometry>` itself but on the rubber band that joins the *start* of the resolved topological section geometry  with the start or end of an adjacent resolved topological section (of that plate boundary). Rubber banding happens when two adjacent topological sections fail to intersect each other. It's usually the result of an error in the creation of the topological model, but can happen if points (instead of lines) are directly added to  plate boundaries (typically points are first added to :meth:`topological lines <ResolvedTopologicalLine>` which are then, in turn, added to plate boundaries).
+        This is :attr:`distance_from_start_of_topological_section`, made negative if the boundary point is on a rubber band at the start of the resolved topological section. That is, the boundary point is not on the :meth:`resolved topological section geometry <ResolvedTopologicalSection.get_topological_section_geometry>` itself, but on the rubber band that joins the *start* of that geometry to the start or end of an adjacent resolved topological section (of the same plate boundary).
 
-        To see if the :attr:`boundary point <boundary_point>` is on a rubber band:
+        Rubber banding happens when two adjacent topological sections fail to intersect each other. It is usually the result of an error in the creation of the topological model, but it can happen if points (instead of lines) are added directly to plate boundaries (typically points are first added to :class:`topological lines <ResolvedTopologicalLine>`, which are then added to plate boundaries).
+
+        To see if the boundary point is on a rubber band:
         ::
 
           is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or
                                plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)
 
-        .. seealso:: :attr:`distance_from_start_of_topological_section`
+        .. seealso:: :attr:`signed_distance_to_end_of_topological_section`
         """
 
     @property
     def signed_distance_to_end_of_topological_section(self) -> float:
-        """Signed distance (in radians) to the *end* of the resolved topological section geometry.
+        """The signed distance (in radians) from the :attr:`boundary point <boundary_point>` to the *end* of the resolved topological section.
 
         :type: float
 
-        This distance is *signed* because it is negative if the :attr:`boundary point <boundary_point>` is on a rubber-band part of a plate boundary. That is, it's not on the actual :meth:`resolved topological section geometry <ResolvedTopologicalSection.get_topological_section_geometry>` itself but on the rubber band that joins the *end* of the resolved topological section geometry  with the start or end of an adjacent resolved topological section (of that plate boundary). Rubber banding happens when two adjacent topological sections fail to intersect each other. It's usually the result of an error in the creation of the topological model, but can happen if points (instead of lines) are directly added to  plate boundaries (typically points are first added to :meth:`topological lines <ResolvedTopologicalLine>` which are then, in turn, added to plate boundaries).
-
-        To see if the :attr:`boundary point <boundary_point>` is on a rubber band:
-        ::
-
-          is_on_rubber_band = (plate_boundary_stat.signed_distance_from_start_of_topological_section < 0 or
-                               plate_boundary_stat.signed_distance_to_end_of_topological_section < 0)
-
-        .. seealso:: :attr:`distance_to_end_of_topological_section`
+        This is the counterpart of :attr:`signed_distance_from_start_of_topological_section`. It is :attr:`distance_to_end_of_topological_section`, made negative if the boundary point is on the rubber band that joins the *end* of the resolved topological section geometry to the start or end of an adjacent resolved topological section.
         """
 
 class PlatePartitioner:
