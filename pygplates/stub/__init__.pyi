@@ -5418,7 +5418,8 @@ class GpmlArray(PropertyValue):
 
 class GpmlConstantValue(PropertyValue):
     """The most basic case of a time-dependent property value is one that is constant for all time. The other two types are :class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) defines those properties that are time-dependent (see the `GPGIM documentation <http://www.gplates.org/docs/gpgim>`_) and those that are not. For example, a :class:`GpmlPlateId` property value is used in *gpml:reconstructionPlateId* properties, of general :class:`feature types<FeatureType>`, and also in *gpml:relativePlate* properties of motion path features. In the former case it is expected to be wrapped in a :class:`GpmlConstantValue` while in the latter case it is not.
-      ::
+
+    ::
 
         reconstruction_plate_id = pygplates.Property(
             pygplates.PropertyName.gpml_reconstruction_plate_id,
@@ -12463,7 +12464,7 @@ class PropertyValueVisitor:
     """The base class inherited by all derived property value *visitor* classes. A property value visitor is used to visit a property value and discover its derived property value class type. Note that there is no common interface shared by all property value types, hence the visitor pattern provides one way to find out which type of property value is being visited. A property value instance is visited by passing an instance of a visitor to the property value's :meth:`PropertyValue.accept_visitor` method. Typically you create your own class that inherits from :class:`PropertyValueVisitor` and implement some of the *visit* methods. All *visit* methods default to doing nothing.
 
     The following example demonstrates how to implement a simple visitor class by inheriting :class:`PropertyValueVisitor` and implementing only those *visit* methods related to the :class:`GpmlPlateId` property value type (note that plate ids can be time-dependent in some contexts so we also use :class:`GpmlConstantValue` in case the plate id property value is wrapped in a constant value wrapper). This example retrieves the integer plate id from a (possibly nested) :class:`GpmlPlateId` property value, or ``None`` if the visited property value is of a different *type*.
-      ::
+    ::
 
         class GetPlateIdVisitor(pygplates.PropertyValueVisitor):
             def __init__(self):

@@ -778,7 +778,7 @@ export_property_value_visitor()
 			"is wrapped in a constant value wrapper). This example retrieves the integer plate id "
 			"from a (possibly nested) :class:`GpmlPlateId` property value, or ``None`` if the visited "
 			"property value is of a different *type*.\n"
-			"  ::\n"
+			"::\n"
 			"\n"
 			"    class GetPlateIdVisitor(pygplates.PropertyValueVisitor):\n"
 			"        def __init__(self):\n"
