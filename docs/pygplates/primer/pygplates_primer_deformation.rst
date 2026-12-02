@@ -95,8 +95,14 @@ A topological network can *optionally* have interior islands that are rigid. The
 block does not deform: all of it moves with the plate ID of its own feature.
 
 .. note:: Any interior geometry of a network (see :meth:`pygplates.GpmlTopologicalSection.create_network_interior`)
-   that is a *polygon* is considered a rigid block. And the *interior* rings (if any) of a rigid block polygon are
-   ignored (ie, only the exterior ring applies).
+   that is a *polygon* is considered a rigid block. A point inside a hole (an interior ring) of a rigid block's polygon
+   is not in the rigid block: the point queries of a network, such as
+   :meth:`pygplates.ResolvedTopologicalNetwork.get_point_location`, find it in the deforming region. But only the
+   exterior ring of each rigid block becomes a hole in
+   :meth:`~pygplates.ResolvedTopologicalNetwork.get_resolved_boundary` with
+   ``include_rigid_blocks_as_interior_holes=True``, so there the point is outside the network, and a
+   :class:`pygplates.PlatePartitioner` finds it in neither the rigid block nor the network. So avoid holes in rigid
+   blocks.
 
 Each rigid block is represented by a :class:`pygplates.ReconstructedFeatureGeometry`, and is obtained from a
 :class:`pygplates.ResolvedTopologicalNetwork` with :meth:`~pygplates.ResolvedTopologicalNetwork.get_rigid_blocks`:

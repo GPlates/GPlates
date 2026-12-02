@@ -63,7 +63,8 @@ not have: the feature is simply not moved, whatever the anchor plate. So a featu
 expected it to usually has a missing, or mistyped, plate ID.
 
 **Its valid time**, the period it exists for (:meth:`~pygplates.Feature.get_valid_time`). A feature is only
-reconstructed to times within its valid time. At any other time it produces **no result**, and again no error. A
+reconstructed to times within its valid time, both ends included. At any other time it produces **no result**, and
+again no error. A
 feature without a valid time exists for all time. So the *number* of reconstructed geometries changes with the
 reconstruction time:
 ::
@@ -150,8 +151,9 @@ Reconstructed feature geometries
 
 A snapshot returns a list of :class:`pygplates.ReconstructedFeatureGeometry`, each of which ties a reconstructed
 geometry back to where it came from. (Use that, rather than the position in the list, to match a result to its
-feature. The list is only guaranteed to be in the order of the features if *same_order_as_reconstructable_features*
-is ``True``.)
+feature, since a feature can produce none, or more than one. The list is in the order of the features, except that a
+list of more than one :ref:`type <pygplates_primer_reconstruct_types>` gives all of one type before the next, each in
+the order of the features, unless *same_order_as_reconstructable_features* is ``True``.)
 ::
 
    snapshot = reconstruct_model.reconstruct_snapshot(10)

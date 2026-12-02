@@ -216,6 +216,8 @@ def plate_partitioner_partition_features(
     nothing to partition (such as no geometry) is returned unpartitioned.
     
     .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
+       Each feature returned is a clone with a new feature ID, so anything that refers to an original feature by its feature ID
+       (such as a topology) does not refer to the features returned.
     
     *properties_to_copy* is either a sequence, each of whose entries is a :class:`PartitionProperty` value or a :class:`PropertyName`
     (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
@@ -575,6 +577,8 @@ def partition_into_plates(
     :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
     
     .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
+       Each feature returned is a clone with a new feature ID, so anything that refers to an original feature by its feature ID
+       (such as a topology) does not refer to the features returned.
     
     .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
        then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter

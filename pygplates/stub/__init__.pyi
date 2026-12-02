@@ -9435,8 +9435,8 @@ class PartitionProperty(int):
       ========================================= ==============
       Value                                     Description
       ========================================= ==============
-      PartitionProperty.reconstruction_plate_id The reconstruction plate ID. This is an alternative to specifying the property name ``PropertyName.gpml_reconstruction_plate_id``.
-      PartitionProperty.valid_time_period       The valid time period. This is an alternative to specifying the property name ``PropertyName.gml_valid_time``.
+      PartitionProperty.reconstruction_plate_id The reconstruction plate ID. This is an alternative to specifying the property name ``PropertyName.gpml_reconstruction_plate_id``, except where the partitioning feature has no plate ID: then plate ID zero is copied, whereas with the property name nothing is copied (and the partitioned feature keeps its own plate ID).
+      PartitionProperty.valid_time_period       The valid time period. This is an alternative to specifying the property name ``PropertyName.gml_valid_time``, except where the partitioning feature has no valid time: then all time (distant past to distant future) is copied, whereas with the property name nothing is copied (and the partitioned feature keeps its own valid time).
       PartitionProperty.valid_time_begin        Only the *begin* time of the partitioning feature's valid time period is copied (the *end* time is unchanged). If the *begin* time is later than (has a smaller value than) the *end* time then it is set to the *end* time. There is no equivalent way to specify this using a :class:`PropertyName`.
       PartitionProperty.valid_time_end          Only the *end* time of the partitioning feature's valid time period is copied (the *begin* time is unchanged). If the *end* time is earlier than (has a larger value than) the *begin* time then it is set to the *begin* time. There is no equivalent way to specify this using a :class:`PropertyName`.
       ========================================= ==============
@@ -9456,7 +9456,7 @@ class PartitionReturn(int):
       ====================================================== ==============
       Value                                                  Return value
       ====================================================== ==============
-      PartitionReturn.combined_partitioned_and_unpartitioned A single ``list`` of :class:`Feature` containing both the partitioned and the unpartitioned features.
+      PartitionReturn.combined_partitioned_and_unpartitioned A single ``list`` of :class:`Feature` containing both the partitioned and the unpartitioned features: all the partitioned features, then all the unpartitioned features.
       PartitionReturn.separate_partitioned_and_unpartitioned A 2-tuple whose first element is a ``list`` of the partitioned :class:`features <Feature>` and whose second element is a ``list`` of the unpartitioned features.
       PartitionReturn.partitioned_groups_and_unpartitioned   A 2-tuple whose first element is a ``list`` of partitioned groups and whose second element is a ``list`` of the unpartitioned features. Each partitioned group is a 2-tuple of a :class:`partitioning plate <ReconstructionGeometry>` and a ``list`` of the features partitioned by that plate.
       ====================================================== ==============
@@ -10167,7 +10167,7 @@ class PlateBoundaryStatistic:
 class PlatePartitioner:
     """Partition features or geometries into plates.
 
-    A plate partitioner holds a set of partitioning plates (reconstructed static polygons, resolved topological boundaries and resolved topological networks) at a single reconstruction time.
+    A plate partitioner holds a set of partitioning plates (reconstructed static polygons, resolved topological boundaries and resolved topological networks, and the rigid blocks of networks) at a single reconstruction time.
 
     .. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer* documentation.
     """
@@ -10194,6 +10194,8 @@ class PlatePartitioner:
           plate_partitioner = pygplates.PlatePartitioner(..., sliver_width_threshold_radians=0)
 
         .. note:: Only those reconstructed/resolved geometries that contain a *polygon* boundary are actually used for partitioning. For :func:`resolved topologies<resolve_topologies>` this includes :class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`. For :func:`reconstructed geometries<reconstruct>`, a :class:`ReconstructedFeatureGeometry` is only included if its reconstructed geometry is a :class:`PolygonOnSphere`.
+
+        .. note:: Each :meth:`rigid block <ResolvedTopologicalNetwork.get_rigid_blocks>` of a :class:`ResolvedTopologicalNetwork` is a partitioning plate of its own (a :class:`ReconstructedFeatureGeometry`), and the network's polygon has the exterior rings of its rigid blocks as holes. So a geometry inside a rigid block is partitioned into the block, not the network, and :meth:`partition_features` copies properties (such as the plate ID) from the block's feature. See :ref:`pygplates_primer_static_polygons_vs_topologies` in the *Primer* documentation.
 
         **A PlatePartitioner object can be constructed in the following ways...**
 
@@ -10305,6 +10307,8 @@ class PlatePartitioner:
         nothing to partition (such as no geometry) is returned unpartitioned.
 
         .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
+           Each feature returned is a clone with a new feature ID, so anything that refers to an original feature by its feature ID
+           (such as a topology) does not refer to the features returned.
 
         *properties_to_copy* is either a sequence, each of whose entries is a :class:`PartitionProperty` value or a :class:`PropertyName`
         (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
@@ -10373,7 +10377,7 @@ class PlatePartitioner:
 
         *geometry* is assumed to be at the reconstruction time of this plate partitioner (the time of the partitioning plates), and in the reference frame of its anchor plate (the *anchor_plate_id* it was created with). It is *not* reconstructed before testing for overlap/intersection with the partitioning plates.
 
-        .. note:: Each element in *partitioned_inside_geometries* is a 2-tuple consisting of a partitioning :class:`ReconstructionGeometry` and a list of the :class:`geometry<GeometryOnSphere>` pieces partitioned into it (note that these pieces can come from multiple input geometries if *geometry* is an iterable). In contrast, *partitioned_outside_geometries* is simply a list of :class:`geometries<GeometryOnSphere>` outside all partitioning plates.
+        .. note:: Each element in *partitioned_inside_geometries* is a 2-tuple consisting of a partitioning :class:`ReconstructionGeometry` (a reconstructed static polygon, a resolved topological boundary or network, or a network's rigid block) and a list of the :class:`geometry<GeometryOnSphere>` pieces partitioned into it (note that these pieces can come from multiple input geometries if *geometry* is an iterable). In contrast, *partitioned_outside_geometries* is simply a list of :class:`geometries<GeometryOnSphere>` outside all partitioning plates.
 
         A polygon geometry that intersects a partitioning plate is cut into polygons (with interior rings where needed), and the pieces outside one plate are cut by the next. A geometry that only touches a plate is not cut there. See :meth:`PolygonOnSphere.partition` for more details.
 
@@ -10401,7 +10405,7 @@ class PlatePartitioner:
         """
 
     def partition_point(self, point: PointOnSphere | LatLonPoint | Sequence[float]) -> ReconstructionGeometry | None:
-        """A convenient alternative to :meth:`partition_geometry`, for a point, that finds the first partitioning plate (if any) containing the point.
+        """A convenient alternative to :meth:`partition_geometry`, for a point, that finds the first partitioning plate (if any) containing the point: a reconstructed static polygon, a resolved topological boundary or network, or a network's rigid block.
 
         :param point: the point to partition
         :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
@@ -12735,6 +12739,10 @@ class ReconstructModel:
         :param reconstruct_snapshot_cache_size: Number of reconstruct snapshots to cache internally. Defaults to unlimited.
         :type reconstruct_snapshot_cache_size: int, or None
         :raises ValueError: if *reconstruct_snapshot_cache_size* is zero
+        :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
+        :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified)
+
+        .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot.__init__`).
 
         Load a reconstruct model (and its associated rotation model):
         ::
@@ -12820,6 +12828,11 @@ class ReconstructSnapshot:
         :type reconstruction_time: float or GeoTimeInstant
         :param anchor_plate_id: The anchored plate id used for all reconstructions. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
         :type anchor_plate_id: int, or None
+        :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
+        :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified)
+        :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
+
+        .. note:: A feature is reconstructed only if *reconstruction_time* is within its valid time (see :meth:`Feature.get_valid_time`), both ends included: at any other time it has no reconstructed geometry. A feature reconstructed by plate ID that has no reconstruction plate ID is reconstructed as if on plate zero, so it moves if the anchor plate is not zero. And topological features are ignored (see :class:`TopologicalSnapshot`). See :ref:`pygplates_primer_what_reconstruction_does` in the *Primer* documentation.
 
         Create a reconstruct snapshot by reconstructing features at a specific reconstruction time:
         ::
@@ -12993,13 +13006,13 @@ class ReconstructSnapshot:
 
         :param reconstruct_types: specifies which types of features to reconstruct - defaults to reconstructing only regular features (not motion paths or flowlines)
         :type reconstruct_types: a bitwise combination of ReconstructType enumeration values
-        :param same_order_as_reconstructable_features: whether the returned reconstructed geometries are sorted in the order of the reconstructable features (including order across reconstructable files, if there were any) - defaults to ``False``
+        :param same_order_as_reconstructable_features: whether the returned reconstructed geometries are sorted in the order of the reconstructable features (including order across reconstructable files, if there were any), whatever their types - defaults to ``False``, which lists each type in turn (see below)
         :type same_order_as_reconstructable_features: bool
         :returns: the :class:`reconstructed feature geometries <ReconstructedFeatureGeometry>`, :class:`reconstructed motion paths <ReconstructedMotionPath>` and :class:`reconstructed flowlines <ReconstructedFlowline>` (depending on the optional argument *reconstruct_types*) - by default :class:`reconstructed motion paths <ReconstructedMotionPath>` and :class:`reconstructed flowlines <ReconstructedFlowline>` are excluded
         :rtype: list[ReconstructedFeatureGeometry | ReconstructedMotionPath | ReconstructedFlowline]
         :raises ValueError: if *reconstruct_types* (if specified) contains a flag that is not one of ``pygplates.ReconstructType.feature_geometry``, ``pygplates.ReconstructType.motion_path`` or ``pygplates.ReconstructType.flowline``
 
-        .. note:: If *same_order_as_reconstructable_features* is ``True`` then the returned reconstructed geometries are sorted in the order of their respective reconstructable features (see :meth:`constructor<__init__>`). This includes the order across any reconstructable feature collections/files.
+        .. note:: The reconstructed geometries of each type are in the order of their respective reconstructable features (see :meth:`constructor<__init__>`), including the order across any reconstructable feature collections/files. So if *reconstruct_types* is one type, the returned list is in the order of the features whatever *same_order_as_reconstructable_features* is. If it is more than one type, then with *same_order_as_reconstructable_features* ``False`` the reconstructed feature geometries come first, then the motion paths, then the flowlines (each in the order of the features), and with ``True`` they are all in the order of the features.
 
         .. note:: The *reconstruct_types* argument accepts more than one reconstruct type, unlike :meth:`export_reconstructed_geometries` and :func:`reconstruct`.
 
@@ -13120,14 +13133,14 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
           for point, velocity in points_and_velocities:
             ...
 
-        .. note:: The following:
+        .. note:: For a feature reconstructed by its plate ID (not, for example, a mid-ocean ridge reconstructed by half-stage rotation), in a snapshot whose anchor plate is the default anchor plate of the ``rotation_model`` below, and where the plate has rotations at both the reconstruction time and the time 1 Myr older (otherwise the interval is moved, see :class:`VelocityDeltaTimeType`), the following:
            ::
 
               velocities = reconstructed_feature_geometry.get_reconstructed_geometry_point_velocities(
                   velocity_delta_time=1.0,
                   velocity_delta_time_type=pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)
 
-           ..is equivalent to:
+           ...is equivalent to:
            ::
 
               velocity_stage_rotation = rotation_model.get_rotation(
@@ -13169,6 +13182,10 @@ class ReconstructedFlowline(ReconstructionGeometry):
 
     .. note:: | Although a single flowline :class:`feature<Feature>` has only a single seed geometry that seed geometry can be either a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`.
               | And since there is one :class:`reconstructed flowline<ReconstructedFlowline>` per seed point there can be, in the case of a :class:`MultiPointOnSphere`, multiple :class:`reconstructed flowlines<ReconstructedFlowline>` per flowline :class:`feature<Feature>`.
+
+    There is no reconstructed flowline at a reconstruction time at or older than the oldest of the feature's times (see :meth:`Feature.get_times`).
+
+    .. seealso:: :ref:`pygplates_primer_flowlines` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -13580,6 +13597,10 @@ class ReconstructedMotionPath(ReconstructionGeometry):
 
     .. note:: | Although a single motion path :class:`feature<Feature>` has only a single seed geometry that seed geometry can be either a :class:`PointOnSphere` or a :class:`MultiPointOnSphere`.
               | And since there is one :class:`reconstructed motion path<ReconstructedMotionPath>` per seed point there can be, in the case of a :class:`MultiPointOnSphere`, multiple :class:`reconstructed motion paths<ReconstructedMotionPath>` per motion path :class:`feature<Feature>`.
+
+    There is no reconstructed motion path at a reconstruction time at or older than the oldest of the feature's times (see :meth:`Feature.get_times`), since a path needs at least two points.
+
+    .. seealso:: :ref:`pygplates_primer_motion_paths` in the *Primer* documentation.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -13617,6 +13638,8 @@ class ReconstructedMotionPath(ReconstructionGeometry):
         The returned points plot the history of motion of the :meth:`seed point<get_present_day_seed_point>` on the plate associated with ``get_feature().get_reconstruction_plate_id()`` relative to the plate associated with ``get_feature().get_relative_plate()``.
 
         The first point in the returned :class:`PolylineOnSphere` is the furthest in the geological past and subsequent points are progressively more recent with the last point being the :meth:`reconstructed seed point<get_reconstructed_seed_point>`.
+
+        .. note:: At a reconstruction time younger than the youngest of the feature's times (see :meth:`Feature.get_times`), the last point is instead the point at that youngest time, and the :meth:`reconstructed seed point<get_reconstructed_seed_point>` is not in the motion path.
 
         .. note:: This is just one of the motion paths associated with this :meth:`feature's<get_feature>` seed geometry if that seed geometry is a :class:`MultiPointOnSphere`.
 
@@ -15183,7 +15206,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         Each rigid block represents a rigid interior island within the deforming region. And as such, each rigid block will have a :meth:`reconstructed geometry <ReconstructedFeatureGeometry.get_reconstructed_geometry>` that is a :class:`polygon <PolygonOnSphere>`.
 
-        .. note:: The *interior* rings (if any) of a rigid block polygon are ignored (ie, only the exterior ring applies).
+        .. note:: A point inside a hole (an interior ring) of a rigid block's polygon is not in the rigid block: :meth:`get_point_location`, :meth:`get_point_velocity`, :meth:`get_point_strain_rate` and :meth:`reconstruct_point` (and the point queries of :class:`TopologicalSnapshot`) find it in the deforming region. But only the exterior ring of each rigid block becomes a hole in :meth:`get_resolved_boundary` with *include_rigid_blocks_as_interior_holes*, so there the point is outside the network, and a :class:`PlatePartitioner` finds it in neither the rigid block nor the network. So avoid holes in rigid blocks.
 
         .. seealso:: :ref:`pygplates_primer_rigid_blocks` in the *Primer* documentation.
         .. versionadded:: 0.49
@@ -18341,6 +18364,8 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
     :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
 
     .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
+       Each feature returned is a clone with a new feature ID, so anything that refers to an original feature by its feature ID
+       (such as a topology) does not refer to the features returned.
 
     .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
        then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter
@@ -18458,6 +18483,8 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
               | If the export format is ESRI Shapefile then the shapefile attributes from *reconstructable_features* will only be retained in the exported shapefile if there is a single reconstructable feature collection (where *reconstructable_features* is a single feature collection or file, or sequence containing a single feature collection or file). This is because shapefile attributes from multiple input feature collections are not easily combined into a single output shapefile (due to different attribute field names).
 
     .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if the reconstructed geometries are of more than one type (points, multi-points, polylines and polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write. See :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
+
+    .. note:: Features are reconstructed as by a :class:`ReconstructSnapshot`: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot.__init__`).
 
     .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`ReconstructModel` when reconstructing to more than one time.
 

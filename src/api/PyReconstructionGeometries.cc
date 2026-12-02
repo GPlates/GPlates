@@ -747,14 +747,17 @@ export_reconstructed_feature_geometry()
 				"    for point, velocity in points_and_velocities:\n"
 				"      ...\n"
 				"\n"
-				"  .. note:: The following:\n"
+				"  .. note:: For a feature reconstructed by its plate ID (not, for example, a mid-ocean ridge reconstructed by half-stage "
+				"rotation), in a snapshot whose anchor plate is the default anchor plate of the ``rotation_model`` below, and where the "
+				"plate has rotations at both the reconstruction time and the time 1 Myr older (otherwise the interval is moved, see "
+				":class:`VelocityDeltaTimeType`), the following:\n"
 				"     ::\n"
 				"\n"
 				"        velocities = reconstructed_feature_geometry.get_reconstructed_geometry_point_velocities(\n"
 				"            velocity_delta_time=1.0,\n"
 				"            velocity_delta_time_type=pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t)\n"
 				"\n"
-				"     ..is equivalent to:\n"
+				"     ...is equivalent to:\n"
 				"     ::\n"
 				"\n"
 				"        velocity_stage_rotation = rotation_model.get_rotation(\n"
@@ -884,7 +887,12 @@ export_reconstructed_motion_path()
 					"          | And since there is one :class:`reconstructed motion path<ReconstructedMotionPath>` "
 					"per seed point there can be, in the case of a :class:`MultiPointOnSphere`, multiple "
 					":class:`reconstructed motion paths<ReconstructedMotionPath>` per motion path "
-					":class:`feature<Feature>`.\n",
+					":class:`feature<Feature>`.\n"
+					"\n"
+					"There is no reconstructed motion path at a reconstruction time at or older than the oldest of the feature's times "
+					"(see :meth:`Feature.get_times`), since a path needs at least two points.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_motion_paths` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -973,6 +981,11 @@ export_reconstructed_motion_path()
 				"  The first point in the returned :class:`PolylineOnSphere` is the furthest in the "
 				"geological past and subsequent points are progressively more recent with the last "
 				"point being the :meth:`reconstructed seed point<get_reconstructed_seed_point>`.\n"
+				"\n"
+				"  .. note:: At a reconstruction time younger than the youngest of the feature's "
+				"times (see :meth:`Feature.get_times`), the last point is instead the point at that "
+				"youngest time, and the :meth:`reconstructed seed point<get_reconstructed_seed_point>` "
+				"is not in the motion path.\n"
 				"\n"
 				"  .. note:: This is just one of the motion paths associated with this "
 				":meth:`feature's<get_feature>` seed geometry if that seed geometry is a "
@@ -1106,7 +1119,12 @@ export_reconstructed_flowline()
 					"          | And since there is one :class:`reconstructed flowline<ReconstructedFlowline>` "
 					"per seed point there can be, in the case of a :class:`MultiPointOnSphere`, multiple "
 					":class:`reconstructed flowlines<ReconstructedFlowline>` per flowline "
-					":class:`feature<Feature>`.\n",
+					":class:`feature<Feature>`.\n"
+					"\n"
+					"There is no reconstructed flowline at a reconstruction time at or older than the oldest of the feature's times "
+					"(see :meth:`Feature.get_times`).\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_flowlines` in the *Primer* documentation.\n",
 					// Don't allow creation from python side...
 					// (Also there is no publicly-accessible default constructor).
 					bp::no_init)
@@ -3015,7 +3033,12 @@ export_resolved_topological_network()
 				"  Each rigid block represents a rigid interior island within the deforming region. And as such, each rigid block will have a "
 				":meth:`reconstructed geometry <ReconstructedFeatureGeometry.get_reconstructed_geometry>` that is a :class:`polygon <PolygonOnSphere>`.\n"
 				"\n"
-				"  .. note:: The *interior* rings (if any) of a rigid block polygon are ignored (ie, only the exterior ring applies).\n"
+				"  .. note:: A point inside a hole (an interior ring) of a rigid block's polygon is not in the rigid block: "
+				":meth:`get_point_location`, :meth:`get_point_velocity`, :meth:`get_point_strain_rate` and :meth:`reconstruct_point` "
+				"(and the point queries of :class:`TopologicalSnapshot`) find it in the deforming region. But only the exterior ring of "
+				"each rigid block becomes a hole in :meth:`get_resolved_boundary` with *include_rigid_blocks_as_interior_holes*, "
+				"so there the point is outside the network, and a :class:`PlatePartitioner` finds it in neither the rigid block "
+				"nor the network. So avoid holes in rigid blocks.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_rigid_blocks` in the *Primer* documentation."
 				"\n"
