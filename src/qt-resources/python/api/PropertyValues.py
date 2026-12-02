@@ -330,8 +330,8 @@ def gpml_irregular_sampling_get_value(gpml_irregular_sampling, time=0):
     :param time: the time to extract value (defaults to present day)
     :type time: float, or GeoTimeInstant
     :rtype: PropertyValue, or None
-    :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is \
-    :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is
+      :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
     Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`
     (including a *time* that is itself distant past or distant future). Only the enabled time samples count
@@ -389,9 +389,8 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     :type is_enabled: bool, or None
     :returns: the time sample that is modified, or inserted into the time sequence
     :rtype: GpmlTimeSample
-    :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`, \
-    :meth:`distant future<GeoTimeInstant.is_distant_future>` or NaN, or if *property_value* is not of the same \
-    type as the existing time samples
+    :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`, :meth:`distant future<GeoTimeInstant.is_distant_future>` or
+      NaN, or if *property_value* is not of the same type as the existing time samples
 
     If an existing :meth:`time sample<get_time_samples>` matches *time* then it will be modified,
     otherwise a new :class:`time sample<GpmlTimeSample>` will be inserted into the sequence

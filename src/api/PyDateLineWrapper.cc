@@ -360,11 +360,10 @@ export_date_line_wrapper()
 					"DateLineWrapper",
 					"Wraps geometries to the dateline.\n"
 					"\n"
-					"The motivation for this class is to remove horizontal lines when polylines and "
-					"polygons are displayed in 2D map projections. The horizontal lines occur when "
-					"the longitude of two adjacent points change from approximately ``-180`` degrees to "
-					"``180`` degrees (or vice versa) causing the line segment between the adjacent points "
-					"to take the long path right across the map display instead of the short path.\n"
+					"The motivation for this class is to remove horizontal lines when polylines and polygons are displayed in 2D map projections.\n"
+					"The horizontal lines occur when the longitude of two adjacent points change from approximately ``-180`` degrees to ``180``\n"
+					"degrees (or vice versa) causing the line segment between the adjacent points to take the long path right across the map\n"
+					"display instead of the short path.\n"
 					"\n"
 					"Date line wrapping avoids this by splitting a polyline/polygon into multiple "
 					"polylines/polygons at the dateline.\n"
@@ -384,10 +383,9 @@ export_date_line_wrapper()
 				"  :param central_meridian: Longitude of the central meridian. Defaults to zero.\n"
 				"  :type central_meridian: float\n"
 				"\n"
-				"  If *central_meridian* is non-zero then the dateline is essentially shifted such "
-				"that the longitudes of the wrapped points lie in the range "
-				"``[central_meridian - 180, central_meridian + 180]``. "
-				"If *central_meridian* is zero then the output range becomes ``[-180, 180]``.\n"
+				"  If *central_meridian* is non-zero then the dateline is essentially shifted such that the longitudes of the wrapped points lie in\n"
+				"  the range ``[central_meridian - 180, central_meridian + 180]``. If *central_meridian* is zero then the output range becomes\n"
+				"  ``[-180, 180]``.\n"
 				"\n"
 				"  To enable wrapping to the ranges ``[-180, 180]`` and ``[-90, 270]``:\n"
 				"  ::\n"
@@ -395,10 +393,10 @@ export_date_line_wrapper()
 				"    date_line_wrapper = pygplates.DateLineWrapper()\n"
 				"    date_line_wrapper_90 = pygplates.DateLineWrapper(90)\n"
 				"\n"
-				"  .. note:: If *central_meridian* is outside the range ``[-180, 180]`` then it will be wrapped "
-				" to be within that range (eg, -200 becomes 160). This ensures that the range of longitudes "
-				"of wrapped points, ``[central_meridian - 180, central_meridian + 180]``, will always be "
-				"within the range ``[-360, 360]`` which is the valid range for :class:`LatLonPoint`.\n")
+				"  .. note:: If *central_meridian* is outside the range ``[-180, 180]`` then it will be wrapped  to be within that range (eg, -200\n"
+				"     becomes 160). This ensures that the range of longitudes of wrapped points,\n"
+				"     ``[central_meridian - 180, central_meridian + 180]``, will always be within the range ``[-360, 360]`` which is the valid\n"
+				"     range for :class:`LatLonPoint`.\n")
 		.def("wrap",
 				&GPlatesApi::date_line_wrapper_wrap,
 				(bp::arg("geometry"),
@@ -408,14 +406,14 @@ export_date_line_wrapper()
 				"\n"
 				"  :param geometry: the geometry to wrap\n"
 				"  :type geometry: GeometryOnSphere\n"
-				"  :param tessellate_degrees: the tessellation threshold (in degrees) of a polyline or polygon (see below) - "
-				"zero, negative or NaN means no tessellation, and a positive threshold is clamped to the range [2.4e-6, 180]\n"
+				"  :param tessellate_degrees: the tessellation threshold (in degrees) of a polyline or polygon (see below) - zero, negative or NaN\n"
+				"    means no tessellation, and a positive threshold is clamped to the range [2.4e-6, 180]\n"
 				"  :type tessellate_degrees: float, or None\n"
 				"  :returns: the wrapped geometry, whose type depends on the type of *geometry* (see the table below)\n"
 				// Note: The ', or' separators are required - 'list of A or list of B' parses as
 				//       'list of (A or list of B)' in pygplates/stub/generate_stub.py.
-				"  :rtype: LatLonPoint, or DateLineWrapper.LatLonMultiPoint, or "
-				"list of DateLineWrapper.LatLonPolyline, or list of DateLineWrapper.LatLonPolygon\n"
+				"  :rtype: LatLonPoint, or DateLineWrapper.LatLonMultiPoint, or list of DateLineWrapper.LatLonPolyline, or list of\n"
+				"    DateLineWrapper.LatLonPolygon\n"
 				"\n"
 				"  =========================== ======================================================\n"
 				"  *geometry*                  Returns\n"
@@ -426,8 +424,8 @@ export_date_line_wrapper()
 				"  :class:`PolygonOnSphere`    a ``list`` of :class:`DateLineWrapper.LatLonPolygon`\n"
 				"  =========================== ======================================================\n"
 				"\n"
-				"  A polyline or polygon that crosses the dateline is cut there, so it can give more than one wrapped "
-				"polyline or polygon. A point or multi-point is never cut.\n"
+				"  A polyline or polygon that crosses the dateline is cut there, so it can give more than one wrapped polyline or polygon. A point\n"
+				"  or multi-point is never cut.\n"
 				"  ::\n"
 				"\n"
 				"    date_line_wrapper = pygplates.DateLineWrapper(90.0)\n"
@@ -470,16 +468,15 @@ export_date_line_wrapper()
 				"        for wrapped_point in wrapped_polygon.get_interior_points(interior_ring_index):\n"
 				"          wrapped_point_lat_lon = wrapped_point.get_latitude(), wrapped_point.get_longitude()\n"
 				"\n"
-				"  If *tessellate_degrees* is positive, each :class:`segment<GreatCircleArc>` of a polyline or polygon "
-				"is also tessellated, so that adjacent points are no more than *tessellate_degrees* apart on the globe "
-				"(points and multi-points are not tessellated). The number of points grows as *tessellate_degrees* "
-				"shrinks, without limit: 1e-4 gives about 100,000 points for every 10 degrees of a polyline.\n"
+				"  If *tessellate_degrees* is positive, each :class:`segment<GreatCircleArc>` of a polyline or polygon is also tessellated, so that\n"
+				"  adjacent points are no more than *tessellate_degrees* apart on the globe (points and multi-points are not tessellated). The\n"
+				"  number of points grows as *tessellate_degrees* shrinks, without limit: 1e-4 gives about 100,000 points for every 10 degrees of a\n"
+				"  polyline.\n"
 				"\n"
-				"  Tessellation is useful whether or not a geometry crosses the dateline. A *great circle arc* segment is "
-				"generally curved in a 2D map projection, and tessellating keeps a polyline or polygon close to that curve "
-				"(rather than a straight line between its points). It is **especially** useful for wrapped *polygons* in a "
-				"map projection whose boundary is curved (such as *Mollweide*): without it, the side of a wrapped polygon "
-				"that runs along the map boundary is a straight line instead of following the boundary.\n"
+				"  Tessellation is useful whether or not a geometry crosses the dateline. A *great circle arc* segment is generally curved in a 2D\n"
+				"  map projection, and tessellating keeps a polyline or polygon close to that curve (rather than a straight line between its\n"
+				"  points). It is **especially** useful for wrapped *polygons* in a map projection whose boundary is curved (such as *Mollweide*):\n"
+				"  without it, the side of a wrapped polygon that runs along the map boundary is a straight line instead of following the boundary.\n"
 				"\n"
 				"  Wrapping and tessellating a polyline and a polygon to a central meridian of 90 degrees:\n"
 				"  ::\n"
@@ -496,10 +493,10 @@ export_date_line_wrapper()
 				"    wrapped_and_tessellated_polygons = date_line_wrapper.wrap(polygon, 2.0)\n"
 				"    ...\n"
 				"\n"
-				"  Wrapping and tessellating add points to a polyline or polygon. To tell its original points from the "
-				"added ones (for example, to draw a symbol at only the original points of a polyline on a 2D map), use "
-				":meth:`DateLineWrapper.LatLonPolyline.get_is_original_point_flags` or "
-				":meth:`DateLineWrapper.LatLonPolygon.get_is_original_point_flags`:\n"
+				"  Wrapping and tessellating add points to a polyline or polygon. To tell its original points from the added ones (for example, to\n"
+				"  draw a symbol at only the original points of a polyline on a 2D map), use\n"
+				"  :meth:`DateLineWrapper.LatLonPolyline.get_is_original_point_flags` or\n"
+				"  :meth:`DateLineWrapper.LatLonPolygon.get_is_original_point_flags`:\n"
 				"  ::\n"
 				"\n"
 				"    date_line_wrapper = pygplates.DateLineWrapper()\n"
@@ -527,19 +524,19 @@ export_date_line_wrapper()
 					"LatLonPolygon",
 					"A polygon wrapped by :meth:`DateLineWrapper.wrap`, with its points in latitude and longitude.\n"
 					"\n"
-					"Wrapping a :class:`PolygonOnSphere` gives a ``list`` of these: one polygon, or more than one if the "
-					"dateline cuts it. Their longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. "
-					"A *LatLonPolygon* cannot be created directly.\n"
+					"Wrapping a :class:`PolygonOnSphere` gives a ``list`` of these: one polygon, or more than one if the dateline cuts it. Their\n"
+					"longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. A *LatLonPolygon* cannot be created\n"
+					"directly.\n"
 					"\n"
-					"An interior ring that the dateline cuts becomes part of the exterior rings of the wrapped polygons. "
-					"One that it doesn't cut is an interior ring of the wrapped polygon it is in.\n"
+					"An interior ring that the dateline cuts becomes part of the exterior rings of the wrapped polygons. One that it doesn't cut is\n"
+					"an interior ring of the wrapped polygon it is in.\n"
 					"\n"
-					".. note:: The first and last points of a ring (exterior or interior) are generally *not* the same, "
-					"as in a :class:`PolygonOnSphere`.\n"
+					".. note:: The first and last points of a ring (exterior or interior) are generally *not* the same, as in a\n"
+					"   :class:`PolygonOnSphere`.\n"
 					"\n"
 					".. versionchanged:: 0.36\n"
-					"   Added :meth:`get_points`, :meth:`get_is_original_point_flags`, :meth:`get_number_of_interior_rings`, "
-					":meth:`get_interior_points` and :meth:`get_is_original_interior_point_flags`.\n",
+					"   Added :meth:`get_points`, :meth:`get_is_original_point_flags`, :meth:`get_number_of_interior_rings`,\n"
+					"   :meth:`get_interior_points` and :meth:`get_is_original_interior_point_flags`.\n",
 					bp::no_init)
 		.def("get_points",
 				&GPlatesApi::date_line_wrapper_polygon_get_points,
@@ -553,8 +550,8 @@ export_date_line_wrapper()
 				"get_is_original_point_flags()\n"
 				"  Returns whether each point of :meth:`get_points` is a point of the original polygon.\n"
 				"\n"
-				"  :returns: one flag for each point of :meth:`get_points` (the same length): ``True`` for a point of "
-				"the original polygon, ``False`` for a point added by wrapping or tessellation\n"
+				"  :returns: one flag for each point of :meth:`get_points` (the same length): ``True`` for a point of the original polygon,\n"
+				"    ``False`` for a point added by wrapping or tessellation\n"
 				"  :rtype: list of bool\n")
 		.def("get_exterior_points",
 				&GPlatesApi::date_line_wrapper_polygon_get_exterior_points,
@@ -567,8 +564,8 @@ export_date_line_wrapper()
 				"get_is_original_exterior_point_flags()\n"
 				"  Returns whether each point of :meth:`get_exterior_points` is a point of the original polygon.\n"
 				"\n"
-				"  :returns: one flag for each point of :meth:`get_exterior_points` (the same length): ``True`` for a "
-				"point of the original polygon, ``False`` for a point added by wrapping or tessellation\n"
+				"  :returns: one flag for each point of :meth:`get_exterior_points` (the same length): ``True`` for a point of the original\n"
+				"    polygon, ``False`` for a point added by wrapping or tessellation\n"
 				"  :rtype: list of bool\n")
 		.def("get_number_of_interior_rings",
 				&GPlatesMaths::DateLineWrapper::LatLonPolygon::get_num_interior_rings,
@@ -594,8 +591,8 @@ export_date_line_wrapper()
 				"\n"
 				"  :param interior_ring_index: the index of the interior ring\n"
 				"  :type interior_ring_index: int\n"
-				"  :returns: one flag for each point of ``get_interior_points(interior_ring_index)`` (the same length): "
-				"``True`` for a point of the original polygon, ``False`` for a point added by wrapping or tessellation\n"
+				"  :returns: one flag for each point of ``get_interior_points(interior_ring_index)`` (the same length): ``True`` for a point of the\n"
+				"    original polygon, ``False`` for a point added by wrapping or tessellation\n"
 				"  :rtype: list of bool\n"
 				"  :raises IndexError: if *interior_ring_index* is not less than :meth:`get_number_of_interior_rings`\n")
 	;
@@ -608,9 +605,9 @@ export_date_line_wrapper()
 					"LatLonPolyline",
 					"A polyline wrapped by :meth:`DateLineWrapper.wrap`, with its points in latitude and longitude.\n"
 					"\n"
-					"Wrapping a :class:`PolylineOnSphere` gives a ``list`` of these: one polyline, or more than one if the "
-					"dateline cuts it. Their longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. "
-					"A *LatLonPolyline* cannot be created directly.\n",
+					"Wrapping a :class:`PolylineOnSphere` gives a ``list`` of these: one polyline, or more than one if the dateline cuts it. Their\n"
+					"longitudes are in the range ``[central_meridian - 180, central_meridian + 180]``. A *LatLonPolyline* cannot be created\n"
+					"directly.\n",
 					bp::no_init)
 		.def("get_points",
 				&GPlatesApi::date_line_wrapper_polyline_get_points,
@@ -623,8 +620,8 @@ export_date_line_wrapper()
 				"get_is_original_point_flags()\n"
 				"  Returns whether each point of :meth:`get_points` is a point of the original polyline.\n"
 				"\n"
-				"  :returns: one flag for each point of :meth:`get_points` (the same length): ``True`` for a point of "
-				"the original polyline, ``False`` for a point added by wrapping or tessellation\n"
+				"  :returns: one flag for each point of :meth:`get_points` (the same length): ``True`` for a point of the original polyline,\n"
+				"    ``False`` for a point added by wrapping or tessellation\n"
 				"  :rtype: list of bool\n")
 	;
 
@@ -636,7 +633,7 @@ export_date_line_wrapper()
 					"LatLonMultiPoint",
 					"A multi-point wrapped by :meth:`DateLineWrapper.wrap`, with its points in latitude and longitude.\n"
 					"\n"
-					"Wrapping a :class:`MultiPointOnSphere` gives one of these, whose longitudes are in the range "
+					"Wrapping a :class:`MultiPointOnSphere` gives one of these, whose longitudes are in the range\n"
 					"``[central_meridian - 180, central_meridian + 180]``. A *LatLonMultiPoint* cannot be created directly.\n",
 					bp::no_init)
 		.def("get_points",

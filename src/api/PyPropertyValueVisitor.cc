@@ -761,23 +761,18 @@ export_property_value_visitor()
 	//
 	bp::class_<GPlatesApi::FeatureVisitorWrap, boost::noncopyable>(
 			"PropertyValueVisitor",
-			"The base class inherited by all derived property value *visitor* classes. "
-			"A property value visitor is used to visit a property value and discover "
-			"its derived property value class type. Note that there is no common interface "
-			"shared by all property value types, hence the visitor pattern provides one way "
-			"to find out which type of property value is being visited. A property value instance "
-			"is visited by passing an instance of a visitor to the property value's "
-			":meth:`PropertyValue.accept_visitor` method. Typically you create your own class that "
-			"inherits from :class:`PropertyValueVisitor` and implement some of the *visit* methods. "
-			"All *visit* methods default to doing nothing.\n"
+			"The base class inherited by all derived property value *visitor* classes. A property value visitor is used to visit a property value\n"
+			"and discover its derived property value class type. Note that there is no common interface shared by all property value types, hence\n"
+			"the visitor pattern provides one way to find out which type of property value is being visited. A property value instance is visited\n"
+			"by passing an instance of a visitor to the property value's :meth:`PropertyValue.accept_visitor` method. Typically you create your own\n"
+			"class that inherits from :class:`PropertyValueVisitor` and implement some of the *visit* methods. All *visit* methods default to doing\n"
+			"nothing.\n"
 			"\n"
-			"The following example demonstrates how to implement a simple visitor class by inheriting "
-			":class:`PropertyValueVisitor` and implementing only those *visit* methods related to the "
-			":class:`GpmlPlateId` property value type (note that plate ids can be time-dependent in "
-			"some contexts so we also use :class:`GpmlConstantValue` in case the plate id property value "
-			"is wrapped in a constant value wrapper). This example retrieves the integer plate id "
-			"from a (possibly nested) :class:`GpmlPlateId` property value, or ``None`` if the visited "
-			"property value is of a different *type*.\n"
+			"The following example demonstrates how to implement a simple visitor class by inheriting :class:`PropertyValueVisitor` and\n"
+			"implementing only those *visit* methods related to the :class:`GpmlPlateId` property value type (note that plate ids can be\n"
+			"time-dependent in some contexts so we also use :class:`GpmlConstantValue` in case the plate id property value is wrapped in a constant\n"
+			"value wrapper). This example retrieves the integer plate id from a (possibly nested) :class:`GpmlPlateId` property value, or ``None``\n"
+			"if the visited property value is of a different *type*.\n"
 			"::\n"
 			"\n"
 			"    class GetPlateIdVisitor(pygplates.PropertyValueVisitor):\n"
@@ -812,10 +807,9 @@ export_property_value_visitor()
 			"    if plate_id is not None:\n"
 			"        print('plate id:', plate_id)\n"
 			"\n"
-			".. warning:: You must call the base class *__init__* method otherwise you will get an :class:`ArgumentError` exception. "
-			"Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* "
-			"(so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call "
-			"the base class *__init__*.\n",
+			".. warning:: You must call the base class *__init__* method otherwise you will get an :class:`ArgumentError` exception. Note that if\n"
+			"   you do not define an *__init__* method in your derived class then Python will call the base class *__init__* (so you don't have to\n"
+			"   do anything). However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.\n",
 			// NOTE: Must not define 'bp::no_init' because this base class is meant to be inherited by a python class.
 			bp::init<>(
 					"__init__()\n"

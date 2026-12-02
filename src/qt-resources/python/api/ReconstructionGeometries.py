@@ -25,7 +25,8 @@ def get_overriding_and_subducting_plates(
     
     :param return_subduction_polarity: whether to also return the subduction polarity (defaults to ``False``)
     :type return_subduction_polarity: bool
-    :param enforce_single_plates: whether to require a *single* overriding plate/network and a *single* subducting plate/network (defaults to ``True``)
+    :param enforce_single_plates: whether to require a *single* overriding plate/network and a *single* subducting plate/network (defaults to
+      ``True``)
     :type enforce_single_plates: bool
     :returns: a 2-tuple containing the overriding and subducting resolved
               :class:`boundaries <ResolvedTopologicalBoundary>`/:class:`networks <ResolvedTopologicalNetwork>`,
@@ -35,8 +36,9 @@ def get_overriding_and_subducting_plates(
               one overriding network or one overriding plate and network attached to this sub-segment, or ``None`` if
               *enforce_single_plates* is ``True`` and there is not exactly one subducting plate or one subducting network or one
               subducting plate and network attached to this sub-segment
-    :rtype: tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None], or \
-        tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str], or None
+    :rtype: tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None],
+      or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str],
+      or None
     
     .. note:: If there is an overriding plate and an overriding network attached to this sub-segment then the
        overriding network is returned (since networks overlay plates). The same applies to *subducting* plates and networks.
@@ -188,7 +190,8 @@ def get_overriding_plate(
               is ``True``, or ``None`` if the subduction polarity is not 'Left' or 'Right' (or doesn't exist), or ``None`` if
               *enforce_single_plate* is ``True`` and there is not exactly one overriding plate or one overriding network or
               one overriding plate and network attached to this sub-segment
-    :rtype: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str], or None
+    :rtype: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None,
+      str], or None
 
     .. note:: If there is an overriding plate and an overriding network attached to this sub-segment then the
        overriding network is returned (since networks overlay plates).
@@ -319,7 +322,8 @@ def get_subducting_plate(
               is ``True``, or ``None`` if the subduction polarity is not 'Left' or 'Right' (or doesn't exist), or ``None`` if
               *enforce_single_plate* is ``True`` and there is not exactly one subducting plate or one subducting network or
               one subducting plate and network attached to this sub-segment
-    :rtype: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None, str], or None
+    :rtype: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or tuple[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork | None,
+      str], or None
     
     .. note:: If there is a subducting plate and a subducting network attached to this sub-segment then the
        subducting network is returned (since networks overlay plates).

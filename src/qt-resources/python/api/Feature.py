@@ -27,7 +27,8 @@ def get_description(feature, default=''):
     
     :param default: the default description (defaults to an empty string)
     :type default: str, or None
-    :returns: the description (if exactly one `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property found), otherwise *default* is returned
+    :returns: the description (if exactly one `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property
+      found), otherwise *default* is returned
     :rtype: str, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -83,8 +84,8 @@ def set_description(feature, description, verify_information_model=VerifyInforma
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the description
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_.
@@ -127,12 +128,11 @@ def get_name(feature, default='', property_return=PropertyReturn.exactly_one):
     ======================================= ==============
     exactly_one                             Returns the name ``str`` if exactly one 'gml:name' property is found, \
     otherwise *default* is returned.
-    first                                   Returns the name ``str`` of the first 'gml:name' property, \
-    in the order of this feature's properties. Returns *default* \
-    if there are no 'gml:name' properties.
-    all                                     Returns a ``list`` of names (``str``) of 'gml:name' properties. \
-    Returns *default* if there are no 'gml:name' properties. Note that any 'gml:name' property with an \
-    empty name string *will* be added to the list.
+    first                                   Returns the name ``str`` of the first 'gml:name' property, in the order of this feature's properties.
+                                            Returns *default* if there are no 'gml:name' properties.
+    all                                     Returns a ``list`` of names (``str``) of 'gml:name' properties. Returns *default* if there are no
+                                            'gml:name' properties. Note that any 'gml:name' property with an empty name string *will* be added to the
+                                            list.
     ======================================= ==============
     
     *default* is also returned if the property found does not hold an :class:`XsString`
@@ -213,8 +213,8 @@ def set_name(feature, name, verify_information_model=VerifyInformationModel.yes)
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the name, or properties containing the names
     :rtype: Property, or list of Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gml_name <http://www.gplates.org/docs/gpgim/#gml:name>`_.
@@ -252,7 +252,8 @@ def get_valid_time(feature, default=(float('inf'), float('-inf'))):
     
     :param default: the default time range (defaults to all time)
     :type default: tuple (float,float), or None
-    :returns: begin and end times (if exactly one `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property found), otherwise *default* is returned
+    :returns: begin and end times (if exactly one `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property
+      found), otherwise *default* is returned
     :rtype: tuple (float,float), or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -309,8 +310,8 @@ def set_valid_time(feature, begin_time, end_time, verify_information_model=Verif
     :returns: the property containing the valid time range
     :rtype: Property
     :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_.
@@ -337,7 +338,9 @@ def get_geometry_import_time(feature, default=0.0):
     
     :param default: the default geometry import time (defaults to present day)
     :type default: float, or None
-    :returns: geometry import time (if exactly one `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_ property found), otherwise *default* is returned
+    :returns: geometry import time (if exactly one
+      `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_ property found), otherwise
+      *default* is returned
     :rtype: float, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -388,8 +391,8 @@ def set_geometry_import_time(feature, geometry_import_time, verify_information_m
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the geometry import time
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_.
@@ -424,7 +427,8 @@ def get_left_plate(feature, default=0):
     
     :param default: the default left plate id (defaults zero)
     :type default: int, or None
-    :returns: the left plate id (if exactly one `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property found), otherwise *default* is returned
+    :returns: the left plate id (if exactly one `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property
+      found), otherwise *default* is returned
     :rtype: int, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -473,8 +477,8 @@ def set_left_plate(feature, left_plate, verify_information_model=VerifyInformati
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the left plate id
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_.
@@ -501,7 +505,8 @@ def get_right_plate(feature, default=0):
     
     :param default: the default right plate id (defaults zero)
     :type default: int, or None
-    :returns: the right plate id (if exactly one `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property found), otherwise *default* is returned
+    :returns: the right plate id (if exactly one `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_
+      property found), otherwise *default* is returned
     :rtype: int, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -550,8 +555,8 @@ def set_right_plate(feature, right_plate, verify_information_model=VerifyInforma
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the right plate id
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_.
@@ -578,9 +583,9 @@ def get_reconstruction_method(feature, default='ByPlateId'):
     
     :param default: the default reconstruction method (defaults to 'ByPlateId')
     :type default: str, or None
-    :returns: the reconstruction method (see `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_) \
-        if exactly one `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property \
-        found containing an :class:`enumeration type<EnumerationType>` of 'gpml:ReconstructionMethodEnumeration', otherwise *default* is returned
+    :returns: the reconstruction method (see `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_) if exactly
+      one `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property found
+      containing an :class:`enumeration type<EnumerationType>` of 'gpml:ReconstructionMethodEnumeration', otherwise *default* is returned
     :rtype: str, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -626,15 +631,16 @@ def set_reconstruction_method(feature, reconstruction_method, verify_information
     """set_reconstruction_method(reconstruction_method, [verify_information_model=VerifyInformationModel.yes])
     Sets the reconstruction method of this feature.
     
-    :param reconstruction_method: the reconstruction method (see `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_)
+    :param reconstruction_method: the reconstruction method (see
+      `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_)
     :type reconstruction_method: str
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the reconstruction method
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-        does not support the `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ \
-        property, or *reconstruction_method* is not a recognised reconstruction method.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property, or
+      *reconstruction_method* is not a recognised reconstruction method.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_.
@@ -668,7 +674,9 @@ def get_reconstruction_plate_id(feature, default=0):
     
     :param default: the default reconstruction plate id (defaults zero)
     :type default: int, or None
-    :returns: the reconstruction plate id (if exactly one `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property found), otherwise *default* is returned
+    :returns: the reconstruction plate id (if exactly one
+      `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property found),
+      otherwise *default* is returned
     :rtype: int, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -717,8 +725,8 @@ def set_reconstruction_plate_id(feature, reconstruction_plate_id, verify_informa
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the reconstruction plate id
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_.
@@ -759,14 +767,13 @@ def get_conjugate_plate_id(feature, default=0, property_return=PropertyReturn.ex
     ======================================= ==============
     PropertyReturn Value                     Description
     ======================================= ==============
-    exactly_one                             Returns the integer plate ID if exactly one 'gpml:conjugatePlateId' property is found, \
-    otherwise *default* is returned.
-    first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property, \
-    in the order of this feature's properties. Returns *default* \
-    if there are no 'gpml:conjugatePlateId' properties.
-    all                                     Returns a ``list`` of integer plate IDs of 'gpml:conjugatePlateId' properties. \
-    Returns *default* if there are no 'gpml:conjugatePlateId' properties. Note that any 'gpml:conjugatePlateId' property with \
-    a zero plate ID *will* be added to the list.
+    exactly_one                             Returns the integer plate ID if exactly one 'gpml:conjugatePlateId' property is found, otherwise *default*
+                                            is returned.
+    first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property, in the order of this feature's
+                                            properties. Returns *default* if there are no 'gpml:conjugatePlateId' properties.
+    all                                     Returns a ``list`` of integer plate IDs of 'gpml:conjugatePlateId' properties. Returns *default* if there
+                                            are no 'gpml:conjugatePlateId' properties. Note that any 'gpml:conjugatePlateId' property with a zero
+                                            plate ID *will* be added to the list.
     ======================================= ==============
     
     *default* is also returned if the property found does not hold a :class:`GpmlPlateId`
@@ -847,8 +854,8 @@ def set_conjugate_plate_id(feature, conjugate_plate_id, verify_information_model
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the conjugate plate ID, or properties containing the conjugate plate IDs
     :rtype: Property, or list of Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_conjugate_plate_id <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_.
@@ -886,7 +893,9 @@ def get_relative_plate(feature, default=0):
     
     :param default: the default relative plate id (defaults zero)
     :type default: int, or None
-    :returns: the relative plate id (if exactly one `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property found), otherwise *default* is returned
+    :returns: the relative plate id (if exactly one
+      `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property found), otherwise *default* is
+      returned
     :rtype: int, or type(default)
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -935,8 +944,8 @@ def set_relative_plate(feature, relative_plate, verify_information_model=VerifyI
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the relative plate id
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_.
@@ -961,7 +970,8 @@ def get_times(feature):
     """get_times()
     Returns the list of times of this flowline or motion path feature.
     
-    :returns: the list of times (if exactly one `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property found), otherwise None is returned
+    :returns: the list of times (if exactly one `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property found),
+      otherwise None is returned
     :rtype: list of float, or None
     
     This is a convenience method that wraps :meth:`get_value` for the common property
@@ -1019,10 +1029,10 @@ def set_times(feature, times, verify_information_model=VerifyInformationModel.ye
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the list of times
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-    does not support the `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property.
-    :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), \
-    or there are fewer than two time values, or a time value is NaN.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ property.
+    :raises ValueError: if the time values in *times* are not in strictly increasing order (including a repeated time), or there are fewer than two
+      time values, or a time value is NaN.
     
     This is a convenience method that wraps :meth:`set` for the common property
     `pygplates.PropertyName.gpml_times <http://www.gplates.org/docs/gpgim/#gpml:times>`_ used in flowlines and motion paths.
@@ -1153,11 +1163,12 @@ def set_shapefile_attribute(feature, key, value, verify_information_model=Verify
     :type verify_information_model: VerifyInformationModel
     :returns: the property value containing all the shapefile attributes
     :rtype: GpmlKeyValueDictionary
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-        does not support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ \
-        property (although all feature :class:`types<FeatureType>` do support it).
-    :raises InformationModelError: if a `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ \
-        property name is found in this feature but the property value is not a :class:`GpmlKeyValueDictionary` (this should not normally happen).
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ property (although
+      all feature :class:`types<FeatureType>` do support it).
+    :raises InformationModelError: if a
+      `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ property name is found in this
+      feature but the property value is not a :class:`GpmlKeyValueDictionary` (this should not normally happen).
     
     Shapefile attributes are stored in a :class:`GpmlKeyValueDictionary` property named
     `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_
@@ -1270,11 +1281,12 @@ def set_shapefile_attributes(feature, attribute_mapping=None, verify_information
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing all the shapefile attributes
     :rtype: Property
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-        does not support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ \
-        property (although all feature :class:`types<FeatureType>` do support it).
-    :raises InformationModelError: if a `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ \
-        property name is found in this feature but the property value is not a :class:`GpmlKeyValueDictionary` (this should not normally happen).
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support the `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ property (although
+      all feature :class:`types<FeatureType>` do support it).
+    :raises InformationModelError: if a
+      `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_ property name is found in this
+      feature but the property value is not a :class:`GpmlKeyValueDictionary` (this should not normally happen).
     
     Shapefile attributes are stored in a :class:`GpmlKeyValueDictionary` property named
     `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_
@@ -1329,12 +1341,14 @@ def get_total_reconstruction_pole(feature):
     `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ and
     `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_.
     
-    Returns ``None`` if the feature does not contain a `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_ plate id,
+    Returns ``None`` if the feature does not contain a
+    `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_ plate id,
     a `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ plate id and
     a `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_
     :class:`GpmlIrregularSampling` (with time samples containing :class:`GpmlFiniteRotation` instances).
     
-    A feature with :class:`type<FeatureType>` `pygplates.FeatureType.gpml_total_reconstruction_sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
+    A feature with :class:`type<FeatureType>`
+    `pygplates.FeatureType.gpml_total_reconstruction_sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
     should have these properties if it conforms to the GPlates Geological Information Model (GPGIM). These feature types are usually read from a
     GPML rotation file or a PLATES4 rotation ('.rot') file.
     
@@ -1399,17 +1413,19 @@ def set_total_reconstruction_pole(feature, fixed_plate_id, moving_plate_id, tota
     :type verify_information_model: VerifyInformationModel
     :returns: the fixed plate id property, the moving plate id property and the total reconstruction pole property
     :rtype: tuple[Property, Property, Property]
-    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` \
-        does not support `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_, \
-        `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ and \
-        `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_ properties.
+    :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and the feature :class:`type<FeatureType>` does not
+      support `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_,
+      `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ and
+      `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_ properties.
     
     This is a convenience method that wraps :meth:`set` for the common properties
     `pygplates.PropertyName.gpml_fixed_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame>`_,
     `pygplates.PropertyName.gpml_moving_reference_frame <http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame>`_ and
     `pygplates.PropertyName.gpml_total_reconstruction_pole <http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole>`_.
     
-    A feature with :class:`type<FeatureType>` `pygplates.FeatureType.gpml_total_reconstruction_sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_ should support these properties
+    A feature with :class:`type<FeatureType>`
+    `pygplates.FeatureType.gpml_total_reconstruction_sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_ should support
+    these properties
     if it conforms to the GPlates Geological Information Model (GPGIM). These feature types are usually read from a
     GPML rotation file or a PLATES4 rotation ('.rot') file.
     

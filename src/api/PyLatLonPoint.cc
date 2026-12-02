@@ -118,8 +118,8 @@ export_lat_lon_point()
 					"LatLonPoint",
 					"Represents a point in 2D geographic coordinates (latitude and longitude).\n"
 					"\n"
-					"LatLonPoints are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` "
-					"when compared) and are not hashable (cannot be used as a key in a ``dict``).\n"
+					"LatLonPoints are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` when compared) and are not hashable\n"
+					"(cannot be used as a key in a ``dict``).\n"
 					"\n"
 					"The North and South poles are available as class attributes, :attr:`north_pole` and :attr:`south_pole`.\n"
 					"\n"
@@ -142,9 +142,8 @@ export_lat_lon_point()
 							"\n"
 							"    point = pygplates.LatLonPoint(latitude, longitude)\n"
 							"\n"
-							"  .. note:: *latitude* must satisfy :meth:`is_valid_latitude` and "
-							"*longitude* must satisfy :meth:`is_valid_longitude`, otherwise "
-							"*InvalidLatLonError* will be raised.\n"))
+							"  .. note:: *latitude* must satisfy :meth:`is_valid_latitude` and *longitude* must satisfy :meth:`is_valid_longitude`,\n"
+							"     otherwise *InvalidLatLonError* will be raised.\n"))
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.

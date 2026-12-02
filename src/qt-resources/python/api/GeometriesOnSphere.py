@@ -271,18 +271,17 @@ def polyline_on_sphere_join(geometries, distance_threshold_radians=None, polylin
     
     :param geometries: the geometries to join
     :type geometries: iterable of GeometryOnSphere
-    :param distance_threshold_radians: optional closeness distance threshold in radians for joining to occur \
-    (if not specified then end point *equality* is used)
+    :param distance_threshold_radians: optional closeness distance threshold in radians for joining to occur (if not specified then end point
+      *equality* is used)
     :type distance_threshold_radians: float, or None
-    :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore \
-    those geometries in *geometries* that are not :class:`PolylineOnSphere` - defaults to \
-    *PolylineConversion.ignore_non_polyline*
+    :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore those geometries in *geometries* that are not
+      :class:`PolylineOnSphere` - defaults to *PolylineConversion.ignore_non_polyline*
     :type polyline_conversion: PolylineConversion
     :returns: a list of joined polylines
     :rtype: list of PolylineOnSphere
-    :raises GeometryTypeError: if *polyline_conversion* is *PolylineConversion.raise_if_non_polyline* and \
-    any geometry in *geometries* is not a :class:`PolylineOnSphere`, or if *polyline_conversion* is \
-    *PolylineConversion.ignore_non_polyline* and anything in *geometries* is not a :class:`GeometryOnSphere`
+    :raises GeometryTypeError: if *polyline_conversion* is *PolylineConversion.raise_if_non_polyline* and any geometry in *geometries* is not a
+      :class:`PolylineOnSphere`, or if *polyline_conversion* is *PolylineConversion.ignore_non_polyline* and anything in *geometries* is not a
+      :class:`GeometryOnSphere`
     
     All pairs of geometries are tested for joining and only those with end points no further apart than
     *distance_threshold_radians* radians are joined. Each joined polyline is further joined if possible until there are no more
