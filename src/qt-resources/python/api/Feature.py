@@ -26,7 +26,7 @@ def get_description(feature, default=''):
     Return the description of this feature.
     
     :param default: the default description (defaults to an empty string)
-    :type default: str or None
+    :type default: str, or None
     :returns: the description (if exactly one `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property found), otherwise *default* is returned
     :rtype: str, or type(default)
     
@@ -110,7 +110,7 @@ def get_name(feature, default='', property_return=PropertyReturn.exactly_one):
     Return the name (or names) of this feature.
     
     :param default: the default name (defaults to an empty string), or default names
-    :type default: str or list or None
+    :type default: str, or list, or None
     :param property_return: whether to return exactly one name, the first name or all names
     :type property_return: PropertyReturn
     :rtype: str, or list of str, or type(default)
@@ -250,7 +250,7 @@ def get_valid_time(feature, default=(float('inf'), float('-inf'))):
     Returns the valid time range of this feature.
     
     :param default: the default time range (defaults to all time)
-    :type default: tuple (float,float) or None
+    :type default: tuple (float,float), or None
     :returns: begin and end times (if exactly one `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property found), otherwise *default* is returned
     :rtype: tuple (float,float), or type(default)
     
@@ -300,9 +300,9 @@ def set_valid_time(feature, begin_time, end_time, verify_information_model=Verif
     Sets the valid time range of this feature.
     
     :param begin_time: the begin time (time of appearance)
-    :type begin_time: float or GeoTimeInstant
+    :type begin_time: float, or GeoTimeInstant
     :param end_time: the end time (time of disappearance)
-    :type end_time: float or GeoTimeInstant
+    :type end_time: float, or GeoTimeInstant
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the valid time range
@@ -335,7 +335,7 @@ def get_geometry_import_time(feature, default=0.0):
     Returns the geometry import time of this feature.
     
     :param default: the default geometry import time (defaults to present day)
-    :type default: float or None
+    :type default: float, or None
     :returns: geometry import time (if exactly one `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_ property found), otherwise *default* is returned
     :rtype: float, or type(default)
     
@@ -382,7 +382,7 @@ def set_geometry_import_time(feature, geometry_import_time, verify_information_m
     Sets the geometry import time of this feature.
     
     :param geometry_import_time: the reconstruction time that geometry was imported
-    :type geometry_import_time: float or GeoTimeInstant
+    :type geometry_import_time: float, or GeoTimeInstant
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property containing the geometry import time
@@ -422,7 +422,7 @@ def get_left_plate(feature, default=0):
     Returns the left plate ID of this feature.
     
     :param default: the default left plate id (defaults zero)
-    :type default: int or None
+    :type default: int, or None
     :returns: the left plate id (if exactly one `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property found), otherwise *default* is returned
     :rtype: int, or type(default)
     
@@ -499,7 +499,7 @@ def get_right_plate(feature, default=0):
     Returns the right plate ID of this feature.
     
     :param default: the default right plate id (defaults zero)
-    :type default: int or None
+    :type default: int, or None
     :returns: the right plate id (if exactly one `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property found), otherwise *default* is returned
     :rtype: int, or type(default)
     
@@ -576,7 +576,7 @@ def get_reconstruction_method(feature, default='ByPlateId'):
     Returns the reconstruction method of this feature.
     
     :param default: the default reconstruction method (defaults to 'ByPlateId')
-    :type default: str or None
+    :type default: str, or None
     :returns: the reconstruction method (see `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_) \
         if exactly one `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property \
         found containing an :class:`enumeration type<EnumerationType>` of 'gpml:ReconstructionMethodEnumeration', otherwise *default* is returned
@@ -641,7 +641,7 @@ def set_reconstruction_method(feature, reconstruction_method, verify_information
     Set the reconstruction method such that reconstructions of the feature will be done using half-stage rotations:
     ::
     
-      feature.set_reconstruction_method('HalfStageRotationVersion2')
+      feature.set_reconstruction_method('HalfStageRotationVersion3')
     
     .. note:: :meth:`Flowlines<create_flowline>` and :meth:`motion paths<create_motion_path>` are reconstructed
        the same way whatever their reconstruction method (a flowline like 'HalfStageRotationVersion3', a motion path
@@ -666,7 +666,7 @@ def get_reconstruction_plate_id(feature, default=0):
     Returns the reconstruction plate ID of this feature.
     
     :param default: the default reconstruction plate id (defaults zero)
-    :type default: int or None
+    :type default: int, or None
     :returns: the reconstruction plate id (if exactly one `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property found), otherwise *default* is returned
     :rtype: int, or type(default)
     
@@ -743,7 +743,7 @@ def get_conjugate_plate_id(feature, default=0, property_return=PropertyReturn.ex
     Return the conjugate plate ID (or IDs) of this feature.
     
     :param default: the default plate ID (defaults to zero), or default plate IDs
-    :type default: int or list or None
+    :type default: int, or list, or None
     :param property_return: whether to return exactly one ID, the first ID or all IDs
     :type property_return: PropertyReturn
     :rtype: int, or list of int, or type(default)
@@ -883,7 +883,7 @@ def get_relative_plate(feature, default=0):
     Returns the relative plate ID of this feature.
     
     :param default: the default relative plate id (defaults zero)
-    :type default: int or None
+    :type default: int, or None
     :returns: the relative plate id (if exactly one `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property found), otherwise *default* is returned
     :rtype: int, or type(default)
     
@@ -1089,9 +1089,9 @@ def get_shapefile_attribute(feature, key, default_value=None):
     :param key: the key of the shapefile attribute
     :type key: str
     :param default_value: the default value to return if *key* does not exist (if not specified then it defaults to None)
-    :type default_value: int or float or str or None
+    :type default_value: int, or float, or str, or None
     :returns: the value of the shapefile attribute associated with *key*, otherwise *default_value* if *key* does not exist
-    :rtype: int or float or str or type(default_value) or None
+    :rtype: int, or float, or str, or type(default_value), or None
     
     Shapefile attributes are stored in a :class:`GpmlKeyValueDictionary` property named
     `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_
@@ -1146,7 +1146,7 @@ def set_shapefile_attribute(feature, key, value, verify_information_model=Verify
     :param key: the key of the shapefile attribute
     :type key: str
     :param value: the value of the shapefile attribute
-    :type value: int, float or str
+    :type value: int, or float, or str
     :param verify_information_model: whether to check the information model before setting (default) or not
     :type verify_information_model: VerifyInformationModel
     :returns: the property value containing all the shapefile attributes
@@ -1204,11 +1204,11 @@ del set_shapefile_attribute
 
 def get_shapefile_attributes(feature, default=None):
     """get_shapefile_attributes([default])
-    Returns all shapefile attributes  as a ``dict`` of key/value pairs.
+    Returns all shapefile attributes as a ``dict`` of key/value pairs.
     
     :param default: the default to return if there are no shapefile attributes \
-    (if not specified then it *default* defaults to ``None``)
-    :type default: dict or None
+    (defaults to ``None``)
+    :type default: dict, or None
     :returns: all shapefile attributes, otherwise *default* if no shapefile attributes exist
     :rtype: dict[str, int | float | str], or type(default), or None
     

@@ -171,6 +171,13 @@ export_property_value()
 					"* :class:`GpmlPiecewiseAggregation`\n"
 					"* :class:`GpmlPlateId`\n"
 					"* :class:`GpmlPolarityChronId`\n"
+					"* :class:`GpmlPropertyDelegate`\n"
+					"* :class:`GpmlTopologicalLine`\n"
+					"* :class:`GpmlTopologicalLineSection`\n"
+					"* :class:`GpmlTopologicalNetwork`\n"
+					"* :class:`GpmlTopologicalPoint`\n"
+					"* :class:`GpmlTopologicalPolygon`\n"
+					"* :class:`GpmlTopologicalSection`\n"
 					"* :class:`XsBoolean`\n"
 					"* :class:`XsDouble`\n"
 					"* :class:`XsInteger`\n"
@@ -218,7 +225,7 @@ export_property_value()
 				"get_geometry()\n"
 				"  Extracts the :class:`geometry<GeometryOnSphere>` if this property value contains a geometry.\n"
 				"\n"
-				"  :rtype: GeometryOnSphere or None\n"
+				"  :rtype: GeometryOnSphere, or None\n"
 				"\n"
 				"  This function searches for a geometry in the following standard geometry property value types:\n"
 				"\n"
@@ -871,6 +878,9 @@ export_gml_data_block()
 				"  :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each "
 				":class:`scalar type<ScalarType>` is not mapped to the same number of scalar values.\n"
 				"\n"
+				"  The scalar types are not kept in the order given: the data block sorts them (by namespace, "
+				"then by name). :meth:`set` adds a new scalar type after the existing ones.\n"
+				"\n"
 				"  To create ``gpml:VelocityColat`` and ``gpml:VelocityLon`` scalar values:\n"
 				"  ::\n"
 				"\n"
@@ -1381,7 +1391,7 @@ export_gml_time_instant()
 				"  Create a property value representing a specific time instant.\n"
 				"\n"
 				"  :param time_position: the time position\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -1422,7 +1432,7 @@ export_gml_time_instant()
 				"  Sets the time position of this property value.\n"
 				"\n"
 				"  :param time_position: the time position\n"
-				"  :type time_position: float or GeoTimeInstant\n")
+				"  :type time_position: float, or GeoTimeInstant\n")
 	;
 
 	// Register property value type as a structural type (GPlatesPropertyValues::StructuralType).
@@ -1527,9 +1537,9 @@ export_gml_time_period()
 				"  Create a property value representing a specific time period.\n"
 				"\n"
 				"  :param begin_time: the begin time (time of appearance)\n"
-				"  :type begin_time: float or GeoTimeInstant\n"
+				"  :type begin_time: float, or GeoTimeInstant\n"
 				"  :param end_time: the end time (time of disappearance)\n"
-				"  :type end_time: float or GeoTimeInstant\n"
+				"  :type end_time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n"
 				"\n"
 				"  ::\n"
@@ -1558,7 +1568,7 @@ export_gml_time_period()
 				"  Sets the begin time position (time of appearance) of this property value.\n"
 				"\n"
 				"  :param time_position: the begin time position (time of appearance)\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		.def("get_end_time",
 				&GPlatesApi::gml_time_period_get_end_time,
@@ -1577,7 +1587,7 @@ export_gml_time_period()
 				"  Sets the end time position (time of disappearance) of this property value.\n"
 				"\n"
 				"  :param time_position: the end time position (time of disappearance)\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		.def("contains",
 				&GPlatesApi::gml_time_period_contains,
@@ -1586,7 +1596,7 @@ export_gml_time_period()
 				"  Determine if a time lies within this time period.\n"
 				"\n"
 				"  :param time_position: the time position to test\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"  :rtype: bool\n"
 				"\n"
 				"  .. note:: *time_position* is considered to lie *within* a time period if it "
@@ -1867,7 +1877,8 @@ export_gpml_constant_value()
 					"The most basic case of a time-dependent property value is one "
 					"that is constant for all time. The other two types are :class:`GpmlIrregularSampling` "
 					"and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) "
-					"defines those properties that are time-dependent (see http://www.gplates.org/gpml.html) and "
+					"defines those properties that are time-dependent (see the "
+					"`GPGIM documentation <http://www.gplates.org/docs/gpgim>`_) and "
 					"those that are not. For example, a :class:`GpmlPlateId` property value is used "
 					"in *gpml:reconstructionPlateId* properties, of general :class:`feature types<FeatureType>`, and also in "
 					"*gpml:relativePlate* properties of motion path features. In the former case "
@@ -1913,7 +1924,7 @@ export_gpml_constant_value()
 					"  :param property_value: arbitrary property value\n"
 					"  :type property_value: PropertyValue\n"
 					"  :param description: description of this constant value wrapper\n"
-					"  :type description: str or None\n"
+					"  :type description: str, or None\n"
 					"\n"
 					"  Optionally provide a description string. If *description* is not specified "
 					"then :meth:`get_description` will return ``None``.\n"
@@ -1948,7 +1959,7 @@ export_gpml_constant_value()
 				"get_description()\n"
 				"  Returns the *optional* description of this constant value wrapper, or ``None``.\n"
 				"\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_description",
 				&GPlatesPropertyValues::GpmlConstantValue::set_description,
 				(bp::arg("description") = boost::optional<GPlatesUtils::UnicodeString>()),
@@ -1956,7 +1967,7 @@ export_gpml_constant_value()
 				"  Sets the description of this constant value wrapper, or removes it if none specified.\n"
 				"\n"
 				"  :param description: description of this constant value wrapper\n"
-				"  :type description: str or None\n")
+				"  :type description: str, or None\n")
 	;
 
 	// Register to/from Python conversions of non_null_intrusive_ptr<> including const/non-const and boost::optional.
@@ -2440,7 +2451,7 @@ export_gpml_irregular_sampling()
 				"  This method essentially does the following:\n"
 				"  ::\n"
 				"\n"
-				"    return filter(lambda ts: ts.is_enabled(), get_time_samples())\n"
+				"    return [ts for ts in get_time_samples() if ts.is_enabled()]\n"
 				"\n"
 				"  **NOTE:** Unlike :meth:`get_time_samples`, the returned sequence is a new ``list`` object and\n"
 				"  hence modifications to the ``list`` such as ``list.sort`` (as opposed to modifications to the list\n"
@@ -3060,7 +3071,7 @@ export_gpml_key_value_dictionary()
 				"dictionary (if not specified then it defaults to None)\n"
 				"  :type default_value: any\n"
 				"  :returns: the value associated with *key*, otherwise *default_value* if *key* does not exist\n"
-				"  :rtype: int or float or str or type(default_value) or None\n"
+				"  :rtype: int, or float, or str, or type(default_value), or None\n"
 				"\n"
 				"  To test if a key is present and retrieve its value:\n"
 				"  ::\n"
@@ -3087,10 +3098,10 @@ export_gpml_key_value_dictionary()
 				"  :param key: the key of the dictionary element\n"
 				"  :type key: str\n"
 				"  :param value: the value of the dictionary element\n"
-				"  :type value: int, float or str\n"
+				"  :type value: int, or float, or str\n"
 				"\n"
 				"  If there is no dictionary element associated with *key* then a new element is created, "
-				"  otherwise the existing element is modified.\n")
+				"otherwise the existing element is modified.\n")
 		.def("remove",
 				&GPlatesApi::gpml_key_value_dictionary_remove,
 				(bp::arg("key")),
@@ -3786,7 +3797,7 @@ export_gpml_polarity_chron_id()
 				"  Returns the era.\n"
 				"\n"
 				"  :returns: the era, or None if the era was not initialised\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_era",
 				&GPlatesApi::gpml_polarity_chron_id_set_era,
 				(bp::arg("era"),
@@ -3807,7 +3818,7 @@ export_gpml_polarity_chron_id()
 				"  Returns the major region.\n"
 				"\n"
 				"  :returns: the major region, or None if the major region was not initialised\n"
-				"  :rtype: int or None\n")
+				"  :rtype: int, or None\n")
 		.def("set_major_region",
 				&GPlatesPropertyValues::GpmlPolarityChronId::set_major_region,
 				(bp::arg("major_region")),
@@ -3825,7 +3836,7 @@ export_gpml_polarity_chron_id()
 				"  Returns the minor region.\n"
 				"\n"
 				"  :returns: the minor region, or None if the minor region was not initialised\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_minor_region",
 				&GPlatesPropertyValues::GpmlPolarityChronId::set_minor_region,
 				(bp::arg("minor_region")),
@@ -4085,15 +4096,15 @@ export_gpml_time_sample()
 							bp::arg("is_enabled") = true)),
 				"__init__(property_value, time, [description], [is_enabled=True])\n"
 				"  Create a time sample given a property value and time and optionally a description string "
-				"and disabled flag.\n"
+				"and whether it is enabled.\n"
 				"\n"
 				"  :param property_value: arbitrary property value\n"
 				"  :type property_value: PropertyValue\n"
 				"  :param time: the time position associated with the property value\n"
-				"  :type time: float or GeoTimeInstant\n"
+				"  :type time: float, or GeoTimeInstant\n"
 				"  :param description: description of the time sample\n"
-				"  :type description: str or None\n"
-				"  :param is_enabled: whether time sample is enabled\n"
+				"  :type description: str, or None\n"
+				"  :param is_enabled: whether time sample is enabled (defaults to ``True``)\n"
 				"  :type is_enabled: bool\n"
 				"\n"
 				"  ::\n"
@@ -4155,13 +4166,13 @@ export_gpml_time_sample()
 				"  Sets the time position associated with this time sample.\n"
 				"\n"
 				"  :param time: the time position associated with the property value\n"
-				"  :type time: float or GeoTimeInstant\n")
+				"  :type time: float, or GeoTimeInstant\n")
 		.def("get_description",
 				&GPlatesApi::gpml_time_sample_get_description,
 				"get_description()\n"
 				"  Returns the description of this time sample, or ``None``.\n"
 				"\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_description",
 				&GPlatesApi::gpml_time_sample_set_description,
 				(bp::arg("description") = boost::optional<GPlatesPropertyValues::TextContent>()),
@@ -4169,7 +4180,7 @@ export_gpml_time_sample()
 				"  Sets the description associated with this time sample, or removes it if none specified.\n"
 				"\n"
 				"  :param description: description of the time sample\n"
-				"  :type description: str or None\n")
+				"  :type description: str, or None\n")
 		.def("is_enabled",
 				&GPlatesApi::gpml_time_sample_is_enabled,
 				"is_enabled()\n"
@@ -4336,9 +4347,9 @@ export_gpml_time_window()
 				"if the window will be written to a file)\n"
 				"  :type property_value: PropertyValue\n"
 				"  :param begin_time: the begin time of the time window\n"
-				"  :type begin_time: float or GeoTimeInstant\n"
+				"  :type begin_time: float, or GeoTimeInstant\n"
 				"  :param end_time: the end time of the time window\n"
-				"  :type end_time: float or GeoTimeInstant\n"
+				"  :type end_time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n"
 				"\n"
 				"  ::\n"
@@ -4346,8 +4357,7 @@ export_gpml_time_window()
 				"    time_window = pygplates.GpmlTimeWindow(\n"
 				"        pygplates.GpmlConstantValue(property_value), begin_time, end_time)\n"
 				"\n"
-				"  Note that *begin_time* must be further in the past than the *end_time* "
-				"``begin_time > end_time``.\n"
+				"  Note that *begin_time* must not be later than *end_time* (``begin_time >= end_time``).\n"
 				"\n"
 				"  If *property_value* is a :class:`GpmlConstantValue` then the window's "
 				":meth:`value type<get_value_type>` is the type of the value inside it, as for a window "
@@ -4427,7 +4437,7 @@ export_gpml_time_window()
 				"  Sets the begin time of this time window.\n"
 				"\n"
 				"  :param time: the begin time of this time window\n"
-				"  :type time: float or GeoTimeInstant\n"
+				"  :type time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		.def("get_end_time",
 				&GPlatesApi::gpml_time_window_get_end_time,
@@ -4446,7 +4456,7 @@ export_gpml_time_window()
 				"  Sets the end time of this time window.\n"
 				"\n"
 				"  :param time: the end time of this time window\n"
-				"  :type time: float or GeoTimeInstant\n"
+				"  :type time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		// Due to the numerical tolerance in comparisons we cannot make hashable.
 		// Make unhashable, with no *equality* comparison operators (we explicitly define them)...

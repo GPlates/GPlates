@@ -786,7 +786,7 @@ class Feature:
     * :meth:`get_geometries`
     * :meth:`get_all_geometries`
 
-    The following methods provide a convenient way to set and get feature topological geometry (which can be topological a :class:`line<GpmlTopologicalLine>`, :class:`polygon<GpmlTopologicalPolygon>` or :class:`network<GpmlTopologicalNetwork>`):
+    The following methods provide a convenient way to set and get feature topological geometry (which can be a topological :class:`line<GpmlTopologicalLine>`, :class:`polygon<GpmlTopologicalPolygon>` or :class:`network<GpmlTopologicalNetwork>`):
 
     * :meth:`set_topological_geometry`
     * :meth:`get_topological_geometry`
@@ -1402,6 +1402,7 @@ class Feature:
         :param property_return: whether to return exactly one property, the first property or all matching properties
         :type property_return: PropertyReturn
         :rtype: Property, or list of Property, or None
+        :raises TypeError: if *property_query* is not a :class:`PropertyName`, a callable or ``None``
 
         This method is similar to :meth:`get_value` except it returns properties instead of property *values*.
 
@@ -1422,7 +1423,7 @@ class Feature:
           first_property = feature.get(property_name, pygplates.PropertyReturn.first)
           all_properties = feature.get(property_name, pygplates.PropertyReturn.all)
 
-          # A predicate function that returns true if property is `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ with value less than 700.
+          # A predicate function that returns true if property is 'gpml:reconstructionPlateId' with value less than 700.
           def recon_plate_id_less_700(property):
             return property.get_name() == pygplates.PropertyName.gpml_reconstruction_plate_id and \
                    property.get_value().get_plate_id() < 700
@@ -1481,7 +1482,7 @@ class Feature:
         :param property_name: the property name of the boolean property (or properties)
         :type property_name: PropertyName
         :param default: the default boolean value (defaults to False), or default boolean values
-        :type default: bool or list or None
+        :type default: bool, or list, or None
         :param property_return: whether to return exactly one boolean, the first boolean or all matching booleans
         :type property_return: PropertyReturn
         :rtype: bool, or list of bool, or type(default)
@@ -1521,7 +1522,7 @@ class Feature:
         """Return the conjugate plate ID (or IDs) of this feature.
 
         :param default: the default plate ID (defaults to zero), or default plate IDs
-        :type default: int or list or None
+        :type default: int, or list, or None
         :param property_return: whether to return exactly one ID, the first ID or all IDs
         :type property_return: PropertyReturn
         :rtype: int, or list of int, or type(default)
@@ -1589,7 +1590,7 @@ class Feature:
         """Return the description of this feature.
 
         :param default: the default description (defaults to an empty string)
-        :type default: str or None
+        :type default: str, or None
         :returns: the description (if exactly one `pygplates.PropertyName.gml_description <http://www.gplates.org/docs/gpgim/#gml:description>`_ property found), otherwise *default* is returned
         :rtype: str, or type(default)
 
@@ -1625,7 +1626,7 @@ class Feature:
         :param property_name: the property name of the float property (or properties)
         :type property_name: PropertyName
         :param default: the default float value (defaults to 0.0), or default float values
-        :type default: float or list or None
+        :type default: float, or list, or None
         :param property_return: whether to return exactly one float, the first float or all matching floats
         :type property_return: PropertyReturn
         :rtype: float, or list of float, or type(default)
@@ -1667,7 +1668,7 @@ class Feature:
         :param property_name: the property name of the enumeration property
         :type property_name: PropertyName
         :param default: the default enumeration content value (defaults to None)
-        :type default: str or None
+        :type default: str, or None
         :returns: the enumeration content value if exactly one :class:`enumeration<Enumeration>` property named *property_name* is found with the expected :class:`enumeration type<EnumerationType>` associated with *property_name*, otherwise *default* is returned
         :rtype: str, or type(default)
 
@@ -1793,7 +1794,7 @@ class Feature:
         """Returns the geometry import time of this feature.
 
         :param default: the default geometry import time (defaults to present day)
-        :type default: float or None
+        :type default: float, or None
         :returns: geometry import time (if exactly one `pygplates.PropertyName.gpml_geometry_import_time <http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime>`_ property found), otherwise *default* is returned
         :rtype: float, or type(default)
 
@@ -1824,7 +1825,7 @@ class Feature:
         :param property_name: the property name of the integer property (or properties)
         :type property_name: PropertyName
         :param default: the default integer value (defaults to zero), or default integer values
-        :type default: int or list or None
+        :type default: int, or list, or None
         :param property_return: whether to return exactly one integer, the first integer or all matching integers
         :type property_return: PropertyReturn
         :rtype: int, or list of int, or type(default)
@@ -1864,7 +1865,7 @@ class Feature:
         """Returns the left plate ID of this feature.
 
         :param default: the default left plate id (defaults zero)
-        :type default: int or None
+        :type default: int, or None
         :returns: the left plate id (if exactly one `pygplates.PropertyName.gpml_left_plate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ property found), otherwise *default* is returned
         :rtype: int, or type(default)
 
@@ -1891,7 +1892,7 @@ class Feature:
         """Return the name (or names) of this feature.
 
         :param default: the default name (defaults to an empty string), or default names
-        :type default: str or list or None
+        :type default: str, or list, or None
         :param property_return: whether to return exactly one name, the first name or all names
         :type property_return: PropertyReturn
         :rtype: str, or list of str, or type(default)
@@ -1959,7 +1960,7 @@ class Feature:
         """Returns the reconstruction method of this feature.
 
         :param default: the default reconstruction method (defaults to 'ByPlateId')
-        :type default: str or None
+        :type default: str, or None
         :returns: the reconstruction method (see `supported values <http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration>`_)         if exactly one `pygplates.PropertyName.gpml_reconstruction_method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_ property         found containing an :class:`enumeration type<EnumerationType>` of 'gpml:ReconstructionMethodEnumeration', otherwise *default* is returned
         :rtype: str, or type(default)
 
@@ -1986,7 +1987,7 @@ class Feature:
         """Returns the reconstruction plate ID of this feature.
 
         :param default: the default reconstruction plate id (defaults zero)
-        :type default: int or None
+        :type default: int, or None
         :returns: the reconstruction plate id (if exactly one `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ property found), otherwise *default* is returned
         :rtype: int, or type(default)
 
@@ -2013,7 +2014,7 @@ class Feature:
         """Returns the relative plate ID of this feature.
 
         :param default: the default relative plate id (defaults zero)
-        :type default: int or None
+        :type default: int, or None
         :returns: the relative plate id (if exactly one `pygplates.PropertyName.gpml_relative_plate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ property found), otherwise *default* is returned
         :rtype: int, or type(default)
 
@@ -2040,7 +2041,7 @@ class Feature:
         """Returns the right plate ID of this feature.
 
         :param default: the default right plate id (defaults zero)
-        :type default: int or None
+        :type default: int, or None
         :returns: the right plate id (if exactly one `pygplates.PropertyName.gpml_right_plate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ property found), otherwise *default* is returned
         :rtype: int, or type(default)
 
@@ -2069,9 +2070,9 @@ class Feature:
         :param key: the key of the shapefile attribute
         :type key: str
         :param default_value: the default value to return if *key* does not exist (if not specified then it defaults to None)
-        :type default_value: int or float or str or None
+        :type default_value: int, or float, or str, or None
         :returns: the value of the shapefile attribute associated with *key*, otherwise *default_value* if *key* does not exist
-        :rtype: int or float or str or type(default_value) or None
+        :rtype: int, or float, or str, or type(default_value), or None
 
         Shapefile attributes are stored in a :class:`GpmlKeyValueDictionary` property named
         `pygplates.PropertyName.gpml_shapefile_attributes <http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes>`_
@@ -2103,10 +2104,10 @@ class Feature:
         """
 
     def get_shapefile_attributes(self, default: dict | None = None) -> dict[str, int | float | str] | Any | None:
-        """Returns all shapefile attributes  as a ``dict`` of key/value pairs.
+        """Returns all shapefile attributes as a ``dict`` of key/value pairs.
 
-        :param default: the default to return if there are no shapefile attributes     (if not specified then it *default* defaults to ``None``)
-        :type default: dict or None
+        :param default: the default to return if there are no shapefile attributes     (defaults to ``None``)
+        :type default: dict, or None
         :returns: all shapefile attributes, otherwise *default* if no shapefile attributes exist
         :rtype: dict[str, int | float | str], or type(default), or None
 
@@ -2145,7 +2146,7 @@ class Feature:
         :param property_name: the property name of the string property (or properties)
         :type property_name: PropertyName
         :param default: the default string value (defaults to an empty string), or default string values
-        :type default: str or list or None
+        :type default: str, or list, or None
         :param property_return: whether to return exactly one string, the first string or all matching strings
         :type property_return: PropertyReturn
         :rtype: str, or list of str, or type(default)
@@ -2319,7 +2320,7 @@ class Feature:
         """Returns the valid time range of this feature.
 
         :param default: the default time range (defaults to all time)
-        :type default: tuple (float,float) or None
+        :type default: tuple (float,float), or None
         :returns: begin and end times (if exactly one `pygplates.PropertyName.gml_valid_time <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ property found), otherwise *default* is returned
         :rtype: tuple (float,float), or type(default)
 
@@ -2353,10 +2354,11 @@ class Feature:
         :param property_query: the property name (or predicate function) that matches the property (or properties) to get, or ``None`` to match every property
         :type property_query: PropertyName, or callable (accepting single Property argument), or None
         :param time: the time to extract value (defaults to present day)
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :param property_return: whether to return exactly one property, the first property or all matching properties
         :type property_return: PropertyReturn
         :rtype: PropertyValue, or list of PropertyValue, or None
+        :raises TypeError: if *property_query* is not a :class:`PropertyName`, a callable or ``None``
 
         This method is essentially the same as :meth:`get` except it also calls :meth:`Property.get_value` on each property.
 
@@ -2377,7 +2379,7 @@ class Feature:
           first_property_value = feature.get_value(property_name, property_return=pygplates.PropertyReturn.first)
           all_property_values = feature.get_value(property_name, property_return=pygplates.PropertyReturn.all)
 
-          # Using a predicate function that returns true if property is `pygplates.PropertyName.gpml_reconstruction_plate_id <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ with value less than 700.
+          # Using a predicate function that returns true if property is 'gpml:reconstructionPlateId' with value less than 700.
           recon_plate_id_less_700_property_value = feature.get_value(
               lambda property: property.get_name() == pygplates.PropertyName.gpml_reconstruction_plate_id and
                                property.get_value().get_plate_id() < 700)
@@ -2390,7 +2392,7 @@ class Feature:
         """Determine if this feature is valid at the specified time.
 
         :param time: the time
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :rtype: bool
 
         A feature is valid at *time* if *time* lies within the time period returned by :meth:`get_valid_time` (includes coinciding with begin or end time of time period). Otherwise the feature does not exist at the geological *time*.
@@ -2701,7 +2703,7 @@ class Feature:
         """Sets the geometry import time of this feature.
 
         :param geometry_import_time: the reconstruction time that geometry was imported
-        :type geometry_import_time: float or GeoTimeInstant
+        :type geometry_import_time: float, or GeoTimeInstant
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the geometry import time
@@ -2820,7 +2822,7 @@ class Feature:
         Set the reconstruction method such that reconstructions of the feature will be done using half-stage rotations:
         ::
 
-          feature.set_reconstruction_method('HalfStageRotationVersion2')
+          feature.set_reconstruction_method('HalfStageRotationVersion3')
 
         .. note:: :meth:`Flowlines<create_flowline>` and :meth:`motion paths<create_motion_path>` are reconstructed
            the same way whatever their reconstruction method (a flowline like 'HalfStageRotationVersion3', a motion path
@@ -2901,7 +2903,7 @@ class Feature:
         :param key: the key of the shapefile attribute
         :type key: str
         :param value: the value of the shapefile attribute
-        :type value: int, float or str
+        :type value: int, or float, or str
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property value containing all the shapefile attributes
@@ -3122,9 +3124,9 @@ class Feature:
         """Sets the valid time range of this feature.
 
         :param begin_time: the begin time (time of appearance)
-        :type begin_time: float or GeoTimeInstant
+        :type begin_time: float, or GeoTimeInstant
         :param end_time: the end time (time of disappearance)
-        :type end_time: float or GeoTimeInstant
+        :type end_time: float, or GeoTimeInstant
         :param verify_information_model: whether to check the information model before setting (default) or not
         :type verify_information_model: VerifyInformationModel
         :returns: the property containing the valid time range
@@ -4846,6 +4848,8 @@ class GmlDataBlock(PropertyValue):
         :type scalar_type_to_values_mapping: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples
         :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each :class:`scalar type<ScalarType>` is not mapped to the same number of scalar values.
 
+        The scalar types are not kept in the order given: the data block sorts them (by namespace, then by name). :meth:`set` adds a new scalar type after the existing ones.
+
         To create ``gpml:VelocityColat`` and ``gpml:VelocityLon`` scalar values:
         ::
 
@@ -5137,7 +5141,7 @@ class GmlTimeInstant(PropertyValue):
         """Create a property value representing a specific time instant.
 
         :param time_position: the time position
-        :type time_position: float or GeoTimeInstant
+        :type time_position: float, or GeoTimeInstant
 
         ::
 
@@ -5171,7 +5175,7 @@ class GmlTimeInstant(PropertyValue):
         """Sets the time position of this property value.
 
         :param time_position: the time position
-        :type time_position: float or GeoTimeInstant
+        :type time_position: float, or GeoTimeInstant
         """
 
 class GmlTimePeriod(PropertyValue):
@@ -5191,9 +5195,9 @@ class GmlTimePeriod(PropertyValue):
         """Create a property value representing a specific time period.
 
         :param begin_time: the begin time (time of appearance)
-        :type begin_time: float or GeoTimeInstant
+        :type begin_time: float, or GeoTimeInstant
         :param end_time: the end time (time of disappearance)
-        :type end_time: float or GeoTimeInstant
+        :type end_time: float, or GeoTimeInstant
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
 
         ::
@@ -5207,7 +5211,7 @@ class GmlTimePeriod(PropertyValue):
         """Determine if a time lies within this time period.
 
         :param time_position: the time position to test
-        :type time_position: float or GeoTimeInstant
+        :type time_position: float, or GeoTimeInstant
         :rtype: bool
 
         .. note:: *time_position* is considered to lie *within* a time period if it coincides with the :meth:`begin<get_begin_time>` or :meth:`end<get_end_time>` time.
@@ -5233,7 +5237,7 @@ class GmlTimePeriod(PropertyValue):
         """Sets the begin time position (time of appearance) of this property value.
 
         :param time_position: the begin time position (time of appearance)
-        :type time_position: float or GeoTimeInstant
+        :type time_position: float, or GeoTimeInstant
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
         """
 
@@ -5241,7 +5245,7 @@ class GmlTimePeriod(PropertyValue):
         """Sets the end time position (time of disappearance) of this property value.
 
         :param time_position: the end time position (time of disappearance)
-        :type time_position: float or GeoTimeInstant
+        :type time_position: float, or GeoTimeInstant
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
         """
 
@@ -5410,7 +5414,7 @@ class GpmlArray(PropertyValue):
         """
 
 class GpmlConstantValue(PropertyValue):
-    """The most basic case of a time-dependent property value is one that is constant for all time. The other two types are :class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) defines those properties that are time-dependent (see http://www.gplates.org/gpml.html) and those that are not. For example, a :class:`GpmlPlateId` property value is used in *gpml:reconstructionPlateId* properties, of general :class:`feature types<FeatureType>`, and also in *gpml:relativePlate* properties of motion path features. In the former case it is expected to be wrapped in a :class:`GpmlConstantValue` while in the latter case it is not.
+    """The most basic case of a time-dependent property value is one that is constant for all time. The other two types are :class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) defines those properties that are time-dependent (see the `GPGIM documentation <http://www.gplates.org/docs/gpgim>`_) and those that are not. For example, a :class:`GpmlPlateId` property value is used in *gpml:reconstructionPlateId* properties, of general :class:`feature types<FeatureType>`, and also in *gpml:relativePlate* properties of motion path features. In the former case it is expected to be wrapped in a :class:`GpmlConstantValue` while in the latter case it is not.
       ::
 
         reconstruction_plate_id = pygplates.Property(
@@ -5441,7 +5445,7 @@ class GpmlConstantValue(PropertyValue):
         :param property_value: arbitrary property value
         :type property_value: PropertyValue
         :param description: description of this constant value wrapper
-        :type description: str or None
+        :type description: str, or None
 
         Optionally provide a description string. If *description* is not specified then :meth:`get_description` will return ``None``.
         ::
@@ -5454,15 +5458,15 @@ class GpmlConstantValue(PropertyValue):
     def get_description(self) -> str | None:
         """Returns the *optional* description of this constant value wrapper, or ``None``.
 
-        :rtype: str or None
+        :rtype: str, or None
         """
 
     def get_value(self, time: float | GeoTimeInstant = 0) -> PropertyValue | None:
         """Extracts the constant value contained within.
 
         :param time: the time to extract value (defaults to present day)
-        :type time: float or GeoTimeInstant
-        :rtype: PropertyValue or None
+        :type time: float, or GeoTimeInstant
+        :rtype: PropertyValue, or None
 
         Since the contained property value is constant, the *time* parameter is ignored.
 
@@ -5473,7 +5477,7 @@ class GpmlConstantValue(PropertyValue):
         """Sets the description of this constant value wrapper, or removes it if none specified.
 
         :param description: description of this constant value wrapper
-        :type description: str or None
+        :type description: str, or None
         """
 
     def set_value(self, property_value: PropertyValue) -> None:
@@ -5655,7 +5659,7 @@ class GpmlIrregularSampling(PropertyValue):
         This method essentially does the following:
         ::
 
-          return filter(lambda ts: ts.is_enabled(), get_time_samples())
+          return [ts for ts in get_time_samples() if ts.is_enabled()]
 
         **NOTE:** Unlike :meth:`get_time_samples`, the returned sequence is a new ``list`` object and
         hence modifications to the ``list`` such as ``list.sort`` (as opposed to modifications to the list
@@ -5687,7 +5691,7 @@ class GpmlIrregularSampling(PropertyValue):
         """Return the two adjacent :class:`time samples<GpmlTimeSample>` that surround *time*.
 
         :param time: the time
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :param include_disabled_samples: if True then disabled time samples are included in the search
         :type include_disabled_samples: bool
         :returns: the two time samples surrounding *time*, or ``None``
@@ -5706,12 +5710,13 @@ class GpmlIrregularSampling(PropertyValue):
         """Extracts the value at the reconstruction *time*.
 
         :param time: the time to extract value (defaults to present day)
-        :type time: float or GeoTimeInstant
-        :rtype: PropertyValue or None
+        :type time: float, or GeoTimeInstant
+        :rtype: PropertyValue, or None
         :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is     :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
         Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`
-        (including a *time* that is itself distant past or distant future).
+        (including a *time* that is itself distant past or distant future). Only the enabled time samples count
+        (see :meth:`get_enabled_time_samples`), and a sampling with one of them covers just the time of that sample.
 
         Note that the extracted property value is interpolated (at reconstruction *time*) if property
         value can be interpolated (currently only :class:`GpmlFiniteRotation` and :class:`XsDouble`),
@@ -5786,11 +5791,11 @@ class GpmlIrregularSampling(PropertyValue):
         :param property_value: the property value to set
         :type property_value: PropertyValue
         :param time: the time to set the value
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :param description: description of the time sample
-        :type description: str or None
+        :type description: str, or None
         :param is_enabled: whether time sample is enabled (defaults to ``True``, as does ``None``)
-        :type is_enabled: bool or None
+        :type is_enabled: bool, or None
         :returns: the time sample that is modified, or inserted into the time sequence
         :rtype: GpmlTimeSample
         :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`,     :meth:`distant future<GeoTimeInstant.is_distant_future>` or NaN, or if *property_value* is not of the same     type as the existing time samples
@@ -5904,7 +5909,7 @@ class GpmlKeyValueDictionary(PropertyValue):
         :param default_value: the default value to return if the key does not exist in the dictionary (if not specified then it defaults to None)
         :type default_value: any
         :returns: the value associated with *key*, otherwise *default_value* if *key* does not exist
-        :rtype: int or float or str or type(default_value) or None
+        :rtype: int, or float, or str, or type(default_value), or None
 
         To test if a key is present and retrieve its value:
         ::
@@ -5938,9 +5943,9 @@ class GpmlKeyValueDictionary(PropertyValue):
         :param key: the key of the dictionary element
         :type key: str
         :param value: the value of the dictionary element
-        :type value: int, float or str
+        :type value: int, or float, or str
 
-        If there is no dictionary element associated with *key* then a new element is created,   otherwise the existing element is modified.
+        If there is no dictionary element associated with *key* then a new element is created, otherwise the existing element is modified.
         """
 
 class GpmlOldPlatesHeader(PropertyValue):
@@ -6280,8 +6285,8 @@ class GpmlPiecewiseAggregation(PropertyValue):
         """Return the :class:`time window<GpmlTimeWindow>` that contains *time*.
 
         :param time: the time
-        :type time: float or GeoTimeInstant
-        :rtype: GpmlTimeWindow or None
+        :type time: float, or GeoTimeInstant
+        :rtype: GpmlTimeWindow, or None
 
         Returns ``None`` if *time* is outside the time ranges of all time windows.
         """
@@ -6310,8 +6315,8 @@ class GpmlPiecewiseAggregation(PropertyValue):
         """Extracts the value at the reconstruction *time*.
 
         :param time: the time to extract value (defaults to present day)
-        :type time: float or GeoTimeInstant
-        :rtype: PropertyValue or None
+        :type time: float, or GeoTimeInstant
+        :rtype: PropertyValue, or None
 
         Returns ``None`` if *time* is outside the time ranges of all :meth:`time windows<get_time_windows>`.
 
@@ -6379,9 +6384,9 @@ class GpmlPiecewiseAggregation(PropertyValue):
           aggregation will be written to a file: see :meth:`GpmlTimeWindow.__init__`)
         :type property_value: PropertyValue
         :param begin_time: the begin time of the time window for the new property value
-        :type begin_time: float or GeoTimeInstant
+        :type begin_time: float, or GeoTimeInstant
         :param end_time: the end time of the time window for the new property value
-        :type end_time: float or GeoTimeInstant
+        :type end_time: float, or GeoTimeInstant
         :returns: the time window that is inserted into the time window sequence
         :rtype: GpmlTimeWindow
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
@@ -6497,21 +6502,21 @@ class GpmlPolarityChronId(PropertyValue):
         """Returns the era.
 
         :returns: the era, or None if the era was not initialised
-        :rtype: str or None
+        :rtype: str, or None
         """
 
     def get_major_region(self) -> int | None:
         """Returns the major region.
 
         :returns: the major region, or None if the major region was not initialised
-        :rtype: int or None
+        :rtype: int, or None
         """
 
     def get_minor_region(self) -> str | None:
         """Returns the minor region.
 
         :returns: the minor region, or None if the minor region was not initialised
-        :rtype: str or None
+        :rtype: str, or None
         """
 
     def set_era(self, era: str, verify_information_model: VerifyInformationModel = VerifyInformationModel.yes) -> None:
@@ -6783,15 +6788,15 @@ class GpmlTimeSample:
     __hash__: ClassVar[None]  # type: ignore[assignment]
 
     def __init__(self, property_value: PropertyValue, time: float | GeoTimeInstant, description: str | None = ..., is_enabled: bool = True) -> None:
-        """Create a time sample given a property value and time and optionally a description string and disabled flag.
+        """Create a time sample given a property value and time and optionally a description string and whether it is enabled.
 
         :param property_value: arbitrary property value
         :type property_value: PropertyValue
         :param time: the time position associated with the property value
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :param description: description of the time sample
-        :type description: str or None
-        :param is_enabled: whether time sample is enabled
+        :type description: str, or None
+        :param is_enabled: whether time sample is enabled (defaults to ``True``)
         :type is_enabled: bool
 
         ::
@@ -6810,7 +6815,7 @@ class GpmlTimeSample:
     def get_description(self) -> str | None:
         """Returns the description of this time sample, or ``None``.
 
-        :rtype: str or None
+        :rtype: str, or None
         """
 
     def get_time(self) -> float:
@@ -6859,7 +6864,7 @@ class GpmlTimeSample:
         """Sets the description associated with this time sample, or removes it if none specified.
 
         :param description: description of the time sample
-        :type description: str or None
+        :type description: str, or None
         """
 
     def set_disabled(self, is_disabled: bool = True) -> None:
@@ -6880,7 +6885,7 @@ class GpmlTimeSample:
         """Sets the time position associated with this time sample.
 
         :param time: the time position associated with the property value
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         """
 
     def set_value(self, property_value: PropertyValue) -> None:
@@ -7081,9 +7086,9 @@ class GpmlTimeWindow:
         :param property_value: arbitrary property value (in a :class:`GpmlConstantValue` if the window will be written to a file)
         :type property_value: PropertyValue
         :param begin_time: the begin time of the time window
-        :type begin_time: float or GeoTimeInstant
+        :type begin_time: float, or GeoTimeInstant
         :param end_time: the end time of the time window
-        :type end_time: float or GeoTimeInstant
+        :type end_time: float, or GeoTimeInstant
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
 
         ::
@@ -7091,7 +7096,7 @@ class GpmlTimeWindow:
           time_window = pygplates.GpmlTimeWindow(
               pygplates.GpmlConstantValue(property_value), begin_time, end_time)
 
-        Note that *begin_time* must be further in the past than the *end_time* ``begin_time > end_time``.
+        Note that *begin_time* must not be later than *end_time* (``begin_time >= end_time``).
 
         If *property_value* is a :class:`GpmlConstantValue` then the window's :meth:`value type<get_value_type>` is the type of the value inside it, as for a window read from a GPML file. Wrap the value like this if the window will be written to a file (in a :class:`GpmlPiecewiseAggregation`): a window whose value is not wrapped is written without the wrapper that reading a GPML file requires, and the property reads back uninterpreted.
 
@@ -7145,7 +7150,7 @@ class GpmlTimeWindow:
         """Sets the begin time of this time window.
 
         :param time: the begin time of this time window
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
         """
 
@@ -7153,7 +7158,7 @@ class GpmlTimeWindow:
         """Sets the end time of this time window.
 
         :param time: the end time of this time window
-        :type time: float or GeoTimeInstant
+        :type time: float, or GeoTimeInstant
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
         """
 
@@ -12311,6 +12316,13 @@ class PropertyValue:
     * :class:`GpmlPiecewiseAggregation`
     * :class:`GpmlPlateId`
     * :class:`GpmlPolarityChronId`
+    * :class:`GpmlPropertyDelegate`
+    * :class:`GpmlTopologicalLine`
+    * :class:`GpmlTopologicalLineSection`
+    * :class:`GpmlTopologicalNetwork`
+    * :class:`GpmlTopologicalPoint`
+    * :class:`GpmlTopologicalPolygon`
+    * :class:`GpmlTopologicalSection`
     * :class:`XsBoolean`
     * :class:`XsDouble`
     * :class:`XsInteger`
@@ -12370,7 +12382,7 @@ class PropertyValue:
     def get_geometry(self) -> GeometryOnSphere | None:
         """Extracts the :class:`geometry<GeometryOnSphere>` if this property value contains a geometry.
 
-        :rtype: GeometryOnSphere or None
+        :rtype: GeometryOnSphere, or None
 
         This function searches for a geometry in the following standard geometry property value types:
 
@@ -12417,17 +12429,17 @@ class PropertyValue:
         """Extracts the value, of this possibly time-dependent property value, at the reconstruction *time*.
 
         :param time: the time to extract value (defaults to present day)
-        :type time: float or GeoTimeInstant
-        :rtype: PropertyValue or None
+        :type time: float, or GeoTimeInstant
+        :rtype: PropertyValue, or None
 
         If this property value is a time-dependent property (:class:`GpmlConstantValue`,
         :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) then a nested property
         value is extracted at the reconstruction *time* and returned. Otherwise this property value
         instance is simply returned as is (since it's not a time-dependent property value).
 
-        Returns ``None`` if this property value is a time-dependent property (:class:`GpmlConstantValue`,
-        :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) and *time* is outside its
-        time range (of time samples or time windows).
+        Returns ``None`` if this property value is a :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`
+        and *time* is outside its time range (of enabled time samples or time windows). A :class:`GpmlConstantValue`
+        has no time range.
 
         Note that if this property value is a :class:`GpmlIrregularSampling` instance then the extracted
         property value is interpolated (at reconstruction *time*) if property value can be interpolated

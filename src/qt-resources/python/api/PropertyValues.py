@@ -78,17 +78,17 @@ def property_value_get_value(property_value, time=0):
     Extracts the value, of this possibly time-dependent property value, at the reconstruction *time*.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     
     If this property value is a time-dependent property (:class:`GpmlConstantValue`,
     :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) then a nested property
     value is extracted at the reconstruction *time* and returned. Otherwise this property value
     instance is simply returned as is (since it's not a time-dependent property value).
 
-    Returns ``None`` if this property value is a time-dependent property (:class:`GpmlConstantValue`,
-    :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) and *time* is outside its
-    time range (of time samples or time windows).
+    Returns ``None`` if this property value is a :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`
+    and *time* is outside its time range (of enabled time samples or time windows). A :class:`GpmlConstantValue`
+    has no time range.
     
     Note that if this property value is a :class:`GpmlIrregularSampling` instance then the extracted
     property value is interpolated (at reconstruction *time*) if property value can be interpolated
@@ -123,8 +123,8 @@ def gpml_constant_value_get_value(gpml_constant_value, time=0):
     Extracts the constant value contained within.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     
     Since the contained property value is constant, the *time* parameter is ignored.
     
@@ -149,8 +149,8 @@ def gpml_piecewise_aggregation_get_value(gpml_piecewise_aggregation, time=0):
     Extracts the value at the reconstruction *time*.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     
     Returns ``None`` if *time* is outside the time ranges of all :meth:`time windows<get_time_windows>`.
     
@@ -177,9 +177,9 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
       aggregation will be written to a file: see :meth:`GpmlTimeWindow.__init__`)
     :type property_value: PropertyValue
     :param begin_time: the begin time of the time window for the new property value
-    :type begin_time: float or GeoTimeInstant
+    :type begin_time: float, or GeoTimeInstant
     :param end_time: the end time of the time window for the new property value
-    :type end_time: float or GeoTimeInstant
+    :type end_time: float, or GeoTimeInstant
     :returns: the time window that is inserted into the time window sequence
     :rtype: GpmlTimeWindow
     :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
@@ -275,8 +275,8 @@ def gpml_piecewise_aggregation_get_time_window_containing_time(gpml_piecewise_ag
     Return the :class:`time window<GpmlTimeWindow>` that contains *time*.
     
     :param time: the time
-    :type time: float or GeoTimeInstant
-    :rtype: GpmlTimeWindow or None
+    :type time: float, or GeoTimeInstant
+    :rtype: GpmlTimeWindow, or None
 
     Returns ``None`` if *time* is outside the time ranges of all time windows.
     """
@@ -302,13 +302,14 @@ def gpml_irregular_sampling_get_value(gpml_irregular_sampling, time=0):
     Extracts the value at the reconstruction *time*.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is \
     :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
     Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`
-    (including a *time* that is itself distant past or distant future).
+    (including a *time* that is itself distant past or distant future). Only the enabled time samples count
+    (see :meth:`get_enabled_time_samples`), and a sampling with one of them covers just the time of that sample.
     
     Note that the extracted property value is interpolated (at reconstruction *time*) if property
     value can be interpolated (currently only :class:`GpmlFiniteRotation` and :class:`XsDouble`),
@@ -355,11 +356,11 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     :param property_value: the property value to set
     :type property_value: PropertyValue
     :param time: the time to set the value
-    :type time: float or GeoTimeInstant
+    :type time: float, or GeoTimeInstant
     :param description: description of the time sample
-    :type description: str or None
+    :type description: str, or None
     :param is_enabled: whether time sample is enabled (defaults to ``True``, as does ``None``)
-    :type is_enabled: bool or None
+    :type is_enabled: bool, or None
     :returns: the time sample that is modified, or inserted into the time sequence
     :rtype: GpmlTimeSample
     :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`, \
@@ -444,11 +445,11 @@ del gpml_irregular_sampling_set_value
 
 
 def gpml_irregular_sampling_get_time_samples_bounding_time(gpml_irregular_sampling, time, include_disabled_samples=False):
-    """get_time_samples_bounding_time(time[, include_disabled_samples=False])
+    """get_time_samples_bounding_time(time, [include_disabled_samples=False])
     Return the two adjacent :class:`time samples<GpmlTimeSample>` that surround *time*.
     
     :param time: the time
-    :type time: float or GeoTimeInstant
+    :type time: float, or GeoTimeInstant
     :param include_disabled_samples: if True then disabled time samples are included in the search
     :type include_disabled_samples: bool
     :returns: the two time samples surrounding *time*, or ``None``
