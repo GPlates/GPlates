@@ -303,7 +303,8 @@ export_exceptions()
 					"AbortError",
 					"PyGPlates aborted the current operation because of an unexpected internal error.\n"
 					"\n"
-					"  This indicates a bug in pyGPlates rather than a mistake in your script. The error message includes the call stack trace - please report it (and the trace) to the GPlates developers.\n",
+					"  This indicates a bug in pyGPlates rather than a mistake in your script. The error message includes the call stack trace -\n"
+					"  please report it (and the trace) to the GPlates developers.\n",
 					GPlatesApi::GPlatesError,
 					// Low-level unexpected internal errors should print out the call stack trace...
 					true/*include_call_stack_trace*/);
@@ -312,7 +313,8 @@ export_exceptions()
 					"AssertionFailureError",
 					"An internal assertion failed inside pyGPlates.\n"
 					"\n"
-					"  This indicates a bug in pyGPlates rather than a mistake in your script. The error message includes the call stack trace - please report it (and the trace) to the GPlates developers.\n",
+					"  This indicates a bug in pyGPlates rather than a mistake in your script. The error message includes the call stack trace -\n"
+					"  please report it (and the trace) to the GPlates developers.\n",
 					GPlatesApi::GPlatesError,
 					// Low-level unexpected internal errors should print out the call stack trace...
 					true/*include_call_stack_trace*/);
@@ -347,7 +349,8 @@ export_exceptions()
 					"\n"
 					"  When *this* class is raised directly, rather than one of its subclasses, the precondition was violated by\n"
 					"  pyGPlates itself.\n"
-					"  This indicates a bug in pyGPlates rather than a mistake in your script. The error message includes the call stack trace - please report it (and the trace) to the GPlates developers.\n",
+					"  This indicates a bug in pyGPlates rather than a mistake in your script. The error message includes the call stack trace -\n"
+					"  please report it (and the trace) to the GPlates developers.\n",
 					GPlatesApi::GPlatesError,
 					// Low-level unexpected internal errors should print out the call stack trace.
 					// Note that a precondition violation might not be representative of an internal error.
@@ -420,6 +423,10 @@ export_exceptions()
 					"  a feature type is not recognised, a property name is not supported by the feature type, or a property\n"
 					"  value is not of the type the property expects.\n"
 					"\n"
+					"  It is also raised, whatever *verify_information_model* is, when the GPGIM is needed to do what was asked:\n"
+					"  for example, setting a geometry, without a property name, on a feature whose type has no default\n"
+					"  geometry property (see :meth:`FeatureType.get_default_geometry_property_name`).\n"
+					"\n"
 					"  .. seealso:: :class:`VerifyInformationModel`\n",
 					GPlatesApi::PreconditionViolationError);
 	GPlatesApi::InsufficientPointsForMultiPointConstructionError =
@@ -486,21 +493,18 @@ export_exceptions()
 					"A geometry could not be partitioned consistently by a partitioning polygon, or two polygons could "
 					"not be overlaid.\n"
 					"\n"
-					"  Raised by :meth:`PolygonOnSphere.partition`, :meth:`PlatePartitioner.partition_geometry`, "
-					":meth:`PlatePartitioner.partition_features` and :func:`partition_into_plates` when cutting a geometry by "
-					"a partitioning polygon finds no consistent arrangement of the pieces where their outlines meet, and "
-					"likewise by :meth:`PolygonOnSphere.intersection`, :meth:`PolygonOnSphere.union`, "
-					":meth:`PolygonOnSphere.difference` and :meth:`PolygonOnSphere.symmetric_difference`. This "
-					"is rare: two kinds of input are known to raise it. One is two polygons that each have an interior "
-					"ring crossing their exterior ring, with outlines running within about 1.4e-6 radians (9 metres on "
-					"the Earth) of each other along many closely spaced vertices. The other is two polygons with an edge "
-					"of each running within that distance of the other's, where a vertex of an interior ring of one is "
-					"within that distance of the other polygon's edge and slightly further (9 to 12 metres) from its own "
-					"polygon's. Nothing is partitioned or returned when it is raised.\n"
+					"  Raised by :meth:`PolygonOnSphere.partition`, :meth:`PlatePartitioner.partition_geometry`,\n"
+					"  :meth:`PlatePartitioner.partition_features` and :func:`partition_into_plates` when cutting a geometry by a partitioning\n"
+					"  polygon finds no consistent arrangement of the pieces where their outlines meet, and likewise by\n"
+					"  :meth:`PolygonOnSphere.intersection`, :meth:`PolygonOnSphere.union`, :meth:`PolygonOnSphere.difference` and\n"
+					"  :meth:`PolygonOnSphere.symmetric_difference`. This is rare: two kinds of input are known to raise it. One is two polygons\n"
+					"  that each have an interior ring crossing their exterior ring, with outlines running within about 1.4e-6 radians (9 metres on\n"
+					"  the Earth) of each other along many closely spaced vertices. The other is two polygons with an edge of each running within\n"
+					"  that distance of the other's, where a vertex of an interior ring of one is within that distance of the other polygon's edge\n"
+					"  and slightly further (9 to 12 metres) from its own polygon's. Nothing is partitioned or returned when it is raised.\n"
 					"\n"
-					"  :meth:`PolygonOnSphere.union` and :meth:`PolygonOnSphere.symmetric_difference` also raise it when an "
-					"outer ring of the result would enclose more than a hemisphere, which a polygon's ring cannot (each "
-					"ring bounds its smaller side).\n"
+					"  :meth:`PolygonOnSphere.union` and :meth:`PolygonOnSphere.symmetric_difference` also raise it when an outer ring of the\n"
+					"  result would enclose more than a hemisphere, which a polygon's ring cannot (each ring bounds its smaller side).\n"
 					"\n"
 					"  .. versionadded:: 1.1\n",
 					GPlatesApi::MathematicalError);

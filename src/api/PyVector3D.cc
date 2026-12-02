@@ -232,8 +232,8 @@ export_vector_3d()
 #endif
 			>(
 					"Vector3D",
-					"Represents a vector in 3D cartesian coordinates. Vectors are equality (``==``, ``!=``) comparable "
-					"(but not hashable - cannot be used as a key in a ``dict``).\n"
+					"Represents a vector in 3D cartesian coordinates. Vectors are equality (``==``, ``!=``) comparable (but not hashable - cannot\n"
+					"be used as a key in a ``dict``).\n"
 					"\n"
 					"The following operations can be used:\n"
 					"\n"
@@ -254,8 +254,8 @@ export_vector_3d()
 					"  vector2 = pygplates.Vector3D(...)\n"
 					"  vector_interp = t * vector1 + (1-t) * vector2\n"
 					"\n"
-					"The zero vector and the unit vectors along the x, y and z axes are available as class attributes, "
-					":attr:`zero`, :attr:`x_axis`, :attr:`y_axis` and :attr:`z_axis`.\n"
+					"The zero vector and the unit vectors along the x, y and z axes are available as class attributes, :attr:`zero`,\n"
+					":attr:`x_axis`, :attr:`y_axis` and :attr:`z_axis`.\n"
 					"\n"
 					"For example, to create a vector from a triplet of axis basis weights (triplet of scalars):\n"
 					"::\n"
@@ -277,8 +277,8 @@ export_vector_3d()
 							"\n"
 							// Specific overload signature...
 							"__init__(x, y, z)\n"
-							"  Construct a *Vector3D* instance from 3D cartesian coordinates consisting of the "
-							"floating-point numbers *x*, *y* and *z*.\n"
+							"  Construct a *Vector3D* instance from 3D cartesian coordinates consisting of the floating-point numbers *x*, *y* and\n"
+							"  *z*.\n"
 							"\n"
 							"  :param x: the *x* component of the 3D vector\n"
 							"  :type x: float\n"
@@ -363,12 +363,11 @@ export_vector_3d()
 				"  :param other_vector: the other vector\n"
 				"  :type other_vector: Vector3D, or sequence (such as list or tuple) of float\n"
 				"  :rtype: float\n"
-				"  :raises UnableToNormaliseZeroVectorError: if either this vector or "
-				"*other_vector* is (0,0,0) (ie, :meth:`has zero magnitude<is_zero_magnitude>`)\n"
+				"  :raises UnableToNormaliseZeroVectorError: if either this vector or *other_vector* :meth:`has zero magnitude<is_zero_magnitude>`\n"
+				"    (a magnitude of about 1e-6 or less)\n"
 				"\n"
-				"  Note that the angle between a vector (``vec``) and its opposite (``-vec``) is ``math.pi`` "
-				"(and not zero) even though both vectors are parallel. This is because they point in "
-				"opposite directions.\n"
+				"  Note that the angle between a vector (``vec``) and its opposite (``-vec``) is ``math.pi`` (and not zero) even though both\n"
+				"  vectors are parallel. This is because they point in opposite directions.\n"
 				"\n"
 				"  The following example shows a few different ways to use this method:\n"
 				"  ::\n"
@@ -395,10 +394,9 @@ export_vector_3d()
 				"        raise pygplates.UnableToNormaliseZeroVectorError\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Can be called on a vector (``vector.angle_between(other_vector)``), as well "
-				"as on the :class:`Vector3D` class (it was a static method). Renamed the argument "
-				"*vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, "
-				"but cannot be mixed with the new name in the same call).\n")
+				"     Can be called on a vector (``vector.angle_between(other_vector)``), as well as on the :class:`Vector3D` class (it was a\n"
+				"     static method). Renamed the argument *vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, but\n"
+				"     cannot be mixed with the new name in the same call).\n")
 
 		.def("dot",
 				&GPlatesApi::vector_dot,
@@ -437,10 +435,9 @@ export_vector_3d()
 				"        vector.get_z() * other_vector.get_z())\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Can be called on a vector (``vector.dot(other_vector)``), as well as on the "
-				":class:`Vector3D` class (it was a static method). Renamed the argument *vector2* "
-				"to *other_vector* (the old names, *vector1* and *vector2*, still work, but cannot "
-				"be mixed with the new name in the same call).\n")
+				"     Can be called on a vector (``vector.dot(other_vector)``), as well as on the :class:`Vector3D` class (it was a static method).\n"
+				"     Renamed the argument *vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, but cannot be mixed\n"
+				"     with the new name in the same call).\n")
 
 		.def("cross",
 				&GPlatesApi::vector_cross,
@@ -455,9 +452,8 @@ export_vector_3d()
 				"  :type other_vector: Vector3D, or sequence (such as list or tuple) of float\n"
 				"  :rtype: Vector3D\n"
 				"\n"
-				"  The cross product is a new vector (this vector is not modified, since a "
-				":class:`Vector3D` is immutable). The order matters: ``vec1.cross(vec2)`` is the "
-				"opposite of ``vec2.cross(vec1)``.\n"
+				"  The cross product is a new vector (this vector is not modified, since a :class:`Vector3D` is immutable). The order matters:\n"
+				"  ``vec1.cross(vec2)`` is the opposite of ``vec2.cross(vec1)``.\n"
 				"\n"
 				"  The following example shows a few different ways to use this method:\n"
 				"  ::\n"
@@ -486,10 +482,9 @@ export_vector_3d()
 				"other_vector.get_x())\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Can be called on a vector (``vector.cross(other_vector)``), as well as on "
-				"the :class:`Vector3D` class (it was a static method). Renamed the argument "
-				"*vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, "
-				"but cannot be mixed with the new name in the same call).\n")
+				"     Can be called on a vector (``vector.cross(other_vector)``), as well as on the :class:`Vector3D` class (it was a static\n"
+				"     method). Renamed the argument *vector2* to *other_vector* (the old names, *vector1* and *vector2*, still work, but cannot be\n"
+				"     mixed with the new name in the same call).\n")
 
 		.def("create_normalised",
 				&GPlatesApi::vector_get_normalised,
@@ -502,21 +497,20 @@ export_vector_3d()
 				"\n"
 				// Specific overload signature...
 				"create_normalised(xyz)\n"
-				"  Returns a new vector that is a normalised (unit length) version of *vector*.\n"
+				"  Returns a new vector that is a normalised (unit length) version of *xyz*.\n"
 				"\n"
 				"  :param xyz: the vector (x,y,z) components\n"
 				"  :type xyz: sequence (such as list or tuple) of float, or Vector3D\n"
 				"  :rtype: Vector3D\n"
-				"  :raises UnableToNormaliseZeroVectorError: if *xyz* is (0,0,0) "
-				"(ie, :meth:`has zero magnitude<is_zero_magnitude>`)\n"
+				"  :raises UnableToNormaliseZeroVectorError: if *xyz* :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about 1e-6 or\n"
+				"    less)\n"
 				"\n"
 				"  ::\n"
 				"\n"
 				"    normalised_vector = pygplates.Vector3D.create_normalised((2, 1, 0))\n"
 				"\n"
-				"  This function is similar to :meth:`to_normalised` but is typically used when you don't "
-				"have a :class:`Vector3D` object to call :meth:`to_normalised` on. Such as "
-				"``pygplates.Vector3D.create_normalised((2, 1, 0))``.\n")
+				"  This function is similar to :meth:`to_normalised` but is typically used when you don't have a :class:`Vector3D` object to call\n"
+				"  :meth:`to_normalised` on. Such as ``pygplates.Vector3D.create_normalised((2, 1, 0))``.\n")
 		.def("create_normalised",
 				&GPlatesApi::vector_get_normalised_from_xyz,
 				(bp::arg("x"), bp::arg("y"), bp::arg("z")),
@@ -534,15 +528,15 @@ export_vector_3d()
 				"  :param z: the *z* component of the 3D vector\n"
 				"  :type z: float\n"
 				"  :rtype: Vector3D\n"
-				"  :raises UnableToNormaliseZeroVectorError: if (x,y,z) is (0,0,0) "
-				"(ie, :meth:`has zero magnitude<is_zero_magnitude>`)\n"
+				"  :raises UnableToNormaliseZeroVectorError: if (x,y,z) :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about 1e-6 or\n"
+				"    less)\n"
 				"\n"
 				"  ::\n"
 				"\n"
 				"    normalised_vector = pygplates.Vector3D.create_normalised(2, 1, 0)\n"
 				"\n"
-				"  This function is similar to the *create_normalised* function above but takes three "
-				"arguments *x*, *y* and *z* instead of a single argument (such as a tuple or list).\n")
+				"  This function is similar to the *create_normalised* function above but takes three arguments *x*, *y* and *z* instead of a\n"
+				"  single argument (such as a tuple or list).\n")
 		.staticmethod("create_normalised")
 		// Allow for American spelling (but we don't document it)...
 		.def("create_normalized",
@@ -562,8 +556,8 @@ export_vector_3d()
 				"  Returns a new vector that is a normalised (unit length) version of this vector.\n"
 				"\n"
 				"  :rtype: Vector3D\n"
-				"  :raises UnableToNormaliseZeroVectorError: if this vector is (0,0,0) "
-				"(ie, :meth:`has zero magnitude<is_zero_magnitude>`)\n"
+				"  :raises UnableToNormaliseZeroVectorError: if this vector :meth:`has zero magnitude<is_zero_magnitude>` (a magnitude of about\n"
+				"    1e-6 or less)\n"
 				"\n"
 				"  If a vector is not :meth:`zero magnitude<is_zero_magnitude>` then it can return "
 				"a normalised version of itself:\n"
@@ -572,8 +566,8 @@ export_vector_3d()
 				"    if not vector.is_zero_magnitude():\n"
 				"        normalised_vector = vector.to_normalised()\n"
 				"\n"
-				"  **NOTE:** This does not normalise this vector. Instead it returns a new vector object "
-				"that is the equivalent of this vector but has a magnitude of 1.0.\n"
+				"  **NOTE:** This does not normalise this vector. Instead it returns a new vector object that is the equivalent of this vector but\n"
+				"  has a magnitude of 1.0.\n"
 				"\n"
 				"  This function is the equivalent of:\n"
 				"  ::\n"
@@ -618,7 +612,7 @@ export_vector_3d()
 				"to_xyz()\n"
 				"  Returns the cartesian coordinates as the tuple (x,y,z).\n"
 				"\n"
-				"  :rtype: the tuple (float,float,float)\n"
+				"  :rtype: tuple (float, float, float)\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -630,8 +624,8 @@ export_vector_3d()
 				"\n"
 				"  :rtype: bool\n"
 				"\n"
-				"  This method will also return ``True`` for tiny, non-zero magnitudes that "
-				"would cause :meth:`to_normalised` to raise *UnableToNormaliseZeroVectorError*.\n")
+				"  This method also returns ``True`` for a tiny non-zero magnitude, of about 1e-6 or less, for which :meth:`to_normalised` raises\n"
+				"  *UnableToNormaliseZeroVectorError*. So a vector in small units (such as a velocity in metres per second) can be zero magnitude.\n")
 		.def("get_magnitude",
 				&GPlatesMaths::Vector3D::magnitude,
 				"get_magnitude()\n"

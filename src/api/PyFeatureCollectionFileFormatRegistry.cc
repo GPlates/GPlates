@@ -99,7 +99,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				filenames,
 				filename_object,
-				"Expected a filename or sequence of filenames");
+				"Expected a filename or iterable of filenames");
 
 		std::vector<GPlatesModel::FeatureCollectionHandle::non_null_ptr_type> feature_collections;
 		read_feature_collections(feature_collections, registry, filenames);

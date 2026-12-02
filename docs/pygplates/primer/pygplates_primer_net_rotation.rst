@@ -329,7 +329,9 @@ one degree, so :math:`180 \times 360` points). The ``point_distribution`` argume
 :meth:`pygplates.NetRotationModel() <pygplates.NetRotationModel.__init__>` changes that, in one of two ways:
 
 * An integer :math:`N` selects a grid of :math:`N \times 2N` points. A coarse grid is faster but less accurate, and it
-  can miss a small topology altogether, in which case that topology contributes nothing.
+  can miss a small topology altogether, in which case that topology contributes nothing. The time taken is
+  proportional to the number of points, so each doubling of :math:`N` takes four times as long, and it grows with the
+  number of topologies too, since each point is tested against the networks and then the plates.
 * A sequence of (point, sample area) tuples selects any distribution of points. The sample area is the area of the
   surface that the point stands for, in steradians. For a distribution that is uniform over the sphere, that is
   :math:`4\pi` divided by the number of points. For a latitude-longitude grid it shrinks towards the poles, where the

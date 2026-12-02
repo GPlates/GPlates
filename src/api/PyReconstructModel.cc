@@ -413,9 +413,15 @@ export_reconstruct_model()
 					"ReconstructModel",
 					"A history of reconstructed geometries over geological time.\n"
 					"\n"
+					".. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
+					"\n"
 					"A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
-					".. seealso:: :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
+					".. note:: Do not modify the reconstructable features while a *ReconstructModel* is using them. The model does not copy\n"
+					"   them. It reconstructs them when it creates the snapshot at each time, and it caches its snapshots. So a snapshot\n"
+					"   created before a change does not show the change, and one created after it does. A change to the rotation\n"
+					"   features is not seen at all, as for a :class:`RotationModel`. Create a new *ReconstructModel* after modifying\n"
+					"   features. See :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.\n"
 					"\n"
 					".. versionadded:: 0.48\n",
 					// We need this (even though "__init__" is defined) since
@@ -432,20 +438,28 @@ export_reconstruct_model()
 			"__init__(reconstructable_features, rotation_model, [anchor_plate_id], [reconstruct_snapshot_cache_size])\n"
 			"  Create from reconstructable features and a rotation model.\n"
 			"\n"
-			"  :param reconstructable_features: The features to reconstruct as a feature collection, "
-			"or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) "
-			"of any combination of those four types.\n"
-			"  :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, "
-			"or sequence of Feature, or sequence of any combination of those four types\n"
-			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, "
-			"or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.\n"
-			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel\n"
-			"  :param anchor_plate_id: The anchored plate id used for reconstructions. "
-			"Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).\n"
+			"  :param reconstructable_features: The features to reconstruct as a feature collection, or filename, or feature, or sequence of\n"
+			"    features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.\n"
+			"  :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any\n"
+			"    combination of those four types\n"
+			"  :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a\n"
+			"    sequence of rotation features, or a sequence of any combination of those four types.\n"
+			"  :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination\n"
+			"    of those four types, or RotationModel\n"
+			"  :param anchor_plate_id: The anchored plate id used for reconstructions. Defaults to the default anchor plate of *rotation_model* (or\n"
+			"    zero if *rotation_model* is not a :class:`RotationModel`).\n"
 			"  :type anchor_plate_id: int, or None\n"
 			"  :param reconstruct_snapshot_cache_size: Number of reconstruct snapshots to cache internally. Defaults to unlimited.\n"
 			"  :type reconstruct_snapshot_cache_size: int, or None\n"
 			"  :raises ValueError: if *reconstruct_snapshot_cache_size* is zero\n"
+			"  :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)\n"
+			"  :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions)\n"
+			"    does not support reading (when filenames specified)\n"
+			"\n"
+			"  .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: a feature is reconstructed\n"
+			"     only within its valid time (both ends included), a feature with no reconstruction plate ID is reconstructed as\n"
+			"     if on plate zero, and topological features are ignored (see\n"
+			"     :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).\n"
 			"\n"
 			"  Load a reconstruct model (and its associated rotation model):\n"
 			"  ::\n"
@@ -453,22 +467,19 @@ export_reconstruct_model()
 			"    rotation_model = pygplates.RotationModel('rotations.rot')\n"
 			"    reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', rotation_model)\n"
 			"\n"
-			"  ...or alternatively just:"
+			"  ...or alternatively just:\n"
 			"  ::\n"
 			"\n"
 			"    reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', 'rotations.rot')\n"
 			"\n"
-			"  .. note:: All reconstructions use *anchor_plate_id*. So if you need to use a different "
-			"anchor plate ID then you'll need to create a new :class:`ReconstructModel<__init__>`. However this should "
-			"only be done if necessary since each :class:`ReconstructModel` created can consume a reasonable amount of "
-			"CPU and memory (since it caches reconstructed geometries over geological time).\n"
+			"  .. note:: All reconstructions use *anchor_plate_id*. So if you need to use a different anchor plate ID then you'll need to create a\n"
+			"     new :class:`ReconstructModel`. However this should only be done if necessary since each :class:`ReconstructModel` created can\n"
+			"     consume a reasonable amount of CPU and memory (since it caches reconstructed geometries over geological time).\n"
 			"\n"
-			"  .. note:: The *reconstruct_snapshot_cache_size* parameter controls "
-			"the size of an internal least-recently-used cache of reconstruct snapshots "
-			"(evicts least recently requested reconstruct snapshot when a new reconstruction "
-			"time is requested that does not currently exist in the cache). This enables "
-			"reconstruct snapshots associated with different reconstruction times to be re-used "
-			"instead of re-creating them, provided they have not been evicted from the cache.\n")
+			"  .. note:: The *reconstruct_snapshot_cache_size* parameter controls the size of an internal least-recently-used cache of reconstruct\n"
+			"     snapshots (evicts least recently requested reconstruct snapshot when a new reconstruction time is requested that does not\n"
+			"     currently exist in the cache). This enables reconstruct snapshots associated with different reconstruction times to be re-used\n"
+			"     instead of re-creating them, provided they have not been evicted from the cache.\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -484,7 +495,7 @@ export_reconstruct_model()
 				"  :param reconstruction_time: the geological time of the snapshot\n"
 				"  :type reconstruction_time: float or GeoTimeInstant\n"
 				"  :rtype: ReconstructSnapshot\n"
-				"  :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``).\n")
+				"  :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.\n")
 		.def("get_rotation_model",
 				&GPlatesApi::ReconstructModel::get_rotation_model,
 				"get_rotation_model()\n"
@@ -492,12 +503,12 @@ export_reconstruct_model()
 				"\n"
 				"  :rtype: RotationModel\n"
 				"\n"
-				"  .. note:: The :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` of the returned rotation model "
-				"may be different to that of the rotation model passed into the :meth:`constructor<__init__>` if an anchor plate ID was specified "
-				"in the :meth:`constructor<__init__>`.\n"
+				"  .. note:: The :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` of the returned rotation model may be\n"
+				"     different to that of the rotation model passed into the :meth:`constructor<__init__>` if an anchor plate ID was specified in\n"
+				"     the :meth:`constructor<__init__>`.\n"
 				"\n"
-				"  .. note:: The reconstruction tree cache size of the returned rotation model is equal to the *reconstruct_snapshot_cache_size* "
-				"argument specified in the :meth:`constructor<__init__>` plus one (or unlimited if not specified).\n")
+				"  .. note:: The reconstruction tree cache size of the returned rotation model is equal to the *reconstruct_snapshot_cache_size*\n"
+				"     argument specified in the :meth:`constructor<__init__>` plus one (or unlimited if not specified).\n")
 		.def("get_anchor_plate_id",
 				&GPlatesApi::ReconstructModel::get_anchor_plate_id,
 				"get_anchor_plate_id()\n"
@@ -505,8 +516,8 @@ export_reconstruct_model()
 				"\n"
 				"  :rtype: int\n"
 				"\n"
-				"  .. note:: This is the same as the :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` "
-				"of :meth:`get_rotation_model`.\n")
+				"  .. note:: This is the same as the :meth:`default anchor plate ID<RotationModel.get_default_anchor_plate_id>` of\n"
+				"     :meth:`get_rotation_model`.\n")
 		// Make hash and comparisons based on C++ object identity (not python object identity)...
 		.def(GPlatesApi::ObjectIdentityHashDefVisitor())
 	;

@@ -63,9 +63,9 @@ not have: the feature is simply not moved, whatever the anchor plate. So a featu
 expected it to usually has a missing, or mistyped, plate ID.
 
 **Its valid time**, the period it exists for (:meth:`~pygplates.Feature.get_valid_time`). A feature is only
-reconstructed to times within its valid time. At any other time it produces **no result**, and again no error. A
-feature without a valid time exists for all time. So the *number* of reconstructed geometries changes with the
-reconstruction time:
+reconstructed to times within its valid time, both ends included. At any other time it produces **no result**, and
+again no error. A feature without a valid time exists for all time. So the *number* of reconstructed geometries
+changes with the reconstruction time:
 ::
 
    volcanoes = pygplates.FeatureCollection('volcanoes.gpml')    # Four volcanoes, that appear at 40, 30, 20 and 10 Ma.
@@ -150,8 +150,9 @@ Reconstructed feature geometries
 
 A snapshot returns a list of :class:`pygplates.ReconstructedFeatureGeometry`, each of which ties a reconstructed
 geometry back to where it came from. (Use that, rather than the position in the list, to match a result to its
-feature. The list is only guaranteed to be in the order of the features if *same_order_as_reconstructable_features*
-is ``True``.)
+feature, since a feature can produce none, or more than one. The list is in the order of the features. The one
+exception is a list of more than one :ref:`type <pygplates_primer_reconstruct_types>`, which gives all of one type
+before the next, each in the order of the features, unless *same_order_as_reconstructable_features* is ``True``.)
 ::
 
    snapshot = reconstruct_model.reconstruct_snapshot(10)
@@ -348,7 +349,7 @@ it does not include GPML, for a reason:
    positions. Each exported file records the reconstruction time and anchor plate it was exported at (as the ``TIME``
    and ``ANCHOR`` attributes of each geometry, or in the header of a GMT xy file).
 
-Four details of exporting are worth knowing:
+Five details of exporting are worth knowing:
 
 * **Shapefile attributes.** The original attributes of features that were loaded from a Shapefile are written to the
   exported file only if *all* the reconstructed features came from a **single** feature collection (or file). The
@@ -359,6 +360,9 @@ Four details of exporting are worth knowing:
   :ref:`writing features <pygplates_primer_file_formats>`, an export of more than one type (points and polylines, say,
   or points and multi-points) creates a directory instead, named after the file, with a file for each type. A GMT xy
   file holds them all.
+* **Nothing to write.** If no geometry of the type is reconstructed (no feature is valid at the reconstruction time,
+  say), a Shapefile, GeoJSON or OGR GMT export writes no file, and removes an existing file of the same name. A GMT xy
+  export writes a file with only its header.
 * **The date line.** Geometries exported to a Shapefile are cut at the date line by default, since most software that
   reads Shapefiles needs that (see :ref:`pygplates_primer_date_line_wrapping`). Pass ``wrap_to_dateline=False`` to keep
   them whole. The other formats are never cut.

@@ -180,23 +180,21 @@ def plate_partitioner_partition_features(
     Partitions features into partitioning plates.
     
     :param features: the features to partition
-    :type features: FeatureCollection, or str, or os.PathLike, or Feature, \
-        or sequence of Feature, or sequence of any combination of those four types
+    :type features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
     
-    :param properties_to_copy: the properties to copy from partitioning plate features to the partitioned features \
-        (defaults to just the reconstruction plate ID)
+    :param properties_to_copy: the properties to copy from partitioning plate features to the partitioned features (defaults to just the
+      reconstruction plate ID)
     :type properties_to_copy: sequence of PropertyName or PartitionProperty, or callable (accepting a partitioning Feature and a partitioned Feature)
     
     :param partition_method: how the features are to be partitioned by the partitioning plates (defaults to *PartitionMethod.split_into_plates*)
     :type partition_method: PartitionMethod
     
-    :param partition_return: how to return the partitioned and unpartitioned features and whether to include the partitioning plates \
-        (defaults to *PartitionReturn.combined_partitioned_and_unpartitioned*)
+    :param partition_return: how to return the partitioned and unpartitioned features and whether to include the partitioning plates (defaults to
+      *PartitionReturn.combined_partitioned_and_unpartitioned*)
     :type partition_return: PartitionReturn
     
-    :returns: the partitioned and unpartitioned features, in the format specified by *partition_return* \
-        (see :class:`PartitionReturn`) \
-        (**note:** new features are always returned, never the originals passed in via *features*)
+    :returns: the partitioned and unpartitioned features, in the format specified by *partition_return* (see :class:`PartitionReturn`) (**note:** new
+      features are always returned, never the originals passed in via *features*)
     :rtype: list[Feature], or tuple[list[Feature], list[Feature]], or \
         tuple[list[tuple[ReconstructionGeometry, list[Feature]]], list[Feature]]
     :raises PartitionError: if cutting a feature's geometry by a partitioning plate finds no consistent result
@@ -216,11 +214,14 @@ def plate_partitioner_partition_features(
     nothing to partition (such as no geometry) is returned unpartitioned.
     
     .. note:: New features are always returned. The original features (passed into the *features* argument) are never modified or returned.
+       Each feature returned is a clone with a new feature ID, so anything that refers to an original feature by its feature ID
+       (such as a topology) does not refer to the features returned.
     
     *properties_to_copy* is either a sequence, each of whose entries is a :class:`PartitionProperty` value or a :class:`PropertyName`
     (any property of the partitioning feature with that name is copied to the partitioned feature, provided the partitioned feature's
     :class:`feature type<FeatureType>` supports it), or a single callable (function) that copies the properties itself.
-    The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned. A property is copied
+    The callable accepts two arguments, the partitioning :class:`feature<Feature>` and the :class:`feature<Feature>` being partitioned. A property is
+    copied
     whole, including a time-dependent value (such as a :class:`GpmlPiecewiseAggregation`).
     
     .. note:: If a property in the sequence cannot be copied into a feature (eg, because the property is not supported by the feature's type)
@@ -258,8 +259,8 @@ def plate_partitioner_partition_features(
     .. seealso:: :ref:`pygplates_primer_partition_features` and :ref:`pygplates_primer_partition_past_time` in the *Primer* documentation.
     
     .. versionchanged:: 0.44
-       Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ \
-    (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+       Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as
+       `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
 
     .. versionchanged:: 1.1
        A polygon is partitioned into polygons (previously polylines). With *PartitionMethod.split_into_plates* a
@@ -497,20 +498,20 @@ def partition_into_plates(
     Partition features into plates.
     
     :param partitioning_features: the partitioning features
-    :type partitioning_features: FeatureCollection, or str, or os.PathLike, or Feature, \
-        or sequence of Feature, or sequence of any combination of those four types
+    :type partitioning_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of
+      those four types
     
-    :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, \
-        or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
-    :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, \
-        or sequence of any combination of those four types, or RotationModel
+    :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of
+      rotation features, or a sequence of any combination of those four types.
+    :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four
+      types, or RotationModel
     
     :param features_to_partition: the features to be partitioned
-    :type features_to_partition: FeatureCollection, or str, or os.PathLike, or Feature, \
-        or sequence of Feature, or sequence of any combination of those four types
+    :type features_to_partition: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of
+      those four types
     
-    :param properties_to_copy: the properties to copy from partitioning plate features to the partitioned features \
-        (defaults to just the reconstruction plate ID)
+    :param properties_to_copy: the properties to copy from partitioning plate features to the partitioned features (defaults to just the
+      reconstruction plate ID)
     :type properties_to_copy: sequence of PropertyName or PartitionProperty, or callable (accepting a partitioning Feature and a partitioned Feature)
     
     :param reconstruction_time: the specific geological time to reconstruct/resolve the \
@@ -520,26 +521,23 @@ def partition_into_plates(
     :param partition_method: how the features are to be partitioned by the partitioning plates (defaults to *PartitionMethod.split_into_plates*)
     :type partition_method: PartitionMethod
     
-    :param partition_return: how to return the partitioned and unpartitioned features and whether to include the partitioning plates \
-        (defaults to *PartitionReturn.combined_partitioned_and_unpartitioned*)
+    :param partition_return: how to return the partitioned and unpartitioned features and whether to include the partitioning plates (defaults to
+      *PartitionReturn.combined_partitioned_and_unpartitioned*)
     :type partition_return: PartitionReturn
     
-    :param sort_partitioning_plates: optional sort order of partitioning plates \
-        (defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*)
+    :param sort_partitioning_plates: optional sort order of partitioning plates (defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*)
     :type sort_partitioning_plates: SortPartitioningPlates, or None
 
-    :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features* \
-        (and to reverse reconstruct the partitioned features). \
-        Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-    :type anchor_plate_id: int
+    :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features* (and to reverse reconstruct the partitioned
+      features). Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
+    :type anchor_plate_id: int, or None
 
-    :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped \
-        (see :meth:`PlatePartitioner.__init__`); defaults to about 90 metres on the Earth, and zero keeps every piece
+    :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped (see
+      :meth:`PlatePartitioner() <PlatePartitioner.__init__>`); defaults to about 90 metres on the Earth, and zero keeps every piece
     :type sliver_width_threshold_radians: float, or None
 
-    :returns: the partitioned and unpartitioned features, in the format specified by *partition_return* \
-        (see :class:`PartitionReturn`) \
-        (**note:** new features are always returned, never the originals passed in via *features_to_partition*)
+    :returns: the partitioned and unpartitioned features, in the format specified by *partition_return* (see :class:`PartitionReturn`) (**note:** new
+      features are always returned, never the originals passed in via *features_to_partition*)
     :rtype: list[Feature], or tuple[list[Feature], list[Feature]], or \
         tuple[list[tuple[ReconstructionGeometry, list[Feature]]], list[Feature]]
     :raises PartitionError: if cutting a feature's geometry by a partitioning plate finds no consistent result
@@ -574,7 +572,10 @@ def partition_into_plates(
     *sort_partitioning_plates*, *anchor_plate_id* and *sliver_width_threshold_radians*, and see
     :meth:`PlatePartitioner.partition_features` for the remaining arguments and the return value.
     
-    .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or returned.
+    .. note:: New features are always returned. The original features (passed into the *features_to_partition* argument) are never modified or
+       returned.
+       Each feature returned is a clone with a new feature ID, so anything that refers to an original feature by its feature ID
+       (such as a topology) does not refer to the features returned.
     
     .. note:: If you don't want to sort the partitioning plates (for example, if you have already sorted them)
        then you'll need to explicitly specify ``None`` for the *sort_partitioning_plates* parameter
@@ -595,8 +596,8 @@ def partition_into_plates(
     .. seealso:: :ref:`pygplates_primer_plate_partitioning` in the *Primer* documentation.
     
     .. versionchanged:: 0.44
-       Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ \
-    (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
+       Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as
+       `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
 
     .. versionchanged:: 1.1
        Added the *anchor_plate_id* and *sliver_width_threshold_radians* arguments. Partitions as

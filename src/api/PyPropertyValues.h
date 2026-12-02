@@ -40,15 +40,15 @@ namespace GPlatesApi
 	 * Create a mapping from scalar types to their associated scalar values.
 	 *
 	 * @a scalar_type_to_values_mapping_object can be any of the following:
-	 *   (1) a Python 'dict' mapping each 'ScalarType' to a sequence of float, or
-	 *   (2) a Python sequence of ('ScalarType', sequence of float) tuples.
+	 *   (1) a Python 'dict' mapping each 'ScalarType' to an iterable of float, or
+	 *   (2) a Python sequence of ('ScalarType', iterable of float) tuples.
 	 *
 	 * This will raise Python ValueError if @a scalar_type_to_values_mapping_object is empty, or
 	 * if each scalar type is not mapped to the same number of scalar values.
 	 *
 	 * If @a type_error_string is not specified then it will default to:
 	 *
-	 *   Expected a 'dict' or a sequence of (scalar type, sequence of scalar values) 2-tuples
+	 *   Expected a 'dict' or a sequence of (scalar type, iterable of scalar values) 2-tuples
 	 */
 	std::map<
 			GPlatesPropertyValues::ValueObjectType/*scalar type*/,
@@ -62,15 +62,15 @@ namespace GPlatesApi
 	 * Create a @a GmlDataBlock containing one or more scalar types and their associated scalar values.
 	 *
 	 * @a scalar_type_to_values_mapping_object can be any of the following:
-	 *   (1) a Python 'dict' mapping each 'ScalarType' to a sequence of float, or
-	 *   (2) a Python sequence of ('ScalarType', sequence of float) tuples.
+	 *   (1) a Python 'dict' mapping each 'ScalarType' to an iterable of float, or
+	 *   (2) a Python sequence of ('ScalarType', iterable of float) tuples.
 	 *
 	 * This will raise Python ValueError if @a scalar_type_to_values_mapping_object is empty, or
 	 * if each scalar type is not mapped to the same number of scalar values.
 	 *
 	 * If @a type_error_string is not specified then it will default to:
 	 *
-	 *   Expected a 'dict' or a sequence of (scalar type, sequence of scalar values) 2-tuples
+	 *   Expected a 'dict' or a sequence of (scalar type, iterable of scalar values) 2-tuples
 	 */
 	const GPlatesPropertyValues::GmlDataBlock::non_null_ptr_type
 	create_gml_data_block(

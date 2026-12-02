@@ -46,7 +46,7 @@ The other two arguments give the time interval over which net rotation is calcul
 ``time + 1.0`` to ``time``.
 
 Net rotation is calculated at a distribution of points over the globe. The *point_distribution*
-argument of :meth:`pygplates.NetRotationModel.__init__` can change it. It is left as the default
+argument of :meth:`pygplates.NetRotationModel() <pygplates.NetRotationModel.__init__>` can change it. It is left as the default
 here, which is the same as the GPlates net rotation export: 180 x 360 uniformly spaced
 latitude-longitude points.
 

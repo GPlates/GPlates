@@ -287,7 +287,7 @@ namespace GPlatesApi
 
 		// Try a sequence of features next.
 		std::vector<GPlatesModel::FeatureHandle::non_null_ptr_type> features;
-		PythonExtractUtils::extract_iterable(features, feature_object, "Expected Feature or sequence of Feature's");
+		PythonExtractUtils::extract_iterable(features, feature_object, "Expected a Feature or an iterable of Feature");
 
 		for (GPlatesModel::FeatureHandle::non_null_ptr_type feature : features)
 		{
@@ -405,7 +405,7 @@ namespace GPlatesApi
 		}
 
 		const char *type_error_string = "Expected FeatureType, or FeatureId, or Feature, or predicate, "
-				"or a sequence of any combination of them";
+				"or an iterable of any combination of them";
 
 		// Try an iterable sequence next.
 		typedef std::vector<bp::object> feature_queries_seq_type;
@@ -779,7 +779,8 @@ export_feature_collection()
 			"  Value                     Description\n"
 			"  ========================= ==============\n"
 			"  FeatureReturn.exactly_one Return the single match only if *exactly one* feature matches the query, otherwise return ``None``.\n"
-			"  FeatureReturn.first       Return the first match, or ``None`` if nothing matches. Note that a feature collection is an *unordered* collection of features, so this is only meaningful when the order does not matter.\n"
+			"  FeatureReturn.first       Return the first match, in the order of the collection's features (the order they were read or added), or\n"
+			"                            ``None`` if nothing matches.\n"
 			"  FeatureReturn.all         Return a ``list`` of all matches (empty if nothing matches).\n"
 			"  ========================= ==============\n")
 			.value("exactly_one", GPlatesApi::FeatureReturn::EXACTLY_ONE)
@@ -794,8 +795,8 @@ export_feature_collection()
 			GPlatesModel::FeatureCollectionHandle::non_null_ptr_type,
 			boost::noncopyable>(
 					"FeatureCollection",
-					"A feature collection aggregates a set of features into a collection. This is traditionally "
-					"so that a group of features can be loaded, saved or unloaded in a single operation.\n"
+					"A feature collection aggregates a set of features into a collection. This is traditionally so that a group of features can be\n"
+					"loaded, saved or unloaded in a single operation.\n"
 					"\n"
 					"For example, to read coastline features from a file:\n"
 					"::\n"
@@ -808,12 +809,11 @@ export_feature_collection()
 					"  coastline_feature_collection = pygplates.FeatureCollection(coastline_features)\n"
 					"  coastline_feature_collection.write('coastlines.gpml')\n"
 					"\n"
-					"The format of a file is determined by its filename extension. GPML (``.gpml``, or compressed as "
-					"``.gpmlz`` or ``.gpml.gz``) is the only format that stores every feature type and property. "
-					"The other formats are PLATES4 line (``.dat``, ``.pla``) and rotation (``.rot``), GPlates rotation "
-					"(``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage (``.gpkg``), "
-					"OGR GMT (``.gmt``), GMT xy (``.xy``, write only) and GMAP Virtual Geomagnetic Poles (``.vgp``, "
-					"read only).\n"
+					"The format of a file is determined by its filename extension. GPML (``.gpml``, or compressed as ``.gpmlz`` or ``.gpml.gz``) is\n"
+					"the only format that stores every feature type and property. The other formats are PLATES4 line (``.dat``, ``.pla``) and\n"
+					"rotation (``.rot``), GPlates rotation (``.grot``), ESRI Shapefile (``.shp``), GeoJSON (``.geojson``, ``.json``), GeoPackage\n"
+					"(``.gpkg``), OGR GMT (``.gmt``), GMT xy (``.xy``, write only), GMAP Virtual Geomagnetic Poles (``.vgp``, read only) and\n"
+					"GeoSciML (``.gsml``, read only).\n"
 					"\n"
 					".. seealso:: :ref:`pygplates_primer_file_formats` in the *Primer* documentation, for what each "
 					"format stores.\n"
@@ -846,8 +846,8 @@ export_feature_collection()
 					"   Added pickle support.\n"
 					"\n"
 					".. versionchanged:: 0.44\n"
-					"   Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
-					"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n",
+					"   Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as\n"
+					"   `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n",
 					// We need this (even though "__init__" is defined) since
 					// there is no publicly-accessible default constructor...
 					bp::no_init)
@@ -860,11 +860,11 @@ export_feature_collection()
 				"  Create a new feature collection instance.\n"
 				"\n"
 				"  :param features: an optional filename, or sequence of features, or a single feature\n"
-				"  :type features: str, or os.PathLike, or FeatureCollection, or a sequence (eg, list or tuple) of Feature, "
-				"or a single Feature, or None\n"
+				"  :type features: str, or os.PathLike, or FeatureCollection, or a sequence (eg, list or tuple) of Feature, or a single Feature, or\n"
+				"    None\n"
 				"  :raises OpenFileForReadingError: if file is not readable (if filename specified)\n"
-				"  :raises FileFormatNotSupportedError: if file format (identified by the filename "
-				"extension) does not support reading (when filename specified)\n"
+				"  :raises FileFormatNotSupportedError: if file format (identified by the filename extension) does not support reading (when\n"
+				"    filename specified)\n"
 				"\n"
 				"  To create a new feature collection from a file: \n"
 				"  ::\n"
@@ -885,8 +885,8 @@ export_feature_collection()
 				"  .. note:: Since a :class:`FeatureCollection` is an iterable sequence of features it can be "
 				"used in the *features* argument.\n"
 				"\n"
-				"     This creates a shallow copy much in the same way as with a Python list "
-				"(for example ``shallow_copy_list = list(original_list)``):\n"
+				"     This creates a shallow copy much in the same way as with a Python list (for example\n"
+				"     ``shallow_copy_list = list(original_list)``):\n"
 				"     ::\n"
 				"\n"
 				"       shallow_copy_feature_collection = pygplates.FeatureCollection(original_feature_collection)\n"
@@ -902,12 +902,21 @@ export_feature_collection()
 				"           feature.set_reconstruction_plate_id(...)\n"
 				"\n"
 				"  .. versionchanged:: 0.44\n"
-				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
-				"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
+				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as\n"
+				"     `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
+				"\n"
+				"  .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be\n"
+				"     read at all can give an empty feature collection. There are two exceptions:\n"
+				"\n"
+				"     * A Shapefile, GeoJSON, GeoPackage or OGR GMT file that cannot be read as that format raises\n"
+				"       *OpenFileForReadingError*.\n"
+				"     * A ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed raises *FileFormatNotSupportedError*.\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), "
-				"rather than returning an empty feature collection.\n")
+				"     Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty\n"
+				"     feature collection.\n"
+				"     Raises :class:`OpenFileForReadingError` for a ``.grot`` or ``.gsml`` file that cannot be opened, "
+				"as for the other formats.\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -922,7 +931,7 @@ export_feature_collection()
 				"\n"
 				"  :param filename: the name of the file (or files) to read\n"
 				"  :type filename: str, or os.PathLike, or iterable of str/os.PathLike\n"
-				"  :rtype: FeatureCollection, list of FeatureCollection\n"
+				"  :rtype: FeatureCollection, or list of FeatureCollection\n"
 				"  :raises OpenFileForReadingError: if any file is not readable\n"
 				"  :raises FileFormatNotSupportedError: if any file format (identified by a filename "
 				"extension) does not support reading\n"
@@ -942,13 +951,22 @@ export_feature_collection()
 				"    for feature_collection in pygplates.FeatureCollection.read([filename1, filename2]):\n"
 				"        ...\n"
 				"\n"
+				"  .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be\n"
+				"     read at all can give an empty feature collection. There are two exceptions:\n"
+				"\n"
+				"     * A Shapefile, GeoJSON, GeoPackage or OGR GMT file that cannot be read as that format raises\n"
+				"       *OpenFileForReadingError*.\n"
+				"     * A ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed raises *FileFormatNotSupportedError*.\n"
+				"\n"
 				"  .. versionchanged:: 0.44\n"
-				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
-				"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
+				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as\n"
+				"     `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), "
-				"rather than returning an empty feature collection.\n")
+				"     Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty\n"
+				"     feature collection.\n"
+				"     Raises :class:`OpenFileForReadingError` for a ``.grot`` or ``.gsml`` file that cannot be opened, "
+				"as for the other formats.\n")
 		.staticmethod("read")
 		.def("write",
 				&GPlatesApi::feature_collection_handle_write,
@@ -958,24 +976,30 @@ export_feature_collection()
 				"\n"
 				"  :param filename: the name of the file to write\n"
 				"  :type filename: str, or os.PathLike\n"
-				"  :raises OpenFileForWritingError: if the file is not writable\n"
+				"  :raises OpenFileForWritingError: if the file is in a directory that does not exist, or (other than a Shapefile,\n"
+				"    GeoJSON, GeoPackage or OGR GMT file) can't be opened for writing\n"
 				"  :raises FileFormatNotSupportedError: if the file format (identified by the filename "
 				"extension) does not support writing\n"
-				"  :raises GPlatesError: if the file format can store none of the features' geometries "
-				"(for example, a Shapefile or GeoJSON file of only topological features, or of no features)\n"
+				"  :raises GPlatesError: if the file is a Shapefile, GeoJSON, GeoPackage or OGR GMT file that can't be written\n"
+				"    (eg, an existing file of that name is read-only), or its format can store none of the features' geometries\n"
+				"    (for example, a Shapefile or GeoJSON file of only topological features, or of no features)\n"
 				"\n"
 				"  ::\n"
 				"\n"
 				"    feature_collection.write(filename)\n"
 				"\n"
+				"  Writing a Shapefile, GeoJSON, GeoPackage or OGR GMT file also writes a second file beside it, *filename* with ``.gplates.xml``\n"
+				"  appended, that maps its attributes to feature properties: keep the two together. See :ref:`pygplates_primer_file_formats` in the\n"
+				"  *Primer* documentation for this, and for what each format stores.\n"
+				"\n"
 				"  .. versionchanged:: 0.44\n"
-				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ "
-				"(such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
+				"     Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as\n"
+				"     `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Raises :class:`FileFormatNotSupportedError` for a format that is read only (such as ``.vgp``), "
-				"and :class:`GPlatesError` when there are no geometries to write to a Shapefile, GeoJSON, "
-				"GeoPackage or OGR GMT file. Both used to write no file and raise nothing.\n")
+				"     Raises :class:`FileFormatNotSupportedError` for a format that is read only (such as ``.vgp``), and :class:`GPlatesError` when\n"
+				"     there are no geometries to write to a Shapefile, GeoJSON, GeoPackage or OGR GMT file. Both used to write no file and raise\n"
+				"     nothing.\n")
 		.def("clone",
 				&GPlatesApi::feature_collection_handle_clone,
 				"clone()\n"
@@ -983,9 +1007,8 @@ export_feature_collection()
 				"\n"
 				"  :rtype: FeatureCollection\n"
 				"\n"
-				"  This creates a new :class:`FeatureCollection` instance with cloned versions of this "
-				"collection's features. And the cloned features (in the cloned collection) are each "
-				"created with a unique :class:`FeatureId`.\n")
+				"  This creates a new :class:`FeatureCollection` instance with cloned versions of this collection's features. And the cloned\n"
+				"  features (in the cloned collection) are each created with a unique :class:`FeatureId`.\n")
 		.def("__iter__", bp::iterator<GPlatesModel::FeatureCollectionHandle>())
 		.def("__len__", &GPlatesModel::FeatureCollectionHandle::size)
 		.def("__getitem__", &GPlatesApi::feature_collection_handle_get_item)
@@ -1002,11 +1025,10 @@ export_feature_collection()
 				"  :param feature: one or more features to add\n"
 				"  :type feature: Feature, or iterable of Feature\n"
 				"\n"
-				"  A feature collection is an *unordered* collection of features "
-				"so there is no concept of where a feature is inserted in the sequence of features.\n"
+				"  The features are added after this collection's existing features, in the order given.\n"
 				"\n"
-				"  This does not check for duplicates: a feature added twice is in this collection twice "
-				"(and is written twice to a file). :meth:`remove` removes every copy.\n"
+				"  This does not check for duplicates: a feature added twice is in this collection twice (and is written twice to a file).\n"
+				"  :meth:`remove` removes every copy.\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -1018,20 +1040,19 @@ export_feature_collection()
 				"remove(feature_query)\n"
 				"  Removes features from this collection.\n"
 				"\n"
-				"  :param feature_query: one or more feature types, feature IDs, feature instances or "
-				"predicate functions that determine which features to remove\n"
-				"  :type feature_query: FeatureType, or FeatureId, or Feature, or callable (accepting single Feature argument), or an iterable (eg, list, tuple or generator) of any combination of them\n"
+				"  :param feature_query: one or more feature types, feature IDs, feature instances or predicate functions that determine which\n"
+				"    features to remove\n"
+				"  :type feature_query: FeatureType, or FeatureId, or Feature, or callable (accepting single Feature argument), or an iterable (eg,\n"
+				"    list, tuple or generator) of any combination of them\n"
 				"  :raises ValueError: if any specified :class:`Feature` is not currently a feature in this collection\n"
+				"  :raises TypeError: if *feature_query* (or anything in it) is not one of the above types\n"
 				"\n"
-				"  All features matching any :class:`FeatureType`, :class:`FeatureId` or predicate callable "
-				"(if any specified) will be removed. Any specified :class:`FeatureType`, :class:`FeatureId` "
-				"or predicate callable that does not match a feature in this collection is ignored. "
-				"However if any specified :class:`Feature` is not currently a feature in this collection "
-				"then the ``ValueError`` exception is raised - note that the same :class:`Feature` *instance* "
-				"must have previously been added (in other words the feature *values* are not compared - "
-				"it actually looks for the same feature *instance*). If ``ValueError`` is raised then "
-				"no features are removed. A :class:`Feature` added to this collection more than once "
-				"(see :meth:`add`) has every copy removed.\n"
+				"  All features matching any :class:`FeatureType`, :class:`FeatureId` or predicate callable (if any specified) will be removed. Any\n"
+				"  specified :class:`FeatureType`, :class:`FeatureId` or predicate callable that does not match a feature in this collection is\n"
+				"  ignored. However if any specified :class:`Feature` is not currently a feature in this collection then the ``ValueError``\n"
+				"  exception is raised - note that the same :class:`Feature` *instance* must have previously been added (in other words the feature\n"
+				"  *values* are not compared - it actually looks for the same feature *instance*). If ``ValueError`` is raised then no features are\n"
+				"  removed. A :class:`Feature` added to this collection more than once (see :meth:`add`) has every copy removed.\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -1078,19 +1099,20 @@ export_feature_collection()
 				"all matching features\n"
 				"  :type feature_return: FeatureReturn\n"
 				"  :rtype: Feature, or list of Feature, or None\n"
+				"  :raises TypeError: if *feature_query* is not one of the above types\n"
 				"\n"
 				"  The following table maps *feature_return* values to return values:\n"
 				"\n"
 				"  ======================================= ==============\n"
 				"  FeatureReturn Value                      Description\n"
 				"  ======================================= ==============\n"
-				"  exactly_one                             Returns a :class:`Feature` only if "
-				"*feature_query* matches exactly one feature, otherwise ``None`` is returned.\n"
-				"  first                                   Returns the first :class:`Feature` that matches "
-				"*feature_query* - however note that a feature collection is an *unordered* collection of "
-				"features. If no features match then ``None`` is returned.\n"
-				"  all                                     Returns a ``list`` of :class:`features<Feature>` "
-				"matching *feature_query*. If no features match then the returned list will be empty.\n"
+				"  exactly_one                             Returns a :class:`Feature` only if *feature_query* matches exactly one feature,\n"
+				"                                          otherwise ``None`` is returned.\n"
+				"  first                                   Returns the first :class:`Feature` that matches *feature_query*, in the order of this\n"
+				"                                          collection's features (the order they were read or added). If no features match then\n"
+				"                                          ``None`` is returned.\n"
+				"  all                                     Returns a ``list`` of :class:`features<Feature>` matching *feature_query*. If no\n"
+				"                                          features match then the returned list will be empty.\n"
 				"  ======================================= ==============\n"
 				"\n"
 				"  ::\n"
