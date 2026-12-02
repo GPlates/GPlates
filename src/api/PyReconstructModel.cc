@@ -472,7 +472,7 @@ export_reconstruct_model()
 			"    reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', 'rotations.rot')\n"
 			"\n"
 			"  .. note:: All reconstructions use *anchor_plate_id*. So if you need to use a different "
-			"anchor plate ID then you'll need to create a new :class:`ReconstructModel<__init__>`. However this should "
+			"anchor plate ID then you'll need to create a new :class:`ReconstructModel`. However this should "
 			"only be done if necessary since each :class:`ReconstructModel` created can consume a reasonable amount of "
 			"CPU and memory (since it caches reconstructed geometries over geological time).\n"
 			"\n"

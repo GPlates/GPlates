@@ -530,7 +530,7 @@ def synchronise_crossovers(
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude, \
         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by \
         more than this amount
-    :type crossover_threshold_degrees: float or None
+    :type crossover_threshold_degrees: float, or None
 
     :param crossover_type_function: A function that determines the type of each crossover, or a \
         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) - \

@@ -533,7 +533,7 @@ def partition_into_plates(
     :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features* \
         (and to reverse reconstruct the partitioned features). \
         Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-    :type anchor_plate_id: int
+    :type anchor_plate_id: int, or None
 
     :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped \
         (see :meth:`PlatePartitioner.__init__`); defaults to about 90 metres on the Earth, and zero keeps every piece

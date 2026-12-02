@@ -10202,7 +10202,7 @@ class PlatePartitioner:
         Create a partitioner from a sequence of reconstructed/resolved plates.
 
         :param partitioning_plates: A sequence of reconstructed/resolved plates to partition with.
-        :type partitioning_plates: Any sequence of ReconstructionGeometry
+        :type partitioning_plates: sequence of ReconstructionGeometry
         :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
         :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
         :param sort_partitioning_plates: optional sort order of partitioning plates (defaults to *SortPartitioningPlates.by_partition_type_then_plate_id*)
@@ -10255,7 +10255,7 @@ class PlatePartitioner:
 
         The partitioning plates are generated internally by :func:`reconstructing the regular geological features<reconstruct>` and :func:`resolving the topological features<resolve_topologies>` in *partitioning_features* using the rotation model and optional reconstruction time.
 
-        To create a plate partitioner suitable for partitioning present day geometries/features (ie, *reconstruction_time* is zero):.
+        To create a plate partitioner suitable for partitioning present day geometries/features (ie, *reconstruction_time* is zero):
         ::
 
           plate_partitioner = pygplates.PlatePartitioner('static_polygons.gpml', 'rotations.rot')
@@ -10409,7 +10409,7 @@ class PlatePartitioner:
 
         :param point: the point to partition
         :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
-        :rtype: ReconstructionGeometry or None
+        :rtype: ReconstructionGeometry, or None
 
         .. note:: ``None`` is returned if *point* is not contained by any partitioning plates.
 
@@ -12755,7 +12755,7 @@ class ReconstructModel:
 
           reconstruct_model = pygplates.ReconstructModel('reconstructable_features.gpml', 'rotations.rot')
 
-        .. note:: All reconstructions use *anchor_plate_id*. So if you need to use a different anchor plate ID then you'll need to create a new :class:`ReconstructModel<__init__>`. However this should only be done if necessary since each :class:`ReconstructModel` created can consume a reasonable amount of CPU and memory (since it caches reconstructed geometries over geological time).
+        .. note:: All reconstructions use *anchor_plate_id*. So if you need to use a different anchor plate ID then you'll need to create a new :class:`ReconstructModel`. However this should only be done if necessary since each :class:`ReconstructModel` created can consume a reasonable amount of CPU and memory (since it caches reconstructed geometries over geological time).
 
         .. note:: The *reconstruct_snapshot_cache_size* parameter controls the size of an internal least-recently-used cache of reconstruct snapshots (evicts least recently requested reconstruct snapshot when a new reconstruction time is requested that does not currently exist in the cache). This enables reconstruct snapshots associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache.
         """
@@ -12919,7 +12919,7 @@ class ReconstructSnapshot:
               point = points[point_index]
               reconstructed_static_polygon = reconstructed_static_polygons[point_index]
 
-              if reconstructed_static_polygon:  # if point is inside a reconstructed static polygon
+              if reconstructed_static_polygon is not None:  # if point is inside a reconstructed static polygon
                   ...
 
         .. versionadded:: 0.50
@@ -12964,7 +12964,7 @@ class ReconstructSnapshot:
               velocity = velocities[point_index]
               reconstructed_static_polygon = reconstructed_static_polygons[point_index]
 
-              if velocity:  # if point is inside a reconstructed static polygon
+              if velocity is not None:  # if point is inside a reconstructed static polygon
                   ...
 
         .. note:: It is more efficient to call ``reconstruct_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and point locations than it is to call both ``reconstruct_snapshot.get_point_velocities(points)`` and ``reconstruct_snapshot.get_point_locations(points)``.
@@ -12977,8 +12977,8 @@ class ReconstructSnapshot:
     def get_reconstructed_features(self, reconstruct_types: ReconstructType | int = ReconstructType.feature_geometry) -> list[tuple[Feature, list[ReconstructedFeatureGeometry | ReconstructedMotionPath | ReconstructedFlowline]]]:
         """Returns the reconstructed geometries of the requested type(s) grouped by their feature.
 
-        :param reconstruct_types: specifies which types of features to reconstruct - defaults to reconstructing only regular features (not motion paths or flowlines)
-        :type reconstruct_types: a bitwise combination of ReconstructType enumeration values
+        :param reconstruct_types: specifies which types of features to reconstruct: a :class:`ReconstructType` value, or several combined with ``|`` - defaults to reconstructing only regular features (not motion paths or flowlines)
+        :type reconstruct_types: ReconstructType, or int
         :returns: a list of tuples, where each tuple contains a :class:`Feature` and a ``list`` of reconstructed geometries (each reconstructed geometry is a :class:`reconstructed feature geometry <ReconstructedFeatureGeometry>`, :class:`reconstructed motion path <ReconstructedMotionPath>` or :class:`reconstructed flowline <ReconstructedFlowline>` - depending on the optional argument *reconstruct_types*)
         :rtype: list[tuple[Feature, list[ReconstructedFeatureGeometry | ReconstructedMotionPath | ReconstructedFlowline]]]
         :raises ValueError: if *reconstruct_types* (if specified) contains a flag that is not one of ``pygplates.ReconstructType.feature_geometry``, ``pygplates.ReconstructType.motion_path`` or ``pygplates.ReconstructType.flowline``
@@ -13004,8 +13004,8 @@ class ReconstructSnapshot:
     def get_reconstructed_geometries(self, reconstruct_types: ReconstructType | int = ReconstructType.feature_geometry, same_order_as_reconstructable_features: bool = False) -> list[ReconstructedFeatureGeometry | ReconstructedMotionPath | ReconstructedFlowline]:
         """Returns the reconstructed geometries of the requested type(s).
 
-        :param reconstruct_types: specifies which types of features to reconstruct - defaults to reconstructing only regular features (not motion paths or flowlines)
-        :type reconstruct_types: a bitwise combination of ReconstructType enumeration values
+        :param reconstruct_types: specifies which types of features to reconstruct: a :class:`ReconstructType` value, or several combined with ``|`` - defaults to reconstructing only regular features (not motion paths or flowlines)
+        :type reconstruct_types: ReconstructType, or int
         :param same_order_as_reconstructable_features: whether the returned reconstructed geometries are sorted in the order of the reconstructable features (including order across reconstructable files, if there were any), whatever their types - defaults to ``False``, which lists each type in turn (see below)
         :type same_order_as_reconstructable_features: bool
         :returns: the :class:`reconstructed feature geometries <ReconstructedFeatureGeometry>`, :class:`reconstructed motion paths <ReconstructedMotionPath>` and :class:`reconstructed flowlines <ReconstructedFlowline>` (depending on the optional argument *reconstruct_types*) - by default :class:`reconstructed motion paths <ReconstructedMotionPath>` and :class:`reconstructed flowlines <ReconstructedFlowline>` are excluded
@@ -13807,7 +13807,7 @@ class ReconstructionTree:
 
         :param moving_plate_id: the moving plate id of the edge in the reconstruction tree (graph)
         :type moving_plate_id: int
-        :rtype: ReconstructionTreeEdge or None
+        :rtype: ReconstructionTreeEdge, or None
 
         Returns ``None`` if *moving_plate_id* is the *anchored* plate, or is not found (not in this reconstruction tree).
         """
@@ -13829,6 +13829,8 @@ class ReconstructionTree:
         ``edges[i]``                     the edge at index *i*
         ================================ ==========================================================
 
+        The edges are in order of their moving plate IDs, from lowest to highest. The view cannot be sliced (``edges[0:2]`` raises ``TypeError``), so slice ``list(edges)`` instead.
+
         The following example demonstrates iteration over all edges in the reconstruction tree to export relative rotations:
         ::
 
@@ -13837,7 +13839,7 @@ class ReconstructionTree:
                   relative_rotation = edge.get_relative_total_rotation()
                   relative_pole_latitude, relative_pole_longitude, relative_angle_degrees = (
                       relative_rotation.get_lat_lon_euler_pole_and_angle_degrees())
-                  file.write('%f %f %f %f %f\n' % (
+                  file.write('%d %f %f %f %d\n' % (
                       edge.get_moving_plate_id(),
                       relative_pole_latitude,
                       relative_pole_longitude,
@@ -13863,8 +13865,9 @@ class ReconstructionTree:
         Get the stage rotation of plate 802 (relative to anchor plate) from 20Ma to 15Ma:
         ::
 
-          reconstruction_tree_at_20Ma = pygplates.ReconstructionTree(rotation_features, 20)
-          reconstruction_tree_at_15Ma = pygplates.ReconstructionTree(rotation_features, 15)
+          rotation_model = pygplates.RotationModel(rotation_features)
+          reconstruction_tree_at_20Ma = rotation_model.get_reconstruction_tree(20)
+          reconstruction_tree_at_15Ma = rotation_model.get_reconstruction_tree(15)
           stage_rotation = pygplates.ReconstructionTree.get_equivalent_stage_rotation(
               reconstruction_tree_at_20Ma,
               reconstruction_tree_at_15Ma,
@@ -13872,7 +13875,6 @@ class ReconstructionTree:
 
           #...or even better...
 
-          rotation_model = pygplates.RotationModel(rotation_features)
           stage_rotation = rotation_model.get_rotation(15, 802, 20)
 
         If the *anchored* plate of both reconstruction trees differs then *DifferentAnchoredPlatesInReconstructionTreesError* is raised. In this situation you can instead use :meth:`get_relative_stage_rotation` and set its *fixed_plate_id* parameter to the *anchored* plate that you want.
@@ -13907,13 +13909,13 @@ class ReconstructionTree:
         Get the rotation of plate 802 (relative to the anchor plate) at 10Ma (relative to present-day):
         ::
 
-          reconstruction_tree = pygplates.ReconstructionTree(rotation_features, 10)
+          rotation_model = pygplates.RotationModel(rotation_features)
+          reconstruction_tree = rotation_model.get_reconstruction_tree(10)
           finite_rotation = reconstruction_tree.get_equivalent_total_rotation(802)
 
           #...or even better...
 
-          rotation_model = pygplates.RotationModel(rotation_features)
-          stage_rotation = rotation_model.get_rotation(10, 802)
+          finite_rotation = rotation_model.get_rotation(10, 802)
 
         The *total* in the method name indicates that the rotation is also relative to *present day*.
 
@@ -13922,7 +13924,7 @@ class ReconstructionTree:
         This method essentially does the following:
         ::
 
-          def get_equivalent_total_rotation(reconstruction_tree, plate_id):
+          def get_equivalent_total_rotation(reconstruction_tree, plate_id, use_identity_for_missing_plate_ids=True):
               edge = reconstruction_tree.get_edge(plate_id)
               if edge:
                   return edge.get_equivalent_total_rotation()
@@ -13942,7 +13944,7 @@ class ReconstructionTree:
         """
 
     @staticmethod
-    def get_relative_stage_rotation(from_reconstruction_tree: ReconstructionTree, to_reconstruction_tree: ReconstructionTree, moving_plate_id: int, fixed_plate_id: int, use_identity_for_missing_plate_ids: bool = ...) -> FiniteRotation | None:
+    def get_relative_stage_rotation(from_reconstruction_tree: ReconstructionTree, to_reconstruction_tree: ReconstructionTree, moving_plate_id: int, fixed_plate_id: int, use_identity_for_missing_plate_ids: bool = True) -> FiniteRotation | None:
         """Return the finite rotation that rotates from the *fixed_plate_id* plate to the *moving_plate_id* plate and from the time of *from_reconstruction_tree* to the time of *to_reconstruction_tree*.
 
         :param from_reconstruction_tree: the reconstruction tree created for the *from* time
@@ -13960,8 +13962,9 @@ class ReconstructionTree:
         Get the stage rotation of plate 802 (relative to plate 291) from 20Ma to 15Ma:
         ::
 
-          reconstruction_tree_at_20Ma = pygplates.ReconstructionTree(rotation_features, 20)
-          reconstruction_tree_at_15Ma = pygplates.ReconstructionTree(rotation_features, 15)
+          rotation_model = pygplates.RotationModel(rotation_features)
+          reconstruction_tree_at_20Ma = rotation_model.get_reconstruction_tree(20)
+          reconstruction_tree_at_15Ma = rotation_model.get_reconstruction_tree(15)
           stage_rotation = pygplates.ReconstructionTree.get_relative_stage_rotation(
               reconstruction_tree_at_20Ma,
               reconstruction_tree_at_15Ma,
@@ -13970,7 +13973,6 @@ class ReconstructionTree:
 
           #...or even better...
 
-          rotation_model = pygplates.RotationModel(rotation_features)
           stage_rotation = rotation_model.get_rotation(15, 802, 20, 291)
 
         .. note:: This function, unlike :meth:`get_equivalent_stage_rotation`, will still work correctly if the *anchored* plate of both reconstruction trees differ (not that this is usually the case - just that it's allowed).
@@ -14005,13 +14007,13 @@ class ReconstructionTree:
         Get the rotation of plate 802 (relative to plate 291) at 10Ma (relative to present-day):
         ::
 
-          reconstruction_tree = pygplates.ReconstructionTree(rotation_features, 10)
+          rotation_model = pygplates.RotationModel(rotation_features)
+          reconstruction_tree = rotation_model.get_reconstruction_tree(10)
           finite_rotation = reconstruction_tree.get_relative_total_rotation(802, 291)
 
           #...or even better...
 
-          rotation_model = pygplates.RotationModel(rotation_features)
-          stage_rotation = rotation_model.get_rotation(10, 802, fixed_plate_id=291)
+          finite_rotation = rotation_model.get_rotation(10, 802, fixed_plate_id=291)
 
         The *total* in the method name indicates that the rotation is also relative to *present day*.
 
@@ -14114,7 +14116,7 @@ class ReconstructionTreeEdge:
 
         This method can be used to traverse the plate circuit from an arbitrary plate (moving plate id on an edge) to the anchor plate (terminating at ``None``) and visiting moving/fixed relative plate :class:`rotations<FiniteRotation>` along the way.
 
-        :rtype: ReconstructionTreeEdge or None
+        :rtype: ReconstructionTreeEdge, or None
 
         The parent edge is one step closer to the top (or root) of the reconstruction tree (closer to the anchor plate). The moving plate id of the parent edge matches the fixed plate id of this edge.
 
@@ -14416,7 +14418,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
         .. note:: :meth:`TopologyPointLocation.located_in_resolved_network` will always return ``None`` since this is a rigid plate (not a network). :class:`TopologyPointLocation` is just returned for consistency with :meth:`ResolvedTopologicalNetwork.get_point_location`.
 
-        This method is *essentially* equivalent to:
+        This method is *essentially* equivalent to the following, which returns what :meth:`TopologyPointLocation.located_in_resolved_boundary` of the returned location returns:
         ::
 
           def get_point_location(resolved_topological_boundary, point):
@@ -14435,7 +14437,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
         :param point: the point to calculate strain rate at
         :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
-        :rtype: StrainRate or None
+        :rtype: StrainRate, or None
 
         If the point lies within this resolved topological boundary then ``pygplates.StrainRate.zero`` will be returned (since this is a *rigid* plate), otherwise ``None`` will be returned (to indicate the *point* is outside this resolved topological boundary).
 
@@ -14468,7 +14470,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :type velocity_units: VelocityUnits
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
-        :rtype: Vector3D or None
+        :rtype: Vector3D, or None
         :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         If the point lies within this resolved topological boundary then a velocity vector will be returned, otherwise ``None`` will be returned.
@@ -14521,7 +14523,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
         :rtype: Feature
 
-        The returned feature contains the static :meth:`resolved geometry<get_resolved_geometry>`. Unlike :meth:`get_feature` it cannot be used to generate a :class:`ResolvedTopologicalBoundary` via :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies`.
+        The returned feature contains the static :meth:`resolved geometry<get_resolved_geometry>`. Unlike :meth:`get_feature` it cannot be used to generate a :class:`ResolvedTopologicalBoundary` via :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies`. It is a clone of :meth:`get_feature`, so it has a new feature ID (see :meth:`Feature.clone`).
 
         .. note:: | The returned feature does **not** contain present-day geometry as is typical of most GPlates features.
                   | In this way the returned feature is similar to a GPlates reconstruction export.
@@ -14613,7 +14615,7 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
         :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
-        :rtype: PointOnSphere or None
+        :rtype: PointOnSphere, or None
         :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
 
         If the point lies within this resolved topological boundary then it is reconstructed **from** the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>` **to** the specified reconstruction time, and the reconstructed point is returned (otherwise ``None`` will be returned).
@@ -14746,7 +14748,7 @@ class ResolvedTopologicalLine(ReconstructionGeometry):
 
         :rtype: Feature
 
-        The returned feature contains the static :meth:`resolved geometry<get_resolved_geometry>`. Unlike :meth:`get_feature` it cannot be used to generate a :class:`ResolvedTopologicalLine` via :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies`.
+        The returned feature contains the static :meth:`resolved geometry<get_resolved_geometry>`. Unlike :meth:`get_feature` it cannot be used to generate a :class:`ResolvedTopologicalLine` via :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies`. It is a clone of :meth:`get_feature`, so it has a new feature ID (see :meth:`Feature.clone`).
 
         .. note:: | The returned feature does **not** contain present-day geometry as is typical of most GPlates features.
                   | In this way the returned feature is similar to a GPlates reconstruction export.
@@ -14927,6 +14929,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :rtype: NetworkTriangulation
 
         .. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -14961,7 +14964,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         .. note:: :meth:`TopologyPointLocation.located_in_resolved_boundary` will always return ``None`` since this is a network (not a rigid plate). :class:`TopologyPointLocation` is just returned for consistency with :meth:`ResolvedTopologicalBoundary.get_point_location`.
 
-        This method is *essentially* equivalent to:
+        This method is *essentially* equivalent to the following, which returns ``None`` where the returned location is not in this network, and otherwise what :meth:`TopologyPointLocation.located_in_resolved_network_rigid_block` (in a rigid block) or :meth:`TopologyPointLocation.located_in_resolved_network` (in the deforming region) of the returned location returns:
         ::
 
           def get_point_location(resolved_topological_network, point):
@@ -14985,7 +14988,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         :param point: the point to calculate strain rate at
         :type point: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
-        :rtype: StrainRate or None
+        :rtype: StrainRate, or None
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then a strain rate will be returned, otherwise ``None`` will be returned.
 
@@ -15035,7 +15038,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :type velocity_units: VelocityUnits
         :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)
         :type earth_radius_in_kms: float
-        :rtype: Vector3D or None
+        :rtype: Vector3D, or None
         :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then a velocity vector will be returned, otherwise ``None`` will be returned.
@@ -15100,7 +15103,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         :rtype: Feature
 
-        The returned feature contains the static :meth:`resolved geometry<get_resolved_geometry>`. Unlike :meth:`get_feature` it cannot be used to generate a :class:`ResolvedTopologicalNetwork` via :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies`.
+        The returned feature contains the static :meth:`resolved geometry<get_resolved_geometry>`. Unlike :meth:`get_feature` it cannot be used to generate a :class:`ResolvedTopologicalNetwork` via :class:`TopologicalModel`, :class:`TopologicalSnapshot` or :func:`resolve_topologies`. It is a clone of :meth:`get_feature`, so it has a new feature ID (see :meth:`Feature.clone`).
 
         .. note:: | The returned feature does **not** contain present-day geometry as is typical of most GPlates features.
                   | In this way the returned feature is similar to a GPlates reconstruction export.
@@ -15209,6 +15212,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         .. note:: A point inside a hole (an interior ring) of a rigid block's polygon is not in the rigid block: :meth:`get_point_location`, :meth:`get_point_velocity`, :meth:`get_point_strain_rate` and :meth:`reconstruct_point` (and the point queries of :class:`TopologicalSnapshot`) find it in the deforming region. But only the exterior ring of each rigid block becomes a hole in :meth:`get_resolved_boundary` with *include_rigid_blocks_as_interior_holes*, so there the point is outside the network, and a :class:`PlatePartitioner` finds it in neither the rigid block nor the network. So avoid holes in rigid blocks.
 
         .. seealso:: :ref:`pygplates_primer_rigid_blocks` in the *Primer* documentation.
+
         .. versionadded:: 0.49
         """
 
@@ -15221,7 +15225,7 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
         :type reconstruction_time: float or GeoTimeInstant
         :param use_natural_neighbour_interpolation: If ``True`` and *point* lies within the deforming region, then the reconstructed point is the interpolation of the natural neighbour deformed triangulation vertex positions (otherwise barycentric interpolation is used). Defaults to ``True``.
         :type use_natural_neighbour_interpolation: bool
-        :rtype: PointOnSphere or None
+        :rtype: PointOnSphere, or None
         :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN.
 
         If the point lies within this resolved topological network (which can be either its deforming region or one of its rigid blocks) then it is reconstructed **from** the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>` **to** the specified reconstruction time, and the reconstructed point is returned (otherwise ``None`` will be returned).
@@ -15540,7 +15544,7 @@ class ResolvedTopologicalSharedSubSegment:
 
         :rtype: Feature
 
-        The returned feature contains the :meth:`resolved geometry<get_resolved_geometry>`.
+        The returned feature contains the :meth:`resolved geometry<get_resolved_geometry>`. It is a clone of :meth:`get_topological_section_feature`, so it has a new feature ID (see :meth:`Feature.clone`).
 
         .. note:: | The returned feature does **not** contain present-day geometry as is typical of most GPlates features.
                   | In this way the returned feature is similar to a GPlates reconstruction export.
@@ -15856,7 +15860,7 @@ class ResolvedTopologicalSubSegment:
 
         :rtype: Feature
 
-        The returned feature contains the :meth:`resolved geometry<get_resolved_geometry>`.
+        The returned feature contains the :meth:`resolved geometry<get_resolved_geometry>`. It is a clone of :meth:`get_topological_section_feature`, so it has a new feature ID (see :meth:`Feature.clone`).
 
         .. note:: | The returned feature does **not** contain present-day geometry as is typical of most GPlates features.
                   | In this way the returned feature is similar to a GPlates reconstruction export.
@@ -16020,7 +16024,7 @@ class RotationModel:
 
     .. seealso:: :ref:`pygplates_primer_plate_reconstruction_hierarchy` in the *Primer* documentation.
 
-    This class provides an easy way to query rotations in any of the four combinations of total/stage and equivalent/relative rotations using :meth:`get_rotation`. :class:`Reconstruction trees<ReconstructionTree>` can also be created at any instant of geological time and these are cached internally depending the *reconstruction_tree_cache_size* parameter passed to :meth:`__init__`. This cache size parameter controls the size of an internal least-recently-used cache of reconstruction trees (evicts least recently requested reconstruction tree when a new reconstruction time is requested that does not currently exist in the cache). This enables reconstruction trees associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache. This benefit also applies when querying rotations with :meth:`get_rotation` since it, in turn, requests reconstruction trees.
+    This class provides an easy way to query rotations in any of the four combinations of total/stage and equivalent/relative rotations using :meth:`get_rotation`. :class:`Reconstruction trees<ReconstructionTree>` can also be created at any instant of geological time and these are cached internally depending on the *reconstruction_tree_cache_size* parameter passed to :meth:`__init__`. This cache size parameter controls the size of an internal least-recently-used cache of reconstruction trees (evicts least recently requested reconstruction tree when a new reconstruction time is requested that does not currently exist in the cache). This enables reconstruction trees associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache. This benefit also applies when querying rotations with :meth:`get_rotation` since it, in turn, requests reconstruction trees.
 
     .. note:: A *RotationModel* reads the rotations of its rotation features when it is created, so modifying those features afterwards changes neither it nor a rotation model adapted from it. Create a new *RotationModel* after modifying them. See :ref:`pygplates_primer_modifying_rotations` in the *Primer* documentation.
 
@@ -16054,11 +16058,11 @@ class RotationModel:
         :type rotation_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
         :param reconstruction_tree_cache_size: Number of reconstruction trees to cache internally. Defaults to 150.
         :type reconstruction_tree_cache_size: int
-        :raises ValueError: if *reconstruction_tree_cache_size* is zero
         :param extend_total_reconstruction_poles_to_distant_past: extend each moving plate sequence back infinitely far into the distant past such that reconstructed geometries will not snap back to their present day positions when the reconstruction time is older than the oldest times specified in the rotation features (defaults to ``False``)
         :type extend_total_reconstruction_poles_to_distant_past: bool
         :param default_anchor_plate_id: The default anchored plate id to use when :meth:`get_rotation` and :meth:`get_reconstruction_tree` are called without specifying their *anchor_plate_id* parameter. Defaults to 0.
         :type default_anchor_plate_id: int
+        :raises ValueError: if *reconstruction_tree_cache_size* is zero
         :raises OpenFileForReadingError: if any file is not readable (when filenames specified)
         :raises FileFormatNotSupportedError: if any file format (identified by the filename extensions) does not support reading (when filenames specified)
 
@@ -16109,9 +16113,9 @@ class RotationModel:
         :type rotation_model: RotationModel
         :param reconstruction_tree_cache_size: Number of reconstruction trees to cache internally. Defaults to 2 - this is much lower than the usual default cache size since the existing rotation model likely already has a sizeable cache anyway - and if you are leaving this at its default value then you are presumably only interested in changing the default anchor plate ID (not increasing the cache size).
         :type reconstruction_tree_cache_size: int
-        :raises ValueError: if *reconstruction_tree_cache_size* is zero
         :param default_anchor_plate_id: The default anchored plate id to use when :meth:`get_rotation` and :meth:`get_reconstruction_tree` are called without specifying their *anchor_plate_id* parameter. Defaults to the default anchor plate of *rotation_model*.
         :type default_anchor_plate_id: int, or None
+        :raises ValueError: if *reconstruction_tree_cache_size* is zero
 
         This is useful if you want to use an existing rotation model but with a larger cache size or a different default anchor plate ID:
         ::
@@ -18324,7 +18328,7 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
     :type sort_partitioning_plates: SortPartitioningPlates, or None
 
     :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features*         (and to reverse reconstruct the partitioned features).         Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
-    :type anchor_plate_id: int
+    :type anchor_plate_id: int, or None
 
     :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped         (see :meth:`PlatePartitioner.__init__`); defaults to about 90 metres on the Earth, and zero keeps every piece
     :type sliver_width_threshold_radians: float, or None
@@ -18395,7 +18399,7 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
     """
 
 @overload
-def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstructed_geometries: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int = ..., **output_parameters: Any) -> None:
+def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, reconstructed_geometries: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, anchor_plate_id: int | None = ..., **output_parameters: Any) -> None:
     """Reconstruct regular geological features (including motion paths and flowlines) to a specific geological time.
 
     :param reconstructable_features: the features to reconstruct as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types
@@ -18403,11 +18407,11 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
     :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
     :param reconstructed_geometries: the :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>` (depending on the optional keyword argument *reconstruct_type* - see *output_parameters* table) are either exported to a file (with specified filename) or *appended* to a Python ``list`` (note that the list is *not* cleared first and note that the list contents are affected by *group_with_feature* - see *output_parameters* table)
-    :type reconstructed_geometries: str, or os.PathLike or list
+    :type reconstructed_geometries: str, or os.PathLike, or list
     :param reconstruction_time: the specific geological time to reconstruct to
     :type reconstruction_time: float or GeoTimeInstant
     :param anchor_plate_id: The anchored plate id used during reconstruction. Defaults to the default anchor plate of *rotation_model*.
-    :type anchor_plate_id: int
+    :type anchor_plate_id: int, or None
     :param output_parameters: variable number of keyword arguments specifying output parameters (see table below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
     :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename and it is not writeable
@@ -18747,11 +18751,9 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
 
     The effect of this function is to replace the present day geometries in each feature in *reconstructable_features* with reverse reconstructed versions of those geometries. This assumes that the original geometries, stored in *reconstructable_features*, are not in fact present day geometries (as they normally should be) but instead the already-reconstructed geometries corresponding to geological time *reconstruction_time*. This function reverses that reconstruction process to ensure present day geometries are stored in the features.
 
-    Note that *reconstructable_features* can be a :class:`FeatureCollection` or a filename or a feature or a sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types.
-
     If any filenames are specified in *reconstructable_features* then the modified feature collection(s) (containing reverse reconstructed geometries) that are associated with those files are written back out to those same files.
 
-    Note that *rotation_model* can be either a :class:`RotationModel` or a rotation :class:`FeatureCollection` or a rotation filename or a sequence (eg, ``list`` or ``tuple``) containing rotation :class:`FeatureCollection` instances or filenames (or a mixture of both). When a :class:`RotationModel` is not specified then a temporary one is created internally (and hence is less efficient if this function is called multiple times with the same rotation data).
+    If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally (which is less efficient if this function is called more than once with the same rotation data).
 
     Reverse reconstructing a file containing a feature collection from 10Ma:
     ::
@@ -18795,7 +18797,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     :type crossover_filter: callable (accepting single Crossover argument), or iterable of Crossover, or None
 
     :param crossover_threshold_degrees: If specified then a crossover is synchronised only if the pole latitude,         pole longitude or angle of the crossover rotation that would be changed differs from its synchronised value by         more than this amount
-    :type crossover_threshold_degrees: float or None
+    :type crossover_threshold_degrees: float, or None
 
     :param crossover_type_function: A function that determines the type of each crossover, or a         :class:`CrossoverType` value to give every crossover that type (see :func:`find_crossovers`) -         default is :meth:`CrossoverTypeFunction.type_from_xo_tags_in_comment` -         can also be ``None`` if *crossover_filter* is an iterable (since it then gets ignored)
     :type crossover_type_function: callable, or int (a CrossoverType value), or None
