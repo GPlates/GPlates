@@ -20,3 +20,63 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* The cards of the landing page ("index.rst"): one per chapter, holding the chapter's title
+ * (a link) and one sentence. Each card is a reST "container" with the class "pygplates-card",
+ * and all of them are inside one container with the class "pygplates-cards", which lays them
+ * out as a grid.
+ *
+ * The grid has as many equal columns as fit, each at least 230px wide: three in the full
+ * content column, two in a narrower one, and one on a phone, where the cards stack. The
+ * number goes by the width of the content column and not of the window, since the sidebar
+ * takes 300px of the window until the theme hides it. The cards of a row are equally tall.
+ */
+.rst-content .pygplates-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rst-content .pygplates-card {
+  border: 1px solid #e1e4e5;
+  border-radius: 4px;
+  background-color: #fff;
+  padding: 16px;
+}
+
+/* A card's title is its first paragraph, and its sentence is its last. */
+.rst-content .pygplates-card > p:first-child {
+  font-size: 120%;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.rst-content .pygplates-card > p:last-child {
+  margin-bottom: 0;
+}
+
+/* A window that is too narrow for a 230px column gets one column of its own width. */
+@media screen and (max-width: 360px) {
+  .rst-content .pygplates-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The "How do I...?" table of the Overview ("pygplates_overview.rst"). A Reference cell
+ * names a class and one of its methods on two lines, as a line block. The theme puts 24px
+ * below every line block, which a table cell has no use for.
+ */
+.rst-content table.pygplates-how-do-i td .line-block {
+  margin-bottom: 0;
+}
+
+/* The theme lets a link in a paragraph break anywhere ("overflow-wrap: anywhere"). In this
+ * table that let the Primer and Sample code columns, which hold only links, shrink to a few
+ * letters with their words broken, to make room for the Reference column's names, which do
+ * not wrap. "break-word" keeps each word whole when the column widths are worked out. A table
+ * that is then too wide scrolls sideways (as the theme lets every table do).
+ */
+.rst-content table.pygplates-how-do-i td p a {
+  overflow-wrap: break-word;
+}

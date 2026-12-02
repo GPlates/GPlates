@@ -16,6 +16,7 @@ reconstruct_model = pygplates.ReconstructModel('features.gpml', rotation_model)
 reconstruction_time = 50
 # [end: reconstruction-time]
 
+# [fragment: overview]
 # [fragment: reconstruct]
 # Reconstruct the features to the reconstruction time.
 reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
@@ -37,6 +38,7 @@ for reconstructed_feature_geometry in reconstructed_feature_geometries:
     # Convert distance from radians to Kms.
     distance_reconstructed_in_kms = distance_reconstructed * pygplates.Earth.mean_radius_in_kms
     # [end: distance-reconstructed]
+    # [end: overview]
 
     # Print the associated feature name and plate ID. And print the distance reconstructed.
     print(f'Feature: {reconstructed_feature_geometry.get_feature().get_name()}')

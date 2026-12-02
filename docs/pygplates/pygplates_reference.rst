@@ -10,7 +10,8 @@ Reference
 This document lists the Python functions and classes that make up the GPlates Python *Application Programming Interface* (*API*) known as pyGPlates.
 :ref:`pygplates_getting_started` says how to :ref:`install pyGPlates<pygplates_getting_started_installation>` and has a
 :ref:`tutorial<pygplates_getting_started_tutorial>`, the :ref:`pygplates_primer` explains the concepts behind the classes,
-and the :ref:`pygplates_sample_code` shows them solving common problems.
+the :ref:`pygplates_sample_code` shows them solving common problems, and the table :ref:`pygplates_overview_how_do_i`
+names the entry to start from for each of many common tasks.
 
 The sections follow the order of the *Primer*: features and the geometries they hold first, then rotations and what is built on them.
 

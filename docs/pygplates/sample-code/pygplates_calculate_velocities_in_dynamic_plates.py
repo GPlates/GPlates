@@ -36,6 +36,7 @@ num_time_steps = 140
 # 'time' = 0, 1, 2, ... , 140
 for time in range(num_time_steps + 1):
 
+    # [fragment: overview]
     # [fragment: topological-snapshot]
     # Get a snapshot of our resolved topologies at the current 'time'.
     topological_snapshot = topological_model.topological_snapshot(time)
@@ -49,6 +50,7 @@ for time in range(num_time_steps + 1):
             domain_points,
             velocity_delta_time=delta_time)
     # [end: point-velocities]
+    # [end: overview]
 
     # [fragment: points-in-plates]
     # Keep the domain points that are inside a plate (or deforming network), and their velocities.

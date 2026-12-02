@@ -11,6 +11,7 @@ present_day_geometry = pygplates.PolylineOnSphere(
         (-33.0, -72.8),
         (-38.0, -74.5)
     ])
+# [fragment: overview]
 subduction_zone_feature = pygplates.Feature.create_reconstructable_feature(
     pygplates.FeatureType.gpml_subduction_zone,
     present_day_geometry,
@@ -21,4 +22,5 @@ subduction_zone_feature = pygplates.Feature.create_reconstructable_feature(
 subduction_zone_feature.set_enumeration(
     pygplates.PropertyName.gpml_subduction_polarity,
     'Right')
+# [end: overview]
 # [end: create-subduction-zone-feature]

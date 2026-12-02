@@ -24,6 +24,7 @@ for time in range(0, max_time+1, time_increment):
     # Print the current time.
     print(f'Time {time}:')
 
+    # [fragment: overview]
     # Net rotation snapshot at the current 'time'.
     net_rotation_snapshot = net_rotation_model.net_rotation_snapshot(time)
 
@@ -39,6 +40,7 @@ for time in range(0, max_time+1, time_increment):
 
     # Print the total net rotation.
     print(f'  Total net rotation: {math.degrees(total_rotation_rate_in_radians_per_myr)} degrees/myr')
+    # [end: overview]
 
     # Iterate over each resolved topology at the current time.
     for resolved_topology in net_rotation_snapshot.get_topological_snapshot().get_resolved_topologies():
