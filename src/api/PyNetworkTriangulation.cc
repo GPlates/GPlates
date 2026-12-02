@@ -247,9 +247,9 @@ export_network_triangulation()
 						"NetworkTriangulation",
 						"The Delaunay triangulation of a :class:`resolved topological network <ResolvedTopologicalNetwork>`.\n"
 						"\n"
-						"This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary (polygon), "
-						"and any interior rigid blocks (polygons) and any interior geometries (points or lines), and, for a rift network, "
-						"the points added to give its exponential stretching profile "
+						"This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary\n"
+						"(polygon), any interior rigid blocks (polygons) and any interior geometries (points or lines). For a rift network,\n"
+						"the vertices also include the points added to give its exponential stretching profile\n"
 						"(see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).\n"
 						"\n"
 						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"

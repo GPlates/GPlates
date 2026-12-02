@@ -135,7 +135,8 @@ def get_name(feature, default='', property_return=PropertyReturn.exactly_one):
     empty name string *will* be added to the list.
     ======================================= ==============
     
-    *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsString`.
+    *default* is also returned if the property found does not hold an :class:`XsString`
+    (or, with ``all``, if any of the properties found does not).
     
     Return the name as a string (defaults to an empty string if not exactly one found):
     ::
@@ -395,8 +396,8 @@ def set_geometry_import_time(feature, geometry_import_time, verify_information_m
     
     The geometry import time is the time at which the feature's geometry was digitised, before it was reverse
     reconstructed to present day (:meth:`set_geometry` sets it when it reverse reconstructs). Reconstructing by plate ID
-    does not depend on it, but a :meth:`flowline<create_flowline>`, and a feature with the 'HalfStageRotationVersion3'
-    :meth:`reconstruction method<set_reconstruction_method>`, spread from it: so changing it changes where they are
+    does not depend on it. But a :meth:`flowline<create_flowline>`, and a feature with the 'HalfStageRotationVersion3'
+    :meth:`reconstruction method<set_reconstruction_method>`, spread from it, so changing it changes where they are
     reconstructed (see :meth:`create_flowline`).
     
     Set the geometry import time to 100Ma:
@@ -768,7 +769,8 @@ def get_conjugate_plate_id(feature, default=0, property_return=PropertyReturn.ex
     a zero plate ID *will* be added to the list.
     ======================================= ==============
     
-    *default* is also returned if the property found (with ``all``, any of them) does not hold a :class:`GpmlPlateId`.
+    *default* is also returned if the property found does not hold a :class:`GpmlPlateId`
+    (or, with ``all``, if any of the properties found does not).
     
     Return the conjugate plate ID as an integer (defaults to zero if not exactly one found):
     ::

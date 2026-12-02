@@ -80,8 +80,8 @@ A collection can also be created from features that are already in memory, or cr
        if volcano.get_valid_time()[0] >= 25:
            old_volcanoes.add(volcano)
 
-A collection keeps its features in the order they were read or added in. It can be iterated over, and indexed
-(``volcanoes[0]`` above is the first volcano in the file), and :meth:`~pygplates.FeatureCollection.add` adds features
+A collection keeps its features in the order in which they were read or added. It can be iterated over, and indexed
+(``volcanoes[0]`` above is the first volcano in the file). :meth:`~pygplates.FeatureCollection.add` adds features
 after the existing ones (it has no position argument). To find features use :meth:`~pygplates.FeatureCollection.get`
 (or a list comprehension, as above) with a feature type, a feature ID, or a function that accepts a feature:
 ::
@@ -123,8 +123,8 @@ GeoSciML                        .gsml                   Yes   No    Features rea
 =============================== ======================= ===== ===== ==========================================================
 
 A filename whose extension is not recognised raises :class:`pygplates.FileFormatNotSupportedError`. So does reading a
-format that can only be written (``.xy``), or writing one that can only be read (``.vgp`` or ``.gsml``). A file that cannot be
-opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
+format that can only be written (``.xy``), or writing one that can only be read (``.vgp`` or ``.gsml``). A file that
+cannot be opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
 
 **Only GPML stores everything.** Every other format stores the subset of a feature that it has room for, so a
 feature that is saved to it and loaded again can come back with fewer properties. For example a description

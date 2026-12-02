@@ -325,12 +325,16 @@ def find_crossovers(
     :rtype: list[Crossover]
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-    to another (fixed) plate at a particular geological time. The rotation sequences of each moving plate are put in order
-    of the time of their youngest *enabled* time sample, and a crossover is found where two sequences next to each other
-    in that order have different fixed plate IDs, and the oldest *enabled* time sample of the younger sequence has the
-    same time as the youngest *enabled* time sample of the older one. Only sequences next to each other are compared, so
-    a sequence that overlaps a crossover in time can hide it (see :ref:`pygplates_primer_overlapping_sequences` in the
-    *Primer* documentation).
+    to another (fixed) plate at a particular geological time. To find them, the rotation sequences of each moving plate
+    are put in order of the time of their youngest *enabled* time sample. A crossover is found where two sequences next
+    to each other in that order:
+
+    * have different fixed plate IDs, and
+    * meet at one time (the oldest *enabled* time sample of the younger sequence has the same time as the youngest
+      *enabled* time sample of the older one).
+
+    Only sequences next to each other are compared, so a sequence that overlaps a crossover in time can hide it
+    (see :ref:`pygplates_primer_overlapping_sequences` in the *Primer* documentation).
 
     A rotation feature has a :class:`feature type<FeatureType>` of `total reconstruction sequence
     <http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence>`_ and contains a time sequence

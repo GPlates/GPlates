@@ -886,7 +886,20 @@ class Feature:
 
         See :class:`FeatureType` for a list of available feature types.
 
-        *feature_type* defaults to *gpml:UnclassifiedFeature* if not specified. There are no restrictions on the names and number of properties that can be added to features of type *gpml:UnclassifiedFeature* provided their property names are recognised by the `GPlates Geological Information Model <http://www.gplates.org/docs/gpgim>`_ (GPGIM) (each property value must still be of a type that its property name allows). However all other feature types are restricted to a subset of recognised properties (some of them to one per feature). The restriction is apparent when properties are added (see :meth:`add` and :meth:`set`). Reading a GPML format file does not apply the feature type's restrictions, but a property whose name is not in the GPGIM, or more properties of one name than the GPGIM allows, come back as opaque :class:`PropertyValue` objects (see :ref:`pygplates_primer_information_model` in the *Primer* documentation). There are no restrictions when the features are *written* to a GPML format file.
+        *feature_type* defaults to *gpml:UnclassifiedFeature* if not specified. A feature of that type accepts any
+        number of properties of any name, provided the name is recognised by the
+        `GPlates Geological Information Model <http://www.gplates.org/docs/gpgim>`_ (GPGIM), and each property value
+        is of a type that its property name allows. Every other feature type accepts only a subset of the recognised
+        properties, and some of those only once per feature.
+
+        These restrictions apply when properties are added (see :meth:`add` and :meth:`set`), and not when features are
+        read from or written to a GPML format file:
+
+        * Reading a GPML format file does not apply the feature type's restrictions. But a property whose name is not in
+          the GPGIM comes back as an opaque :class:`PropertyValue` object, and so do all the properties of one name where
+          there are more of them than the GPGIM allows (see :ref:`pygplates_primer_information_model` in the *Primer*
+          documentation).
+        * There are no restrictions when the features are *written* to a GPML format file.
 
         If *feature_id* is not specified then a unique feature identifier is created. In most cases a specific *feature_id* should not be specified because it avoids the possibility of accidentally having two feature instances with the same identifier which can cause problems with *topological* geometries.
         ::
@@ -1499,7 +1512,8 @@ class Feature:
         all                                     Returns a ``list`` of ``bool`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
-        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsBoolean`.
+        *default* is also returned if the property found does not hold an :class:`XsBoolean`
+        (or, with ``all``, if any of the properties found does not).
 
         Return the active state (defaulting to False if not exactly one found):
         ::
@@ -1542,7 +1556,8 @@ class Feature:
         all                                     Returns a ``list`` of integer plate IDs of 'gpml:conjugatePlateId' properties.     Returns *default* if there are no 'gpml:conjugatePlateId' properties. Note that any 'gpml:conjugatePlateId' property with     a zero plate ID *will* be added to the list.
         ======================================= ==============
 
-        *default* is also returned if the property found (with ``all``, any of them) does not hold a :class:`GpmlPlateId`.
+        *default* is also returned if the property found does not hold a :class:`GpmlPlateId`
+        (or, with ``all``, if any of the properties found does not).
 
         Return the conjugate plate ID as an integer (defaults to zero if not exactly one found):
         ::
@@ -1643,7 +1658,8 @@ class Feature:
         all                                     Returns a ``list`` of ``float`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
-        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsDouble`.
+        *default* is also returned if the property found does not hold an :class:`XsDouble`
+        (or, with ``all``, if any of the properties found does not).
 
         Return the subduction zone depth (defaulting to 0.0 if not exactly one found):
         ::
@@ -1842,7 +1858,8 @@ class Feature:
         all                                     Returns a ``list`` of ``int`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
-        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsInteger`.
+        *default* is also returned if the property found does not hold an :class:`XsInteger`
+        (or, with ``all``, if any of the properties found does not).
 
         Return the subduction zone system order (defaulting to zero if not exactly one found):
         ::
@@ -1912,7 +1929,8 @@ class Feature:
         all                                     Returns a ``list`` of names (``str``) of 'gml:name' properties.     Returns *default* if there are no 'gml:name' properties. Note that any 'gml:name' property with an     empty name string *will* be added to the list.
         ======================================= ==============
 
-        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsString`.
+        *default* is also returned if the property found does not hold an :class:`XsString`
+        (or, with ``all``, if any of the properties found does not).
 
         Return the name as a string (defaults to an empty string if not exactly one found):
         ::
@@ -2163,7 +2181,8 @@ class Feature:
         all                                     Returns a ``list`` of ``str`` of *property_name* properties. Returns *default* if there are no *property_name* properties. Note that any *property_name* property with an empty name string *will* be added to the list.
         ======================================= ==============
 
-        *default* is also returned if the property found (with ``all``, any of them) does not hold an :class:`XsString`.
+        *default* is also returned if the property found does not hold an :class:`XsString`
+        (or, with ``all``, if any of the properties found does not).
 
         Return the ship track name (defaulting to empty string if not exactly one found):
         ::
@@ -2715,8 +2734,8 @@ class Feature:
 
         The geometry import time is the time at which the feature's geometry was digitised, before it was reverse
         reconstructed to present day (:meth:`set_geometry` sets it when it reverse reconstructs). Reconstructing by plate ID
-        does not depend on it, but a :meth:`flowline<create_flowline>`, and a feature with the 'HalfStageRotationVersion3'
-        :meth:`reconstruction method<set_reconstruction_method>`, spread from it: so changing it changes where they are
+        does not depend on it. But a :meth:`flowline<create_flowline>`, and a feature with the 'HalfStageRotationVersion3'
+        :meth:`reconstruction method<set_reconstruction_method>`, spread from it, so changing it changes where they are
         reconstructed (see :meth:`create_flowline`).
 
         Set the geometry import time to 100Ma:
@@ -3244,8 +3263,12 @@ class FeatureCollection:
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
 
-        .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be read at all can give an empty feature collection. The exceptions are Shapefile, GeoJSON, GeoPackage and OGR GMT files, which raise *OpenFileForReadingError* if they cannot be read as that format,
-           and a ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed, which raises *FileFormatNotSupportedError*.
+        .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be
+           read at all can give an empty feature collection. There are two exceptions:
+
+           * A Shapefile, GeoJSON, GeoPackage or OGR GMT file that cannot be read as that format raises
+             *OpenFileForReadingError*.
+           * A ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed raises *FileFormatNotSupportedError*.
 
         .. versionchanged:: 1.1
            Raises :class:`FileFormatNotSupportedError` for a format that is write only (such as ``.xy``), rather than returning an empty feature collection.
@@ -3344,8 +3367,12 @@ class FeatureCollection:
           for feature_collection in pygplates.FeatureCollection.read([filename1, filename2]):
               ...
 
-        .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be read at all can give an empty feature collection. The exceptions are Shapefile, GeoJSON, GeoPackage and OGR GMT files, which raise *OpenFileForReadingError* if they cannot be read as that format,
-           and a ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed, which raises *FileFormatNotSupportedError*.
+        .. note:: Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be
+           read at all can give an empty feature collection. There are two exceptions:
+
+           * A Shapefile, GeoJSON, GeoPackage or OGR GMT file that cannot be read as that format raises
+             *OpenFileForReadingError*.
+           * A ``.gpmlz`` or ``.gpml.gz`` file that is not gzip-compressed raises *FileFormatNotSupportedError*.
 
         .. versionchanged:: 0.44
            Filenames can be `os.PathLike <https://docs.python.org/3/library/os.html#os.PathLike>`_ (such as `pathlib.Path <https://docs.python.org/3/library/pathlib.html>`_) in addition to strings.
@@ -3402,7 +3429,7 @@ class FeatureCollection:
 
         :param filename: the name of the file to write
         :type filename: str, or os.PathLike
-        :raises OpenFileForWritingError: if the file is in a folder that does not exist, or (other than a Shapefile,
+        :raises OpenFileForWritingError: if the file is in a directory that does not exist, or (other than a Shapefile,
           GeoJSON, GeoPackage or OGR GMT file) can't be opened for writing
         :raises FileFormatNotSupportedError: if the file format (identified by the filename extension) does not support writing
         :raises GPlatesError: if the file is a Shapefile, GeoJSON, GeoPackage or OGR GMT file that can't be written
@@ -4251,7 +4278,11 @@ class FiniteRotation:
 
         Alternatively :meth:`get_lat_lon_euler_pole_and_angle_degrees` can be used to return the euler pole as latitude/longitude and angle (all in degrees).
 
-        Note that (pole, angle) and (-pole, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and either could be returned. However, if this finite rotation was created with *__init__(pole, angle)*, with an angle strictly between -360 and 360 degrees that is not an :meth:`identity rotation<represents_identity_rotation>`, then the same pole and angle are returned here. A larger angle comes back as the same rotation within that range (eg, 450 degrees as -270).
+        Note that (pole, angle) and (-pole, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and
+        either could be returned. However, the same pole and angle are returned here if this finite rotation was created
+        with *__init__(pole, angle)* and an angle strictly between -360 and 360 degrees (unless it is an
+        :meth:`identity rotation<represents_identity_rotation>`). A larger angle comes back as the same rotation with an
+        angle in that range (eg, 450 degrees as -270).
 
         ::
 
@@ -4284,7 +4315,12 @@ class FiniteRotation:
 
         If :meth:`represents_identity_rotation` returns ``True`` then this method will return the north pole axis (and zero angle) if *use_north_pole_for_identity* is ``True``, otherwise *IndeterminateResultError* is raised.
 
-        Note that (latitude, longitude, angle) and (-latitude, longitude-180, -angle) represent equivalent rotations (see :meth:`are_equivalent`) and either could be returned. However, if this finite rotation was created with *__init__(pole, angle)*, with an angle strictly between -360 and 360 degrees that is not an :meth:`identity rotation<represents_identity_rotation>`, then the same pole and angle are returned here, except that the pole's longitude is in the range [-180, 180] (and is zero at the North or South pole). A larger angle comes back as the same rotation within that range (eg, 450 degrees as -270).
+        Note that (latitude, longitude, angle) and (-latitude, longitude-180, -angle) represent equivalent rotations
+        (see :meth:`are_equivalent`) and either could be returned. However, the same pole and angle are returned here if
+        this finite rotation was created with *__init__(pole, angle)* and an angle strictly between -360 and 360 degrees
+        (unless it is an :meth:`identity rotation<represents_identity_rotation>`), except that the pole's longitude is
+        in the range [-180, 180] (and is zero at the North or South pole). A larger angle comes back as the same rotation
+        with an angle strictly between -360 and 360 degrees (eg, 450 degrees as -270).
 
         ::
 
@@ -6396,11 +6432,11 @@ class GpmlPiecewiseAggregation(PropertyValue):
         :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
         :raises ValueError: if *property_value* is not of the same type as the existing time windows
 
-        *property_value* must be of the type of the existing time windows (see :meth:`get_value_type`), as
-        :meth:`GpmlTimeWindow.set_value` requires, since an aggregation of mixed types is written to a file
-        wrongly. And if the existing time windows hold their values in a :class:`GpmlConstantValue` (as an
-        aggregation read from a GPML file does), a *property_value* given without one is wrapped in one, as
-        :meth:`GpmlTimeWindow.set_value` does. A *property_value* that is refused leaves the time windows unchanged.
+        *property_value* must be of the type of the existing time windows (see :meth:`get_value_type`), since an
+        aggregation of mixed types is written to a file wrongly. If the existing time windows hold their values in a
+        :class:`GpmlConstantValue` (as those of an aggregation read from a GPML file do), a *property_value* that is not
+        in one is wrapped in one. Both rules are those of :meth:`GpmlTimeWindow.set_value`. A *property_value* that is
+        refused leaves the time windows unchanged.
 
         Any existing :meth:`time windows<get_time_windows>` that overlap the new time window
         (*begin_time*, *end_time*) are clipped, removed or split (depending on how they overlap) such
@@ -7073,7 +7109,9 @@ class GpmlTimeSampleList:
 class GpmlTimeWindow:
     """A time window associates an arbitrary property value with a specific time period. The property value does not vary over the time period of the window. Typically a sequence of time windows are used in a :class:`GpmlPiecewiseAggregation` where the sequence of windows form a *piecewise-constant* (staircase function) property value over time (since each time window has a *constant* property value) assuming the windows do not have overlaps or gaps in time.
 
-    A time window in a GPML file holds its property value in a :class:`GpmlConstantValue`, so a window read from a file does too, and a window that will be written to a file should (see :meth:`GpmlTimeWindow() <__init__>`).
+    In a GPML file, a time window holds its property value in a :class:`GpmlConstantValue`. So a window read from
+    a file holds its value that way, and a window that will be written to a file should too
+    (see :meth:`GpmlTimeWindow() <__init__>`).
 
     Time windows are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). This includes comparing the property value in the two time windows being compared (see :class:`PropertyValue`) as well as the time period.
 
@@ -7113,7 +7151,12 @@ class GpmlTimeWindow:
 
         Note that *begin_time* must not be later than *end_time* (``begin_time >= end_time``).
 
-        If *property_value* is a :class:`GpmlConstantValue` then the window's :meth:`value type<get_value_type>` is the type of the value inside it, as for a window read from a GPML file. Wrap the value like this if the window will be written to a file (in a :class:`GpmlPiecewiseAggregation`): a window whose value is not wrapped is written without the wrapper that reading a GPML file requires, and the property reads back uninterpreted.
+        If the window will be written to a file (in a :class:`GpmlPiecewiseAggregation`), wrap *property_value* in a
+        :class:`GpmlConstantValue`, as above. A window whose value is not wrapped is written without the wrapper that
+        reading a GPML file requires, and the property comes back as an opaque :class:`PropertyValue` when the file is read.
+
+        If *property_value* is a :class:`GpmlConstantValue` then the window's :meth:`value type<get_value_type>` is the
+        type of the value inside it, as for a window read from a GPML file.
 
         .. versionchanged:: 1.1
            A :class:`GpmlConstantValue` gives the window the type of the value inside it (previously ``gpml:ConstantValue``, so a piecewise aggregation of such windows failed verification and did not read back after it was written).
@@ -7186,7 +7229,10 @@ class GpmlTimeWindow:
 
         This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by :meth:`get_value` using its property value methods.
 
-        A time window whose value is in a :class:`GpmlConstantValue` (as in a window read from a GPML file, or created around one) has the type of the value inside it as its :meth:`get_value_type`. A *property_value* of that type is then wrapped in a new :class:`GpmlConstantValue` (with the same description), since the window needs the wrapper to be written to a file correctly.
+        If this window's value is in a :class:`GpmlConstantValue` (as it is in a window read from a GPML file, or
+        created around one) then :meth:`get_value_type` is the type of the value inside it. A *property_value* of that
+        type that is not itself in a :class:`GpmlConstantValue` is then wrapped in a new one (with the same description),
+        since the window needs the wrapper to be written to a file correctly.
 
         .. versionchanged:: 1.1
            Raises ``ValueError`` for a property value of another type, and wraps the value of a window whose value is in a :class:`GpmlConstantValue`.
@@ -8359,7 +8405,9 @@ class LatLonPoint:
         :type longitude: float
         :rtype: bool
 
-        A longitude converted from a point (eg, by :meth:`PointOnSphere.to_lat_lon`) is in the closed range [-180, 180] (both ends can occur). [-360, 360] is accepted as input, and a *LatLonPoint* keeps the longitude it was given (see also :class:`DateLineWrapper`, which returns longitudes around a central meridian).
+        A longitude in the range [-360, 360] is accepted as input, and a *LatLonPoint* keeps the longitude it was given.
+        A longitude converted from a point (eg, by :meth:`PointOnSphere.to_lat_lon`) is in the closed range [-180, 180]
+        (both ends can occur). See also :class:`DateLineWrapper`, which returns longitudes around a central meridian.
         ::
 
           if pygplates.LatLonPoint.is_valid_longitude(longitude):
@@ -9339,7 +9387,10 @@ class NetRotationSnapshot:
 class NetworkTriangulation:
     """The Delaunay triangulation of a :class:`resolved topological network <ResolvedTopologicalNetwork>`.
 
-    This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary (polygon), and any interior rigid blocks (polygons) and any interior geometries (points or lines), and, for a rift network, the points added to give its exponential stretching profile (see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).
+    This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary
+    (polygon), any interior rigid blocks (polygons) and any interior geometries (points or lines). For a rift network,
+    the vertices also include the points added to give its exponential stretching profile
+    (see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).
 
     .. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.
 
@@ -10432,7 +10483,15 @@ class PlatePartitioner:
 class PointOnSphere(GeometryOnSphere):
     """Represents a point on the surface of the unit length sphere in 3D cartesian coordinates.
 
-    Points are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). Two points are equal if they are within about 1.4e-6 radians (9 metres on the Earth) of each other. That is wide enough for a point calculated in two different ways to equal itself, and it means that two different points closer than that are equal too. To ask whether two points are close on any other scale, compare the :meth:`distance <GeometryOnSphere.distance>` between them. A point compares equal only to another *PointOnSphere* (it compares unequal to a :class:`LatLonPoint` or a tuple, for example). The same test decides whether a point is ``in`` a geometry, and whether two geometries are equal.
+    Points are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
+    Two points are equal if they are within about 1.4e-6 radians (9 metres on the Earth) of each other. That is wide
+    enough for a point calculated in two different ways to equal itself, and it means that two different points
+    closer than that are equal too. The same test decides whether a point is ``in`` a geometry, and whether two
+    geometries are equal. To ask whether two points are close on any other scale, compare the
+    :meth:`distance <GeometryOnSphere.distance>` between them.
+
+    A point compares equal only to another *PointOnSphere* (it compares unequal to a :class:`LatLonPoint` or a tuple,
+    for example).
 
     .. seealso:: :ref:`pygplates_primer_geometry_types` in the *Primer* documentation.
 
@@ -12719,7 +12778,11 @@ class ReconstructModel:
 
     A *ReconstructModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
-    .. note:: Do not modify the reconstructable features while a *ReconstructModel* is using them. The model does not copy them, but reconstructs them when it creates the snapshot at each time, and caches its snapshots, so a snapshot created before a change does not show it, and one created after it does. A change to the rotation features is not seen at all, as for a :class:`RotationModel`. Create a new *ReconstructModel* after modifying features. See :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
+    .. note:: Do not modify the reconstructable features while a *ReconstructModel* is using them. The model does not copy
+       them. It reconstructs them when it creates the snapshot at each time, and it caches its snapshots. So a snapshot
+       created before a change does not show the change, and one created after it does. A change to the rotation
+       features is not seen at all, as for a :class:`RotationModel`. Create a new *ReconstructModel* after modifying
+       features. See :ref:`pygplates_primer_reconstruct_model` in the *Primer* documentation.
 
     .. versionadded:: 0.48
     """
@@ -12751,7 +12814,10 @@ class ReconstructModel:
         :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
         :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified)
 
-        .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).
+        .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: a feature is reconstructed
+           only within its valid time (both ends included), a feature with no reconstruction plate ID is reconstructed as
+           if on plate zero, and topological features are ignored (see
+           :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).
 
         Load a reconstruct model (and its associated rotation model):
         ::
@@ -12871,7 +12937,7 @@ class ReconstructSnapshot:
         :type wrap_to_dateline: bool
         :param force_polygon_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to reconstructed feature geometries (excludes *motion paths* and *flowlines*) that are polygons. Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
         :type force_polygon_orientation: PolygonOnSphereOrientation, or None
-        :raises OpenFileForWritingError: if *export_filename* is in a folder that does not exist, or is a GMT xy file
+        :raises OpenFileForWritingError: if *export_filename* is in a directory that does not exist, or is a GMT xy file
           that can't be opened for writing
         :raises GPlatesError: if *export_filename* is a Shapefile, GeoJSON or OGR GMT file that can't be written
           (eg, an existing file of that name is read-only)
@@ -12893,7 +12959,16 @@ class ReconstructSnapshot:
 
         .. note:: If the export format is ESRI Shapefile then the shapefile attributes of the reconstructable features are only retained in the exported file if there is a single reconstructable feature collection (or file) - see :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
 
-        .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if the reconstructed geometries are of more than one type (points, multi-points, polylines and polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
+        .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry (points, multi-points, polylines or
+           polygons), so an export to one of these formats does not always write the export file:
+
+           * If the reconstructed geometries are of more than one of these types, it writes one file for each type, in a
+             directory named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for
+             ``export.shp``), and no ``export.shp``.
+           * If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), it
+             writes no file, and removes an existing file of the same name.
+
+           A GMT xy export always writes one file, with only its header if there is nothing to write.
 
         .. note:: Reconstructed geometries are exported in the order of their respective reconstructable features (see :meth:`constructor<__init__>`). This includes the order across any reconstructable feature collections/files.
         """
@@ -13024,7 +13099,14 @@ class ReconstructSnapshot:
         :rtype: list[ReconstructedFeatureGeometry | ReconstructedMotionPath | ReconstructedFlowline]
         :raises ValueError: if *reconstruct_types* (if specified) contains a flag that is not one of ``pygplates.ReconstructType.feature_geometry``, ``pygplates.ReconstructType.motion_path`` or ``pygplates.ReconstructType.flowline``
 
-        .. note:: The reconstructed geometries of each type are in the order of their respective reconstructable features (see :meth:`constructor<__init__>`), including the order across any reconstructable feature collections/files. So if *reconstruct_types* is one type, the returned list is in the order of the features whatever *same_order_as_reconstructable_features* is. If it is more than one type, then with *same_order_as_reconstructable_features* ``False`` the reconstructed feature geometries come first, then the motion paths, then the flowlines (each in the order of the features), and with ``True`` they are all in the order of the features.
+        .. note:: The reconstructed geometries of each type are in the order of their respective reconstructable features
+           (see :meth:`constructor<__init__>`), including the order across any reconstructable feature collections/files.
+           So the order of the returned list depends on how many types *reconstruct_types* has:
+
+           * One type: the list is in the order of the features, whatever *same_order_as_reconstructable_features* is.
+           * More than one type: the reconstructed feature geometries come first, then the motion paths, then the flowlines
+             (each in the order of the features). But if *same_order_as_reconstructable_features* is ``True`` then they are
+             all in the order of the features.
 
         .. note:: The *reconstruct_types* argument accepts more than one reconstruct type, unlike :meth:`export_reconstructed_geometries` and :func:`reconstruct`.
 
@@ -13145,7 +13227,7 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
           for point, velocity in points_and_velocities:
             ...
 
-        .. note:: For a feature reconstructed by its plate ID (not, for example, a mid-ocean ridge reconstructed by half-stage rotation), in a snapshot whose anchor plate is the default anchor plate of the ``rotation_model`` below, and where the plate has rotations at both the reconstruction time and the time 1 Myr older (otherwise the interval is moved, see :class:`VelocityDeltaTimeType`), the following:
+        .. note:: The following:
            ::
 
               velocities = reconstructed_feature_geometry.get_reconstructed_geometry_point_velocities(
@@ -13163,6 +13245,14 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
                   reconstructed_feature_geometry.get_reconstructed_geometry_points(),
                   velocity_stage_rotation,
                   1.0)
+
+           ...provided that:
+
+           * the feature is reconstructed by its plate ID (not, for example, a mid-ocean ridge reconstructed by
+             half-stage rotation),
+           * the snapshot's anchor plate is the default anchor plate of ``rotation_model``, and
+           * the plate has rotations at both the reconstruction time and the time 1 Myr older (otherwise the interval
+             is moved, see :class:`VelocityDeltaTimeType`).
 
         .. seealso:: :func:`calculate_velocities`
 
@@ -13420,7 +13510,10 @@ class ReconstructedGeometryTimeSpan:
     def get_crustal_stretching_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal stretching factors at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed crustal stretching factors. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract reconstructed crustal stretching factors. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return crustal stretching factors associated with inactive points. If ``True`` then each crustal stretching factor corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal stretching factors for active points are returned.
         :type return_inactive_points: bool
@@ -13436,7 +13529,10 @@ class ReconstructedGeometryTimeSpan:
     def get_crustal_thicknesses(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal thicknesses (in kms) at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed crustal thicknesses. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract reconstructed crustal thicknesses. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return crustal thicknesses associated with inactive points. If ``True`` then each crustal thickness corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thicknesses for active points are returned.
         :type return_inactive_points: bool
@@ -13452,7 +13548,10 @@ class ReconstructedGeometryTimeSpan:
     def get_crustal_thinning_factors(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns crustal thinning factors at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed crustal thinning factors. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract reconstructed crustal thinning factors. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return crustal thinning factors associated with inactive points. If ``True`` then each crustal thinning factor corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thinning factors for active points are returned.
         :type return_inactive_points: bool
@@ -13468,7 +13567,10 @@ class ReconstructedGeometryTimeSpan:
     def get_geometry_points(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[PointOnSphere | None] | None:
         """Returns geometry points at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed geometry points. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract reconstructed geometry points. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return inactive geometry points. If ``True`` then each inactive point stores ``None`` instead of a point and hence the size of the ``list`` of points is equal to the number of points in the initial geometry (which are all initially active). By default only active points are returned.
         :type return_inactive_points: bool
@@ -13482,7 +13584,10 @@ class ReconstructedGeometryTimeSpan:
     def get_scalar_values(self, reconstruction_time: float | GeoTimeInstant, scalar_type: ScalarType | None = ..., return_inactive_points: bool = False) -> list[float | None] | dict[ScalarType, list[float | None]] | None:
         """Returns scalar values at a specific reconstruction time either for a single scalar type (as a ``list``) or for all scalar types (as a ``dict``).
 
-        :param reconstruction_time: Time to extract reconstructed scalar values. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract reconstructed scalar values. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param scalar_type: Optional scalar type to retrieve scalar values for (returned as a ``list``). If not specified then all scalar values for all scalar types are returned (returned as a ``dict``).
         :type scalar_type: ScalarType, or None
@@ -13498,7 +13603,10 @@ class ReconstructedGeometryTimeSpan:
     def get_strain_rates(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[StrainRate | None] | None:
         """Returns the strain rates at geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract strain rates. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract strain rates. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return strain rates associated with inactive points. If ``True`` then each strain rate corresponding to an inactive point stores ``None`` instead of a strain rate and hence the size of the ``list`` of strain rates is equal to the number of points in the initial geometry (which are all initially active). By default only strain rates for active points are returned.
         :type return_inactive_points: bool
@@ -13516,7 +13624,10 @@ class ReconstructedGeometryTimeSpan:
     def get_strains(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[Strain | None] | None:
         """Returns the strains accumulated at geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract accumulated strains. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract accumulated strains. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return strains associated with inactive points. If ``True`` then each strain corresponding to an inactive point stores ``None`` instead of a strain and hence the size of the ``list`` of strains is equal to the number of points in the initial geometry (which are all initially active). By default only strains for active points are returned.
         :type return_inactive_points: bool
@@ -13532,7 +13643,10 @@ class ReconstructedGeometryTimeSpan:
     def get_tectonic_subsidences(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[float | None] | None:
         """Returns tectonic subsidence values (in kms) at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract reconstructed tectonic subsidence values. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract reconstructed tectonic subsidence values. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return tectonic subsidence values associated with inactive points. If ``True`` then each tectonic subsidence value corresponding to an inactive point stores ``None`` and hence the size of the returned ``list`` is equal to the number of points in the initial geometry (which are all initially active). By default only tectonic subsidence values for active points are returned.
         :type return_inactive_points: bool
@@ -13561,7 +13675,10 @@ class ReconstructedGeometryTimeSpan:
     def get_topology_point_locations(self, reconstruction_time: float | GeoTimeInstant, return_inactive_points: bool = False) -> list[TopologyPointLocation | None] | None:
         """Returns the locations of geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract topology point locations. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract topology point locations. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param return_inactive_points: Whether to return topology locations associated with inactive points. If ``True`` then each topology location corresponding to an inactive point stores ``None`` instead of a topology location and hence the size of the ``list`` of topology locations is equal to the number of points in the initial geometry (which are all initially active). By default only topology locations for active points are returned.
         :type return_inactive_points: bool
@@ -13575,7 +13692,10 @@ class ReconstructedGeometryTimeSpan:
     def get_velocities(self, reconstruction_time: float | GeoTimeInstant, velocity_delta_time: float = 1.0, velocity_delta_time_type: VelocityDeltaTimeType = VelocityDeltaTimeType.t_plus_delta_t_to_t, velocity_units: VelocityUnits = VelocityUnits.kms_per_my, earth_radius_in_kms: float = Earth.mean_radius_in_kms, return_inactive_points: bool = False) -> list[Vector3D | None] | None:
         """Returns the velocities at geometry points in resolved topologies at a specific reconstruction time.
 
-        :param reconstruction_time: Time to extract velocities. Can be any time, including a future (negative) time: it doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>` (see :ref:`pygplates_primer_reconstructed_geometry_time_span_queries` for what is returned there).
+        :param reconstruction_time: Time to extract velocities. Can be any time, including a future (negative) time.
+          It doesn't have to be an integer, and can be outside the :meth:`time span <get_time_span>`
+          (:ref:`pygplates_primer_reconstructed_geometry_time_span_queries` in the *Primer* documentation says what is
+          returned there).
         :type reconstruction_time: float or GeoTimeInstant
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
         :type velocity_delta_time: float
@@ -14428,7 +14548,8 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
         .. note:: :meth:`TopologyPointLocation.located_in_resolved_network` will always return ``None`` since this is a rigid plate (not a network). :class:`TopologyPointLocation` is just returned for consistency with :meth:`ResolvedTopologicalNetwork.get_point_location`.
 
-        This method is *essentially* equivalent to the following, which returns what :meth:`TopologyPointLocation.located_in_resolved_boundary` of the returned location returns:
+        This method is *essentially* equivalent to the following function, except that the function returns, in place
+        of the location, what :meth:`TopologyPointLocation.located_in_resolved_boundary` returns for it:
         ::
 
           def get_point_location(resolved_topological_boundary, point):
@@ -14634,7 +14755,15 @@ class ResolvedTopologicalBoundary(ReconstructionGeometry):
 
         .. note:: The reconstruction involves calculating a stage rotation (using the reconstruction plate ID of this resolved topological boundary) from the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>` to *reconstruction_time*. So ideally a small time increment (such as 1 Myr) should be used since the plate boundaries and rotations typically change over small time intervals.
 
-        .. note:: If the plate has no rotation at *reconstruction_time* then the interval of the stage rotation is moved, keeping its length, to where the plate has rotations, and so the point is extrapolated: to end at present day if *reconstruction_time* is in the future (negative), or to start at the :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>` and extend towards present day if *reconstruction_time* is older than the plate's rotations (so the plate's recent motion is continued into the past). If the plate still has no rotation at one end of the interval, the point is not moved.
+        .. note:: If the plate has no rotation at *reconstruction_time* then the interval of the stage rotation is moved,
+           keeping its length, to where the plate has rotations. So the point is extrapolated:
+
+           * If *reconstruction_time* is in the future (negative), the interval is moved to end at present day.
+           * If *reconstruction_time* is older than the plate's rotations, the interval is moved to start at the
+             :meth:`reconstruction time of this resolved topological boundary <ReconstructionGeometry.get_reconstruction_time>`
+             and extend towards present day (so the plate's recent motion is continued into the past).
+
+           If the plate still has no rotation at one end of the interval, the point is not moved.
 
         To reconstruct a point located at (latitude, longitude) to a new position at a time 1 Myr older than the current time (if point is inside a resolved topological boundary):
         ::
@@ -14974,7 +15103,15 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         .. note:: :meth:`TopologyPointLocation.located_in_resolved_boundary` will always return ``None`` since this is a network (not a rigid plate). :class:`TopologyPointLocation` is just returned for consistency with :meth:`ResolvedTopologicalBoundary.get_point_location`.
 
-        This method is *essentially* equivalent to the following, which returns ``None`` where the returned location is not in this network, and otherwise what :meth:`TopologyPointLocation.located_in_resolved_network_rigid_block` (in a rigid block) or :meth:`TopologyPointLocation.located_in_resolved_network` (in the deforming region) of the returned location returns:
+        This method is *essentially* equivalent to the following function, except that the function returns one of
+        these in place of the location:
+
+        * ``None``, if the point is not in this network;
+        * what :meth:`TopologyPointLocation.located_in_resolved_network_rigid_block` returns for the location, if the
+          point is in a rigid block;
+        * what :meth:`TopologyPointLocation.located_in_resolved_network` returns for the location, if the point is in the
+          deforming region.
+
         ::
 
           def get_point_location(resolved_topological_network, point):
@@ -15219,7 +15356,14 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         Each rigid block represents a rigid interior island within the deforming region. And as such, each rigid block will have a :meth:`reconstructed geometry <ReconstructedFeatureGeometry.get_reconstructed_geometry>` that is a :class:`polygon <PolygonOnSphere>`.
 
-        .. note:: A point inside a hole (an interior ring) of a rigid block's polygon is not in the rigid block: :meth:`get_point_location`, :meth:`get_point_velocity`, :meth:`get_point_strain_rate` and :meth:`reconstruct_point` (and the point queries of :class:`TopologicalSnapshot`) find it in the deforming region. But only the exterior ring of each rigid block becomes a hole in :meth:`get_resolved_boundary` with *include_rigid_blocks_as_interior_holes*, so there the point is outside the network, and a :class:`PlatePartitioner` finds it in neither the rigid block nor the network. So avoid holes in rigid blocks.
+        .. note:: Avoid holes (interior rings) in a rigid block's polygon. A point inside such a hole is not in the rigid
+           block, and where it is found instead depends on what is asked:
+
+           * :meth:`get_point_location`, :meth:`get_point_velocity`, :meth:`get_point_strain_rate` and
+             :meth:`reconstruct_point` (and the point queries of :class:`TopologicalSnapshot`) find it in the deforming region.
+           * :meth:`get_resolved_boundary` with *include_rigid_blocks_as_interior_holes* puts it outside the network, since
+             only the exterior ring of each rigid block becomes a hole in that boundary. So a :class:`PlatePartitioner`,
+             which uses that boundary, finds it in neither the rigid block nor the network.
 
         .. seealso:: :ref:`pygplates_primer_rigid_blocks` in the *Primer* documentation.
 
@@ -15244,7 +15388,16 @@ class ResolvedTopologicalNetwork(ReconstructionGeometry):
 
         .. note:: The reconstruction involves calculating a stage rotation (for each nearby vertex of the deforming triangulation) from the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>` to *reconstruction_time*. So ideally a small time increment (such as 1 Myr) should be used since the plate boundaries and rotations typically change over small time intervals.
 
-        .. note:: If a plate (that of the rigid block containing the point, or of each nearby vertex of the deforming region) has no rotation at *reconstruction_time* then the interval of its stage rotation is moved, keeping its length, to where the plate has rotations, and so the point is extrapolated: to end at present day if *reconstruction_time* is in the future (negative), or to start at the :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>` and extend towards present day if *reconstruction_time* is older than the plate's rotations (so the plate's recent motion is continued into the past). If the plate still has no rotation at one end of the interval, the point (or vertex) is not moved.
+        .. note:: If a plate (that of the rigid block containing the point, or of each nearby vertex of the deforming
+           region) has no rotation at *reconstruction_time* then the interval of its stage rotation is moved, keeping its
+           length, to where the plate has rotations. So the point is extrapolated:
+
+           * If *reconstruction_time* is in the future (negative), the interval is moved to end at present day.
+           * If *reconstruction_time* is older than the plate's rotations, the interval is moved to start at the
+             :meth:`reconstruction time of this resolved topological network <ReconstructionGeometry.get_reconstruction_time>`
+             and extend towards present day (so the plate's recent motion is continued into the past).
+
+           If the plate still has no rotation at one end of the interval, the point (or vertex) is not moved.
 
         To deform (reconstruct) a point located at (latitude, longitude) to a new position at a time 1 Myr older than the current time (if point is inside a resolved topological network):
         ::
@@ -16785,7 +16938,12 @@ class TopologicalModel:
 
     A *TopologicalModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
-    .. note:: Do not modify the topological features while a *TopologicalModel* is using them. The model does not copy them, but caches what it resolves from them, so a snapshot created before a change does not show it, and one created after it may not either: a change to the geometry or plate ID of a section that the model has already used is never seen, nor is a feature added to a feature collection. A change to the rotation features is not seen at all, as for a :class:`RotationModel`. Create a new *TopologicalModel* after modifying features. See :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
+    .. note:: Do not modify the topological features while a *TopologicalModel* is using them. The model does not copy
+       them, but it caches what it resolves from them. So a snapshot created before a change does not show the
+       change, and one created after it may not either: a change to the geometry or plate ID of a section that the
+       model has already used is never seen, nor is a feature added to a feature collection. A change to the rotation
+       features is not seen at all, as for a :class:`RotationModel`. Create a new *TopologicalModel* after modifying
+       features. See :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
 
     .. versionadded:: 0.30
 
@@ -17013,7 +17171,17 @@ class TopologicalSnapshot:
 
         The statistics (or the ``dict`` entries) are returned in the order of the topological sections' features (see :meth:`constructor<__init__>`), including the order across any topological feature collections/files. Within each section they are in the order of its shared sub-segments, from the start of the section to its end.
 
-        Uniform points are **not** generated along *network* boundaries by default (unless they happen to also be a plate boundary) since not all parts of a network's boundary are necessarily along plate boundaries. But you can optionally generate points along them by setting *include_network_boundaries* to ``True``. Regardless of this option, networks are used when *calculating* plate statistics, since they typically *overlay* rigid plates. A network is used on a side of a plate boundary where it shares that boundary section, or where no plate or network on that side shares it (see :attr:`PlateBoundaryStatistic.left_plate`). Where a plate shares the section but a network overlaying the plate does not (eg, a plate boundary that runs through a network, or under its edge), the statistics on that side are those of the rigid plate, with a zero strain rate.
+        Uniform points are **not** generated along *network* boundaries by default (unless they happen to also be a plate
+        boundary) since not all parts of a network's boundary are necessarily along plate boundaries. But you can optionally
+        generate points along them by setting *include_network_boundaries* to ``True``.
+
+        Regardless of this option, networks are used when *calculating* plate statistics, since they typically *overlay*
+        rigid plates. On each side of a plate boundary:
+
+        * A network is used where it shares that boundary section, or where no plate or network on that side shares it
+          (see :attr:`PlateBoundaryStatistic.left_plate`).
+        * Where a plate shares the section but a network overlaying the plate does not (eg, a plate boundary that runs
+          through a network, or under its edge), the statistics are those of the rigid plate, with a zero strain rate.
 
         .. note:: The plate boundaries, *along* which uniform points are generated, can be further restricted using *boundary_section_filter*.
 
@@ -17034,7 +17202,7 @@ class TopologicalSnapshot:
         :type export_topological_line_sub_segments: bool
         :param wrap_to_dateline: Whether to wrap/clip resolved topological sections to the dateline (currently ignored unless exporting to an ESRI Shapefile format *file*). Defaults to ``True``.
         :type wrap_to_dateline: bool
-        :raises OpenFileForWritingError: if *export_filename* is in a folder that does not exist, or is a GMT xy file
+        :raises OpenFileForWritingError: if *export_filename* is in a directory that does not exist, or is a GMT xy file
           that can't be opened for writing
         :raises GPlatesError: if *export_filename* is a Shapefile, GeoJSON or OGR GMT file that can't be written
           (eg, an existing file of that name is read-only)
@@ -17078,7 +17246,7 @@ class TopologicalSnapshot:
         :type wrap_to_dateline: bool
         :param force_boundary_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to resolved topological *boundaries* and *networks* (excludes *lines*). Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
         :type force_boundary_orientation: PolygonOnSphereOrientation, or None
-        :raises OpenFileForWritingError: if *export_filename* is in a folder that does not exist, or is a GMT xy file
+        :raises OpenFileForWritingError: if *export_filename* is in a directory that does not exist, or is a GMT xy file
           that can't be opened for writing
         :raises GPlatesError: if *export_filename* is a Shapefile, GeoJSON or OGR GMT file that can't be written
           (eg, an existing file of that name is read-only)
@@ -17096,7 +17264,16 @@ class TopologicalSnapshot:
         GMT xy                          '.xy'
         =============================== =======================
 
-        .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if resolved lines are exported together with resolved boundaries or networks (polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_polyline.shp`` and ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, at a time before the topologies exist), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
+        .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry, so an export to one of these formats
+           does not always write the export file:
+
+           * If resolved lines are exported together with resolved boundaries or networks (polygons), it writes one file for
+             each type, in a directory named after the export file (eg, ``export/export_polyline.shp`` and
+             ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``.
+           * If there is nothing to write (eg, at a time before the topologies exist), it writes no file, and removes an
+             existing file of the same name.
+
+           A GMT xy export always writes one file, with only its header if there is nothing to write.
 
         .. note:: Resolved topologies are exported in the same order as that of their respective topological features (see :meth:`constructor<__init__>`) and the order across topological feature collections (if any) is also retained.
 
@@ -17124,7 +17301,15 @@ class TopologicalSnapshot:
         :rtype: list of TopologyPointLocation
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So if a point is inside both a network and a boundary then its location in the network is returned. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than
+        :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates.
+        A point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a
+        network if it is inside the network's deforming region or one of its interior rigid blocks).
+        So if a point is inside both a network and a boundary then its location in the network is returned.
+
+        If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them
+        is used is not defined. It can depend on the order of the topologies and on the points before it in *points*
+        (:ref:`pygplates_primer_topology_gaps_and_overlaps` in the *Primer* documentation says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched will have :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``.
 
@@ -17160,7 +17345,17 @@ class TopologicalSnapshot:
         :rtype: list[StrainRate | None], or tuple[list[StrainRate | None], list[TopologyPointLocation]]
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So a point inside a network's deforming region can have a *non-zero* :class:`strain rate <StrainRate>`, but a point inside one of a network's interior rigid blocks, or inside a boundary and outside all networks searched, has a *zero* strain rate (``pygplates.StrainRate.zero``), since it is inside a *non-deforming* block or plate. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than
+        :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates.
+        A point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a
+        network if it is inside the network's deforming region or one of its interior rigid blocks).
+        So a point inside a network's deforming region can have a *non-zero* :class:`strain rate <StrainRate>`.
+        But a point inside one of a network's interior rigid blocks, or inside a boundary and outside all networks searched,
+        has a *zero* strain rate (``pygplates.StrainRate.zero``), since it is inside a *non-deforming* block or plate.
+
+        If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them
+        is used is not defined. It can depend on the order of the topologies and on the points before it in *points*
+        (:ref:`pygplates_primer_topology_gaps_and_overlaps` in the *Primer* documentation says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched (boundaries and networks) will have a strain rate of ``None``, and optionally (if *return_point_locations* is ``True``) have a :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``.
 
@@ -17210,7 +17405,15 @@ class TopologicalSnapshot:
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
         :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So if a point is inside both a network and a boundary then the velocity of the network is returned. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than
+        :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates.
+        A point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a
+        network if it is inside the network's deforming region or one of its interior rigid blocks).
+        So if a point is inside both a network and a boundary then the velocity of the network is returned.
+
+        If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them
+        is used is not defined. It can depend on the order of the topologies and on the points before it in *points*
+        (:ref:`pygplates_primer_topology_gaps_and_overlaps` in the *Primer* documentation says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched will have a velocity of ``None``, and optionally (if *return_point_locations* is ``True``) have a :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``.
 
@@ -17304,7 +17507,15 @@ class TopologicalSnapshot:
         :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So if a point is inside both a network and a boundary then the network reconstructs it. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than
+        :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates.
+        A point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a
+        network if it is inside the network's deforming region or one of its interior rigid blocks).
+        So if a point is inside both a network and a boundary then the network reconstructs it.
+
+        If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them
+        is used is not defined. It can depend on the order of the topologies and on the points before it in *points*
+        (:ref:`pygplates_primer_topology_gaps_and_overlaps` in the *Primer* documentation says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched will return ``None``, unless *return_input_if_not_intersect* is ``True`` in which case the input point is returned unchanged.
 
@@ -17312,7 +17523,16 @@ class TopologicalSnapshot:
 
         .. note:: Each point reconstruction involves calculating a stage rotation (for resolved networks this is for each nearby vertex in the deforming triangulation) from the :meth:`reconstruction time of this snapshot <get_reconstruction_time>` to *reconstruction_time*. So ideally a small time increment (such as 1 Myr) should be used since the plate boundaries and rotations typically change over small time intervals.
 
-        .. note:: If a plate (that of the resolved topological boundary or rigid block containing a point, or of each nearby vertex of a network's deforming region) has no rotation at *reconstruction_time* then the interval of its stage rotation is moved, keeping its length, to where the plate has rotations, and so the point is extrapolated: to end at present day if *reconstruction_time* is in the future (negative), or to start at the :meth:`reconstruction time of this snapshot <get_reconstruction_time>` and extend towards present day if *reconstruction_time* is older than the plate's rotations (so the plate's recent motion is continued into the past). If the plate still has no rotation at one end of the interval, the point (or vertex) is not moved.
+        .. note:: If a plate (that of the resolved topological boundary or rigid block containing a point, or of each nearby
+           vertex of a network's deforming region) has no rotation at *reconstruction_time* then the interval of its stage
+           rotation is moved, keeping its length, to where the plate has rotations. So the point is extrapolated:
+
+           * If *reconstruction_time* is in the future (negative), the interval is moved to end at present day.
+           * If *reconstruction_time* is older than the plate's rotations, the interval is moved to start at the
+             :meth:`reconstruction time of this snapshot <get_reconstruction_time>` and extend towards present day
+             (so the plate's recent motion is continued into the past).
+
+           If the plate still has no rotation at one end of the interval, the point (or vertex) is not moved.
 
         To reconstruct each point using the resolved topological boundary/network containing it to a new position at a time 1 Myr older than the snapshot time (and return each original point unreconstructed if it's not contained by any):
         ::
@@ -18269,12 +18489,16 @@ def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | F
     :rtype: list[Crossover]
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-    to another (fixed) plate at a particular geological time. The rotation sequences of each moving plate are put in order
-    of the time of their youngest *enabled* time sample, and a crossover is found where two sequences next to each other
-    in that order have different fixed plate IDs, and the oldest *enabled* time sample of the younger sequence has the
-    same time as the youngest *enabled* time sample of the older one. Only sequences next to each other are compared, so
-    a sequence that overlaps a crossover in time can hide it (see :ref:`pygplates_primer_overlapping_sequences` in the
-    *Primer* documentation).
+    to another (fixed) plate at a particular geological time. To find them, the rotation sequences of each moving plate
+    are put in order of the time of their youngest *enabled* time sample. A crossover is found where two sequences next
+    to each other in that order:
+
+    * have different fixed plate IDs, and
+    * meet at one time (the oldest *enabled* time sample of the younger sequence has the same time as the youngest
+      *enabled* time sample of the older one).
+
+    Only sequences next to each other are compared, so a sequence that overlaps a crossover in time can hide it
+    (see :ref:`pygplates_primer_overlapping_sequences` in the *Primer* documentation).
 
     A rotation feature has a :class:`feature type<FeatureType>` of `total reconstruction sequence
     <http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence>`_ and contains a time sequence
@@ -18436,7 +18660,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     :type anchor_plate_id: int, or None
     :param output_parameters: variable number of keyword arguments specifying output parameters (see below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
-    :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename in a folder that does not exist,
+    :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename in a directory that does not exist,
       or a GMT xy file that can't be opened for writing
     :raises GPlatesError: if *reconstructed_geometries* is a Shapefile, GeoJSON or OGR GMT filename that can't be
       written (eg, an existing file of that name is read-only)
@@ -18447,13 +18671,16 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
 
     *reconstruct_type*
       Which features are reconstructed, and so which type of reconstructed geometry is output:
-      ``pygplates.ReconstructType.feature_geometry`` (the default) reconstructs regular features (not motion paths or
-      flowlines) to :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>`,
-      ``pygplates.ReconstructType.motion_path`` reconstructs motion path features to
-      :class:`reconstructed motion paths<ReconstructedMotionPath>`, and ``pygplates.ReconstructType.flowline`` reconstructs
-      flowline features to :class:`reconstructed flowlines<ReconstructedFlowline>`. Only one of these types can be given
-      (a combination, such as ``pygplates.ReconstructType.motion_path | pygplates.ReconstructType.flowline``, raises
-      ``TypeError``).
+
+      * ``pygplates.ReconstructType.feature_geometry`` (the default) reconstructs regular features (not motion paths or
+        flowlines) to :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>`.
+      * ``pygplates.ReconstructType.motion_path`` reconstructs motion path features to
+        :class:`reconstructed motion paths<ReconstructedMotionPath>`.
+      * ``pygplates.ReconstructType.flowline`` reconstructs flowline features to
+        :class:`reconstructed flowlines<ReconstructedFlowline>`.
+
+      Only one of these types can be given (a combination, such as
+      ``pygplates.ReconstructType.motion_path | pygplates.ReconstructType.flowline``, raises ``TypeError``).
 
     *group_with_feature*
       Whether to group the reconstructed geometries with their feature, which is useful when a feature has more than one
@@ -18469,11 +18696,9 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     *export_force_boundary_orientation*
       The orientation to give the exported polygons: ``pygplates.PolygonOnSphere.Orientation.clockwise`` or
       ``pygplates.PolygonOnSphere.Orientation.counter_clockwise``. Defaults to ``None``, which leaves the orientation of
-      each polygon as it is. Only applies to reconstructed feature geometries that are polygons (not motion paths or
-      flowlines), when *reconstructed_geometries* is a filename, and not to an ESRI Shapefile, which always stores its
-      polygons clockwise.
-
-    Only the :class:`features<Feature>`, in *reconstructable_features*, that match the optional keyword argument *reconstruct_type* (see above) are reconstructed. This also determines the type of reconstructed geometries output in *reconstructed_geometries* which are either :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>`.
+      each polygon as it is. Only applies when *reconstructed_geometries* is a filename, and only to reconstructed
+      feature geometries that are polygons (not to motion paths or flowlines). It is ignored for an ESRI Shapefile,
+      which always stores its polygons clockwise.
 
     .. note:: | *reconstructed_geometries* can be either an export filename or a Python ``list``.
               | In the latter case the reconstructed geometries (generated by the reconstruction) are appended to the Python ``list`` (instead of exported to a file).
@@ -18495,9 +18720,22 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     .. note:: | When exporting to a file, the filename extension of *reconstructed_geometries* determines the export file format.
               | If the export format is ESRI Shapefile then the shapefile attributes from *reconstructable_features* will only be retained in the exported shapefile if there is a single reconstructable feature collection (where *reconstructable_features* is a single feature collection or file, or sequence containing a single feature collection or file). This is because shapefile attributes from multiple input feature collections are not easily combined into a single output shapefile (due to different attribute field names).
 
-    .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if the reconstructed geometries are of more than one type (points, multi-points, polylines and polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write. See :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
+    .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry (points, multi-points, polylines or
+       polygons), so an export to one of these formats does not always write the export file:
 
-    .. note:: Features are reconstructed as by a :class:`ReconstructSnapshot`: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).
+       * If the reconstructed geometries are of more than one of these types, it writes one file for each type, in a
+         directory named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for
+         ``export.shp``), and no ``export.shp``.
+       * If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), it
+         writes no file, and removes an existing file of the same name.
+
+       A GMT xy export always writes one file, with only its header if there is nothing to write.
+       See :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
+
+    .. note:: Features are reconstructed as a :class:`ReconstructSnapshot` reconstructs them: a feature is reconstructed
+       only within its valid time (both ends included), a feature with no reconstruction plate ID is reconstructed as
+       if on plate zero, and topological features are ignored (see
+       :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).
 
     .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`ReconstructModel` when reconstructing to more than one time.
 
@@ -18584,7 +18822,7 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
     :type default_resolve_topology_parameters: ResolveTopologyParameters, or None
     :param output_parameters: optional keyword arguments that select what is output and how it is exported (see the list below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
-    :raises OpenFileForWritingError: if *resolved_topologies* or *resolved_topological_sections* is a filename in a folder
+    :raises OpenFileForWritingError: if *resolved_topologies* or *resolved_topological_sections* is a filename in a directory
       that does not exist, or a GMT xy file that can't be opened for writing
     :raises GPlatesError: if *resolved_topologies* or *resolved_topological_sections* is a Shapefile, GeoJSON or OGR GMT
       filename that can't be written (eg, an existing file of that name is read-only)
@@ -18623,7 +18861,16 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
     GMT xy                          '.xy'
     =============================== =======================
 
-    .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if resolved lines are exported to *resolved_topologies* together with resolved boundaries or networks (polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_polyline.shp`` and ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, at a time before the topologies exist), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
+    .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry, so an export to one of these formats
+       does not always write the export file:
+
+       * If resolved lines are exported to *resolved_topologies* together with resolved boundaries or networks (polygons),
+         it writes one file for each type, in a directory named after the export file (eg, ``export/export_polyline.shp``
+         and ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``.
+       * If there is nothing to write (eg, at a time before the topologies exist), it writes no file, and removes an
+         existing file of the same name.
+
+       A GMT xy export always writes one file, with only its header if there is nothing to write.
 
     This function is the older way to resolve topologies. A :class:`TopologicalSnapshot` resolves the same topologies, and can then be asked for more than this function outputs (see :ref:`pygplates_primer_topological_snapshot` in the *Primer* documentation). :meth:`TopologicalSnapshot.export_resolved_topologies` and :meth:`TopologicalSnapshot.export_resolved_topological_sections` export what this function exports, and :meth:`TopologicalSnapshot.get_resolved_topologies` and :meth:`TopologicalSnapshot.get_resolved_topological_sections` return what this function appends to a ``list`` (when their *same_order_as_topological_features* is ``True``).
 

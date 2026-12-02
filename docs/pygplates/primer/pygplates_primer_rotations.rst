@@ -257,8 +257,8 @@ A few things are worth knowing about a tree:
   the inverse of the rotation of *802* relative to *701*. The plates in a tree are those that are joined to the
   anchored plate by rotation sequences at that time. For this rotation file they are the same plates with either
   anchor plate.
-* At the time of a :ref:`crossover<pygplates_primer_crossovers>` a moving plate has two rotation sequences, and so it
-  does wherever two of its sequences overlap in time. The tree uses only one of them (see
+* A moving plate has two rotation sequences at the time of a :ref:`crossover<pygplates_primer_crossovers>`, and
+  wherever two of its sequences overlap in time. The tree uses only one of them (see
   :ref:`pygplates_primer_overlapping_sequences`).
 
 For example:
@@ -1026,17 +1026,18 @@ A *crossover_filter* function limits the crossovers that are returned. For examp
 More than one sequence at a time
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A moving plate can have more than one rotation sequence that contains a time: the two sequences of a crossover at the
-crossover time, or two sequences that overlap in time. A :ref:`reconstruction tree
-<pygplates_primer_reconstruction_trees>` has one edge for each moving plate, so it uses only one of those sequences, and
-which one is not specified: it can change with the anchor plate, and with the order of the rotation features. So do not
-rely on it. Where the sequences give the same rotation, as the two of a synchronised crossover do at the crossover
-time, the choice makes no difference. Where they do not, the moving plate, and every plate that moves relative to it,
-can jump between them. So synchronise crossovers, and avoid overlapping sequences.
+A moving plate can have more than one rotation sequence at a time: the two sequences of a crossover, at the crossover
+time, or two sequences that overlap in time. A :ref:`reconstruction tree <pygplates_primer_reconstruction_trees>` has
+one edge for each moving plate, so it uses only one of those sequences. Which one is not specified: it can change with
+the anchor plate, and with the order of the rotation features. So do not rely on it.
 
-:func:`pygplates.find_crossovers` compares each rotation sequence of a moving plate only with the next one, in order of
-their youngest times, so a sequence that overlaps a crossover can hide it. Here plate *2* also moves relative to plate
-*4* from 5Ma to 15Ma, and the crossover at 10Ma is no longer found:
+Where the sequences give the same rotation, as the two of a synchronised crossover do at the crossover time, the
+choice makes no difference. Where they do not, the moving plate, and every plate that moves relative to it, can jump
+from one rotation to the other. So synchronise crossovers, and avoid overlapping sequences.
+
+:func:`pygplates.find_crossovers` compares each rotation sequence of a moving plate only with the next one (in order
+of their youngest times). So a sequence that overlaps a crossover can hide it. Here plate *2* also moves relative to
+plate *4* from 5Ma to 15Ma, and the crossover at 10Ma is no longer found:
 ::
 
   rotation_features = create_rotation_features()

@@ -486,8 +486,8 @@ that were given to :meth:`pygplates.TopologicalModel.reconstruct_geometry`:
      - Those of the oldest time slot (if the reconstruction time is older) or the youngest time slot (if it is
        younger), *rigidly* reconstructed to the reconstruction time using the reconstruction plate ID. Without one
        there is no rigid rotation, so the points of that time slot are effectively returned. To a future time,
-       where a rotation file usually has no rotations, the plate's motion is extrapolated: its motion over the
-       same length of time up to present day is repeated.
+       where a rotation file usually has no rotations, the plate's motion is extrapolated: the rigid rotation is
+       then the plate's motion over a period of the same length that ends at present day.
    * - :ref:`Topology locations <pygplates_primer_reconstructed_geometry_time_span_topology_locations>`
      - The plate or network that contains each point (if any).
      - Those of the nearer slot.
@@ -496,9 +496,9 @@ that were given to :meth:`pygplates.TopologicalModel.reconstruct_geometry`:
      - Determined by the plate or network that contains each point.
      - Those of the nearer slot.
      - Determined by the reconstruction plate ID, at the positions of the points at the reconstruction time. Zero
-       without one, and zero where the time interval of the velocity cannot be moved to where the plate has rotations
-       (see :ref:`pygplates_primer_velocity_time_interval`), as at a future time once that whole interval is in the
-       future.
+       without one. Also zero where the time interval of the velocity cannot be moved to where the plate has
+       rotations (see :ref:`pygplates_primer_velocity_time_interval`), as happens at a future time once that whole
+       interval is in the future.
    * - :ref:`Strain rates <pygplates_primer_reconstructed_geometry_time_span_strain_rates>`
      - Determined by the network that contains each point. Zero for a point that is not in a deforming network.
      - Interpolated between the two time slots.
@@ -528,14 +528,15 @@ that were given to :meth:`pygplates.TopologicalModel.reconstruct_geometry`:
   :ref:`pygplates_primer_what_is_topological_reconstruction_reconstruction_plate_id`). They are rigidly reconstructed
   with it, and their velocities are determined by it.
 
-.. note:: If *every* point that is active at a time slot is deactivated at the next time slot (away from the initial
-   time), then a query at any time between those two time slots returns ``None``, as if no points were active there,
-   although the nearer slot has active points. This always happens when the point of a single-point geometry is
-   deactivated. Query at the nearer time slot instead.
-
 Each query of a quantity in a snapshot (such as the points or their velocities) returns ``None`` if *none* of the
-points are active at the reconstruction time. Otherwise it returns a list of values, one for each point. Each query
-has a ``return_inactive_points`` argument that decides which points are in the list:
+points are active at the reconstruction time. Otherwise it returns a list of values, one for each point.
+
+.. note:: If the time slot further from the initial time has deactivated *every* point that is active in the nearer
+   slot, then a query at any time between those two time slots also returns ``None``, although the nearer slot has
+   active points. This always happens when the point of a single-point geometry is deactivated. Query at the nearer
+   time slot instead.
+
+Each query has a ``return_inactive_points`` argument that decides which points are in the list:
 
 * It defaults to ``False``, so that only quantities associated with *active* points are returned. The list then gets
   shorter as points are deactivated, and the index of a point in the list can change.

@@ -185,11 +185,11 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
     :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
     :raises ValueError: if *property_value* is not of the same type as the existing time windows
 
-    *property_value* must be of the type of the existing time windows (see :meth:`get_value_type`), as
-    :meth:`GpmlTimeWindow.set_value` requires, since an aggregation of mixed types is written to a file
-    wrongly. And if the existing time windows hold their values in a :class:`GpmlConstantValue` (as an
-    aggregation read from a GPML file does), a *property_value* given without one is wrapped in one, as
-    :meth:`GpmlTimeWindow.set_value` does. A *property_value* that is refused leaves the time windows unchanged.
+    *property_value* must be of the type of the existing time windows (see :meth:`get_value_type`), since an
+    aggregation of mixed types is written to a file wrongly. If the existing time windows hold their values in a
+    :class:`GpmlConstantValue` (as those of an aggregation read from a GPML file do), a *property_value* that is not
+    in one is wrapped in one. Both rules are those of :meth:`GpmlTimeWindow.set_value`. A *property_value* that is
+    refused leaves the time windows unchanged.
 
     Any existing :meth:`time windows<get_time_windows>` that overlap the new time window
     (*begin_time*, *end_time*) are clipped, removed or split (depending on how they overlap) such

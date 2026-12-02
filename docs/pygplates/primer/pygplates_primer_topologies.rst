@@ -258,12 +258,11 @@ The examples from here on use the two plates of :ref:`pygplates_primer_topologic
   :class:`pygplates.ResolveTopologyType` values, such as
   ``pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary``.
 * **Which order.** By default the list is grouped by type (lines, then plates, then networks), and each group is in
-  the order of its topological features (across all the files). The exception is the networks of a snapshot from a
-  :class:`pygplates.TopologicalModel` whose topological features use different
-  :class:`pygplates.ResolveTopologyParameters`: they are grouped by those parameters (the groups in no defined order),
-  and are in the order of their topological features only within each group. Pass
-  ``same_order_as_topological_features=True`` to get the order of the topological features, whatever their types (in
-  such a snapshot too).
+  the order of its topological features (across all the files). Pass ``same_order_as_topological_features=True`` to
+  get the order of the topological features, whatever their types. The default order has one exception: in a snapshot
+  from a :class:`pygplates.TopologicalModel` whose topological features use different
+  :class:`pygplates.ResolveTopologyParameters`, the networks are grouped by those parameters (the groups in no
+  defined order), and are in the order of their topological features only within each group.
 * **Which objects are equal.** This only matters if you compare resolved topologies, or use them as keys of a
   ``dict``:
 
@@ -742,15 +741,15 @@ a velocity. It is positive clockwise (looking down on the globe), and in the ran
   the rate of slip along it.
 * Convergence does not depend on the direction of the line. Swapping the two plates negates the convergence velocity,
   and the normal turns around with it, so the angle between them does not change.
-* The velocity of one plate is a different matter.
-  :attr:`~pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity` within 90 degrees of zero means that the
-  left plate's velocity points into the left plate, and for
-  :attr:`~pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity` that the right plate's velocity points
-  towards the left plate. Neither says whether a plate moves towards the boundary or away from it: both velocities are
-  relative to the anchor plate, and the boundary can move too. For a plate's motion relative to the boundary, subtract
-  :attr:`~pygplates.PlateBoundaryStatistic.boundary_velocity`.
-* ``boundary_velocity`` is the velocity of the boundary line itself, from the
-  feature of the section at that point. It is how fast a trench advances or retreats.
+* The velocity of one plate is a different matter. When
+  :attr:`~pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity` is within 90 degrees of zero, the left
+  plate's velocity points into the left plate. When
+  :attr:`~pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity` is within 90 degrees of zero, the right
+  plate's velocity points towards the left plate. Neither says whether a plate moves towards the boundary or away from
+  it: both velocities are relative to the anchor plate, and the boundary can move too. For a plate's motion relative
+  to the boundary, subtract :attr:`~pygplates.PlateBoundaryStatistic.boundary_velocity` from the plate's velocity.
+* ``boundary_velocity`` is the velocity of the boundary line itself, from the feature of the section at that point. It
+  is how fast a trench advances or retreats.
 * An obliquity is zero when its velocity is zero.
 
 At the fourth point above, the south plate moves at 62.3 km/Myr, 26 degrees clockwise of the normal, and the north

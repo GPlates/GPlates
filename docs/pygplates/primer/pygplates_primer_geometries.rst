@@ -608,10 +608,11 @@ sphere, since a point on the sphere cannot tell longitude 180 from -180:
    # [(0.0, 170.0), (5.11..., 180.0)]
    # [(5.11..., -180.0), (10.0, -170.0)]
 
-The type of the result depends on the type of geometry. A point gives a ``LatLonPoint`` and a
-multi-point gives a single :class:`pygplates.DateLineWrapper.LatLonMultiPoint`, since neither can be cut. A polyline
-gives a *list* of :class:`pygplates.DateLineWrapper.LatLonPolyline`, and a polygon gives a *list* of
-:class:`pygplates.DateLineWrapper.LatLonPolygon`, with one entry if the geometry does not cross the date line.
+The type of the result depends on the type of geometry. A point gives a ``LatLonPoint`` and a multi-point gives a
+single :class:`pygplates.DateLineWrapper.LatLonMultiPoint`, since neither can be cut. A polyline gives a *list* of
+:class:`pygplates.DateLineWrapper.LatLonPolyline`, and a polygon gives a *list* of
+:class:`pygplates.DateLineWrapper.LatLonPolygon`. Either list has one entry if the geometry does not cross the date
+line.
 
 Two options matter for maps:
 
