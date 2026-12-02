@@ -420,6 +420,10 @@ export_exceptions()
 					"  a feature type is not recognised, a property name is not supported by the feature type, or a property\n"
 					"  value is not of the type the property expects.\n"
 					"\n"
+					"  It is also raised, whatever *verify_information_model* is, when the GPGIM is needed to do what was asked:\n"
+					"  for example, setting a geometry, without a property name, on a feature whose type has no default\n"
+					"  geometry property (see :meth:`FeatureType.get_default_geometry_property_name`).\n"
+					"\n"
 					"  .. seealso:: :class:`VerifyInformationModel`\n",
 					GPlatesApi::PreconditionViolationError);
 	GPlatesApi::InsufficientPointsForMultiPointConstructionError =

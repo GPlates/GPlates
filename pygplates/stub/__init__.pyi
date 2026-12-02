@@ -676,7 +676,7 @@ class EnumerationType:
         :type name: str
         :rtype: EnumerationType, or None
 
-        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:SubductionPolarityEnumeration``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
+        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:SubductionPolarityEnumeration``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``), or there is no ``:`` (an unqualified name), then ``gpml`` is assumed.
 
         An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
@@ -3282,7 +3282,7 @@ class FeatureCollection:
         :param feature: one or more features to add
         :type feature: Feature, or iterable of Feature
 
-        A feature collection is an *unordered* collection of features so there is no concept of where a feature is inserted in the sequence of features.
+        The features are added after this collection's existing features, in the order given.
 
         This does not check for duplicates: a feature added twice is in this collection twice (and is written twice to a file). :meth:`remove` removes every copy.
 
@@ -3308,6 +3308,7 @@ class FeatureCollection:
         :param feature_return: whether to return exactly one feature, the first feature or all matching features
         :type feature_return: FeatureReturn
         :rtype: Feature, or list of Feature, or None
+        :raises TypeError: if *feature_query* is not one of the above types
 
         The following table maps *feature_return* values to return values:
 
@@ -3315,7 +3316,7 @@ class FeatureCollection:
         FeatureReturn Value                      Description
         ======================================= ==============
         exactly_one                             Returns a :class:`Feature` only if *feature_query* matches exactly one feature, otherwise ``None`` is returned.
-        first                                   Returns the first :class:`Feature` that matches *feature_query* - however note that a feature collection is an *unordered* collection of features. If no features match then ``None`` is returned.
+        first                                   Returns the first :class:`Feature` that matches *feature_query*, in the order of this collection's features (the order they were read or added). If no features match then ``None`` is returned.
         all                                     Returns a ``list`` of :class:`features<Feature>` matching *feature_query*. If no features match then the returned list will be empty.
         ======================================= ==============
 
@@ -3342,7 +3343,7 @@ class FeatureCollection:
 
         :param filename: the name of the file (or files) to read
         :type filename: str, or os.PathLike, or iterable of str/os.PathLike
-        :rtype: FeatureCollection, list of FeatureCollection
+        :rtype: FeatureCollection, or list of FeatureCollection
         :raises OpenFileForReadingError: if any file is not readable
         :raises FileFormatNotSupportedError: if any file format (identified by a filename extension) does not support reading
 
@@ -3378,6 +3379,7 @@ class FeatureCollection:
         :param feature_query: one or more feature types, feature IDs, feature instances or predicate functions that determine which features to remove
         :type feature_query: FeatureType, or FeatureId, or Feature, or callable (accepting single Feature argument), or an iterable (eg, list, tuple or generator) of any combination of them
         :raises ValueError: if any specified :class:`Feature` is not currently a feature in this collection
+        :raises TypeError: if *feature_query* (or anything in it) is not one of the above types
 
         All features matching any :class:`FeatureType`, :class:`FeatureId` or predicate callable (if any specified) will be removed. Any specified :class:`FeatureType`, :class:`FeatureId` or predicate callable that does not match a feature in this collection is ignored. However if any specified :class:`Feature` is not currently a feature in this collection then the ``ValueError`` exception is raised - note that the same :class:`Feature` *instance* must have previously been added (in other words the feature *values* are not compared - it actually looks for the same feature *instance*). If ``ValueError`` is raised then no features are removed. A :class:`Feature` added to this collection more than once (see :meth:`add`) has every copy removed.
 
@@ -3461,7 +3463,7 @@ class FeatureId:
 
     Feature IDs are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).
 
-    The format of a feature ID is 'GPlates-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' where each *x* is a hexadecimal digit (0-9, a-f).
+    The format of a feature ID that pyGPlates creates (see :meth:`create_unique_id`) is 'GPlates-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' where each *x* is a hexadecimal digit (0-9, a-f). A feature ID read from a file is whatever string the file has.
 
     A *FeatureId* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
@@ -3523,7 +3525,7 @@ class FeatureReturn(int):
       Value                     Description
       ========================= ==============
       FeatureReturn.exactly_one Return the single match only if *exactly one* feature matches the query, otherwise return ``None``.
-      FeatureReturn.first       Return the first match, or ``None`` if nothing matches. Note that a feature collection is an *unordered* collection of features, so this is only meaningful when the order does not matter.
+      FeatureReturn.first       Return the first match, in the order of the collection's features (the order they were read or added), or ``None`` if nothing matches.
       FeatureReturn.all         Return a ``list`` of all matches (empty if nothing matches).
       ========================= ==============
     """
@@ -3584,7 +3586,7 @@ class FeatureType:
         :type name: str
         :rtype: FeatureType, or None
 
-        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:Coastline``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
+        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:Coastline``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``), or there is no ``:`` (an unqualified name), then ``gpml`` is assumed.
 
         An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
@@ -3886,10 +3888,10 @@ class FeaturesFunctionArgument:
     def get_files(self) -> list[tuple[FeatureCollection, str]]:
         """Returns a list of feature collections that were loaded from files specified in the :meth:`constructor<__init__>`.
 
-        :returns: a list of (feature collection, filename) tuples
-        :rtype: list of (FeatureCollection, str) tuples
+        :returns: a list of (feature collection, filename) tuples, where each filename is an absolute path (with forward slashes, on Windows too) rather than the filename as it was given
+        :rtype: list[tuple[FeatureCollection, str]]
 
-        Only those feature collections associated with filenames (specified in the function argument in :meth:`constructor<__init__>`) are returned. :class:`Features<Feature>` and :class:`feature collections<FeatureCollection>` that were directly specified (in the function argument in :meth:`constructor<__init__>`) are not returned here.
+        Only those feature collections associated with filenames (specified in the function argument in :meth:`constructor<__init__>`) are returned. :class:`Features<Feature>` and :class:`feature collections<FeatureCollection>` that were directly specified (in the function argument in :meth:`constructor<__init__>`) are not returned here. Nor is a file that no longer exists when this method is called (eg, one deleted or renamed since it was read).
 
         Note that the returned features (coming from files) are loaded only once in the :meth:`constructor<__init__>`. They are not loaded each time this method is called.
 
@@ -4088,7 +4090,7 @@ class FiniteRotation:
 
         If *threshold_degrees* is *not* specified then this function is the same as equality comparison (``==``).
 
-        If *threshold_degrees* is specified then *finite_rotation1* and *finite_rotation2* compare equal if both pole latitudes and both pole longitudes and both angles are within *threshold_degrees* degrees of each other.
+        If *threshold_degrees* is specified then *finite_rotation1* and *finite_rotation2* compare equal if both pole latitudes and both pole longitudes and both angles are within *threshold_degrees* degrees of each other. An :meth:`identity rotation<represents_identity_rotation>` is compared as the North pole (latitude 90, longitude 0) and a zero angle: for example, it is not equal to a rotation of 0.001 degrees about the pole (0, 0) within a threshold of 0.01 degrees.
 
         Using a threshold in latitude/longitude coordinates is subject to longitude compression at the North and South poles. However these coordinates are useful when comparing finite rotations loaded from a text file that stores rotations using these coordinates (such as PLATES rotation format) and that typically stores values with limited precision.
         ::
@@ -4097,7 +4099,7 @@ class FiniteRotation:
           # This is useful when the rotations were loaded from a PLATES rotation file
           # that stored rotation lat/lon/angle to 2 decimal places accuracy.
           if pygplates.FiniteRotation.are_equal(finite_rotation1, finite_rotation2, 0.01):
-              ....
+              ...
         """
 
     @staticmethod
@@ -4123,7 +4125,7 @@ class FiniteRotation:
         ::
 
           if pygplates.FiniteRotation.are_equivalent(finite_rotation1, finite_rotation2):
-              ....
+              ...
         """
 
     @staticmethod
@@ -4328,11 +4330,11 @@ class FiniteRotation:
         :param finite_rotation2: the right-hand-side finite rotation
         :type finite_rotation2: FiniteRotation
         :param time1: the time associated with the left-hand-side finite rotation
-        :type time1: float or GeoTimeInstant
+        :type time1: float, or GeoTimeInstant
         :param time2: the time associated with the right-hand-side finite rotation
-        :type time2: float or GeoTimeInstant
+        :type time2: float, or GeoTimeInstant
         :param target_time: the time associated with the result of the interpolation
-        :type target_time: float or GeoTimeInstant
+        :type target_time: float, or GeoTimeInstant
         :rtype: FiniteRotation
         :raises InterpolationError: if any time value is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
@@ -4353,6 +4355,8 @@ class FiniteRotation:
         """Return whether this finite rotation represents an identity rotation (a rotation which maps a vector onto the same vector).
 
         :rtype: bool
+
+        This is also ``True`` for a rotation by a tiny angle, within about 2.8e-6 radians of zero (or of a whole number of turns).
 
         ::
 
@@ -4408,7 +4412,7 @@ class GeoTimeInstant:
 
     All comparison operators (==, !=, <, <=, >, >=) are supported (but GeoTimeInstant is not hashable - cannot be used as a key in a ``dict``). The comparisons are such that times further in the past are *greater than* more recent times. Note that this is the opposite how we normally think of time (where future time values are greater than past values).
 
-    So far this is the same as the native ``float`` type which can represent *distant past* as ``float('inf')`` and *distant future* as ``float('-inf')`` (and support all comparisons with +/- infinity). The advantage with :class:`GeoTimeInstant` is comparisons use a numerical tolerance such that they compare equal when close enough to each other, and there are explicit methods to create and test *distant past* and *distant future*. Note that due to the numerical tolerance in comparisons, a GeoTimeInstant is not hashable and hence cannot be used as a key in a ``dict`` - however the ``float`` returned by :meth:`get_value` can be.
+    So far this is the same as the native ``float`` type which can represent *distant past* as ``float('inf')`` and *distant future* as ``float('-inf')`` (and support all comparisons with +/- infinity). The advantage with :class:`GeoTimeInstant` is comparisons use a numerical tolerance such that they compare equal when close enough to each other (within 1e-9 Myr), and there are explicit methods to create and test *distant past* and *distant future*. Note that due to the numerical tolerance in comparisons, a GeoTimeInstant is not hashable and hence cannot be used as a key in a ``dict`` - however the ``float`` returned by :meth:`get_value` can be.
 
     Comparisons can also be made between a GeoTimeInstant and a ``float`` (or ``int``, etc). As between two ``float`` values, a comparison with ``float('nan')`` is ``False``, except ``!=``, which is ``True``.
     ::
@@ -4455,7 +4459,7 @@ class GeoTimeInstant:
         """Create a GeoTimeInstant instance from *time_value*.
 
         :param time_value: the time position - positive values represent times in the *past*
-        :type time_value: float or GeoTimeInstant
+        :type time_value: float, or GeoTimeInstant
         :raises ValueError: if *time_value* is NaN
 
         Note that if *time_value* is +infinity then :meth:`is_distant_past` will subsequently return true. And if *time_value* is -infinity then :meth:`is_distant_future` will subsequently return true.
@@ -4677,8 +4681,8 @@ class GeometryOnSphere:
         ``p in seq``                 ``True`` if *p* is equal to a point in *seq*
         ``p not in seq``             ``False`` if *p* is equal to a point in *seq*
         ``seq[i]``                   the point of *seq* at index *i*
-        ``seq[i:j]``                 slice of *seq* from *i* to *j*
-        ``seq[i:j:k]``               slice of *seq* from *i* to *j* with step *k*
+        ``seq[i:j]``                 slice of *seq* from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``               slice of *seq* from *i* to *j* with step *k* (a ``list``)
         ============================ ==========================================================
 
         In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude)
@@ -4727,8 +4731,6 @@ class GeometryOnSphere:
                   outer dimension and an inner dimension of two
         :rtype: numpy.ndarray
 
-        .. warning:: This method should only be called if the ``numpy`` module is available.
-
         If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
         For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
         :class:`PolygonOnSphere`) the length will equal the number of :class:`points<PointOnSphere>`
@@ -4751,7 +4753,7 @@ class GeometryOnSphere:
         """Returns the sequence of points, in this geometry, as (latitude,longitude) tuples (in degrees).
 
         :returns: a list of (latitude,longitude) tuples (in degrees)
-        :rtype: list of (float,float) tuples
+        :rtype: list[tuple[float, float]]
 
         If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
         For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
@@ -4785,8 +4787,6 @@ class GeometryOnSphere:
                   an inner dimension of three
         :rtype: numpy.ndarray
 
-        .. warning:: This method should only be called if the ``numpy`` module is available.
-
         If you need a flat 1D numpy array then you can do something like:
         ::
 
@@ -4803,7 +4803,7 @@ class GeometryOnSphere:
         """Returns the sequence of points, in this geometry, as (x,y,z) cartesian coordinate tuples.
 
         :returns: a list of (x,y,z) tuples
-        :rtype: list of (float,float,float) tuples
+        :rtype: list[tuple[float, float, float]]
 
         If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
         For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
@@ -5284,14 +5284,15 @@ class GpmlArray(PropertyValue):
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlArray* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlArray*
+    ``s + t``                   a new *GpmlArray* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlArray*
+    ``s == t``                  ``True`` if *t* is also a *GpmlArray* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -5303,6 +5304,7 @@ class GpmlArray(PropertyValue):
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -5418,7 +5420,7 @@ class GpmlArray(PropertyValue):
         """Reverses the items in place.
         """
 
-    def sort(self, key: Callable[[PropertyValue], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[PropertyValue], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -5559,14 +5561,15 @@ class GpmlIrregularSampling(PropertyValue):
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlIrregularSampling* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlIrregularSampling*
+    ``s + t``                   a new *GpmlIrregularSampling* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlIrregularSampling*
+    ``s == t``                  ``True`` if *t* is also a *GpmlIrregularSampling* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -5578,6 +5581,7 @@ class GpmlIrregularSampling(PropertyValue):
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -5829,7 +5833,7 @@ class GpmlIrregularSampling(PropertyValue):
            Raises ``ValueError`` for a property value of a different type from the time samples.
         """
 
-    def sort(self, key: Callable[[GpmlTimeSample], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[GpmlTimeSample], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -6182,14 +6186,15 @@ class GpmlPiecewiseAggregation(PropertyValue):
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlPiecewiseAggregation* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlPiecewiseAggregation*
+    ``s + t``                   a new *GpmlPiecewiseAggregation* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlPiecewiseAggregation*
+    ``s == t``                  ``True`` if *t* is also a *GpmlPiecewiseAggregation* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -6201,6 +6206,7 @@ class GpmlPiecewiseAggregation(PropertyValue):
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -6419,7 +6425,7 @@ class GpmlPiecewiseAggregation(PropertyValue):
               time_window.set_value(property_value)
         """
 
-    def sort(self, key: Callable[[GpmlTimeWindow], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[GpmlTimeWindow], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -6611,14 +6617,15 @@ class GpmlPropertyDelegateList:
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlPropertyDelegateList* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlPropertyDelegateList*
+    ``s + t``                   a new *GpmlPropertyDelegateList* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlPropertyDelegateList*
+    ``s == t``                  ``True`` if *t* is also a *GpmlPropertyDelegateList* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -6630,6 +6637,7 @@ class GpmlPropertyDelegateList:
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -6747,7 +6755,7 @@ class GpmlPropertyDelegateList:
         """Reverses the items in place.
         """
 
-    def sort(self, key: Callable[[GpmlPropertyDelegate], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[GpmlPropertyDelegate], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -6898,14 +6906,15 @@ class GpmlTimeSampleList:
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlTimeSampleList* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlTimeSampleList*
+    ``s + t``                   a new *GpmlTimeSampleList* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlTimeSampleList*
+    ``s == t``                  ``True`` if *t* is also a *GpmlTimeSampleList* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -6917,6 +6926,7 @@ class GpmlTimeSampleList:
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -7034,7 +7044,7 @@ class GpmlTimeSampleList:
         """Reverses the items in place.
         """
 
-    def sort(self, key: Callable[[GpmlTimeSample], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[GpmlTimeSample], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -7175,14 +7185,15 @@ class GpmlTimeWindowList:
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlTimeWindowList* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlTimeWindowList*
+    ``s + t``                   a new *GpmlTimeWindowList* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlTimeWindowList*
+    ``s == t``                  ``True`` if *t* is also a *GpmlTimeWindowList* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -7194,6 +7205,7 @@ class GpmlTimeWindowList:
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -7311,7 +7323,7 @@ class GpmlTimeWindowList:
         """Reverses the items in place.
         """
 
-    def sort(self, key: Callable[[GpmlTimeWindow], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[GpmlTimeWindow], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -7722,14 +7734,15 @@ class GpmlTopologicalSectionList:
     ``x in s``                  ``True`` if *x* is an item of *s*
     ``x not in s``              ``False`` if *x* is an item of *s*
     ``s += t``                  the *GpmlTopologicalSectionList* instance *s* is extended by iterable *t*
-    ``s + t``                   the concatenation of iterables *s* and *t* where either, or both, is a *GpmlTopologicalSectionList*
+    ``s + t``                   a new *GpmlTopologicalSectionList* that is the concatenation of iterables *s* and *t*, where either, or both, is a *GpmlTopologicalSectionList*
+    ``s == t``                  ``True`` if *t* is also a *GpmlTopologicalSectionList* and their elements are equal, in the same order
     ``s[i]``                    the item of *s* at index *i*
     ``s[i] = x``                replace the item of *s* at index *i* with *x*
     ``del s[i]``                remove the item at index *i* from *s*
-    ``s[i:j]``                  slice of *s* from *i* to *j*
+    ``s[i:j]``                  slice of *s* from *i* to *j* (a ``list``)
     ``s[i:j] = t``              slice of *s* from *i* to *j* is replaced by the contents of the iterable *t* (the slice and *t* can be different lengths)
     ``del s[i:j]``              same as ``s[i:j] = []``
-    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k*
+    ``s[i:j:k]``                slice of *s* from *i* to *j* with step *k* (a ``list``)
     ``del s[i:j:k]``            removes the elements of ``s[i:j:k]`` from the list
     ``s[i:j:k] = t``            the elements of ``s[i:j:k]`` are replaced by those of *t* (the slice and *t* **must** be the same length if ``k != 1``)
     ``len(s)``                  length of *s*
@@ -7741,6 +7754,7 @@ class GpmlTopologicalSectionList:
     ``s.count(x)``              number of occurrences of *x* in *s*
     ``s.index(x[,i[,j]])``      smallest *k* such that ``s[k] == x`` and ``i <= k < j`` (raises ``ValueError`` if not found)
     ``s.reverse()``             reverses the items of *s* in place
+    ``reversed(s)``             iterates over the elements of *s* in reverse order
     ``s.sort(key[,reverse])``   sort the items of *s* in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*)
     =========================== ==========================================================
 
@@ -7858,7 +7872,7 @@ class GpmlTopologicalSectionList:
         """Reverses the items in place.
         """
 
-    def sort(self, key: Callable[[GpmlTopologicalSection], Any], reverse: bool = ...) -> None:
+    def sort(self, key: Callable[[GpmlTopologicalSection], Any], reverse: bool = False) -> None:
         """Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).
 
         :param key: the sort key extracted from each element
@@ -7993,7 +8007,7 @@ class GreatCircleArc:
         """Return the rotation axis of the arc as a 3D vector.
 
         :returns: the unit-length 3D vector (x,y,z)
-        :rtype: the tuple (float, float, float)
+        :rtype: tuple (float, float, float)
         :raises IndeterminateArcRotationAxisError: if arc is zero length
 
         ::
@@ -8016,7 +8030,7 @@ class GreatCircleArc:
         """Return the (latitude, longitude) equivalent of :meth:`get_rotation_axis`.
 
         :returns: the axis as (latitude, longitude)
-        :rtype: the tuple (float, float)
+        :rtype: tuple (float, float)
         :raises IndeterminateArcRotationAxisError: if arc is zero length
 
         ::
@@ -8042,7 +8056,9 @@ class GreatCircleArc:
 
         :rtype: bool
 
-        If this arc is of zero length, it will not have a determinate rotation axis and a call to :meth:`get_rotation_axis` will raise an error.
+        An arc is zero length if its start and end points are within about 1e-6 radians (6 metres on the Earth) of each other, so its :meth:`arc length <get_arc_length>` need not be zero. (That is a little less than the 1.4e-6 radians within which two :class:`points <PointOnSphere>` compare equal.)
+
+        If this arc is of zero length, it will not have a determinate rotation axis, normal or direction, and a call to :meth:`get_rotation_axis`, :meth:`get_rotation_axis_lat_lon`, :meth:`get_great_circle_normal` or :meth:`get_arc_direction` will raise an error.
         """
 
     def to_tessellated(self, tessellate_radians: float) -> list[PointOnSphere]:
@@ -8074,9 +8090,9 @@ class GreatCircleArc:
         :type point_spacing_radians: float
         :param first_point_spacing_radians: Spacing of first uniform point from this arc's start point (in radians). By default the first uniform point *coincides* with this arc's start point. Ideally this is non-negative (but, for example, if it's slightly negative then the first uniform point will be slightly off this arc near its start point but still on its great circle).
         :type first_point_spacing_radians: float
-        :param return_segment_interpolations: whether to also return information about the polyline segment that each uniform point is on - default is ``False``
+        :param return_segment_interpolations: whether to also return where on this arc each uniform point is - default is ``False``
         :type return_segment_interpolations: bool
-        :returns: list of points, or (if *return_segment_interpolations* is ``True``) a 2-tuple containing a list of points and a list of segment interpolations (where each uniform point is located, *on* this great circle arc, in the range [0,1])
+        :returns: list of points, or (if *return_segment_interpolations* is ``True``) a 2-tuple containing a list of points and a list of segment interpolations (where each uniform point is located, *on* this great circle arc, in the range [0,1], or below 0 for a first point that a negative *first_point_spacing_radians* puts before the arc's start)
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[float]]
         :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
@@ -8136,6 +8152,10 @@ class InformationModelError(PreconditionViolationError):
       Raised when *verify_information_model* is *VerifyInformationModel.yes* (the default) and, for example,
       a feature type is not recognised, a property name is not supported by the feature type, or a property
       value is not of the type the property expects.
+
+      It is also raised, whatever *verify_information_model* is, when the GPGIM is needed to do what was asked:
+      for example, setting a geometry, without a property name, on a feature whose type has no default
+      geometry property (see :meth:`FeatureType.get_default_geometry_property_name`).
 
       .. seealso:: :class:`VerifyInformationModel`
     """
@@ -8270,7 +8290,7 @@ class LatLonPoint:
     def to_lat_lon(self) -> tuple[float, float]:
         """Returns the tuple (latitude,longitude) in degrees.
 
-        :rtype: the tuple (float,float)
+        :rtype: tuple (float, float)
 
         ::
 
@@ -8286,7 +8306,7 @@ class LatLonPoint:
     def to_xyz(self) -> tuple[float, float, float]:
         """Returns the cartesian coordinates as the tuple (x,y,z).
 
-        :rtype: the tuple (float,float,float)
+        :rtype: tuple (float, float, float)
 
         ::
 
@@ -8701,6 +8721,8 @@ class LocalCartesian:
 
         The East axis is the tangential vector (to the unit globe) that is most Eastward pointing. It has unit magnitude.
 
+        At the North or South pole, where no direction is Eastward, the axes are those at longitude zero, whatever the longitude of the origin: the East axis is (0,1,0).
+
         Get the East axis of the local cartesian system located at latitude/longitude (0, 0) on the globe:
         ::
 
@@ -8714,6 +8736,8 @@ class LocalCartesian:
         :rtype: Vector3D
 
         The North axis is the tangential vector (to the unit globe) that is most Northward pointing. It has unit magnitude.
+
+        At the North or South pole, where no direction is Northward, the axes are those at longitude zero, whatever the longitude of the origin: the North axis is (-1,0,0) at the North pole and (1,0,0) at the South pole.
 
         Get the North axis of the local cartesian system located at latitude/longitude (0, 0) on the globe:
         ::
@@ -8746,8 +8770,8 @@ class MultiPointOnSphere(GeometryOnSphere):
     ``p in mp``                 ``True`` if *p* is equal to a point in *mp*
     ``p not in mp``             ``False`` if *p* is equal to a point in *mp*
     ``mp[i]``                   the point of *mp* at index *i*
-    ``mp[i:j]``                 slice of *mp* from *i* to *j*
-    ``mp[i:j:k]``               slice of *mp* from *i* to *j* with step *k*
+    ``mp[i:j]``                 slice of *mp* from *i* to *j* (a ``list``)
+    ``mp[i:j:k]``               slice of *mp* from *i* to *j* with step *k* (a ``list``)
     =========================== ==========================================================
 
     In ``p in mp``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence.
@@ -8866,7 +8890,7 @@ class MultiPointOnSphere(GeometryOnSphere):
 
         :rtype: PointOnSphere
 
-        The centroid is calculated as the sum of the points of the multi-point with the result normalized to a vector of unit length.
+        The centroid is calculated as the sum of the points of the multi-point with the result normalized to a vector of unit length. If the points sum to zero (for example, two antipodal points) then the first point is returned.
         """
 
 class NetRotation:
@@ -10622,7 +10646,7 @@ class PointOnSphere(GeometryOnSphere):
     def to_lat_lon(self) -> tuple[float, float]:
         """Returns the tuple (latitude,longitude) in degrees.
 
-        :rtype: the tuple (float, float)
+        :rtype: tuple (float, float)
 
         ::
 
@@ -10640,7 +10664,7 @@ class PointOnSphere(GeometryOnSphere):
     def to_xyz(self) -> tuple[float, float, float]:
         """Returns the cartesian coordinates as the tuple (x,y,z).
 
-        :rtype: the tuple (float,float,float)
+        :rtype: tuple (float, float, float)
 
         ::
 
@@ -10680,13 +10704,13 @@ class PolygonOnSphere(GeometryOnSphere):
     ``p in polygon``            ``True`` if *p* is equal to a **vertex** of *polygon*
     ``p not in polygon``        ``False`` if *p* is equal to a **vertex** of *polygon*
     ``polygon[i]``              the vertex of *polygon* at index *i*
-    ``polygon[i:j]``            slice of *polygon* from *i* to *j*
-    ``polygon[i:j:k]``          slice of *polygon* from *i* to *j* with step *k*
+    ``polygon[i:j]``            slice of *polygon* from *i* to *j* (a ``list``)
+    ``polygon[i:j:k]``          slice of *polygon* from *i* to *j* with step *k* (a ``list``)
     =========================== =====================================================================
 
     In ``p in polygon``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence.
 
-    .. note:: ``if p in polygon`` does **not** test whether a point ``p`` is *inside* the the *interior area* of a polygon - use :meth:`is_point_in_polygon` for that instead.
+    .. note:: ``if p in polygon`` does **not** test whether a point ``p`` is *inside* the *interior area* of a polygon - use :meth:`is_point_in_polygon` for that instead.
 
     | Since a *PolygonOnSphere* is **immutable** it contains no operations or methods that modify its state (such as adding or removing points). This is similar to other immutable types in python such as ``str``.
     | So instead of modifying an existing polygon you will need to create a new :class:`PolygonOnSphere` instance. The following example demonstrates modifying points in the exterior ring:
@@ -10784,7 +10808,7 @@ class PolygonOnSphere(GeometryOnSphere):
         Create a polygon from an exterior ring and optional interior rings, where each ring is an iterable of (x,y,z) or (latitude,longitude) points.
 
         :param exterior_ring: Exterior ring as an iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).
-        :type exterior_ring: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z).
+        :type exterior_ring: iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)
         :param interior_rings: Optional iterable of interior rings where each ring is an iterable of (x,y,z) points, or (latitude,longitude) points (in degrees).
         :type interior_rings: iterable of rings (where ring is iterable of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z)), or None
         :raises InvalidLatLonError: if any *latitude* or *longitude* is invalid
@@ -10866,15 +10890,15 @@ class PolygonOnSphere(GeometryOnSphere):
 
         :param geometry: The point, multi-point, polyline or polygon geometry to convert from.
         :type geometry: GeometryOnSphere
-        :param allow_one_or_two_points: Whether *geometry* is allowed to be a :class:`PointOnSphere` or a :class:`MultiPointOnSphere` containing only one or two points - if allowed then one of those points is duplicated since a PolygonOnSphere requires at least three points - default is ``True``.
+        :param allow_one_or_two_points: Whether *geometry* is allowed to be a :class:`PointOnSphere`, or a :class:`MultiPointOnSphere` or :class:`PolylineOnSphere` containing only one or two points - if allowed then one of those points is duplicated since a PolygonOnSphere requires at least three points - default is ``True``.
         :type allow_one_or_two_points: bool
-        :raises InvalidPointsForPolygonConstructionError: if *geometry* is a :class:`PointOnSphere`, or a :class:`MultiPointOnSphere` with one or two points (and *allow_one_or_two_points* is ``False``), or if any two consecutive points in a :class:`MultiPointOnSphere` are antipodal to each other (on opposite sides of the globe)
+        :raises InvalidPointsForPolygonConstructionError: if *geometry* is a :class:`PointOnSphere`, or a :class:`MultiPointOnSphere` or :class:`PolylineOnSphere` with one or two points (and *allow_one_or_two_points* is ``False``), or if any two consecutive points in a :class:`MultiPointOnSphere`, or the last and first points of a :class:`MultiPointOnSphere` or :class:`PolylineOnSphere` (which the polygon joins), are antipodal to each other (on opposite sides of the globe)
 
         If *allow_one_or_two_points* is ``True`` then *geometry* can be :class:`PointOnSphere`, :class:`MultiPointOnSphere`, :class:`PolylineOnSphere` or :class:`PolygonOnSphere`. However if *allow_one_or_two_points* is ``False`` then *geometry* must be a :class:`PolygonOnSphere`, or a :class:`MultiPointOnSphere` or :class:`PolylineOnSphere` containing at least three points to avoid raising *InvalidPointsForPolygonConstructionError*.
 
         During creation, a :class:`GreatCircleArc` is created between each adjacent pair of geometry points - see :meth:`get_segments`.
 
-        It is *not* an error for adjacent points in a geometry sequence to be coincident. In this case each :class:`GreatCircleArc` between two such adjacent points will have zero length (:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). However if two such adjacent points are antipodal (on opposite sides of the globe) then InvalidPointsForPolygonConstructionError will be raised
+        It is *not* an error for adjacent points in a geometry sequence to be coincident. In this case each :class:`GreatCircleArc` between two such adjacent points will have zero length (:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). However if two such adjacent points are antipodal (on opposite sides of the globe) then InvalidPointsForPolygonConstructionError will be raised.
 
         To create a PolygonOnSphere from any geometry type:
         ::
@@ -10961,7 +10985,7 @@ class PolygonOnSphere(GeometryOnSphere):
 
         :rtype: PointOnSphere
 
-        The *boundary* centroid is calculated as a weighted average of the mid-points of the :class:`great circle arcs<GreatCircleArc>` of the *exterior* ring of this polygon with weighting proportional to the individual arc lengths. The *interior* rings are ignored.
+        The *boundary* centroid is calculated as a weighted average of the mid-points of the :class:`great circle arcs<GreatCircleArc>` of the *exterior* ring of this polygon with weighting proportional to the individual arc lengths. The *interior* rings are ignored. If that average is zero (for example, for an exterior ring around a whole great circle) then the first point of the exterior ring is returned.
 
         Note that if you want a centroid closer to the centre-of-mass of the polygon interior then use :meth:`get_interior_centroid` instead.
         """
@@ -10983,17 +11007,17 @@ class PolygonOnSphere(GeometryOnSphere):
 
         The following operations for accessing the points in the returned read-only sequence are supported:
 
-        ============================ ===========================================================
+        ============================ ========================================================================
         Operation                    Result
-        ============================ ===========================================================
+        ============================ ========================================================================
         ``len(seq)``                 number of points in the exterior ring
         ``for p in seq``             iterates over the points *p* in the exterior ring
         ``p in seq``                 ``True`` if *p* is an exterior ring point
         ``p not in seq``             ``False`` if *p* is an exterior ring point
         ``seq[i]``                   the exterior ring point at index *i*
-        ``seq[i:j]``                 slice of exterior ring points from *i* to *j*
-        ``seq[i:j:k]``               slice of exterior ring points from *i* to *j* with step *k*
-        ============================ ===========================================================
+        ``seq[i:j]``                 slice of exterior ring points from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``               slice of exterior ring points from *i* to *j* with step *k* (a ``list``)
+        ============================ ========================================================================
 
         In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes.
 
@@ -11026,8 +11050,8 @@ class PolygonOnSphere(GeometryOnSphere):
         ``s in seq``                ``True`` if *s* is an exterior ring segment
         ``s not in seq``            ``False`` if *s* is an exterior ring segment
         ``seq[i]``                  the exterior ring segment at index *i*
-        ``seq[i:j]``                slice of exterior ring segments from *i* to *j*
-        ``seq[i:j:k]``              slice of exterior ring segments from *i* to *j* with step *k*
+        ``seq[i:j]``                slice of exterior ring segments from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``              slice of exterior ring segments from *i* to *j* with step *k* (a ``list``)
         =========================== ============================================================================
 
         .. note:: Between each adjacent pair of :class:`points<PointOnSphere>` in the exterior ring there is a :class:`segment<GreatCircleArc>` such that the number of exterior ring points equals the number of exterior ring segments.
@@ -11068,20 +11092,21 @@ class PolygonOnSphere(GeometryOnSphere):
         :param interior_ring_index: Index of interior ring (must be less than :meth:`get_number_of_interior_rings`).
         :type interior_ring_index: int
         :rtype: a read-only sequence of PointOnSphere
+        :raises IndexError: if *interior_ring_index* is not less than :meth:`get_number_of_interior_rings`
 
         The following operations for accessing the points in the returned read-only sequence are supported:
 
-        ============================ =============================================================
+        ============================ ==========================================================================
         Operation                    Result
-        ============================ =============================================================
+        ============================ ==========================================================================
         ``len(seq)``                 number of points in the interior ring
         ``for p in seq``             iterates over the points *p* in the interior ring
         ``p in seq``                 ``True`` if *p* is a point in the interior ring
         ``p not in seq``             ``False`` if *p* is a point in the interior ring
         ``seq[i]``                   the interior ring's point at index *i*
-        ``seq[i:j]``                 slice of interior ring's points from *i* to *j*
-        ``seq[i:j:k]``               slice of interior ring's points from *i* to *j* with step *k*
-        ============================ =============================================================
+        ``seq[i:j]``                 slice of interior ring's points from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``               slice of interior ring's points from *i* to *j* with step *k* (a ``list``)
+        ============================ ==========================================================================
 
         In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes.
 
@@ -11106,20 +11131,21 @@ class PolygonOnSphere(GeometryOnSphere):
         :param interior_ring_index: Index of interior ring (must be less than :meth:`get_number_of_interior_rings`).
         :type interior_ring_index: int
         :rtype: a read-only sequence of GreatCircleArc
+        :raises IndexError: if *interior_ring_index* is not less than :meth:`get_number_of_interior_rings`
 
         The following operations for accessing the great circle arcs in the returned read-only sequence are supported:
 
-        =========================== ============================================================================
+        =========================== ================================================================================
         Operation                   Result
-        =========================== ============================================================================
+        =========================== ================================================================================
         ``len(seq)``                number of segments in the interior ring
         ``for s in seq``            iterates over the segments *s* in the interior ring
         ``s in seq``                ``True`` if *s* is a segment in the interior ring
         ``s not in seq``            ``False`` if *s* is a segment in the interior ring
         ``seq[i]``                  the interior ring's segment at index *i*
-        ``seq[i:j]``                slice of the interior ring's segments from *i* to *j*
-        ``seq[i:j:k]``              slice of the interior ring's segments from *i* to *j* with step *k*
-        =========================== ============================================================================
+        ``seq[i:j]``                slice of the interior ring's segments from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``              slice of the interior ring's segments from *i* to *j* with step *k* (a ``list``)
+        =========================== ================================================================================
 
         .. note:: Between each adjacent pair of :class:`points<PointOnSphere>` in the interior ring there is a :class:`segment<GreatCircleArc>` such that the number of points in the interior ring equals its number of segments.
 
@@ -11180,17 +11206,17 @@ class PolygonOnSphere(GeometryOnSphere):
 
         The following operations for accessing the great circle arcs in the returned read-only sequence are supported:
 
-        =========================== =======================================================================
+        =========================== ===========================================================================
         Operation                   Result
-        =========================== =======================================================================
+        =========================== ===========================================================================
         ``len(seq)``                number of segments of the polygon (in exterior ring and interior rings)
         ``for s in seq``            iterates over the segments *s* of the polygon
-        ``s in seq``                ``True`` if *s* is an segment of the polygon
-        ``s not in seq``            ``False`` if *s* is an segment of the polygon
+        ``s in seq``                ``True`` if *s* is a segment of the polygon
+        ``s not in seq``            ``False`` if *s* is a segment of the polygon
         ``seq[i]``                  the segment of the polygon at index *i*
-        ``seq[i:j]``                slice of segments of the polygon from *i* to *j*
-        ``seq[i:j:k]``              slice of segments of the polygon from *i* to *j* with step *k*
-        =========================== =======================================================================
+        ``seq[i:j]``                slice of segments of the polygon from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``              slice of segments of the polygon from *i* to *j* with step *k* (a ``list``)
+        =========================== ===========================================================================
 
         .. note:: Between each adjacent pair of :class:`points<PointOnSphere>` in each ring there is a :class:`segment<GreatCircleArc>` such that the total number of points equals the total number of segments.
 
@@ -11303,6 +11329,7 @@ class PolygonOnSphere(GeometryOnSphere):
         :rtype: PolygonOnSphere.PartitionResult
         :raises PartitionError: if cutting *geometry* by this polygon finds no consistent result (whether or not the lists are specified)
         :raises ValueError: if *sliver_width_threshold_radians* is negative or NaN
+        :raises TypeError: if *partitioned_geometries_inside* or *partitioned_geometries_outside* is specified but is not a ``list``
 
         The returned result is:
 
@@ -11411,7 +11438,7 @@ class PolygonOnSphere(GeometryOnSphere):
         :type first_point_spacing_radians: float
         :param return_segment_informations: whether to also return information about the polygon segment that each uniform point is on - default is ``False``
         :type return_segment_informations: bool
-        :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1])
+        :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1], or below 0 for a first point that a negative *first_point_spacing_radians* puts before its segment's start)
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]
         :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
@@ -11548,17 +11575,17 @@ class PolylineOnSphere(GeometryOnSphere):
 
     ...and so the following operations for accessing the points are supported:
 
-    =========================== ==========================================================
+    =========================== ==============================================================
     Operation                   Result
-    =========================== ==========================================================
+    =========================== ==============================================================
     ``len(polyline)``           number of vertices in *polyline*
     ``for p in polyline``       iterates over the vertices *p* of *polyline*
     ``p in polyline``           ``True`` if *p* is equal to a **vertex** of *polyline*
     ``p not in polyline``       ``False`` if *p* is equal to a **vertex** of *polyline*
     ``polyline[i]``             the vertex of *polyline* at index *i*
-    ``polyline[i:j]``           slice of *polyline* from *i* to *j*
-    ``polyline[i:j:k]``         slice of *polyline* from *i* to *j* with step *k*
-    =========================== ==========================================================
+    ``polyline[i:j]``           slice of *polyline* from *i* to *j* (a ``list``)
+    ``polyline[i:j:k]``         slice of *polyline* from *i* to *j* with step *k* (a ``list``)
+    =========================== ==============================================================
 
     In ``p in polyline``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude) or (x,y,z) sequence.
 
@@ -11673,7 +11700,7 @@ class PolylineOnSphere(GeometryOnSphere):
 
         During creation, a :class:`GreatCircleArc` is created between each adjacent pair of geometry points - see :meth:`get_segments`.
 
-        It is *not* an error for adjacent points in a geometry sequence to be coincident. In this case each :class:`GreatCircleArc` between two such adjacent points will have zero length (:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). However if two such adjacent points are antipodal (on opposite sides of the globe) then InvalidPointsForPolylineConstructionError will be raised
+        It is *not* an error for adjacent points in a geometry sequence to be coincident. In this case each :class:`GreatCircleArc` between two such adjacent points will have zero length (:meth:`GreatCircleArc.is_zero_length` will return ``True``) and will have no rotation axis (:meth:`GreatCircleArc.get_rotation_axis` will raise an error). However if two such adjacent points are antipodal (on opposite sides of the globe) then InvalidPointsForPolylineConstructionError will be raised.
 
         To create a PolylineOnSphere from any geometry type:
         ::
@@ -11718,7 +11745,7 @@ class PolylineOnSphere(GeometryOnSphere):
 
         :rtype: PointOnSphere
 
-        The centroid is calculated as a weighted average of the mid-points of the :class:`great circle arcs<GreatCircleArc>` of this polyline with weighting proportional to the individual arc lengths.
+        The centroid is calculated as a weighted average of the mid-points of the :class:`great circle arcs<GreatCircleArc>` of this polyline with weighting proportional to the individual arc lengths. If that average is zero (for example, for a polyline around a whole great circle) then the first point of the polyline is returned.
         """
 
     def get_segments(self) -> Sequence[GreatCircleArc]:
@@ -11728,19 +11755,19 @@ class PolylineOnSphere(GeometryOnSphere):
 
         The following operations for accessing the great circle arcs in the returned read-only sequence are supported:
 
-        =========================== ==========================================================
+        =========================== ============================================================================
         Operation                   Result
-        =========================== ==========================================================
+        =========================== ============================================================================
         ``len(seq)``                number of segments of the polyline
         ``for s in seq``            iterates over the segments *s* of the polyline
-        ``s in seq``                ``True`` if *s* is an segment of the polyline
-        ``s not in seq``            ``False`` if *s* is an segment of the polyline
+        ``s in seq``                ``True`` if *s* is a segment of the polyline
+        ``s not in seq``            ``False`` if *s* is a segment of the polyline
         ``seq[i]``                  the segment of the polyline at index *i*
-        ``seq[i:j]``                slice of segments of the polyline from *i* to *j*
-        ``seq[i:j:k]``              slice of segments of the polyline from *i* to *j* with step *k*
-        =========================== ==========================================================
+        ``seq[i:j]``                slice of segments of the polyline from *i* to *j* (a ``list``)
+        ``seq[i:j:k]``              slice of segments of the polyline from *i* to *j* with step *k* (a ``list``)
+        =========================== ============================================================================
 
-        .. note:: Between each adjacent pair of :class:`points<PointOnSphere>` there is an :class:`segment<GreatCircleArc>` such that the number of points exceeds the number of segments by one.
+        .. note:: Between each adjacent pair of :class:`points<PointOnSphere>` there is a :class:`segment<GreatCircleArc>` such that the number of points exceeds the number of segments by one.
 
         The following example demonstrates some uses of the above operations:
         ::
@@ -11761,29 +11788,29 @@ class PolylineOnSphere(GeometryOnSphere):
 
     @staticmethod
     def join(geometries: Iterable[GeometryOnSphere], distance_threshold_radians: float | None = None, polyline_conversion: PolylineConversion = PolylineConversion.ignore_non_polyline) -> list[PolylineOnSphere]:
-        """Joins geometries that have end points closer than a distance threshold.
+        """Joins geometries that have end points within a distance threshold.
 
         :param geometries: the geometries to join
         :type geometries: iterable of GeometryOnSphere
         :param distance_threshold_radians: optional closeness distance threshold in radians for joining to occur     (if not specified then end point *equality* is used)
-        :type distance_threshold_radians: float
+        :type distance_threshold_radians: float, or None
         :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore     those geometries in *geometries* that are not :class:`PolylineOnSphere` - defaults to     *PolylineConversion.ignore_non_polyline*
         :type polyline_conversion: PolylineConversion
         :returns: a list of joined polylines
         :rtype: list of PolylineOnSphere
-        :raises GeometryTypeError: if *polyline_conversion* is *PolylineConversion.raise_if_non_polyline* and     any geometry in *geometries* is not a :class:`PolylineOnSphere`
+        :raises GeometryTypeError: if *polyline_conversion* is *PolylineConversion.raise_if_non_polyline* and     any geometry in *geometries* is not a :class:`PolylineOnSphere`, or if *polyline_conversion* is     *PolylineConversion.ignore_non_polyline* and anything in *geometries* is not a :class:`GeometryOnSphere`
 
-        All pairs of geometries are tested for joining and only those with end points closer than *distance_threshold_radians*
-        radians are joined. Each joined polyline is further joined if possible until there are no more
+        All pairs of geometries are tested for joining and only those with end points no further apart than
+        *distance_threshold_radians* radians are joined. Each joined polyline is further joined if possible until there are no more
         possibilities for joining (or there is a single joined polyline that is a concatenation of all
         geometries in *geometries* - depending on *polyline_conversion*).
 
         .. note:: If *distance_threshold_radians* is not specified then the end points must be equal
-           (rather than separated by less than a threshold distance).
+           (rather than within a threshold distance).
 
         When determining if two geometries A and B can be joined the closest pair of end points
         (one from A and one from B) decides which end of each geometry can be joined, provided their
-        distance is less than *distance_threshold_radians* radians. If a third geometry C also has an
+        distance is no more than *distance_threshold_radians* radians. If a third geometry C also has an
         end point close enough to A then the closest of B and C is joined to A.
 
         Two geometries A and B are joined by prepending or appending a (possibly reversed) copy of the
@@ -11826,10 +11853,10 @@ class PolylineOnSphere(GeometryOnSphere):
         :type rotation_pole: PointOnSphere, or LatLonPoint, or sequence (latitude,longitude) in degrees or (x,y,z)
         :param interpolate: if a single number then *interpolate* is the interval spacing, in radians, between *from_polyline* and *to_polyline* at which to generate interpolated polylines - otherwise if an iterable of numbers (eg, list or tuple) then those numbers are the interpolate ratios, in the range [0,1], at which to generate interpolated polylines (with 0 meaning *from_polyline* and 1 meaning *to_polyline*)
         :type interpolate: float, or iterable of float
-        :param minimum_latitude_overlap_radians: required amount of latitude overlap of polylines
-        :type minimum_latitude_overlap_radians: float - defaults to zero
-        :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region
-        :type maximum_latitude_non_overlap_radians: float - defaults to zero
+        :param minimum_latitude_overlap_radians: required amount of latitude overlap of polylines - defaults to zero
+        :type minimum_latitude_overlap_radians: float
+        :param maximum_latitude_non_overlap_radians: allowed non-overlapping latitude region - defaults to zero
+        :type maximum_latitude_non_overlap_radians: float
         :param maximum_distance_threshold_radians: maximum distance (in radians) between *from_polyline* and *to_polyline* - if specified and if exceeded then ``None`` is returned (a threshold larger than pi is the same as pi)
         :type maximum_distance_threshold_radians: float, or None
         :param flatten_longitude_overlaps: whether or not to ensure *from_polyline* and *to_polyline* do not overlap in longitude (in North pole reference frame of *rotation_pole*) and how to correct the overlap (defaults to *FlattenLongitudeOverlaps.no*)
@@ -11910,7 +11937,7 @@ class PolylineOnSphere(GeometryOnSphere):
         :type first_point_spacing_radians: float
         :param return_segment_informations: whether to also return information about the polyline segment that each uniform point is on - default is ``False``
         :type return_segment_informations: bool
-        :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1])
+        :returns: list of points, or (if *return_segment_informations* is ``True``) a 2-tuple containing a list of points and a list of segment informations (which are 2-tuples identifying the index of the :class:`segment <GreatCircleArc>` containing the point, and where the point is located *on* that segment in the range [0,1], or below 0 for a first point that a negative *first_point_spacing_radians* puts before its segment's start)
         :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[tuple[int, float]]]
         :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity
 
@@ -12042,7 +12069,7 @@ class Property:
     def get_time_dependent_container(self) -> PropertyValue | None:
         """Returns the time-dependent property value container.
 
-        :rtype: PropertyValue or None
+        :rtype: PropertyValue, or None
 
         Returns a time-dependent property value (:class:`GpmlConstantValue`, :class:`GpmlIrregularSampling` or
         :class:`GpmlPiecewiseAggregation`), or ``None`` if the property value is not actually time-dependent.
@@ -12075,8 +12102,8 @@ class Property:
         """Extracts the value, of our possibly time-dependent property, at the reconstruction *time*.
 
         :param time: the time to extract value (defaults to present day)
-        :type time: float or GeoTimeInstant
-        :rtype: PropertyValue or None
+        :type time: float, or GeoTimeInstant
+        :rtype: PropertyValue, or None
 
         If this property has a time-dependent property value (:class:`GpmlConstantValue`,
         :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) then a nested property
@@ -12146,7 +12173,7 @@ class PropertyName:
         :type name: str
         :rtype: PropertyName, or None
 
-        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:reconstructionPlateId``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
+        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:reconstructionPlateId``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``), or there is no ``:`` (an unqualified name), then ``gpml`` is assumed.
 
         An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
@@ -12521,7 +12548,7 @@ class PropertyValueVisitor:
         class GetPlateIdVisitor(pygplates.PropertyValueVisitor):
             def __init__(self):
                 # NOTE: You must call base class '__init__' otherwise you will
-                # get a 'Boost.Python.ArgumentError' exception.
+                # get a 'pygplates.ArgumentError' exception.
                 super(GetPlateIdVisitor, self).__init__()
                 self.plate_id = None
 
@@ -12550,7 +12577,7 @@ class PropertyValueVisitor:
         if plate_id is not None:
             print('plate id:', plate_id)
 
-    .. warning:: You must call the base class *__init__* method otherwise you will get a *Boost.Python.ArgumentError* exception. Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* (so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.
+    .. warning:: You must call the base class *__init__* method otherwise you will get an :class:`ArgumentError` exception. Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* (so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.
     """
 
     def __init__(self) -> None:
@@ -16306,7 +16333,7 @@ class ScalarType:
         :type name: str
         :rtype: ScalarType, or None
 
-        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:VelocityColat``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.
+        The name string should have a ``:`` character separating the namespace alias from the unqualified name, for example ``gpml:VelocityColat``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``), or there is no ``:`` (an unqualified name), then ``gpml`` is assumed.
 
         An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name (eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.
         ::
@@ -17590,7 +17617,7 @@ class Vector3D:
 
         This function can be called in more than one way...
 
-        Returns a new vector that is a normalised (unit length) version of *vector*.
+        Returns a new vector that is a normalised (unit length) version of *xyz*.
 
         :param xyz: the vector (x,y,z) components
         :type xyz: sequence (such as list or tuple) of float, or Vector3D
@@ -17793,7 +17820,7 @@ class Vector3D:
     def to_xyz(self) -> tuple[float, float, float]:
         """Returns the cartesian coordinates as the tuple (x,y,z).
 
-        :rtype: the tuple (float,float,float)
+        :rtype: tuple (float, float, float)
 
         ::
 
@@ -17927,7 +17954,7 @@ class Version:
         :param patch: the patch version number (defaults to zero)
         :type patch: int
         :param release_suffix: the optional release PEP440 suffix ``[{a|b|rc}N][.postN][.devN]`` (defaults to ``None``)
-        :type release_suffix: str or None
+        :type release_suffix: str, or None
         :raises ValueError: if *release_suffix* is specified but doesn't match pattern ``[{a|b|rc}N][.postN][.devN]``
 
         To create version ``1.0``:
@@ -18022,6 +18049,8 @@ class Version:
     def get_prerelease_suffix(self) -> str | None:
         """Same as :meth:`get_release_suffix`.
 
+        :rtype: str, or None
+
         .. versionadded:: 0.34
 
         .. deprecated:: 1.0
@@ -18030,7 +18059,7 @@ class Version:
     def get_release_suffix(self) -> str | None:
         """Return the PEP440 release suffix (matching pattern ``[{a|b|rc}N][.postN][.devN]``), or ``None`` if a *final* release.
 
-        :rtype: str or None
+        :rtype: str, or None
 
         .. versionadded:: 1.0
         """

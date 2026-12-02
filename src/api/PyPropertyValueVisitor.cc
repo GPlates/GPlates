@@ -783,7 +783,7 @@ export_property_value_visitor()
 			"    class GetPlateIdVisitor(pygplates.PropertyValueVisitor):\n"
 			"        def __init__(self):\n"
 			"            # NOTE: You must call base class '__init__' otherwise you will\n"
-			"            # get a 'Boost.Python.ArgumentError' exception.\n"
+			"            # get a 'pygplates.ArgumentError' exception.\n"
 			"            super(GetPlateIdVisitor, self).__init__()\n"
 			"            self.plate_id = None\n"
 			"\n"
@@ -812,7 +812,7 @@ export_property_value_visitor()
 			"    if plate_id is not None:\n"
 			"        print('plate id:', plate_id)\n"
 			"\n"
-			".. warning:: You must call the base class *__init__* method otherwise you will get a *Boost.Python.ArgumentError* exception. "
+			".. warning:: You must call the base class *__init__* method otherwise you will get an :class:`ArgumentError` exception. "
 			"Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* "
 			"(so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call "
 			"the base class *__init__*.\n",

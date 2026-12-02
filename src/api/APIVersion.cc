@@ -756,7 +756,7 @@ export_version()
 				"  :param patch: the patch version number (defaults to zero)\n"
 				"  :type patch: int\n"
 				"  :param release_suffix: the optional release PEP440 suffix ``[{a|b|rc}N][.postN][.devN]`` (defaults to ``None``)\n"
-				"  :type release_suffix: str or None\n"
+				"  :type release_suffix: str, or None\n"
 				"  :raises ValueError: if *release_suffix* is specified but doesn't match pattern ``[{a|b|rc}N][.postN][.devN]``\n"
 				"\n"
 				"  To create version ``1.0``:\n"
@@ -852,6 +852,8 @@ export_version()
 				"\n"
 				"  Same as :meth:`get_release_suffix`.\n"
 				"\n"
+				"  :rtype: str, or None\n"
+				"\n"
 				"  .. versionadded:: 0.34\n"
 				"\n"
 				"  .. deprecated:: 1.0\n")
@@ -862,7 +864,7 @@ export_version()
 				"  Return the PEP440 release suffix (matching pattern ``[{a|b|rc}N][.postN][.devN]``), "
 				"or ``None`` if a *final* release.\n"
 				"\n"
-				"  :rtype: str or None\n"
+				"  :rtype: str, or None\n"
 				"\n"
 				"  .. versionadded:: 1.0\n")
 		// Deprecated method...

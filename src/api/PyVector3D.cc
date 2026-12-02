@@ -502,7 +502,7 @@ export_vector_3d()
 				"\n"
 				// Specific overload signature...
 				"create_normalised(xyz)\n"
-				"  Returns a new vector that is a normalised (unit length) version of *vector*.\n"
+				"  Returns a new vector that is a normalised (unit length) version of *xyz*.\n"
 				"\n"
 				"  :param xyz: the vector (x,y,z) components\n"
 				"  :type xyz: sequence (such as list or tuple) of float, or Vector3D\n"
@@ -618,7 +618,7 @@ export_vector_3d()
 				"to_xyz()\n"
 				"  Returns the cartesian coordinates as the tuple (x,y,z).\n"
 				"\n"
-				"  :rtype: the tuple (float,float,float)\n"
+				"  :rtype: tuple (float, float, float)\n"
 				"\n"
 				"  ::\n"
 				"\n"

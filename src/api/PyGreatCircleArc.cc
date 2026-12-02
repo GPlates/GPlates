@@ -328,8 +328,13 @@ export_great_circle_arc()
 				"\n"
 				"  :rtype: bool\n"
 				"\n"
-				"  If this arc is of zero length, it will not have a determinate rotation axis "
-				"and a call to :meth:`get_rotation_axis` will raise an error.\n")
+				"  An arc is zero length if its start and end points are within about 1e-6 radians (6 metres on the "
+				"Earth) of each other, so its :meth:`arc length <get_arc_length>` need not be zero. (That is a little less "
+				"than the 1.4e-6 radians within which two :class:`points <PointOnSphere>` compare equal.)\n"
+				"\n"
+				"  If this arc is of zero length, it will not have a determinate rotation axis, normal or direction, "
+				"and a call to :meth:`get_rotation_axis`, :meth:`get_rotation_axis_lat_lon`, :meth:`get_great_circle_normal` "
+				"or :meth:`get_arc_direction` will raise an error.\n")
 		.def("get_arc_length",
 				&GPlatesMaths::GreatCircleArc::arc_length,
 				bp::return_value_policy<bp::copy_const_reference>(),
@@ -376,7 +381,7 @@ export_great_circle_arc()
 				"  Return the rotation axis of the arc as a 3D vector.\n"
 				"\n"
 				"  :returns: the unit-length 3D vector (x,y,z)\n"
-				"  :rtype: the tuple (float, float, float)\n"
+				"  :rtype: tuple (float, float, float)\n"
 				"  :raises IndeterminateArcRotationAxisError: if arc is zero length\n"
 				"\n"
 				"  ::\n"
@@ -402,7 +407,7 @@ export_great_circle_arc()
 				"  Return the (latitude, longitude) equivalent of :meth:`get_rotation_axis`.\n"
 				"\n"
 				"  :returns: the axis as (latitude, longitude)\n"
-				"  :rtype: the tuple (float, float)\n"
+				"  :rtype: tuple (float, float)\n"
 				"  :raises IndeterminateArcRotationAxisError: if arc is zero length\n"
 				"\n"
 				"  ::\n"
@@ -517,10 +522,12 @@ export_great_circle_arc()
 				"Ideally this is non-negative (but, for example, if it's slightly negative then the first uniform point will be slightly off "
 				"this arc near its start point but still on its great circle).\n"
 				"  :type first_point_spacing_radians: float\n"
-				"  :param return_segment_interpolations: whether to also return information about the polyline segment that each uniform point is on - default is ``False``\n"
+				"  :param return_segment_interpolations: whether to also return where on this arc each uniform point is - "
+				"default is ``False``\n"
 				"  :type return_segment_interpolations: bool\n"
 				"  :returns: list of points, or (if *return_segment_interpolations* is ``True``) a 2-tuple containing a list of points and "
-				"a list of segment interpolations (where each uniform point is located, *on* this great circle arc, in the range [0,1])\n"
+				"a list of segment interpolations (where each uniform point is located, *on* this great circle arc, in the range "
+				"[0,1], or below 0 for a first point that a negative *first_point_spacing_radians* puts before the arc's start)\n"
 				"  :rtype: list[PointOnSphere], or tuple[list[PointOnSphere], list[float]]\n"
 				"  :raises ValueError: if *point_spacing_radians* is not positive (including NaN), or *first_point_spacing_radians* is NaN or negative infinity\n"
 				"\n"

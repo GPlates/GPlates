@@ -714,7 +714,7 @@ export_finite_rotation()
 				"  ::\n"
 				"\n"
 				"    if pygplates.FiniteRotation.are_equivalent(finite_rotation1, finite_rotation2):\n"
-				"        ....\n")
+				"        ...\n")
 		.staticmethod("are_equivalent")
 		.def("are_equal",
 				&GPlatesApi::finite_rotation_are_equal,
@@ -738,7 +738,9 @@ export_finite_rotation()
 				"\n"
 				"  If *threshold_degrees* is specified then *finite_rotation1* and *finite_rotation2* "
 				"compare equal if both pole latitudes and both pole longitudes and both angles are within "
-				"*threshold_degrees* degrees of each other.\n"
+				"*threshold_degrees* degrees of each other. An :meth:`identity rotation<represents_identity_rotation>` "
+				"is compared as the North pole (latitude 90, longitude 0) and a zero angle: for example, it is not equal to a "
+				"rotation of 0.001 degrees about the pole (0, 0) within a threshold of 0.01 degrees.\n"
 				"\n"
 				"  Using a threshold in latitude/longitude coordinates is subject to longitude compression "
 				"at the North and South poles. However these coordinates are useful when comparing finite "
@@ -750,7 +752,7 @@ export_finite_rotation()
 				"    # This is useful when the rotations were loaded from a PLATES rotation file\n"
 				"    # that stored rotation lat/lon/angle to 2 decimal places accuracy.\n"
 				"    if pygplates.FiniteRotation.are_equal(finite_rotation1, finite_rotation2, 0.01):\n"
-				"        ....\n")
+				"        ...\n")
 		.staticmethod("are_equal")
 		.def("compose",
 				compose,
@@ -789,11 +791,11 @@ export_finite_rotation()
 				"  :param finite_rotation2: the right-hand-side finite rotation\n"
 				"  :type finite_rotation2: FiniteRotation\n"
 				"  :param time1: the time associated with the left-hand-side finite rotation\n"
-				"  :type time1: float or GeoTimeInstant\n"
+				"  :type time1: float, or GeoTimeInstant\n"
 				"  :param time2: the time associated with the right-hand-side finite rotation\n"
-				"  :type time2: float or GeoTimeInstant\n"
+				"  :type time2: float, or GeoTimeInstant\n"
 				"  :param target_time: the time associated with the result of the interpolation\n"
-				"  :type target_time: float or GeoTimeInstant\n"
+				"  :type target_time: float, or GeoTimeInstant\n"
 				"  :rtype: FiniteRotation\n"
 				"  :raises InterpolationError: if any time value is "
 				":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
@@ -824,6 +826,9 @@ export_finite_rotation()
 				"which maps a vector onto the same vector).\n"
 				"\n"
 				"  :rtype: bool\n"
+				"\n"
+				"  This is also ``True`` for a rotation by a tiny angle, within about 2.8e-6 radians of zero "
+				"(or of a whole number of turns).\n"
 				"\n"
 				"  ::\n"
 				"\n"

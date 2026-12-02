@@ -257,7 +257,8 @@ export_qualified_xml_name(
 			"\n"
 			"  The name string should have a ``:`` character separating the namespace alias from the unqualified name, "
 			"for example ``" << example_qualified_name
-			<< "``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``) then ``gpml`` is assumed.\n"
+			<< "``. If the namespace alias is not recognised (as ``gpml``, ``gml`` or ``xsi``), or there is no ``:`` "
+			"(an unqualified name), then ``gpml`` is assumed.\n"
 			"\n"
 			"  An over-qualified name string (eg, containing two or more ``:`` characters), or an empty name "
 			"(eg, ``''`` or ``'gpml:'``), will result in ``None`` being returned.\n"

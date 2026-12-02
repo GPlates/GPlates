@@ -162,7 +162,7 @@ namespace GPlatesApi
 					"  :param t: the elements to add\n"
 					"  :type t: iterable of " + element_type + "\n";
 			const std::string insert_docstring =
-					"insert(i,x)\n"
+					"insert(i, x)\n"
 					"  Insert element *x* at index *i*.\n"
 					"\n"
 					"  Like ``list.insert()``, an index *i* past either end of the sequence "
@@ -186,7 +186,7 @@ namespace GPlatesApi
 					"  :type i: int\n"
 					"  :rtype: " + element_type + "\n";
 			const std::string index_docstring =
-					"index(x[,i[,j]])\n"
+					"index(x, [i], [j])\n"
 					"  Smallest *k* such that the *k* th element equals ``x`` and ``i <= k < j`` (raises ``ValueError`` if not found).\n"
 					"\n"
 					"  :param x: the element to search for\n"
@@ -204,7 +204,7 @@ namespace GPlatesApi
 					"  :type x: " + element_type + "\n"
 					"  :rtype: int\n";
 			const std::string sort_docstring =
-					"sort(key[,reverse])\n"
+					"sort(key, [reverse=False])\n"
 					"  Sort the items in place (note that *key* is **not** optional and, like python 3.0, we removed *cmp*).\n"
 					"\n"
 					"  :param key: the sort key extracted from each element\n"
