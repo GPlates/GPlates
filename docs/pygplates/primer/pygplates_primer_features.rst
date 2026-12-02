@@ -80,10 +80,10 @@ A collection can also be created from features that are already in memory, or cr
        if volcano.get_valid_time()[0] >= 25:
            old_volcanoes.add(volcano)
 
-Like a feature, a collection is *unordered*. It can be iterated over, and indexed (``volcanoes[0]`` above is simply
-*a* volcano), but :meth:`~pygplates.FeatureCollection.add` has no position argument and the order has no meaning. To
-find features use :meth:`~pygplates.FeatureCollection.get` (or a list comprehension, as above) with a feature type, a
-feature ID, or a function that accepts a feature:
+A collection keeps its features in the order in which they were read or added. It can be iterated over, and indexed
+(``volcanoes[0]`` above is the first volcano in the file). :meth:`~pygplates.FeatureCollection.add` adds features
+after the existing ones (it has no position argument). To find features use :meth:`~pygplates.FeatureCollection.get`
+(or a list comprehension, as above) with a feature type, a feature ID, or a function that accepts a feature:
 ::
 
    all_volcanoes = volcanoes.get(
@@ -109,7 +109,8 @@ File format                     Filename extension      Read  Write What it stor
 =============================== ======================= ===== ===== ==========================================================
 GPlates Markup Language (GPML)  .gpml                   Yes   Yes   Everything: all feature types and all properties.
 Compressed GPML                 .gpmlz or .gpml.gz      Yes   Yes   The same as GPML, in a smaller file.
-GPlates rotation                .grot                   Yes   Yes   Rotation features only.
+GPlates rotation                .grot                   Yes   Yes   Rotation features. Reading also gives one more feature, a
+                                                                    ``gpml:FeatureCollectionMetadata`` with the file's metadata.
 PLATES4 rotation                .rot                    Yes   Yes   Rotation features only.
 PLATES4 line                    .dat or .pla            Yes   Yes   Geometry, feature type, name, plate ID, conjugate plate ID and valid time.
 ESRI Shapefile                  .shp                    Yes   Yes   Geometry, and attributes (see below).
@@ -118,11 +119,12 @@ GeoPackage                      .gpkg                   Yes   Yes   Geometry, an
 OGR GMT                         .gmt                    Yes   Yes   Geometry, and attributes (see below).
 GMT xy                          .xy                     No    Yes   Geometry, with a short header, for plotting with GMT.
 GMAP Virtual Geomagnetic Poles  .vgp                    Yes   No    Virtual geomagnetic pole features.
+GeoSciML                        .gsml                   Yes   No    Features read from a GeoSciML document.
 =============================== ======================= ===== ===== ==========================================================
 
 A filename whose extension is not recognised raises :class:`pygplates.FileFormatNotSupportedError`. So does reading a
-format that can only be written (``.xy``), or writing one that can only be read (``.vgp``). A file that cannot be
-opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
+format that can only be written (``.xy``), or writing one that can only be read (``.vgp`` or ``.gsml``). A file that
+cannot be opened raises :class:`pygplates.OpenFileForReadingError` or :class:`pygplates.OpenFileForWritingError`.
 
 **Only GPML stores everything.** Every other format stores the subset of a feature that it has room for, so a
 feature that is saved to it and loaded again can come back with fewer properties. For example a description
@@ -208,8 +210,10 @@ The value is an instance of one of the classes derived from :class:`pygplates.Pr
 
 The generic methods of :class:`pygplates.Feature` work with any property:
 
-* :meth:`~pygplates.Feature.add` adds a property (or several). Properties are unordered, so there is no position.
-* :meth:`~pygplates.Feature.set` replaces all properties of a name. It is the same as removing, then adding.
+* :meth:`~pygplates.Feature.add` adds a property (or several), after the existing properties (a feature keeps its
+  properties in order).
+* :meth:`~pygplates.Feature.set` replaces all properties of a name. It is the same as removing, then adding, except
+  that the new properties take the places of the old ones.
 * :meth:`~pygplates.Feature.remove` removes properties by name, by instance, or by a function that accepts a property.
 * :meth:`~pygplates.Feature.get` returns the properties matching a name (or function), and
   :meth:`~pygplates.Feature.get_value` returns their *values*, which is usually what is wanted.

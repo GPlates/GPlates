@@ -87,7 +87,7 @@ publishing it. Three things can fail it:
 - **A Sphinx warning.** A docstring or page that makes Sphinx warn fails the build (`-W`).
 - **A lost anchor.** Links to some sections of the pyGPlates 1.0 documentation are published, so
   the build keeps their anchors: those of the old single-page Primer (`write_primer_anchors` in
-  `conf.py.in`) and seventeen section anchors on other pages (`check_old_anchors`). A rewrite that
+  `conf.py.in`) and twenty-three section anchors on other pages (`check_old_anchors`). A rewrite that
   drops one gets a warning naming it. A local build checks this too.
 - **A dropped page.** Every page of the release series `stable` points at must still be built,
   since links to `stable/` follow it to the next release. To run the check on a local build,
@@ -167,6 +167,39 @@ those signature lines, dedents each block, and re-emits every extra one as a `py
 `py:function` directive (with `:no-index:`, and `:staticmethod:` where applicable) whose content
 is that block's body. Read that function before changing docstring layout — in particular it also
 protects a `.. versionadded::` / `.. versionchanged::` written flush at column zero.
+
+### Line width
+
+A docstring line is at most **150 columns**, measured on the source line with a tab counted as 4,
+in both corpora. A long line scrolls sideways in an editor, and in the stub, which copies the
+docstring text.
+
+In `src/api/*.cc`, one source line holds one docstring line: end the literal with `\n`, as every
+docstring line already ends, and continue the text in the next literal, at the same indentation.
+Don't split one docstring line across several literals without a `\n`: the source lines get
+shorter, but the docstring and the stub keep the long line. reStructuredText joins the lines of a
+paragraph again, so the page is the same either way.
+
+- A line that continues a field (`:param x:`) or a bullet is indented past the field's or the
+  bullet's marker, as reStructuredText requires (eg, four spaces for a field at two).
+- That includes the type fields (`:type x:`, `:rtype:`, `:type:`): `generate_stub.py` and the
+  `ArgumentError` messages (`ArgumentErrors.py`) join a type field's continuation lines before
+  reading it. A continuation line is a non-blank line indented more than the field, that doesn't
+  start another field or a bullet.
+- A simple table may let its last column run past the border, so a long row wraps its last column
+  onto continuation lines, whose first column is blank. Sphinx gives the columns no widths, so the
+  page does not change.
+- A literal block (`::`) and the signature line are never wrapped.
+
+A line at or under the limit is left as it is: rewrapping short lines only churns the history.
+
+### Links to a constructor
+
+A link that names a constructor shows the call and links to `__init__`, as Primer prose does (see
+*Links in Primer prose*): `` :meth:`GmlDataBlock() <GmlDataBlock.__init__>` ``, or, in the class's own
+docstrings, `` :meth:`GmlDataBlock() <__init__>` ``. Not `` :meth:`GmlDataBlock.__init__` ``, which
+shows `GmlDataBlock.__init__()`. A link with prose for its text (`` :meth:`constructor<__init__>` ``)
+is fine as it is.
 
 ### Class attributes
 
@@ -298,7 +331,8 @@ that a Boost.Python enum inherits from `int`. The pure-Python `CrossoverType` an
 (classes of integer constants in `Crossovers.py`) follow the same pattern: a class docstring with
 the table of values, and an entry in the *Enumerations* section. The `Crossover` named tuple uses
 the same template, so that its page shows the table of fields in its docstring and not what
-`namedtuple` generates.
+`namedtuple` generates. That table's *Type* column is also where the stub generator finds each
+field's type (written as a type field is, though it may use a `:class:` role).
 
 Pure-Python API files (`src/qt-resources/python/api/*.py`) are exec'd into the `pygplates`
 module namespace, so every module-level name they define becomes a public attribute of

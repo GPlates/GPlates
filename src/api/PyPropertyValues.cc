@@ -142,12 +142,10 @@ export_property_value()
 			GPlatesModel::PropertyValue::non_null_ptr_type,
 			boost::noncopyable>(
 					"PropertyValue",
-					"The base class inherited by all derived property value classes. "
-					"Property values are equality (``==``, ``!=``) comparable (but not hashable "
-					"- cannot be used as a key in a ``dict``). Two property values will only "
-					"compare equal if they have the same derived property value *type* (and the same internal values). "
-					"For example, a :class:`GpmlPlateId` property value instance and a :class:`XsInteger` "
-					"property value instance will always compare as ``False``.\n"
+					"The base class inherited by all derived property value classes. Property values are equality (``==``, ``!=``) comparable (but\n"
+					"not hashable - cannot be used as a key in a ``dict``). Two property values will only compare equal if they have the same\n"
+					"derived property value *type* (and the same internal values). For example, a :class:`GpmlPlateId` property value instance and\n"
+					"a :class:`XsInteger` property value instance will always compare as ``False``.\n"
 					"\n"
 					"The list of derived property value classes includes:\n"
 					"\n"
@@ -171,6 +169,13 @@ export_property_value()
 					"* :class:`GpmlPiecewiseAggregation`\n"
 					"* :class:`GpmlPlateId`\n"
 					"* :class:`GpmlPolarityChronId`\n"
+					"* :class:`GpmlPropertyDelegate`\n"
+					"* :class:`GpmlTopologicalLine`\n"
+					"* :class:`GpmlTopologicalLineSection`\n"
+					"* :class:`GpmlTopologicalNetwork`\n"
+					"* :class:`GpmlTopologicalPoint`\n"
+					"* :class:`GpmlTopologicalPolygon`\n"
+					"* :class:`GpmlTopologicalSection`\n"
 					"* :class:`XsBoolean`\n"
 					"* :class:`XsDouble`\n"
 					"* :class:`XsInteger`\n"
@@ -188,28 +193,25 @@ export_property_value()
 					"* :class:`GpmlIrregularSampling`\n"
 					"* :class:`GpmlPiecewiseAggregation`\n"
 					"\n"
-					"You can use :meth:`get_value` to extract a value at a specific time "
-					"from a time-dependent wrapper (see :ref:`pygplates_primer_time_dependent_properties` "
-					"in the *Primer* documentation).\n"
+					"You can use :meth:`get_value` to extract a value at a specific time from a time-dependent wrapper (see\n"
+					":ref:`pygplates_primer_time_dependent_properties` in the *Primer* documentation).\n"
 					"\n"
 					"A property value can be deep copied using :meth:`clone`.\n",
 					bp::no_init)
 		.def("clone",
 				&GPlatesModel::PropertyValue::clone,
 				"clone()\n"
-				"  Create a duplicate of this property value (derived) instance, including a recursive copy "
-				"of any nested property values that this instance might contain.\n"
+				"  Create a duplicate of this property value (derived) instance, including a recursive copy of any nested property values that this\n"
+				"  instance might contain.\n"
 				"\n"
 				"  :rtype: PropertyValue\n")
 		.def("accept_visitor",
 				&GPlatesApi::property_value_accept_visitor,
 				(bp::arg("visitor")),
 				"accept_visitor(visitor)\n"
-				"  Accept a property value visitor so that it can visit this property value. "
-				"As part of the visitor pattern, this enables the visitor instance to discover "
-				"the derived class type of this property. Note that there is no common interface "
-				"shared by all property value types, hence the visitor pattern provides one way "
-				"to find out which type of property value is being visited.\n"
+				"  Accept a property value visitor so that it can visit this property value. As part of the visitor pattern, this enables the\n"
+				"  visitor instance to discover the derived class type of this property. Note that there is no common interface shared by all\n"
+				"  property value types, hence the visitor pattern provides one way to find out which type of property value is being visited.\n"
 				"\n"
 				"  :param visitor: the visitor instance visiting this property value\n"
 				"  :type visitor: PropertyValueVisitor\n")
@@ -218,7 +220,7 @@ export_property_value()
 				"get_geometry()\n"
 				"  Extracts the :class:`geometry<GeometryOnSphere>` if this property value contains a geometry.\n"
 				"\n"
-				"  :rtype: GeometryOnSphere or None\n"
+				"  :rtype: GeometryOnSphere, or None\n"
 				"\n"
 				"  This function searches for a geometry in the following standard geometry property value types:\n"
 				"\n"
@@ -228,11 +230,10 @@ export_property_value()
 				"  * :class:`GmlLineString`\n"
 				"  * :class:`GmlOrientableCurve` (a possible wrapper around :class:`GmlLineString`)\n"
 				"  * :class:`GpmlConstantValue` (a possible wrapper around any of the above)\n"
+				"  * :class:`GpmlPiecewiseAggregation` (the geometry in its time window that contains present day, if any)\n"
 				"\n"
-				"  If this property value does not contain a geometry then ``None`` is returned.\n"
-				"\n"
-				"  Time-dependent geometry properties are *not* yet supported, so the only time-dependent "
-				"property value wrapper currently supported by this function is :class:`GpmlConstantValue`.\n"
+				"  It does not look inside a :class:`GpmlIrregularSampling`. If this property value does not contain a geometry then ``None`` is\n"
+				"  returned.\n"
 				"\n"
 				"  To extract geometry from a specific feature property:\n"
 				"  ::\n"
@@ -398,9 +399,8 @@ export_enumeration()
 				"  :param verify_information_model: whether to check the information model for valid "
 				"enumeration *type* and *content*\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
-				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
-				"and either *type* is not a recognised enumeration type or *content* is not a valid value "
-				"for *type*\n"
+				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and either *type* is not a\n"
+				"    recognised enumeration type or *content* is not a valid value for *type*\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -439,8 +439,8 @@ export_enumeration()
 				"  :param verify_information_model: whether to check the information model for valid "
 				"enumeration *value*\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
-				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
-				"and *content* is not a valid value for this enumeration :meth:`type<get_type>`\n"
+				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *content* is not a valid value\n"
+				"    for this enumeration :meth:`type<get_type>`\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -527,7 +527,7 @@ namespace GPlatesApi
 	{
 		if (!type_error_string)
 		{
-			type_error_string = "Expected a 'dict' or a sequence of (scalar type, sequence of scalar values) 2-tuples";
+			type_error_string = "Expected a 'dict' or a sequence of (scalar type, iterable of scalar values) 2-tuples";
 		}
 
 		// Extract the key/value pairs from a Python 'dict' or from a sequence of (key, value) tuples.
@@ -732,7 +732,7 @@ namespace GPlatesApi
 
 		// Attempt to extract the scalar values from Python.
 		GPlatesPropertyValues::GmlDataBlockCoordinateList::coordinates_type scalar_values;
-		PythonExtractUtils::extract_iterable(scalar_values, scalar_values_object, "Expected a sequence of float");
+		PythonExtractUtils::extract_iterable(scalar_values, scalar_values_object, "Expected an iterable of float");
 
 		// Make sure has the same number of scalar values as the *other* scalar types (if any).
 		//
@@ -824,9 +824,8 @@ export_gml_data_block()
 					"GmlDataBlock",
 					"A data block that associates each scalar type with a sequence of floating-point scalar values.\n"
 					"\n"
-					"This is typically used to store one or more scalar values for each point in a "
-					":class:`geometry<GeometryOnSphere>` where each scalar value (stored at a point) "
-					"has a different :class:`scalar type<ScalarType>`.\n"
+					"This is typically used to store one or more scalar values for each point in a :class:`geometry<GeometryOnSphere>` where each\n"
+					"scalar value (stored at a point) has a different :class:`scalar type<ScalarType>`.\n"
 					"\n"
 					"The following operations are supported:\n"
 					"\n"
@@ -867,10 +866,14 @@ export_gml_data_block()
 				"  Create a data block containing one or more :class:`scalar types<ScalarType>` and their "
 				"associated scalar values.\n"
 				"\n"
-				"  :param scalar_type_to_values_mapping: maps each scalar type to a sequence of scalar values\n"
-				"  :type scalar_type_to_values_mapping: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples\n"
-				"  :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each "
-				":class:`scalar type<ScalarType>` is not mapped to the same number of scalar values.\n"
+				"  :param scalar_type_to_values_mapping: maps each scalar type to an iterable of scalar values\n"
+				"  :type scalar_type_to_values_mapping: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType,\n"
+				"    iterable of float) tuples\n"
+				"  :raises ValueError: if *scalar_type_to_values_mapping* is empty, or if each :class:`scalar type<ScalarType>` is not mapped to\n"
+				"    the same number of scalar values.\n"
+				"\n"
+				"  The scalar types are not kept in the order given: the data block sorts them (by namespace, then by name). :meth:`set` adds a new\n"
+				"  scalar type after the existing ones.\n"
 				"\n"
 				"  To create ``gpml:VelocityColat`` and ``gpml:VelocityLon`` scalar values:\n"
 				"  ::\n"
@@ -929,8 +932,8 @@ export_gml_data_block()
 				"  :type scalar_type: ScalarType\n"
 				"  :param scalar_values: the scalar values associated with *scalar_type*\n"
 				"  :type scalar_values: iterable of float\n"
-				"  :raises ValueError: if the length of *scalar_values* does not match the length of "
-				"existing scalar values for other :class:`scalar types<ScalarType>`.\n"
+				"  :raises ValueError: if the length of *scalar_values* does not match the length of existing scalar values for other\n"
+				"    :class:`scalar types<ScalarType>`.\n"
 				"\n"
 				"  To set (or replace) the scalar values associated with ``gpml:VelocityColat``:\n"
 				"  ::\n"
@@ -939,9 +942,8 @@ export_gml_data_block()
 				"        pygplates.ScalarType.create_gpml('VelocityColat'),\n"
 				"        [-1.5, -1.6, -1.55])\n"
 				"\n"
-				"  .. note:: If there is no list of scalar values associated with *scalar_type* then "
-				"a new list is added, otherwise the existing list is replaced (keeping its place in the "
-				"order of scalar types).\n")
+				"  .. note:: If there is no list of scalar values associated with *scalar_type* then a new list is added, otherwise the existing\n"
+				"     list is replaced (keeping its place in the order of scalar types).\n")
 		.def("remove",
 				&GPlatesApi::gml_data_block_remove,
 				(bp::arg("scalar_type")),
@@ -1135,9 +1137,8 @@ export_gml_orientable_curve()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"GmlOrientableCurve",
-					"A property value representing a polyline geometry with a positive or negative orientation. "
-					"However, currently the orientation is always positive so this is essentially no different "
-					"than a :class:`GmlLineString`.\n"
+					"A property value representing a polyline geometry with a positive or negative orientation. However, currently the orientation\n"
+					"is always positive so this is essentially no different than a :class:`GmlLineString`.\n"
 					"\n"
 					"A *GmlOrientableCurve* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -1382,7 +1383,7 @@ export_gml_time_instant()
 				"  Create a property value representing a specific time instant.\n"
 				"\n"
 				"  :param time_position: the time position\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -1423,7 +1424,7 @@ export_gml_time_instant()
 				"  Sets the time position of this property value.\n"
 				"\n"
 				"  :param time_position: the time position\n"
-				"  :type time_position: float or GeoTimeInstant\n")
+				"  :type time_position: float, or GeoTimeInstant\n")
 	;
 
 	// Register property value type as a structural type (GPlatesPropertyValues::StructuralType).
@@ -1528,9 +1529,9 @@ export_gml_time_period()
 				"  Create a property value representing a specific time period.\n"
 				"\n"
 				"  :param begin_time: the begin time (time of appearance)\n"
-				"  :type begin_time: float or GeoTimeInstant\n"
+				"  :type begin_time: float, or GeoTimeInstant\n"
 				"  :param end_time: the end time (time of disappearance)\n"
-				"  :type end_time: float or GeoTimeInstant\n"
+				"  :type end_time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n"
 				"\n"
 				"  ::\n"
@@ -1549,9 +1550,8 @@ export_gml_time_period()
 				"\n"
 				"  :rtype: float\n"
 				"\n"
-				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for "
-				"*distant past* or *distant future* for example. "
-				"See :meth:`GmlTimeInstant.get_time` for more details.\n")
+				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for *distant past* or *distant future* for example. See\n"
+				"  :meth:`GmlTimeInstant.get_time` for more details.\n")
 		.def("set_begin_time",
 				&GPlatesApi::gml_time_period_set_begin_time,
 				(bp::arg("time_position")),
@@ -1559,7 +1559,7 @@ export_gml_time_period()
 				"  Sets the begin time position (time of appearance) of this property value.\n"
 				"\n"
 				"  :param time_position: the begin time position (time of appearance)\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		.def("get_end_time",
 				&GPlatesApi::gml_time_period_get_end_time,
@@ -1568,9 +1568,8 @@ export_gml_time_period()
 				"\n"
 				"  :rtype: float\n"
 				"\n"
-				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for "
-				"*distant past* or *distant future* for example. "
-				"See :meth:`GmlTimeInstant.get_time` for more details.\n")
+				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for *distant past* or *distant future* for example. See\n"
+				"  :meth:`GmlTimeInstant.get_time` for more details.\n")
 		.def("set_end_time",
 				&GPlatesApi::gml_time_period_set_end_time,
 				(bp::arg("time_position")),
@@ -1578,7 +1577,7 @@ export_gml_time_period()
 				"  Sets the end time position (time of disappearance) of this property value.\n"
 				"\n"
 				"  :param time_position: the end time position (time of disappearance)\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		.def("contains",
 				&GPlatesApi::gml_time_period_contains,
@@ -1587,11 +1586,11 @@ export_gml_time_period()
 				"  Determine if a time lies within this time period.\n"
 				"\n"
 				"  :param time_position: the time position to test\n"
-				"  :type time_position: float or GeoTimeInstant\n"
+				"  :type time_position: float, or GeoTimeInstant\n"
 				"  :rtype: bool\n"
 				"\n"
-				"  .. note:: *time_position* is considered to lie *within* a time period if it "
-				"coincides with the :meth:`begin<get_begin_time>` or :meth:`end<get_end_time>` time.\n")
+				"  .. note:: *time_position* is considered to lie *within* a time period if it coincides with the :meth:`begin<get_begin_time>` or\n"
+				"     :meth:`end<get_end_time>` time.\n")
 	;
 
 	// Register property value type as a structural type (GPlatesPropertyValues::StructuralType).
@@ -1616,7 +1615,7 @@ namespace GPlatesApi
 			{
 				PyErr_SetString(
 						PyExc_RuntimeError,
-						"A non-empty sequence of PropertyValue elements is required");
+						"A non-empty iterable of PropertyValue elements is required");
 				bp::throw_error_already_set();
 			}
 
@@ -1635,7 +1634,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				elements_vector,
 				elements,
-				"Expected a sequence of PropertyValue");
+				"Expected an iterable of PropertyValue");
 
 		return gpml_array_create_impl(elements_vector);
 	}
@@ -1709,16 +1708,16 @@ export_gpml_array()
 					bp::default_call_policies(),
 					(bp::arg("elements"))),
 			"__init__(elements)\n"
-			"  Create an array from a sequence of property value elements.\n"
+			"  Create an array from an iterable of property value elements.\n"
 			"\n"
-			"  :param elements: A sequence of :class:`PropertyValue` elements.\n"
+			"  :param elements: An iterable of :class:`PropertyValue` elements.\n"
 			"  :type elements: iterable of PropertyValue\n"
-			"  :raises RuntimeError: if sequence is empty\n"
+			"  :raises RuntimeError: if *elements* is empty\n"
 			"\n"
 			"  Note that all elements should have the same type (such as :class:`GmlTimePeriod`).\n"
 			"\n"
-			"  .. note:: The sequence of elements must **not** be empty (for technical implementation reasons), "
-			"otherwise a *RuntimeError* exception will be thrown.\n"
+			"  .. note:: *elements* must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will be\n"
+			"     thrown.\n"
 			"\n"
 			"  ::\n"
 			"\n"
@@ -1812,9 +1811,9 @@ namespace GPlatesApi
 			return;
 		}
 
-		// Otherwise the value itself must be of the value type. That includes a wrapped value
-		// when the value type is 'gpml:ConstantValue' (as it is for a window created in pyGPlates
-		// around a 'GpmlConstantValue').
+		// Otherwise the value itself must be of the value type. (A window created in pyGPlates
+		// around a 'GpmlConstantValue' also has the nested type, as one read from a file does: see
+		// 'gpml_time_window_create()'.)
 		raise_value_error_if_not_value_type(*property_value, gpml_time_window.get_value_type());
 
 		// If the window's current value is wrapped then wrap an unwrapped new value too, keeping
@@ -1865,16 +1864,14 @@ export_gpml_constant_value()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"GpmlConstantValue",
-					"The most basic case of a time-dependent property value is one "
-					"that is constant for all time. The other two types are :class:`GpmlIrregularSampling` "
-					"and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) "
-					"defines those properties that are time-dependent (see http://www.gplates.org/gpml.html) and "
-					"those that are not. For example, a :class:`GpmlPlateId` property value is used "
-					"in *gpml:reconstructionPlateId* properties, of general :class:`feature types<FeatureType>`, and also in "
-					"*gpml:relativePlate* properties of motion path features. In the former case "
-					"it is expected to be wrapped in a :class:`GpmlConstantValue` while in the latter "
-					"case it is not.\n"
-					"  ::\n"
+					"The most basic case of a time-dependent property value is one that is constant for all time. The other two types are\n"
+					":class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) defines\n"
+					"those properties that are time-dependent (see the `GPGIM documentation <http://www.gplates.org/docs/gpgim>`_) and those that\n"
+					"are not. For example, a :class:`GpmlPlateId` property value is used in *gpml:reconstructionPlateId* properties, of general\n"
+					":class:`feature types<FeatureType>`, and also in *gpml:relativePlate* properties of motion path features. In the former case\n"
+					"it is expected to be wrapped in a :class:`GpmlConstantValue` while in the latter case it is not.\n"
+					"\n"
+					"::\n"
 					"\n"
 					"    reconstruction_plate_id = pygplates.Property(\n"
 					"        pygplates.PropertyName.gpml_reconstruction_plate_id,\n"
@@ -1884,13 +1881,11 @@ export_gpml_constant_value()
 					"        pygplates.PropertyName.gpml_relative_plate,\n"
 					"        pygplates.GpmlPlateId(701))\n"
 					"\n"
-					"If a property is created without a time-dependent wrapper where one is expected, "
-					"or vice versa, then you can still save it to a GPML file and a subsequent read "
-					"of that file will attempt to correct the property when it is created during "
-					"the reading phase (by the GPML file format reader). This usually works for the "
-					"simpler :class:`GpmlConstantValue` time-dependent wrapper but does not always "
-					"work for the more advanced :class:`GpmlIrregularSampling` and "
-					":class:`GpmlPiecewiseAggregation` time-dependent wrapper types.\n"
+					"If a property is created without a time-dependent wrapper where one is expected, or vice versa, then you can still save it to\n"
+					"a GPML file and a subsequent read of that file will attempt to correct the property when it is created during the reading\n"
+					"phase (by the GPML file format reader). This usually works for the simpler :class:`GpmlConstantValue` time-dependent wrapper\n"
+					"but does not always work for the more advanced :class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation`\n"
+					"time-dependent wrapper types.\n"
 					"\n"
 					"A *GpmlConstantValue* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -1914,10 +1909,10 @@ export_gpml_constant_value()
 					"  :param property_value: arbitrary property value\n"
 					"  :type property_value: PropertyValue\n"
 					"  :param description: description of this constant value wrapper\n"
-					"  :type description: str or None\n"
+					"  :type description: str, or None\n"
 					"\n"
-					"  Optionally provide a description string. If *description* is not specified "
-					"then :meth:`get_description` will return ``None``.\n"
+					"  Optionally provide a description string. If *description* is not specified then :meth:`get_description` will return\n"
+					"  ``None``.\n"
 					"  ::\n"
 					"\n"
 					"    constant_property_value = pygplates.GpmlConstantValue(property_value)\n")
@@ -1941,15 +1936,14 @@ export_gpml_constant_value()
 				"  :type property_value: PropertyValue\n"
 				"  :raises ValueError: if *property_value* is not of the same type as the current value\n"
 				"\n"
-				"  This essentially replaces the previous property value. "
-				"Note that an alternative is to directly modify the property value returned by :meth:`get_value` "
-				"using its property value methods.\n")
+				"  This essentially replaces the previous property value. Note that an alternative is to directly modify the property value\n"
+				"  returned by :meth:`get_value` using its property value methods.\n")
 		.def("get_description",
 				&GPlatesPropertyValues::GpmlConstantValue::get_description,
 				"get_description()\n"
 				"  Returns the *optional* description of this constant value wrapper, or ``None``.\n"
 				"\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_description",
 				&GPlatesPropertyValues::GpmlConstantValue::set_description,
 				(bp::arg("description") = boost::optional<GPlatesUtils::UnicodeString>()),
@@ -1957,7 +1951,7 @@ export_gpml_constant_value()
 				"  Sets the description of this constant value wrapper, or removes it if none specified.\n"
 				"\n"
 				"  :param description: description of this constant value wrapper\n"
-				"  :type description: str or None\n")
+				"  :type description: str, or None\n")
 	;
 
 	// Register to/from Python conversions of non_null_intrusive_ptr<> including const/non-const and boost::optional.
@@ -2068,10 +2062,9 @@ export_gpml_finite_rotation_slerp()
 					"GpmlFiniteRotationSlerp",
 					"An interpolation function designed to interpolate between finite rotations.\n"
 					"\n"
-					"There are no (non-static) methods or attributes in this class. The presence of an instance of this "
-					"property value is simply intended to signal that interpolation should be Spherical "
-					"Linear intERPolation (SLERP). Currently this is the only type of interpolation function "
-					"(the only type derived from :class:`GpmlInterpolationFunction`).\n"
+					"There are no (non-static) methods or attributes in this class. The presence of an instance of this property value is simply\n"
+					"intended to signal that interpolation should be Spherical Linear intERPolation (SLERP). Currently this is the only type of\n"
+					"interpolation function (the only type derived from :class:`GpmlInterpolationFunction`).\n"
 					"\n"
 					"A *GpmlFiniteRotationSlerp* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -2197,7 +2190,7 @@ namespace GPlatesApi
 			{
 				PyErr_SetString(
 						PyExc_RuntimeError,
-						"A non-empty sequence of GpmlTimeSample elements is required");
+						"A non-empty iterable of GpmlTimeSample elements is required");
 				bp::throw_error_already_set();
 			}
 
@@ -2230,7 +2223,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				time_samples_vector,
 				time_samples,
-				"Expected a sequence of GpmlTimeSample");
+				"Expected an iterable of GpmlTimeSample");
 
 		return gpml_irregular_sampling_create_impl(time_samples_vector);
 	}
@@ -2308,15 +2301,13 @@ export_gpml_irregular_sampling()
 	gpml_irregular_sampling_class_docstring_stream <<
 			"A time-dependent property consisting of a sequence of time samples irregularly spaced in time.\n"
 			"\n"
-			"The time samples are kept in order of time, from most recent (closest to present day) to least recent "
-			"(furthest in the geological past). The :meth:`constructor<__init__>` sorts them into that order "
-			"(keeping time samples with equal times in the order given). Everything that uses the time samples "
-			"relies on that order (eg, :meth:`get_value` and :class:`RotationModel`).\n"
+			"The time samples are kept in order of time, from most recent (closest to present day) to least recent (furthest in the geological\n"
+			"past). The :meth:`constructor<__init__>` sorts them into that order (keeping time samples with equal times in the order given).\n"
+			"Everything that uses the time samples relies on that order (eg, :meth:`get_value` and :class:`RotationModel`).\n"
 			"\n"
-			"**Keep the time samples in that order when changing them directly** (eg, inserting a "
-			"time sample, or changing a time sample's time with :meth:`GpmlTimeSample.set_time`). "
-			"Otherwise interpolation finds the wrong time samples, or none. For example, "
-			":meth:`sort` them afterwards, or use :meth:`set_value`, which keeps them in order.\n"
+			"**Keep the time samples in that order when changing them directly** (eg, inserting a time sample, or changing a time sample's time\n"
+			"with :meth:`GpmlTimeSample.set_time`). Otherwise interpolation finds the wrong time samples, or none. For example, :meth:`sort` them\n"
+			"afterwards, or use :meth:`set_value`, which keeps them in order.\n"
 			"\n"
 			<< gpml_irregular_sampling_class_name <<
 			" behaves like a regular python ``list`` (of :class:`GpmlTimeSample` elements) in that "
@@ -2373,7 +2364,7 @@ export_gpml_irregular_sampling()
 				", [interpolation_function]"
 #endif
 				")\n"
-				"  Create an irregularly sampled time-dependent property from a sequence of time samples."
+				"  Create an irregularly sampled time-dependent property from an iterable of time samples."
 				// Not including interpolation function since it is not really used (yet) in GPlates and hence
 				// is just extra baggage for the python API user (we can add it later though)...
 #if 0
@@ -2381,8 +2372,8 @@ export_gpml_irregular_sampling()
 #endif
 				"\n"
 				"\n"
-				"  :param time_samples: A sequence of :class:`GpmlTimeSample` elements, in any order "
-				"(they are sorted by time, from most recent to least recent).\n"
+				"  :param time_samples: An iterable of :class:`GpmlTimeSample` elements, in any order (they are sorted by time, from most recent to\n"
+				"    least recent).\n"
 				"  :type time_samples: iterable of GpmlTimeSample\n"
 				// Not including interpolation function since it is not really used (yet) in GPlates and hence
 				// is just extra baggage for the python API user (we can add it later though)...
@@ -2390,10 +2381,10 @@ export_gpml_irregular_sampling()
 				"  :param interpolation_function: identifies function used to interpolate\n"
 				"  :type interpolation_function: an instance derived from GpmlInterpolationFunction\n"
 #endif
-				"  :raises RuntimeError: if time sample sequence is empty\n"
+				"  :raises RuntimeError: if *time_samples* is empty\n"
 				"\n"
-				"  .. note:: The sequence of time samples must **not** be empty (for technical implementation reasons), "
-				"otherwise a *RuntimeError* exception will be thrown.\n"
+				"  .. note:: *time_samples* must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will\n"
+				"     be thrown.\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -2441,7 +2432,7 @@ export_gpml_irregular_sampling()
 				"  This method essentially does the following:\n"
 				"  ::\n"
 				"\n"
-				"    return filter(lambda ts: ts.is_enabled(), get_time_samples())\n"
+				"    return [ts for ts in get_time_samples() if ts.is_enabled()]\n"
 				"\n"
 				"  **NOTE:** Unlike :meth:`get_time_samples`, the returned sequence is a new ``list`` object and\n"
 				"  hence modifications to the ``list`` such as ``list.sort`` (as opposed to modifications to the list\n"
@@ -2455,7 +2446,10 @@ export_gpml_irregular_sampling()
 				"\n"
 				"  For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).\n"
 				"\n"
-				"  :rtype: a class object of the property type (derived from PropertyValue)\n"
+				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
+				"\n"
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper (eg, a\n"
+				"  :class:`GpmlConstantValue`). The type is that of its time samples (see :meth:`GpmlTimeSample.get_value_type`).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
 		// Not including interpolation function since it is not really used (yet) in GPlates and hence
@@ -2972,8 +2966,11 @@ export_gpml_key_value_dictionary()
 					"A dictionary of key/value pairs that associates string keys with integer, float "
 					"or string values.\n"
 					"\n"
-					"This is typically used to store attributes imported from a Shapefile so that they "
-					"are available for querying and can be written back out when saving to Shapefile.\n"
+					"A ``bool`` value is stored as an integer, so ``True`` is returned as ``1`` (and so is a boolean value in a dictionary read\n"
+					"from a file).\n"
+					"\n"
+					"This is typically used to store attributes imported from a Shapefile so that they are available for querying and can be\n"
+					"written back out when saving to Shapefile.\n"
 					"\n"
 					"The following operations are supported:\n"
 					"\n"
@@ -3050,11 +3047,11 @@ export_gpml_key_value_dictionary()
 				"\n"
 				"  :param key: the key of the dictionary element\n"
 				"  :type key: str\n"
-				"  :param default_value: the default value to return if the key does not exist in the "
-				"dictionary (if not specified then it defaults to None)\n"
+				"  :param default_value: the default value to return if the key does not exist in the dictionary (if not specified then it defaults\n"
+				"    to None)\n"
 				"  :type default_value: any\n"
 				"  :returns: the value associated with *key*, otherwise *default_value* if *key* does not exist\n"
-				"  :rtype: int or float or str or type(default_value) or None\n"
+				"  :rtype: int, or float, or str, or type(default_value), or None\n"
 				"\n"
 				"  To test if a key is present and retrieve its value:\n"
 				"  ::\n"
@@ -3062,7 +3059,7 @@ export_gpml_key_value_dictionary()
 				"    value = dictionary.get('key')\n"
 				"    # Compare with None since an integer (or float) value of zero, or an empty string, evaluates to False.\n"
 				"    if value is not None:\n"
-				"    ...\n"
+				"        ...\n"
 				"    # ...or a less efficient approach...\n"
 				"    if 'key' in dictionary:\n"
 				"        value = dictionary.get('key')\n"
@@ -3081,10 +3078,10 @@ export_gpml_key_value_dictionary()
 				"  :param key: the key of the dictionary element\n"
 				"  :type key: str\n"
 				"  :param value: the value of the dictionary element\n"
-				"  :type value: int, float or str\n"
+				"  :type value: int, or float, or str\n"
 				"\n"
-				"  If there is no dictionary element associated with *key* then a new element is created, "
-				"  otherwise the existing element is modified.\n")
+				"  If there is no dictionary element associated with *key* then a new element is created, otherwise the existing element is\n"
+				"  modified.\n")
 		.def("remove",
 				&GPlatesApi::gpml_key_value_dictionary_remove,
 				(bp::arg("key")),
@@ -3405,7 +3402,7 @@ namespace GPlatesApi
 			{
 				PyErr_SetString(
 						PyExc_RuntimeError,
-						"A non-empty sequence of GpmlTimeWindow elements is required");
+						"A non-empty iterable of GpmlTimeWindow elements is required");
 				bp::throw_error_already_set();
 			}
 
@@ -3424,7 +3421,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				time_windows_vector,
 				time_windows,
-				"Expected a sequence of GpmlTimeWindow");
+				"Expected an iterable of GpmlTimeWindow");
 
 		return gpml_piecewise_aggregation_create_impl(time_windows_vector);
 	}
@@ -3518,18 +3515,22 @@ export_gpml_piecewise_aggregation()
 						bp::default_call_policies(),
 						(bp::arg("time_windows"))),
 				"__init__(time_windows)\n"
-				"  Create a piecewise-constant time-dependent property from a sequence of time windows.\n"
+				"  Create a piecewise-constant time-dependent property from an iterable of time windows.\n"
 				"\n"
-				"  :param time_windows: A sequence of :class:`GpmlTimeWindow` elements.\n"
+				"  :param time_windows: An iterable of :class:`GpmlTimeWindow` elements.\n"
 				"  :type time_windows: iterable of GpmlTimeWindow\n"
-				"  :raises RuntimeError: if time window sequence is empty\n"
+				"  :raises RuntimeError: if *time_windows* is empty\n"
 				"\n"
-				"  .. note:: The sequence of time windows must **not** be empty (for technical implementation reasons), "
-				"otherwise a *RuntimeError* exception will be thrown.\n"
+				"  .. note:: *time_windows* must **not** be empty (for technical implementation reasons), otherwise a *RuntimeError* exception will\n"
+				"     be thrown.\n"
 				"\n"
 				"  ::\n"
 				"\n"
-				"    piecewise_aggregation = pygplates.GpmlPiecewiseAggregation(time_windows)\n")
+				"    piecewise_aggregation = pygplates.GpmlPiecewiseAggregation(time_windows)\n"
+				"\n"
+				"  The piecewise aggregation's value type is that of its first time window (see :meth:`GpmlTimeWindow.get_value_type`). To write it\n"
+				"  to a file, create each time window around a :class:`GpmlConstantValue` (see\n"
+				"  :meth:`GpmlTimeWindow() <GpmlTimeWindow.__init__>`).\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -3565,7 +3566,11 @@ export_gpml_piecewise_aggregation()
 				"\n"
 				"  For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).\n"
 				"\n"
-				"  :rtype: a class object of the property type (derived from PropertyValue)\n"
+				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
+				"\n"
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper other\n"
+				"  than a :class:`GpmlConstantValue` (eg, a :class:`GpmlIrregularSampling`). The type is that of its time windows (see\n"
+				"  :meth:`GpmlTimeWindow.get_value_type`).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
 	;
@@ -3599,9 +3604,8 @@ export_gpml_plate_id()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"GpmlPlateId",
-					"A property value that represents a plate id. A plate id is an integer that "
-					"identifies a particular tectonic plate and is typically used to look up a "
-					"rotation in a :class:`ReconstructionTree`.\n"
+					"A property value that represents a plate id. A plate id is an integer that identifies a particular tectonic plate and is\n"
+					"typically used to look up a rotation in a :class:`ReconstructionTree`.\n"
 					"\n"
 					"A *GpmlPlateId* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -3743,18 +3747,17 @@ export_gpml_polarity_chron_id()
 				"\n"
 				"  :param era: the era of the chron ('Cenozoic' or 'Mesozoic')\n"
 				"  :type era: str, or None\n"
-				"  :param major_region: the number indicating the major region the chron is in - "
-				"Cenozoic isochrons have been classified into broad regions identified by the numbers 1 to 34, "
-				"Mesozoic isochrons use the numbers 1 to 29\n"
+				"  :param major_region: the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad\n"
+				"    regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29\n"
 				"  :type major_region: int, or None\n"
-				"  :param minor_region: the sequence of letters indicating the sub-region the chron is "
-				"located in - the letters a-z are used for the initial sub-region, and if further polarity "
-				"reversals have been discovered within that chron, a second letter is appended, and so on\n"
+				"  :param minor_region: the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for\n"
+				"    the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended,\n"
+				"    and so on\n"
 				"  :type minor_region: str, or None\n"
 				"  :param verify_information_model: whether to check the information model for valid *era*\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
-				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
-				"and *era* is not a recognised era value\n"
+				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *era* is not a recognised era\n"
+				"    value\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -3773,7 +3776,7 @@ export_gpml_polarity_chron_id()
 				"  Returns the era.\n"
 				"\n"
 				"  :returns: the era, or None if the era was not initialised\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_era",
 				&GPlatesApi::gpml_polarity_chron_id_set_era,
 				(bp::arg("era"),
@@ -3785,8 +3788,8 @@ export_gpml_polarity_chron_id()
 				"  :type era: str\n"
 				"  :param verify_information_model: whether to check the information model for valid *era*\n"
 				"  :type verify_information_model: VerifyInformationModel\n"
-				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* "
-				"and *era* is not a recognised era string value\n")
+				"  :raises InformationModelError: if *verify_information_model* is *VerifyInformationModel.yes* and *era* is not a recognised era\n"
+				"    string value\n")
 		.def("get_major_region",
 				&GPlatesPropertyValues::GpmlPolarityChronId::get_major_region,
 				bp::return_value_policy<bp::copy_const_reference>(),
@@ -3794,16 +3797,15 @@ export_gpml_polarity_chron_id()
 				"  Returns the major region.\n"
 				"\n"
 				"  :returns: the major region, or None if the major region was not initialised\n"
-				"  :rtype: int or None\n")
+				"  :rtype: int, or None\n")
 		.def("set_major_region",
 				&GPlatesPropertyValues::GpmlPolarityChronId::set_major_region,
 				(bp::arg("major_region")),
 				"set_major_region(major_region)\n"
 				"  Sets the major region.\n"
 				"\n"
-				"  :param major_region: the number indicating the major region the chron is in - "
-				"Cenozoic isochrons have been classified into broad regions identified by the numbers 1 to 34, "
-				"Mesozoic isochrons use the numbers 1 to 29\n"
+				"  :param major_region: the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad\n"
+				"    regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29\n"
 				"  :type major_region: int\n")
 		.def("get_minor_region",
 				&GPlatesPropertyValues::GpmlPolarityChronId::get_minor_region,
@@ -3812,16 +3814,16 @@ export_gpml_polarity_chron_id()
 				"  Returns the minor region.\n"
 				"\n"
 				"  :returns: the minor region, or None if the minor region was not initialised\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_minor_region",
 				&GPlatesPropertyValues::GpmlPolarityChronId::set_minor_region,
 				(bp::arg("minor_region")),
 				"set_minor_region(minor_region)\n"
 				"  Sets the minor region.\n"
 				"\n"
-				"  :param minor_region: the sequence of letters indicating the sub-region the chron is "
-				"located in - the letters a-z are used for the initial sub-region, and if further polarity "
-				"reversals have been discovered within that chron, a second letter is appended, and so on\n"
+				"  :param minor_region: the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for\n"
+				"    the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended,\n"
+				"    and so on\n"
 				"  :type minor_region: str\n")
 	;
 
@@ -3844,9 +3846,20 @@ export_gpml_property_delegate()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"GpmlPropertyDelegate",
-					"A property value that represents a reference, or delegation, to a property in another feature.\n"
+					"A reference to a property of another feature, by feature ID and property name.\n"
+					"\n"
+					"Topologies use it to refer to the geometries that they are put together from, since a topology holds no coordinates of its\n"
+					"own. Each :class:`topological section<GpmlTopologicalSection>` holds one, and each interior geometry of a\n"
+					":class:`GpmlTopologicalNetwork` is one. The feature is looked up by its feature ID when the topology is resolved, so that\n"
+					"feature has to be loaded along with the topology.\n"
+					"\n"
+					"A delegate is normally created for you by :meth:`GpmlTopologicalSection.create` or\n"
+					":meth:`GpmlTopologicalSection.create_network_interior`, which look at the feature to fill it in. It cannot be changed once it\n"
+					"is created.\n"
 					"\n"
 					"A *GpmlPropertyDelegate* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_topological_features` in the *Primer* documentation.\n"
 					"\n"
 					".. versionadded:: 0.21\n"
 					"\n"
@@ -3863,16 +3876,19 @@ export_gpml_property_delegate()
 							bp::arg("property_name"),
 							bp::arg("property_type"))),
 				"__init__(feature_id, property_name, property_type)\n"
-				"  Create a reference, or delegation, to a property in another feature.\n"
+				"  Create a reference to a property of another feature.\n"
 				"\n"
-				"  :param feature_id: the referenced feature\n"
+				"  :param feature_id: the feature ID of the referenced feature\n"
 				"  :type feature_id: FeatureId\n"
 				"  :param property_name: the name of the referenced property\n"
 				"  :type property_name: PropertyName\n"
-				"  :param property_type: the type of the referenced property\n"
-				"  :type property_type: a class object of a property type (derived from PropertyValue) "
-				"except Enumeration and time-dependent wrappers GpmlConstantValue, "
-				"GpmlIrregularSampling and GpmlPiecewiseAggregation.\n"
+				"  :param property_type: the type of the referenced property, as "
+				"a class (such as ``pygplates.GmlLineString`` for a polyline)\n"
+				"  :type property_type: a class object of a property type (derived from PropertyValue) except Enumeration and time-dependent\n"
+				"    wrappers GpmlConstantValue, GpmlIrregularSampling and GpmlPiecewiseAggregation.\n"
+				"\n"
+				"  The feature itself is not looked at, so nothing checks that it has such a property. :meth:`GpmlTopologicalSection.create` and\n"
+				"  :meth:`GpmlTopologicalSection.create_network_interior` do look at it, and are the usual way to reference a geometry.\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -3890,25 +3906,29 @@ export_gpml_property_delegate()
 				&GPlatesPropertyValues::GpmlPropertyDelegate::get_feature_id,
 				bp::return_value_policy<bp::copy_const_reference>(),
 				"get_feature_id()\n"
-				"  Returns the feature ID of the feature containing the delegated property.\n"
+				"  Returns the feature ID of the referenced feature.\n"
 				"\n"
 				"  :rtype: FeatureId\n")
 		.def("get_property_name",
 				&GPlatesPropertyValues::GpmlPropertyDelegate::get_target_property_name,
 				bp::return_value_policy<bp::copy_const_reference>(),
 				"get_property_name()\n"
-				"  Returns the property name of the delegated property.\n"
+				"  Returns the name of the referenced property.\n"
 				"\n"
 				"  :rtype: PropertyName\n")
 		.def("get_property_type",
 				&GPlatesPropertyValues::GpmlPropertyDelegate::get_value_type,
 				bp::return_value_policy<bp::copy_const_reference>(),
 				"get_property_type()\n"
-				"  Returns the property type of the delegated property.\n"
+				"  Returns the type of the referenced property, as a class.\n"
 				"\n"
-				"  For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).\n"
+				"  :returns: a property value *class* (not an instance), such as ``pygplates.GmlLineString``, or ``None`` if the type has no class\n"
+				"    in pyGPlates\n"
+				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
 				"\n"
-				"  :rtype: a class object of the property type (derived from PropertyValue)\n")
+				"  ``None`` is what a reference to a polygon returns if it was created by :meth:`GpmlTopologicalSection.create`, by\n"
+				"  :meth:`GpmlTopologicalSection.create_network_interior` or by GPlates. They record the type as ``gml:LinearRing``, which has no\n"
+				"  class in pyGPlates (:class:`GmlPolygon` is ``gml:Polygon``).\n")
 	;
 
 	// Create a python class "GpmlPropertyDelegateList" for RevisionedVector<GpmlPropertyDelegate> that behaves like a list of GpmlPropertyDelegate.
@@ -4027,14 +4047,13 @@ export_gpml_time_sample()
 			GPlatesPropertyValues::GpmlTimeSample::non_null_ptr_type,
 			boost::noncopyable>(
 					"GpmlTimeSample",
-					"A time sample associates an arbitrary property value with a specific time instant. "
-					"Typically a sequence of time samples are used in a :class:`GpmlIrregularSampling`. "
-					"The most common example of this is a time-dependent sequence of total reconstruction poles.\n"
+					"A time sample associates an arbitrary property value with a specific time instant. Typically a sequence of time samples are\n"
+					"used in a :class:`GpmlIrregularSampling`. The most common example of this is a time-dependent sequence of total reconstruction\n"
+					"poles.\n"
 					"\n"
-					"Time samples are equality (``==``, ``!=``) comparable (but not hashable "
-					"- cannot be used as a key in a ``dict``). This includes comparing the property value "
-					"in the two time samples being compared (see :class:`PropertyValue`) as well as the time instant, "
-					"description string and disabled flag.\n"
+					"Time samples are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). This\n"
+					"includes comparing the property value in the two time samples being compared (see :class:`PropertyValue`) as well as the time\n"
+					"instant, description string and disabled flag.\n"
 					"\n"
 					"A *GpmlTimeSample* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -4053,15 +4072,15 @@ export_gpml_time_sample()
 							bp::arg("is_enabled") = true)),
 				"__init__(property_value, time, [description], [is_enabled=True])\n"
 				"  Create a time sample given a property value and time and optionally a description string "
-				"and disabled flag.\n"
+				"and whether it is enabled.\n"
 				"\n"
 				"  :param property_value: arbitrary property value\n"
 				"  :type property_value: PropertyValue\n"
 				"  :param time: the time position associated with the property value\n"
-				"  :type time: float or GeoTimeInstant\n"
+				"  :type time: float, or GeoTimeInstant\n"
 				"  :param description: description of the time sample\n"
-				"  :type description: str or None\n"
-				"  :param is_enabled: whether time sample is enabled\n"
+				"  :type description: str, or None\n"
+				"  :param is_enabled: whether time sample is enabled (defaults to ``True``)\n"
 				"  :type is_enabled: bool\n"
 				"\n"
 				"  ::\n"
@@ -4087,7 +4106,10 @@ export_gpml_time_sample()
 				"\n"
 				"  For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).\n"
 				"\n"
-				"  :rtype: a class object of the property type (derived from PropertyValue)\n"
+				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
+				"\n"
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper (eg, a\n"
+				"  :class:`GpmlConstantValue`).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
 		.def("set_value",
@@ -4100,9 +4122,8 @@ export_gpml_time_sample()
 				"  :type property_value: PropertyValue\n"
 				"  :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`\n"
 				"\n"
-				"  This essentially replaces the previous property value. "
-				"Note that an alternative is to directly modify the property value returned by :meth:`get_value` "
-				"using its property value methods.\n")
+				"  This essentially replaces the previous property value. Note that an alternative is to directly modify the property value\n"
+				"  returned by :meth:`get_value` using its property value methods.\n")
 		.def("get_time",
 				&GPlatesApi::gpml_time_sample_get_time,
 				"get_time()\n"
@@ -4110,9 +4131,8 @@ export_gpml_time_sample()
 				"\n"
 				"  :rtype: float\n"
 				"\n"
-				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for "
-				"*distant past* or *distant future* for example. "
-				"See :meth:`GmlTimeInstant.get_time` for more details.\n")
+				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for *distant past* or *distant future* for example. See\n"
+				"  :meth:`GmlTimeInstant.get_time` for more details.\n")
 		.def("set_time",
 				&GPlatesApi::gpml_time_sample_set_time,
 				(bp::arg("time")),
@@ -4120,13 +4140,13 @@ export_gpml_time_sample()
 				"  Sets the time position associated with this time sample.\n"
 				"\n"
 				"  :param time: the time position associated with the property value\n"
-				"  :type time: float or GeoTimeInstant\n")
+				"  :type time: float, or GeoTimeInstant\n")
 		.def("get_description",
 				&GPlatesApi::gpml_time_sample_get_description,
 				"get_description()\n"
 				"  Returns the description of this time sample, or ``None``.\n"
 				"\n"
-				"  :rtype: str or None\n")
+				"  :rtype: str, or None\n")
 		.def("set_description",
 				&GPlatesApi::gpml_time_sample_set_description,
 				(bp::arg("description") = boost::optional<GPlatesPropertyValues::TextContent>()),
@@ -4134,7 +4154,7 @@ export_gpml_time_sample()
 				"  Sets the description associated with this time sample, or removes it if none specified.\n"
 				"\n"
 				"  :param description: description of the time sample\n"
-				"  :type description: str or None\n")
+				"  :type description: str, or None\n")
 		.def("is_enabled",
 				&GPlatesApi::gpml_time_sample_is_enabled,
 				"is_enabled()\n"
@@ -4142,8 +4162,8 @@ export_gpml_time_sample()
 				"\n"
 				"  :rtype: bool\n"
 				"\n"
-				"  For example, only enabled total reconstruction poles (in a GpmlIrregularSampling sequence) "
-				"are considered when interpolating rotations at some arbitrary time.\n")
+				"  For example, only enabled total reconstruction poles (in a GpmlIrregularSampling sequence) are considered when interpolating\n"
+				"  rotations at some arbitrary time.\n")
 		.def("set_enabled",
 				&GPlatesApi::gpml_time_sample_set_enabled,
 				(bp::arg("is_enabled")=true),
@@ -4159,8 +4179,8 @@ export_gpml_time_sample()
 				"\n"
 				"  :rtype: bool\n"
 				"\n"
-				"  For example, a disabled total reconstruction pole (in a GpmlIrregularSampling sequence) "
-				"is ignored when interpolating rotations at some arbitrary time.\n")
+				"  For example, a disabled total reconstruction pole (in a GpmlIrregularSampling sequence) is ignored when interpolating rotations\n"
+				"  at some arbitrary time.\n")
 		.def("set_disabled",
 				&GPlatesPropertyValues::GpmlTimeSample::set_disabled,
 				(bp::arg("is_disabled")=true),
@@ -4194,13 +4214,23 @@ namespace GPlatesApi
 			const GPlatesPropertyValues::GeoTimeInstant &begin_time,
 			const GPlatesPropertyValues::GeoTimeInstant &end_time)
 	{
+		// A value wrapped in a 'gpml:ConstantValue' gives the window the type of the *nested* value,
+		// as a window read from a GPML file has (the reader requires the wrapper). The wrapper's own
+		// type would make a piecewise aggregation of such windows (which takes its value type from
+		// its first window) fail verification, and be written with a value type that doesn't read back.
+		const GPlatesPropertyValues::GpmlConstantValue *constant_value =
+				dynamic_cast<const GPlatesPropertyValues::GpmlConstantValue *>(property_value.get());
+		const GPlatesPropertyValues::StructuralType value_type = constant_value
+				? constant_value->get_value_type()
+				: property_value->get_structural_type();
+
 		return GPlatesPropertyValues::GpmlTimeWindow::create(
 				property_value,
 				GPlatesModel::ModelUtils::create_gml_time_period(
 						begin_time,
 						end_time,
 						true/*check_begin_end_times*/),
-				property_value->get_structural_type());
+				value_type);
 	}
 
 	// Select the 'non-const' overload of 'GpmlTimeWindow::time_dependent_value()'.
@@ -4257,16 +4287,18 @@ export_gpml_time_window()
 			GPlatesPropertyValues::GpmlTimeWindow::non_null_ptr_type,
 			boost::noncopyable>(
 					"GpmlTimeWindow",
-					"A time window associates an arbitrary property value with a specific time period. "
-					"The property value does not vary over the time period of the window. "
-					"Typically a sequence of time windows are used in a :class:`GpmlPiecewiseAggregation` "
-					"where the sequence of windows form a *piecewise-constant* (staircase function) "
-					"property value over time (since each time window has a *constant* property value) "
-					"assuming the windows do not have overlaps or gaps in time.\n"
+					"A time window associates an arbitrary property value with a specific time period. The property value does not vary over the\n"
+					"time period of the window. Typically a sequence of time windows are used in a :class:`GpmlPiecewiseAggregation` where the\n"
+					"sequence of windows form a *piecewise-constant* (staircase function) property value over time (since each time window has a\n"
+					"*constant* property value) assuming the windows do not have overlaps or gaps in time.\n"
 					"\n"
-					"Time windows are equality (``==``, ``!=``) comparable (but not hashable "
-					"- cannot be used as a key in a ``dict``). This includes comparing the property value "
-					"in the two time windows being compared (see :class:`PropertyValue`) as well as the time period.\n"
+					"In a GPML file, a time window holds its property value in a :class:`GpmlConstantValue`. So a window read from\n"
+					"a file holds its value that way, and a window that will be written to a file should too\n"
+					"(see :meth:`GpmlTimeWindow() <__init__>`).\n"
+					"\n"
+					"Time windows are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). This\n"
+					"includes comparing the property value in the two time windows being compared (see :class:`PropertyValue`) as well as the time\n"
+					"period.\n"
 					"\n"
 					"A *GpmlTimeWindow* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -4283,20 +4315,32 @@ export_gpml_time_window()
 				"__init__(property_value, begin_time, end_time)\n"
 				"  Create a time window given a property value and time range.\n"
 				"\n"
-				"  :param property_value: arbitrary property value\n"
+				"  :param property_value: arbitrary property value (in a :class:`GpmlConstantValue` "
+				"if the window will be written to a file)\n"
 				"  :type property_value: PropertyValue\n"
 				"  :param begin_time: the begin time of the time window\n"
-				"  :type begin_time: float or GeoTimeInstant\n"
+				"  :type begin_time: float, or GeoTimeInstant\n"
 				"  :param end_time: the end time of the time window\n"
-				"  :type end_time: float or GeoTimeInstant\n"
+				"  :type end_time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n"
 				"\n"
 				"  ::\n"
 				"\n"
-				"    time_window = pygplates.GpmlTimeWindow(property_value, begin_time, end_time)\n"
+				"    time_window = pygplates.GpmlTimeWindow(\n"
+				"        pygplates.GpmlConstantValue(property_value), begin_time, end_time)\n"
 				"\n"
-				"  Note that *begin_time* must be further in the past than the *end_time* "
-				"``begin_time > end_time``.\n")
+				"  Note that *begin_time* must not be later than *end_time* (``begin_time >= end_time``).\n"
+				"\n"
+				"  If the window will be written to a file (in a :class:`GpmlPiecewiseAggregation`), wrap *property_value* in a\n"
+				"  :class:`GpmlConstantValue`, as above. A window whose value is not wrapped is written without the wrapper that\n"
+				"  reading a GPML file requires, and the property comes back as an opaque :class:`PropertyValue` when the file is read.\n"
+				"\n"
+				"  If *property_value* is a :class:`GpmlConstantValue` then the window's :meth:`value type<get_value_type>` is the\n"
+				"  type of the value inside it, as for a window read from a GPML file.\n"
+				"\n"
+				"  .. versionchanged:: 1.1\n"
+				"     A :class:`GpmlConstantValue` gives the window the type of the value inside it (previously ``gpml:ConstantValue``, so a\n"
+				"     piecewise aggregation of such windows failed verification and did not read back after it was written).\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -4313,11 +4357,15 @@ export_gpml_time_window()
 				&GPlatesPropertyValues::GpmlTimeWindow::get_value_type,
 				bp::return_value_policy<bp::copy_const_reference>(),
 				"get_value_type()\n"
-				"  Returns the type of property value returned by :meth:`get_value`.\n"
+				"  Returns the type of the property value returned by :meth:`get_value`, or of the value inside it if that is a\n"
+				"  :class:`GpmlConstantValue` (as it is in a window read from a file).\n"
 				"\n"
 				"  For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).\n"
 				"\n"
-				"  :rtype: a class object of the property type (derived from PropertyValue)\n"
+				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
+				"\n"
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper other\n"
+				"  than a :class:`GpmlConstantValue` (eg, a :class:`GpmlIrregularSampling`).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
 		.def("set_value",
@@ -4329,21 +4377,20 @@ export_gpml_time_window()
 				"  :param property_value: property value of the same type as :meth:`get_value_type`, "
 				"or a :class:`GpmlConstantValue` containing one\n"
 				"  :type property_value: PropertyValue\n"
-				"  :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`, "
-				"and is not a :class:`GpmlConstantValue` containing one\n"
+				"  :raises ValueError: if *property_value* is not of the same type as :meth:`get_value_type`, and is not a\n"
+				"    :class:`GpmlConstantValue` containing one\n"
 				"\n"
-				"  This essentially replaces the previous property value. "
-				"Note that an alternative is to directly modify the property value returned by :meth:`get_value` "
-				"using its property value methods.\n"
+				"  This essentially replaces the previous property value. Note that an alternative is to directly modify the property value\n"
+				"  returned by :meth:`get_value` using its property value methods.\n"
 				"\n"
-				"  A time window read from a GPML file holds its value in a :class:`GpmlConstantValue`, "
-				"and :meth:`get_value_type` is the type of the value inside it. A *property_value* of that type "
-				"is then wrapped in a new :class:`GpmlConstantValue` (with the same description), "
-				"since the window needs the wrapper to be written to a file correctly.\n"
+				"  If this window's value is in a :class:`GpmlConstantValue` (as it is in a window read from a GPML file, or\n"
+				"  created around one) then :meth:`get_value_type` is the type of the value inside it. A *property_value* of that\n"
+				"  type that is not itself in a :class:`GpmlConstantValue` is then wrapped in a new one (with the same description),\n"
+				"  since the window needs the wrapper to be written to a file correctly.\n"
 				"\n"
 				"  .. versionchanged:: 1.1\n"
-				"     Raises ``ValueError`` for a property value of another type, and wraps the value "
-				"of a window read from a file.\n")
+				"     Raises ``ValueError`` for a property value of another type, and wraps the value of a window whose value is in a\n"
+				"     :class:`GpmlConstantValue`.\n")
 		.def("get_begin_time",
 				&GPlatesApi::gpml_time_window_get_begin_time,
 				"get_begin_time()\n"
@@ -4351,9 +4398,8 @@ export_gpml_time_window()
 				"\n"
 				"  :rtype: float\n"
 				"\n"
-				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for "
-				"*distant past* or *distant future* for example. "
-				"See :meth:`GmlTimeInstant.get_time` for more details.\n")
+				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for *distant past* or *distant future* for example. See\n"
+				"  :meth:`GmlTimeInstant.get_time` for more details.\n")
 		.def("set_begin_time",
 				&GPlatesApi::gpml_time_window_set_begin_time,
 				(bp::arg("time")),
@@ -4361,7 +4407,7 @@ export_gpml_time_window()
 				"  Sets the begin time of this time window.\n"
 				"\n"
 				"  :param time: the begin time of this time window\n"
-				"  :type time: float or GeoTimeInstant\n"
+				"  :type time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		.def("get_end_time",
 				&GPlatesApi::gpml_time_window_get_end_time,
@@ -4370,9 +4416,8 @@ export_gpml_time_window()
 				"\n"
 				"  :rtype: float\n"
 				"\n"
-				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for "
-				"*distant past* or *distant future* for example. "
-				"See :meth:`GmlTimeInstant.get_time` for more details.\n")
+				"  You can use :class:`GeoTimeInstant` with the returned ``float`` to check for *distant past* or *distant future* for example. See\n"
+				"  :meth:`GmlTimeInstant.get_time` for more details.\n")
 		.def("set_end_time",
 				&GPlatesApi::gpml_time_window_set_end_time,
 				(bp::arg("time")),
@@ -4380,7 +4425,7 @@ export_gpml_time_window()
 				"  Sets the end time of this time window.\n"
 				"\n"
 				"  :param time: the end time of this time window\n"
-				"  :type time: float or GeoTimeInstant\n"
+				"  :type time: float, or GeoTimeInstant\n"
 				"  :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time\n")
 		// Due to the numerical tolerance in comparisons we cannot make hashable.
 		// Make unhashable, with no *equality* comparison operators (we explicitly define them)...
@@ -4731,14 +4776,26 @@ export_gpml_topological_section()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"GpmlTopologicalSection",
-					"The base class inherited by all derived *topological section* property value classes.\n"
+					"The base class of the two kinds of *topological section*. A section is one piece of a topological geometry: a reference to a\n"
+					"geometry of another feature.\n"
 					"\n"
-					"The list of derived topological section property value classes includes:\n"
+					"A topological geometry (a :class:`GpmlTopologicalLine`, a :class:`GpmlTopologicalPolygon`, or the boundary of a\n"
+					":class:`GpmlTopologicalNetwork`) holds no coordinates. It holds a list of sections, and each section holds a\n"
+					":class:`GpmlPropertyDelegate` that names a geometry property of another feature, by feature ID and property name. When the\n"
+					"topology is resolved at a reconstruction time, each referenced geometry is reconstructed to that time, and the parts that the\n"
+					"topology uses are joined together in the order of the list.\n"
 					"\n"
-					"* :class:`GpmlTopologicalPoint`\n"
-					"* :class:`GpmlTopologicalLineSection`\n"
+					"The two kinds of section are:\n"
 					"\n"
-					"  .. versionadded:: 0.21\n",
+					"* :class:`GpmlTopologicalPoint`, which references a point\n"
+					"* :class:`GpmlTopologicalLineSection`, which references a polyline, a polygon or a topological line\n"
+					"\n"
+					":meth:`create` creates the right kind for a feature, so a section rarely needs to be created directly.\n"
+					"\n"
+					".. seealso:: :ref:`pygplates_primer_topological_features` in the *Primer* documentation, and the sample code\n"
+					"   :ref:`pygplates_create_topological_features`.\n"
+					"\n"
+					".. versionadded:: 0.21\n",
 					bp::no_init)
 		.def("create",
 			&GPlatesApi::gpml_topological_section_create,
@@ -4749,84 +4806,99 @@ export_gpml_topological_section()
 					bp::arg("property_return") = GPlatesApi::PropertyReturn::EXACTLY_ONE),
 			"create(feature, [geometry_property_name], [reverse_order], [topological_geometry_type], "
 			"[property_return=PropertyReturn.exactly_one])\n"
-			"  Create a topological section referencing a feature geometry.\n"
+			"  Create a topological section that references a geometry of a feature.\n"
 			"\n"
-			"  :param feature: the feature referenced by the returned topological section\n"
+			"  :param feature: the feature whose geometry is referenced\n"
 			"  :type feature: Feature\n"
-			"  :param geometry_property_name: the optional geometry property name used to find the geometry "
-			"(topological or non-topological), if not specified then the default geometry property name associated "
-			"with the feature's :class:`type<FeatureType>` is used instead\n"
+			"  :param geometry_property_name: the name of the geometry property to reference - defaults to the default geometry property name of\n"
+			"    the feature's :class:`type<FeatureType>`\n"
 			"  :type geometry_property_name: PropertyName, or None\n"
-			"  :param reverse_order: whether to reverse the topological section when it's used to resolve a "
-			"topological geometry, this is ignored for *point* sections and only applies to a *line* section when "
-			"it does not intersect both its neighbours (when resolving the parent topology) - defaults to False\n"
+			"  :param reverse_order: whether the topology follows a line section from its last point to its first - only used where the section\n"
+			"    does not intersect both of its neighbours (see *Reverse order* below), and ignored for a point section - defaults to ``False``\n"
 			"  :type reverse_order: bool\n"
-			"  :param topological_geometry_type: optional type of topological geometry that the returned section "
-			"will be used for (if specified, then used to determine what type of feature geometry can be used as a section)\n"
-			"  :type topological_geometry_type: GpmlTopologicalLine or GpmlTopologicalPolygon or "
-			"GpmlTopologicalNetwork, or None\n"
-			"  :param property_return: whether *feature* must have exactly one geometry property named "
-			"*geometry_property_name* (or default), or whether the first one found is used - "
-			"``PropertyReturn.all`` is not supported (see note below)\n"
+			"  :param topological_geometry_type: the class of the topological geometry that the section is for (:class:`GpmlTopologicalLine`,\n"
+			"    :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`), which decides what can be referenced (see below) - defaults\n"
+			"    to ``None``\n"
+			"  :type topological_geometry_type: a class object (derived from PropertyValue), or None\n"
+			"  :param property_return: ``PropertyReturn.exactly_one`` (the default) references a geometry only if it is the only one of its kind\n"
+			"    (regular or topological) with its name,\n"
+			"    and ``PropertyReturn.first`` references the first of its kind (see *Finding the geometry* below) -\n"
+			"    ``PropertyReturn.all`` is not supported (see *Several geometries with one name* below)\n"
 			"  :type property_return: PropertyReturn\n"
+			"  :returns: a :class:`GpmlTopologicalPoint` for a point and a :class:`GpmlTopologicalLineSection` for anything else, or ``None`` if a\n"
+			"    section cannot be created (see below)\n"
 			"  :rtype: GpmlTopologicalSection (GpmlTopologicalLineSection or GpmlTopologicalPoint), or None\n"
-			"  :raises ValueError: if *topological_geometry_type* is specified but is not one of the accepted types "
-			"(:class:`GpmlTopologicalLine` or :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`), "
-			"or if *property_return* is ``PropertyReturn.all``\n"
+			"  :raises ValueError: if *topological_geometry_type* is the class of another property type (one that :class:`GpmlPropertyDelegate`\n"
+			"    accepts), or if *property_return* is ``PropertyReturn.all``\n"
 			"\n"
-			"  If *geometry_property_name* is not specified then the default geometry property name is determined from the feature's :class:`type<FeatureType>` - "
-			"see :meth:`Feature.get_geometry` for more details.\n"
+			"  What can be referenced depends on *topological_geometry_type*:\n"
 			"\n"
-			"  A regular point, polyline or polygon can be referenced by any topological geometry (topological line, polygon or network). "
-			"However a topological *line* can only be referenced by a topological polygon or network. "
-			"A regular polygon is referenced as a *line* section (a :class:`GpmlTopologicalLineSection`), "
-			"as it is by the topology building tools in GPlates.\n"
+			"  * A regular point, polyline or polygon can be a section of any topological geometry. A polygon is referenced as a *line* section\n"
+			"    (its exterior ring is used as a line), as the topology tools in GPlates do.\n"
+			"  * A topological *line* can be a section of a topological polygon or network, but not of another topological line. So it is only\n"
+			"    referenced if *topological_geometry_type* is :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`.\n"
 			"\n"
-			"  .. note:: A topological section refers to its geometry only by the feature ID and *geometry_property_name*, "
-			"so if *feature* has more than one geometry property with that name then the section cannot say which one it means, "
-			"and resolving the topology uses the first one found. For this reason *property_return* defaults to "
-			"``PropertyReturn.exactly_one``, and ``PropertyReturn.first`` has to be asked for. "
-			"``PropertyReturn.first`` also uses the first geometry found to decide the type of section returned "
-			"(line or point), and so it may not match the geometry used when resolving if the geometries differ in type. "
-			"It looks at regular geometries before topological ones (a topological line is used only if no regular "
-			"geometry has the name), so for a feature with both under that name this is not necessarily the first "
-			"in the feature. "
-			"``PropertyReturn.all`` is not supported since each section returned would be the same reference.\n"
-			"\n"
-			"  .. note:: It's fine to ignore *reverse_order* (leave it as the default) since it is not used when resolving the topological geometry "
-			"provided it intersects both its neighbouring topological sections (in the topological geometry) - which applies only to line sections (not points). "
-			"When a line section does not intersect both neighbouring sections then its reverse flag determines its orientation when rubber-banding the topology geometry.\n"
-			"\n"
-			"  Returns ``None`` if:\n"
-			"\n"
-			"  * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` has no default geometry property name, or\n"
-			"  * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature* "
-			"(or, if *property_return* is ``PropertyReturn.first``, there is none), or\n"
-			"  * it's a regular geometry but it's not a point, polyline or polygon, or\n"
-			"  * it's a regular point, polyline or polygon and *topological_geometry_type* is a topological network but *feature* is not reconstructable by "
-			"plate ID or half-stage rotation (the only supported reconstructable types inside the deforming network Delaunay triangulation), or\n"
-			"  * it's a topological polygon or network, or\n"
-			"  * it's a topological line but *topological_geometry_type* is also a topological line (or not specified)\n"
-			"\n"
-			"  Create a topological section to be used in a :class:`GpmlTopologicalPolygon`:\n"
+			"  Create the sections of a topological polygon, leaving out the features that cannot be sections:\n"
 			"  ::\n"
 			"\n"
 			"    boundary_sections = []\n"
-			"    \n"
-			"    boundary_section = pygplates.GpmlTopologicalSection.create(referenced_feature, "
-			"topological_geometry_type=pygplates.GpmlTopologicalPolygon)\n"
-			"    if boundary_section:\n"
-			"        boundary_sections.append(boundary_section)\n"
-			"    \n"
-			"    ...\n"
-			"    \n"
-			"    topological_boundary = pygplates.GpmlTopologicalPolygon(boundary_sections)\n"
-			"    \n"
-			"    topological_boundary_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_closed_plate_boundary)\n"
-			"    topological_boundary_feature.set_topological_geometry(topological_boundary)\n"
+			"    for section_feature in section_features:\n"
+			"        boundary_section = pygplates.GpmlTopologicalSection.create(\n"
+			"            section_feature,\n"
+			"            topological_geometry_type=pygplates.GpmlTopologicalPolygon)\n"
+			"        if boundary_section:\n"
+			"            boundary_sections.append(boundary_section)\n"
 			"\n"
-			"  .. seealso:: :meth:`GpmlTopologicalLine.get_sections`, :meth:`GpmlTopologicalPolygon.get_boundary_sections` and "
-			":meth:`GpmlTopologicalNetwork.get_boundary_sections`\n"
+			"    topological_boundary_feature = pygplates.Feature.create_topological_feature(\n"
+			"        pygplates.FeatureType.gpml_topological_closed_plate_boundary,\n"
+			"        pygplates.GpmlTopologicalPolygon(boundary_sections))\n"
+			"\n"
+			"  **Finding the geometry.** Only the properties of *feature* with the one name are looked at: *geometry_property_name*, or the default\n"
+			"  name. (Where the default name has no geometry, :meth:`Feature.get_geometry` goes on to look at the other names. This function does\n"
+			"  not.) Regular geometries are looked for first, and topological geometries only if no regular geometry is found and\n"
+			"  *topological_geometry_type* is :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`. Each time,\n"
+			"  ``PropertyReturn.exactly_one`` finds a geometry only if it is the only one of its kind (regular or topological) with that name, and\n"
+			"  ``PropertyReturn.first`` finds the first.\n"
+			"\n"
+			"  Returns ``None`` if:\n"
+			"\n"
+			"  * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` "
+			"has no default geometry property name, or\n"
+			"  * no geometry is found (a topological line is not found unless *topological_geometry_type* is :class:`GpmlTopologicalPolygon` or\n"
+			"    :class:`GpmlTopologicalNetwork`), or\n"
+			"  * the geometry is a regular geometry other than a point, polyline or polygon (that is, a multipoint), or\n"
+			"  * the geometry is a topological polygon or network, or\n"
+			"  * the geometry is a regular geometry, *topological_geometry_type* is :class:`GpmlTopologicalNetwork`, and *feature* has a\n"
+			"    ``gpml:reconstructionMethod`` property that is neither ``ByPlateId`` nor a half-stage rotation (a network can only move the points\n"
+			"    of its triangulation in those two ways)\n"
+			"\n"
+			"  **Several geometries with one name.** A section refers to its geometry by feature ID and property name only. So if *feature* has\n"
+			"  more than one geometry with that name, the section cannot say which one it means, and resolving the topology uses the first one\n"
+			"  found. That is why:\n"
+			"\n"
+			"  * *property_return* defaults to ``PropertyReturn.exactly_one``, and ``PropertyReturn.first`` has to be asked for.\n"
+			"  * With ``PropertyReturn.first``, regular geometries are looked for before topological ones, so the geometry referenced is not\n"
+			"    necessarily the first in *feature*.\n"
+			"  * A name that holds both regular geometries and a topological line is ambiguous whatever *property_return* is:\n"
+			"    resolving uses the first regular geometry.\n"
+			"  * ``PropertyReturn.all`` is not supported: each section returned would be the same reference.\n"
+			"\n"
+			"  **Reverse order.** *reverse_order* says which way the topology follows a line section: from its first point to its last (``False``),\n"
+			"  or from its last to its first (``True``). It is only used where the intersections of the section with its neighbours do not say:\n"
+			"\n"
+			"  * A line section that intersects both of its neighbours (once each) does not use it, since the two intersections say which way. So\n"
+			"    it can be left as the default for such a section.\n"
+			"  * A line section that intersects only one neighbour keeps the part on one side of that intersection, and *reverse_order* decides\n"
+			"    which. This is the case of the first and the last section of every topological line, which have only one neighbour. With\n"
+			"    ``False``, the first section of a line keeps the part *before* the intersection (in the order of its points), and the last section\n"
+			"    the part *after* it. If that is the wrong part, pass ``True``.\n"
+			"  * A line section that intersects neither neighbour is used whole. Its ends are joined to its neighbours by straight lines (known as\n"
+			"    *rubber banding*), and *reverse_order* decides which end is joined to which neighbour.\n"
+			"\n"
+			"  .. seealso:: :meth:`GpmlTopologicalLine.get_sections`, :meth:`GpmlTopologicalPolygon.get_boundary_sections` and\n"
+			"     :meth:`GpmlTopologicalNetwork.get_boundary_sections`. In the *Primer* documentation,\n"
+			"     :ref:`pygplates_primer_topological_features`, and the note on *reverse_order* in :ref:`pygplates_primer_boundary_sub_segments`.\n"
+			"     The sample code :ref:`pygplates_create_topological_features`.\n"
 			"\n"
 			"  .. versionadded:: 0.24\n"
 			"\n"
@@ -4839,62 +4911,61 @@ export_gpml_topological_section()
 					bp::arg("geometry_property_name") = boost::optional<GPlatesModel::PropertyName>(),
 					bp::arg("property_return") = GPlatesApi::PropertyReturn::EXACTLY_ONE),
 			"create_network_interior(feature, [geometry_property_name], [property_return=PropertyReturn.exactly_one])\n"
-			"  Create a topological network interior referencing a feature geometry.\n"
+			"  Create an interior geometry of a topological network: a reference to a geometry of a feature.\n"
 			"\n"
-			"  :param feature: the feature referenced by the returned network interior\n"
+			"  :param feature: the feature whose geometry is referenced\n"
 			"  :type feature: Feature\n"
-			"  :param geometry_property_name: the optional geometry property name used to find the geometry "
-			"(topological or non-topological), if not specified then the default geometry property name associated "
-			"with the feature's :class:`type<FeatureType>` is used instead\n"
+			"  :param geometry_property_name: the name of the geometry property to reference - defaults to the default geometry property name of\n"
+			"    the feature's :class:`type<FeatureType>`\n"
 			"  :type geometry_property_name: PropertyName, or None\n"
-			"  :param property_return: whether *feature* must have exactly one geometry property named "
-			"*geometry_property_name* (or default), or whether the first one found is used - "
-			"``PropertyReturn.all`` is not supported (see the note in :meth:`create`)\n"
+			"  :param property_return: ``PropertyReturn.exactly_one`` (the default) references a geometry only if it is the only one of its kind\n"
+			"    (regular or topological) with its name,\n"
+			"    and ``PropertyReturn.first`` references the first of its kind - ``PropertyReturn.all`` is not supported\n"
+			"    (see *Finding the geometry* and *Several geometries with one name* in :meth:`create`)\n"
 			"  :type property_return: PropertyReturn\n"
+			"  :returns: the reference, or ``None`` if it cannot be created (see below)\n"
 			"  :rtype: GpmlPropertyDelegate, or None\n"
 			"  :raises ValueError: if *property_return* is ``PropertyReturn.all``\n"
 			"\n"
-			"  If *geometry_property_name* is not specified then the default geometry property name is determined from the feature's :class:`type<FeatureType>` - "
-			"see :meth:`Feature.get_geometry` for more details.\n"
+			"  Any regular geometry (a point, multipoint, polyline or polygon) or a topological *line* can be referenced. Its points become\n"
+			"  vertices of the triangulation of the network.\n"
 			"\n"
-			"  Any regular geometry (point, multipoint, polyline, polygon) or topological *line* can be referenced by a topological network interior.\n"
+			"  .. note:: A regular *polygon* becomes a rigid block inside the network. It is not part of the deforming region, and anything inside\n"
+			"     it moves rigidly with the referenced feature (see :ref:`pygplates_primer_rigid_blocks` in the *Primer* documentation).\n"
 			"\n"
-			"  .. note:: If a regular *polygon* geometry is referenced then it will be treated as a *rigid* interior block in the topological network and will not be "
-			"part of the deforming region. Anything inside this interior polygon geometry will move rigidly using the plate ID of the referenced feature.\n"
+			"  The geometry is found as :meth:`create` finds one for a topological network (see *Finding the geometry* there).\n"
 			"\n"
 			"  Returns ``None`` if:\n"
 			"\n"
-			"  * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` has no default geometry property name, or\n"
-			"  * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature* "
-			"(or, if *property_return* is ``PropertyReturn.first``, there is none), or\n"
-			"  * it's a regular geometry but *feature* is not reconstructable by plate ID or half-stage rotation "
-			"(the only supported reconstructable types inside the deforming network Delaunay triangulation), or\n"
-			"  * it's a topological polygon or network\n"
+			"  * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` "
+			"has no default geometry property name, or\n"
+			"  * no geometry is found, or\n"
+			"  * the geometry is a topological polygon or network, or\n"
+			"  * the geometry is a regular geometry, and *feature* has a ``gpml:reconstructionMethod`` property that is neither ``ByPlateId`` nor a\n"
+			"    half-stage rotation (a network can only move the points of its triangulation in those two ways)\n"
 			"\n"
-			"  Create a topological network interior:\n"
+			"  Create a topological network that has interior geometries:\n"
 			"  ::\n"
 			"\n"
 			"    network_interiors = []\n"
-			"    \n"
-			"    network_interior = pygplates.GpmlTopologicalSection.create_network_interior(referenced_interior_feature)\n"
-			"    if network_interior:\n"
-			"        network_interiors.append(network_interior)\n"
-			"    \n"
-			"    ...\n"
-			"    network_boundaries = []\n"
-			"    \n"
-			"    network_boundary = pygplates.GpmlTopologicalSection.create(referenced_boundary_feature)\n"
-			"    if network_boundary:\n"
-			"        network_boundaries.append(network_boundary)\n"
-			"    \n"
-			"    ...\n"
-			"    \n"
-			"    topological_network = pygplates.GpmlTopologicalNetwork(network_boundaries, network_interiors)\n"
-			"    \n"
-			"    topological_network_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_network)\n"
-			"    topological_network_feature.set_topological_geometry(topological_network)\n"
+			"    for interior_feature in interior_features:\n"
+			"        network_interior = pygplates.GpmlTopologicalSection.create_network_interior(interior_feature)\n"
+			"        if network_interior:\n"
+			"            network_interiors.append(network_interior)\n"
 			"\n"
-			"  .. seealso:: :meth:`GpmlTopologicalNetwork.get_interiors`\n"
+			"    network_boundary_sections = []\n"
+			"    for boundary_feature in boundary_features:\n"
+			"        boundary_section = pygplates.GpmlTopologicalSection.create(\n"
+			"            boundary_feature,\n"
+			"            topological_geometry_type=pygplates.GpmlTopologicalNetwork)\n"
+			"        if boundary_section:\n"
+			"            network_boundary_sections.append(boundary_section)\n"
+			"\n"
+			"    topological_network_feature = pygplates.Feature.create_topological_network_feature(\n"
+			"        pygplates.GpmlTopologicalNetwork(network_boundary_sections, network_interiors))\n"
+			"\n"
+			"  .. seealso:: :meth:`GpmlTopologicalNetwork.get_interiors`, and :ref:`pygplates_primer_topological_network` in the *Primer*\n"
+			"     documentation.\n"
 			"\n"
 			"  .. versionadded:: 0.24\n"
 			"\n"
@@ -4904,19 +4975,22 @@ export_gpml_topological_section()
 		.def("get_property_delegate",
 			get_property_delegate,
 			"get_property_delegate()\n"
-			"  Returns the property value that references/delegates the source geometry.\n"
+			"  Returns the reference to the feature property that contains the geometry of this section.\n"
 			"\n"
 			"  :rtype: GpmlPropertyDelegate\n")
 		.def("get_reverse_orientation",
 			&GPlatesPropertyValues::GpmlTopologicalSection::get_reverse_order,
 			"get_reverse_orientation()\n"
-			"  Returns ``True`` if this topological section is a :class:`line <GpmlTopologicalLineSection>` "
-			"and it was reversed when contributing to the parent topology.\n"
+			"  Returns the *reverse orientation* flag of this section: whether "
+			"the topology follows it from its last point to its first.\n"
 			"\n"
 			"  :rtype: bool\n"
 			"\n"
-			"  .. note:: If this topological section is a :class:`point <GpmlTopologicalPoint>` "
-			"then ``False`` will always be returned.\n")
+			"  Only a :class:`line section<GpmlTopologicalLineSection>` has the flag (it is the *reverse_order* argument of :meth:`create`). For a\n"
+			"  :class:`point section<GpmlTopologicalPoint>` this always returns ``False``.\n"
+			"\n"
+			"  The flag is not used where the section intersects both of its neighbours, so it does not always say which way a resolved topology\n"
+			"  follows the section. :meth:`ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology` does.\n")
 	;
 
 	// Create a python class "GpmlTopologicalSectionList" for RevisionedVector<GpmlTopologicalSection> that behaves like a list of GpmlTopologicalSection.
@@ -4941,7 +5015,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				sections_vector,
 				sections,
-				"Expected a sequence of sections (GpmlTopologicalSection)");
+				"Expected an iterable of sections (GpmlTopologicalSection)");
 
 		return GPlatesPropertyValues::GpmlTopologicalLine::create(sections_vector);
 	}
@@ -4966,9 +5040,22 @@ export_gpml_topological_line()
 		bp::bases<GPlatesModel::PropertyValue>,
 		boost::noncopyable>(
 			"GpmlTopologicalLine",
-			"A topological line geometry that is resolved from topological sections.\n"
+			"A topological line: a line that is put together, at each reconstruction "
+			"time, from parts of the geometries of other features.\n"
+			"\n"
+			"It holds a list of :class:`topological sections<GpmlTopologicalSection>`, in order along the line. Each section references a regular\n"
+			"geometry of another feature (a point, a polyline or a polygon). A section that references another topological line is left out when\n"
+			"the line is resolved. Resolving the line, into a :class:`ResolvedTopologicalLine`, intersects each section with the sections before\n"
+			"and after it in the list, and keeps the part between the two intersections. The list does not wrap around, so the first and the last\n"
+			"section each keep one of their ends whole.\n"
+			"\n"
+			"A topological line is the geometry of a feature (see :meth:`Feature.create_topological_feature`), and that feature can in turn be a\n"
+			"section of a topological polygon or network.\n"
 			"\n"
 			"A *GpmlTopologicalLine* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+			"\n"
+			".. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_topological_line_sections` in the *Primer*\n"
+			"   documentation.\n"
 			"\n"
 			".. versionadded:: 0.21\n"
 			"\n"
@@ -4983,9 +5070,9 @@ export_gpml_topological_line()
 				bp::default_call_policies(),
 				(bp::arg("sections"))),
 			"__init__(sections)\n"
-			"  Create a topological line made from topological sections.\n"
+			"  Create a topological line from topological sections.\n"
 			"\n"
-			"  :param sections: A sequence of :class:`GpmlTopologicalSection` elements\n"
+			"  :param sections: the sections, in order along the line (see :meth:`GpmlTopologicalSection.create`)\n"
 			"  :type sections: iterable of GpmlTopologicalSection\n"
 			"\n"
 			"  ::\n"
@@ -5000,17 +5087,18 @@ export_gpml_topological_line()
 		.def("get_sections",
 			&GPlatesApi::gpml_topological_line_get_sections,
 			"get_sections()\n"
-			"  Returns the :class:`sections<GpmlTopologicalSection>` in a sequence that behaves as a python ``list``.\n"
+			"  Returns the :class:`sections<GpmlTopologicalSection>`, in a sequence that behaves as a Python ``list``.\n"
 			"\n"
 			"  :rtype: GpmlTopologicalSectionList\n"
 			"\n"
-			"  Modifying the returned sequence will modify the internal state of the *GpmlTopologicalLine* instance:\n"
+			"  The sequence is not a copy, so modifying it modifies this topological line:\n"
 			"  ::\n"
 			"\n"
 			"    sections = topological_line.get_sections()\n"
 			"\n"
-			"    # Append a section\n"
-			"    sections.append(pygplates.GpmlTopologicalPoint(...))\n")
+			"    # Append a section, and remove the first section.\n"
+			"    sections.append(topological_section)\n"
+			"    del sections[0]\n")
 	;
 
 	// Register property value type as a structural type (GPlatesPropertyValues::StructuralType).
@@ -5037,9 +5125,18 @@ export_gpml_topological_line_section()
 		bp::bases<GPlatesPropertyValues::GpmlTopologicalSection>,
 		boost::noncopyable>(
 			"GpmlTopologicalLineSection",
-			"A topological section referencing a line geometry.\n"
+			"A topological section that references a line geometry of another feature: a polyline, a polygon (its exterior ring is used as a line)\n"
+			"or, in a topological polygon or network, a topological line.\n"
+			"\n"
+			"When the topology that holds the section is resolved, the line is intersected with the sections before and after it, and the part\n"
+			"between the two intersections is the part that the topology uses. A line section also has a *reverse orientation* flag, which says\n"
+			"which way the topology follows the line. It is only used where the two intersections do not say (see *Reverse order* in\n"
+			":meth:`GpmlTopologicalSection.create`, which is also the usual way to create a section).\n"
 			"\n"
 			"A *GpmlTopologicalLineSection* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+			"\n"
+			".. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_boundary_sub_segments` in the *Primer*\n"
+			"   documentation.\n"
 			"\n"
 			".. versionadded:: 0.21\n"
 			"\n"
@@ -5055,16 +5152,22 @@ export_gpml_topological_line_section()
 				(bp::arg("gpml_property_delegate"),
 					bp::arg("reverse_orientation"))),
 			"__init__(gpml_property_delegate, reverse_orientation)\n"
-			"  Create a topological point section property value that references a feature property containing a line geometry.\n"
+			"  Create a topological line section that references a feature property containing a line geometry.\n"
 			"\n"
-			"  :param gpml_property_delegate: the line (polyline) property value\n"
+			"  :param gpml_property_delegate: the reference to the property that contains the line geometry (a polyline, a polygon or a topological\n"
+			"    line)\n"
 			"  :type gpml_property_delegate: GpmlPropertyDelegate\n"
-			"  :param reverse_orientation: whether the line was reversed when contributing to the parent topology\n"
+			"  :param reverse_orientation: whether the topology follows the line from its last point to its first - only used where the line does\n"
+			"    not intersect both of its neighbouring sections (see *Reverse order* in :meth:`GpmlTopologicalSection.create`)\n"
 			"  :type reverse_orientation: bool\n"
 			"\n"
 			"  ::\n"
 			"\n"
-			"    topological_line_section = pygplates.GpmlTopologicalLineSection(line_property_delegate, false)\n")
+			"    line_property_delegate = pygplates.GpmlPropertyDelegate(\n"
+			"        line_feature.get_feature_id(),\n"
+			"        pygplates.PropertyName.gpml_center_line_of,\n"
+			"        pygplates.GmlLineString)\n"
+			"    topological_line_section = pygplates.GpmlTopologicalLineSection(line_property_delegate, False)\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -5074,30 +5177,36 @@ export_gpml_topological_line_section()
 		.def("get_property_delegate",
 			get_property_delegate,
 			"get_property_delegate()\n"
-			"  Returns the property value that references/delegates the source line geometry.\n"
+			"  Returns the reference to the feature property that contains the line geometry.\n"
 			"\n"
 			"  :rtype: GpmlPropertyDelegate\n")
 		.def("set_property_delegate",
 			&GPlatesPropertyValues::GpmlTopologicalLineSection::set_source_geometry,
 			(bp::arg("gpml_property_delegate")),
 			"set_property_delegate(gpml_property_delegate)\n"
-			"  Sets the property value that references/delegates the source line geometry.\n"
+			"  Sets the reference to the feature property that contains the line geometry.\n"
 			"\n"
-			"  :param gpml_property_delegate: the line (polyline) delegate property value\n"
+			"  :param gpml_property_delegate: the reference to the property that contains the line geometry (a polyline, a polygon or a topological\n"
+			"    line)\n"
 			"  :type gpml_property_delegate: GpmlPropertyDelegate\n")
 		.def("get_reverse_orientation",
 			&GPlatesPropertyValues::GpmlTopologicalLineSection::get_reverse_order,
 			"get_reverse_orientation()\n"
-			"  Returns ``True`` if the line was reversed when contributing to the parent topology.\n"
+			"  Returns the *reverse orientation* flag: whether the topology follows the line from its last point to its first.\n"
 			"\n"
-			"  :rtype: bool\n")
+			"  :rtype: bool\n"
+			"\n"
+			"  The flag is not used where the line intersects both of its neighbouring sections (see *Reverse order* in\n"
+			"  :meth:`GpmlTopologicalSection.create`). :meth:`ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology` says which way a\n"
+			"  resolved topology follows the line.\n")
 		.def("set_reverse_orientation",
 			&GPlatesPropertyValues::GpmlTopologicalLineSection::set_reverse_order,
 			(bp::arg("reverse_orientation")),
 			"set_reverse_orientation(reverse_orientation)\n"
-			"  Sets the property value that references/delegates the source line geometry.\n"
+			"  Sets the *reverse orientation* flag: whether the topology follows the line from its last point to its first.\n"
 			"\n"
-			"  :param reverse_orientation: whether the line was reversed when contributing to the parent topology\n"
+			"  :param reverse_orientation: ``True`` to follow the line from its last point to its first - only used where the line does not\n"
+			"    intersect both of its neighbouring sections (see *Reverse order* in :meth:`GpmlTopologicalSection.create`)\n"
 			"  :type reverse_orientation: bool\n")
 	;
 
@@ -5121,7 +5230,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				boundary_sections_vector,
 				boundary_sections,
-				"Expected a sequence of boundary sections (GpmlTopologicalSection)");
+				"Expected an iterable of boundary sections (GpmlTopologicalSection)");
 
 		// Interior geometries are optional.
 		std::vector<GPlatesPropertyValues::GpmlPropertyDelegate::non_null_ptr_type> interiors_vector;
@@ -5131,7 +5240,7 @@ namespace GPlatesApi
 			PythonExtractUtils::extract_iterable(
 					interiors_vector,
 					interiors,
-					"Expected a sequence of interior geometries (GpmlPropertyDelegate)");
+					"Expected an iterable of interior geometries (GpmlPropertyDelegate)");
 		}
 
 		return GPlatesPropertyValues::GpmlTopologicalNetwork::create(boundary_sections_vector, interiors_vector);
@@ -5164,11 +5273,26 @@ export_gpml_topological_network()
 		bp::bases<GPlatesModel::PropertyValue>,
 		boost::noncopyable>(
 			"GpmlTopologicalNetwork",
-			"A topological deforming network that is resolved from boundary topological sections and interior geometries.\n"
+			"A topological network: a region that deforms, put together at each "
+			"reconstruction time from the geometries of other features.\n"
 			"\n"
-			".. note:: If an interior geometry is a polygon then it becomes an interior rigid block.\n"
+			"It holds two lists:\n"
+			"\n"
+			"* The *boundary sections* are :class:`topological sections<GpmlTopologicalSection>`, in order around the boundary, as in a\n"
+			"  :class:`GpmlTopologicalPolygon`.\n"
+			"* The *interiors* are optional. Each is a :class:`GpmlPropertyDelegate` that references a geometry whose points are added to the\n"
+			"  triangulation of the network. An interior that is a polygon also becomes a rigid block, which does not deform.\n"
+			"\n"
+			"Resolving the network, into a :class:`ResolvedTopologicalNetwork`, joins the boundary sections as it does for a polygon, and\n"
+			"triangulates the points of the boundary and of the interiors.\n"
+			"\n"
+			":meth:`GpmlTopologicalSection.create` and :meth:`GpmlTopologicalSection.create_network_interior` create the elements of the two lists,\n"
+			"and :meth:`Feature.create_topological_network_feature` creates a feature from the network.\n"
 			"\n"
 			"A *GpmlTopologicalNetwork* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+			"\n"
+			".. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_topological_network` in the *Primer*\n"
+			"   documentation.\n"
 			"\n"
 			".. versionadded:: 0.21\n"
 			"\n"
@@ -5184,12 +5308,13 @@ export_gpml_topological_network()
 				(bp::arg("boundary_sections"),
 					bp::arg("interiors") = bp::object()/*Py_None*/)),
 			"__init__(boundary_sections, [interiors=None])\n"
-			"  Create a topological network made from boundary topological sections and interior geometries.\n"
+			"  Create a topological network from boundary sections and, optionally, interior geometries.\n"
 			"\n"
-			"  :param boundary_sections: A sequence of :class:`GpmlTopologicalSection` elements\n"
+			"  :param boundary_sections: the sections of the boundary, in "
+			"order around it (see :meth:`GpmlTopologicalSection.create`)\n"
 			"  :type boundary_sections: iterable of GpmlTopologicalSection\n"
-			"  :param interiors: A sequence of :class:`GpmlPropertyDelegate` elements\n"
-			"  :type interiors: iterable of GpmlPropertyDelegate\n"
+			"  :param interiors: the interior geometries, if any (see :meth:`GpmlTopologicalSection.create_network_interior`)\n"
+			"  :type interiors: iterable of GpmlPropertyDelegate, or None\n"
 			"\n"
 			"  ::\n"
 			"\n"
@@ -5203,31 +5328,31 @@ export_gpml_topological_network()
 		.def("get_boundary_sections",
 			&GPlatesApi::gpml_topological_network_get_boundary_sections,
 			"get_boundary_sections()\n"
-			"  Returns the :class:`boundary sections<GpmlTopologicalSection>` in a sequence that behaves as a python ``list``.\n"
+			"  Returns the :class:`boundary sections<GpmlTopologicalSection>`, in a sequence that behaves as a Python ``list``.\n"
 			"\n"
 			"  :rtype: GpmlTopologicalSectionList\n"
 			"\n"
-			"  Modifying the returned sequence will modify the internal state of the *GpmlTopologicalNetwork* instance:\n"
+			"  The sequence is not a copy, so modifying it modifies this topological network:\n"
 			"  ::\n"
 			"\n"
 			"    boundary_sections = topological_network.get_boundary_sections()\n"
 			"\n"
-			"    # Append a section\n"
-			"    boundary_sections.append(pygplates.GpmlTopologicalLineSection(...))\n")
+			"    # Append a section.\n"
+			"    boundary_sections.append(topological_section)\n")
 		.def("get_interiors",
 			&GPlatesApi::gpml_topological_network_get_interiors,
 			"get_interiors()\n"
-			"  Returns the :class:`interior geometries<GpmlPropertyDelegate>` in a sequence that behaves as a python ``list``.\n"
+			"  Returns the :class:`interior geometries<GpmlPropertyDelegate>`, in a sequence that behaves as a Python ``list``.\n"
 			"\n"
 			"  :rtype: GpmlPropertyDelegateList\n"
 			"\n"
-			"  Modifying the returned sequence will modify the internal state of the *GpmlTopologicalNetwork* instance:\n"
+			"  The sequence is not a copy, so modifying it modifies this topological network:\n"
 			"  ::\n"
 			"\n"
 			"    interiors = topological_network.get_interiors()\n"
 			"\n"
-			"    # Append an interior\n"
-			"    interiors.append(pygplates.GpmlPropertyDelegate(...))\n")
+			"    # Append an interior geometry.\n"
+			"    interiors.append(network_interior)\n")
 	;
 
 	// Register property value type as a structural type (GPlatesPropertyValues::StructuralType).
@@ -5254,9 +5379,16 @@ export_gpml_topological_point()
 		bp::bases<GPlatesPropertyValues::GpmlTopologicalSection>,
 		boost::noncopyable>(
 			"GpmlTopologicalPoint",
-			"A topological section referencing a point geometry.\n"
+			"A topological section that references a point geometry of another feature.\n"
+			"\n"
+			"A point is not intersected with the sections before and after it. When the topology that holds the section is resolved, the point is\n"
+			"joined to them by straight lines.\n"
+			"\n"
+			":meth:`GpmlTopologicalSection.create` is the usual way to create a section.\n"
 			"\n"
 			"A *GpmlTopologicalPoint* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+			"\n"
+			".. seealso:: :ref:`pygplates_primer_topological_features` in the *Primer* documentation.\n"
 			"\n"
 			".. versionadded:: 0.21\n"
 			"\n"
@@ -5271,13 +5403,17 @@ export_gpml_topological_point()
 				bp::default_call_policies(),
 				(bp::arg("gpml_property_delegate"))),
 			"__init__(gpml_property_delegate)\n"
-			"  Create a topological point section property value that references a feature property containing a point geometry.\n"
+			"  Create a topological point section that references a feature property containing a point geometry.\n"
 			"\n"
-			"  :param gpml_property_delegate: the point geometry property value\n"
+			"  :param gpml_property_delegate: the reference to the property that contains the point geometry\n"
 			"  :type gpml_property_delegate: GpmlPropertyDelegate\n"
 			"\n"
 			"  ::\n"
 			"\n"
+			"    point_property_delegate = pygplates.GpmlPropertyDelegate(\n"
+			"        point_feature.get_feature_id(),\n"
+			"        pygplates.PropertyName.gpml_position,\n"
+			"        pygplates.GmlPoint)\n"
 			"    topological_point_section = pygplates.GpmlTopologicalPoint(point_property_delegate)\n")
 		// Pickle support...
 		//
@@ -5288,16 +5424,16 @@ export_gpml_topological_point()
 		.def("get_property_delegate",
 			get_property_delegate,
 			"get_property_delegate()\n"
-			"  Returns the property value that references/delegates the source point geometry.\n"
+			"  Returns the reference to the feature property that contains the point geometry.\n"
 			"\n"
 			"  :rtype: GpmlPropertyDelegate\n")
 		.def("set_property_delegate",
 			&GPlatesPropertyValues::GpmlTopologicalPoint::set_source_geometry,
 			(bp::arg("gpml_property_delegate")),
 			"set_property_delegate(gpml_property_delegate)\n"
-			"  Sets the property value that references/delegates the source point geometry.\n"
+			"  Sets the reference to the feature property that contains the point geometry.\n"
 			"\n"
-			"  :param gpml_property_delegate: the point geometry property value\n"
+			"  :param gpml_property_delegate: the reference to the property that contains the point geometry\n"
 			"  :type gpml_property_delegate: GpmlPropertyDelegate\n")
 	;
 
@@ -5320,7 +5456,7 @@ namespace GPlatesApi
 		PythonExtractUtils::extract_iterable(
 				exterior_sections_vector,
 				exterior_sections,
-				"Expected a sequence of exterior sections (GpmlTopologicalSection)");
+				"Expected an iterable of exterior sections (GpmlTopologicalSection)");
 
 		return GPlatesPropertyValues::GpmlTopologicalPolygon::create(exterior_sections_vector);
 	}
@@ -5345,9 +5481,20 @@ export_gpml_topological_polygon()
 		bp::bases<GPlatesModel::PropertyValue>,
 		boost::noncopyable>(
 			"GpmlTopologicalPolygon",
-			"A topological polygon geometry that is resolved from topological sections.\n"
+			"A topological polygon: a closed boundary, such as that of a rigid plate, put together at each reconstruction time from parts of the\n"
+			"geometries of other features.\n"
+			"\n"
+			"It holds a list of :class:`topological sections<GpmlTopologicalSection>`, in order around the boundary (in either direction). Each\n"
+			"section references a regular geometry, or a topological line, of another feature. Resolving the polygon, into a\n"
+			":class:`ResolvedTopologicalBoundary`, intersects each section with the sections before and after it in the list (the last with the\n"
+			"first), and joins the parts between the intersections into a polygon.\n"
+			"\n"
+			"A topological polygon is the geometry of a feature (see :meth:`Feature.create_topological_feature`).\n"
 			"\n"
 			"A *GpmlTopologicalPolygon* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
+			"\n"
+			".. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_boundary_sub_segments` in the *Primer*\n"
+			"   documentation.\n"
 			"\n"
 			".. versionadded:: 0.21\n"
 			"\n"
@@ -5362,9 +5509,10 @@ export_gpml_topological_polygon()
 				bp::default_call_policies(),
 				(bp::arg("exterior_sections"))),
 			"__init__(exterior_sections)\n"
-			"  Create a topological polygon made from topological sections.\n"
+			"  Create a topological polygon from topological sections.\n"
 			"\n"
-			"  :param exterior_sections: A sequence of :class:`GpmlTopologicalSection` elements\n"
+			"  :param exterior_sections: the sections of the boundary, in "
+			"order around it (see :meth:`GpmlTopologicalSection.create`)\n"
 			"  :type exterior_sections: iterable of GpmlTopologicalSection\n"
 			"\n"
 			"  ::\n"
@@ -5379,21 +5527,23 @@ export_gpml_topological_polygon()
 		.def("get_exterior_sections",
 			&GPlatesApi::gpml_topological_polygon_get_exterior_sections,
 			"get_exterior_sections()\n"
-			"  Same as :meth:`get_boundary_sections`.\n")
+			"  Same as :meth:`get_boundary_sections`.\n"
+			"\n"
+			"  :rtype: GpmlTopologicalSectionList\n")
 		.def("get_boundary_sections",
 			&GPlatesApi::gpml_topological_polygon_get_exterior_sections,
 			"get_boundary_sections()\n"
-			"  Returns the :class:`boundary sections<GpmlTopologicalSection>` in a sequence that behaves as a python ``list``.\n"
+			"  Returns the :class:`boundary sections<GpmlTopologicalSection>`, in a sequence that behaves as a Python ``list``.\n"
 			"\n"
 			"  :rtype: GpmlTopologicalSectionList\n"
 			"\n"
-			"  Modifying the returned sequence will modify the internal state of the *GpmlTopologicalPolygon* instance:\n"
+			"  The sequence is not a copy, so modifying it modifies this topological polygon:\n"
 			"  ::\n"
 			"\n"
 			"    boundary_sections = topological_polygon.get_boundary_sections()\n"
 			"\n"
-			"    # Append a section\n"
-			"    boundary_sections.append(pygplates.GpmlTopologicalLineSection(...))\n"
+			"    # Append a section.\n"
+			"    boundary_sections.append(topological_section)\n"
 			"\n"
 			"  .. versionadded:: 0.24\n")
 	;
@@ -5417,9 +5567,8 @@ export_xs_boolean()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"XsBoolean",
-					"A property value that represents a boolean value. "
-					"The 'Xs' prefix is there since this type of property value is associated with the "
-					"*XML Schema Instance Namespace*.\n"
+					"A property value that represents a boolean value. The 'Xs' prefix is there since this type of property value is associated\n"
+					"with the *XML Schema Instance Namespace*.\n"
 					"\n"
 					"An *XsBoolean* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -5484,9 +5633,8 @@ export_xs_double()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"XsDouble",
-					"A property value that represents a *double*-precision floating-point number. "
-					"Note that, in python, the ``float`` built-in type is double-precision. "
-					"The 'Xs' prefix is there since this type of property value is associated with the "
+					"A property value that represents a *double*-precision floating-point number. Note that, in python, the ``float`` built-in type\n"
+					"is double-precision. The 'Xs' prefix is there since this type of property value is associated with the\n"
 					"*XML Schema Instance Namespace*.\n"
 					"\n"
 					"An *XsDouble* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
@@ -5552,9 +5700,8 @@ export_xs_integer()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"XsInteger",
-					"A property value that represents an integer number. "
-					"The 'Xs' prefix is there since this type of property value is associated with the "
-					"*XML Schema Instance Namespace*.\n"
+					"A property value that represents an integer number. The 'Xs' prefix is there since this type of property value is associated\n"
+					"with the *XML Schema Instance Namespace*.\n"
 					"\n"
 					"An *XsInteger* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"
@@ -5629,8 +5776,7 @@ export_xs_string()
 			bp::bases<GPlatesModel::PropertyValue>,
 			boost::noncopyable>(
 					"XsString",
-					"A property value that represents a string. "
-					"The 'Xs' prefix is there since this type of property value is associated with the "
+					"A property value that represents a string. The 'Xs' prefix is there since this type of property value is associated with the\n"
 					"*XML Schema Instance Namespace*.\n"
 					"\n"
 					"An *XsString* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"

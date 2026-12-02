@@ -238,6 +238,39 @@ class ArgumentErrorCase(unittest.TestCase):
         self.assertTrue(message.endswith(
                 '\n    NetworkTriangulation.Triangle.get_vertex(index)\n        index: int'), message)
 
+    def test_wrapped_type_field_joined(self):
+        # A type field longer than the docstring line-width limit continues on the lines after it, indented past the
+        # field, and is shown joined into one line, even where a continuation line starts with a role. (Set on a
+        # function here, so that the test doesn't depend on which of the real docstrings are wrapped.)
+        function = pygplates.Feature.set_geometry
+        original_doc = function.__doc__
+        function.__doc__ = (
+                'set_geometry(geometry, [property_name])\n'
+                '  Set the geometry.\n'
+                '\n'
+                '  :param geometry: the geometry\n'
+                '  :type geometry: GeometryOnSphere, or iterable of\n'
+                '    :class:`GeometryOnSphere`, or coverage\n'
+                '  :param property_name: the property name\n'
+                '  :type property_name: PropertyName, or None\n')
+        try:
+            message = self._message(pygplates.Feature().set_geometry, 1, 2, 3, 4, 5, 6, 7)
+        finally:
+            function.__doc__ = original_doc
+        self.assertTrue(message.endswith(
+                '\n    Feature.set_geometry(geometry, [property_name])'
+                '\n        geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage'
+                '\n        property_name: PropertyName, or None'), message)
+
+    def test_wrapped_type_field(self):
+        # A type field longer than the docstring line-width limit continues on the lines after it, and is
+        # shown joined into one line (the stub generator joins it the same way).
+        message = self._message(pygplates.Feature().set_geometry, 1, 2, 3, 4, 5, 6, 7)
+        self.assertIn(
+                '\n        geometry: GeometryOnSphere, or iterable of GeometryOnSphere, or coverage, or iterable of coverage '
+                '(where coverage is tuple[GeometryOnSphere, dict[ScalarType, iterable of float] | '
+                'sequence of tuple[ScalarType, iterable of float]])\n        property_name: PropertyName, or None\n', message)
+
     def test_without_documented_signature(self):
         # The docstring's first paragraph.
         self.assertTrue(self._message(pygplates.FeatureType, 'gpml:Coastline').endswith(

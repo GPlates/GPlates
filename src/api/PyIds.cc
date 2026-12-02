@@ -73,8 +73,8 @@ export_feature_id()
 			"Feature IDs are equality (``==``, ``!=``) comparable and "
 			"hashable (can be used as a key in a ``dict``).\n"
 			"\n"
-			"The format of a feature ID is 'GPlates-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' where each "
-			"*x* is a hexadecimal digit (0-9, a-f).\n"
+			"The format of a feature ID that pyGPlates creates (see :meth:`create_unique_id`) is 'GPlates-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'\n"
+			"where each *x* is a hexadecimal digit (0-9, a-f). A feature ID read from a file is whatever string the file has.\n"
 			"\n"
 			"A *FeatureId* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 			"\n"
@@ -92,9 +92,8 @@ export_feature_id()
 				"\n"
 				"    feature_id = pygplates.FeatureId.create_unique_id()\n"
 				"\n"
-				"  .. note:: You cannot generate a feature ID using a specific string - it must be "
-				"randomly generated. You can however compare an existing feature ID with a specific "
-				"string - see :meth:`get_string`.\n")
+				"  .. note:: You cannot generate a feature ID using a specific string - it must be randomly generated. You can however compare an\n"
+				"     existing feature ID with a specific string - see :meth:`get_string`.\n")
 		.staticmethod("create_unique_id")
 		.def("get_string",
 				&GPlatesModel::FeatureId::get,

@@ -247,10 +247,12 @@ export_network_triangulation()
 						"NetworkTriangulation",
 						"The Delaunay triangulation of a :class:`resolved topological network <ResolvedTopologicalNetwork>`.\n"
 						"\n"
-						"This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary (polygon), "
-						"and any interior rigid blocks (polygons) and any interior geometries (points or lines).\n"
+						"This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary\n"
+						"(polygon), any interior rigid blocks (polygons) and any interior geometries (points or lines). For a rift network,\n"
+						"the vertices also include the points added to give its exponential stretching profile\n"
+						"(see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).\n"
 						"\n"
-						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation."
+						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"
 						"\n"
 						".. versionadded:: 0.50\n",
 						bp::no_init)
@@ -259,7 +261,7 @@ export_network_triangulation()
 					"get_triangles()\n"
 					"  Returns a read-only sequence of the triangles in this triangulation.\n"
 					"\n"
-					"  :rtype: a read-only sequence of NetworkTriangulation.Triangle\n"
+					"  :rtype: sequence of NetworkTriangulation.Triangle\n"
 					"\n"
 					"  The following operations for accessing the triangles in the returned read-only sequence are supported:\n"
 					"\n"
@@ -284,13 +286,14 @@ export_network_triangulation()
 					"    for triangle_index in range(num_triangles):\n"
 					"       triangle = triangles[triangle_index]\n"
 					"\n"
-					"  .. note:: The returned sequence is *read-only* and cannot be modified.\n")
+					"  .. note:: The returned sequence is *read-only* and cannot be modified. It cannot be sliced either (``triangles[0:2]`` raises\n"
+					"     :class:`ArgumentError`), so slice ``list(triangles)`` instead.\n")
 			.def("get_vertices",
 					&GPlatesApi::NetworkTriangulation::get_vertices_view,
 					"get_vertices()\n"
 					"  Returns a read-only sequence of the vertices in this triangulation.\n"
 					"\n"
-					"  :rtype: a read-only sequence of NetworkTriangulation.Vertex\n"
+					"  :rtype: sequence of NetworkTriangulation.Vertex\n"
 					"\n"
 					"  The following operations for accessing the vertices in the returned read-only sequence are supported:\n"
 					"\n"
@@ -315,7 +318,8 @@ export_network_triangulation()
 					"    for vertex_index in range(num_vertices):\n"
 					"       vertex = vertices[vertex_index]\n"
 					"\n"
-					"  .. note:: The returned sequence is *read-only* and cannot be modified.\n")
+					"  .. note:: The returned sequence is *read-only* and cannot be modified. It cannot be sliced either (``vertices[0:2]`` raises\n"
+					"     :class:`ArgumentError`), so slice ``list(vertices)`` instead.\n")
 		;
 
 		//
@@ -328,7 +332,7 @@ export_network_triangulation()
 						"\n"
 						"Triangles are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).\n"
 						"\n"
-						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation."
+						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"
 						"\n"
 						".. versionadded:: 0.50\n",
 						bp::no_init)
@@ -356,9 +360,9 @@ export_network_triangulation()
 					"\n"
 					"  :param index: the index of this triangle's vertex (in the range [0, 2])\n"
 					"  :type index: int\n"
-					"  :returns: the adjacent network triangle, or ``None`` if the triangle edge that is opposite the vertex "
-					"at *index* is a boundary edge of the network triangulation (ie, a convex hull edge)\n"
-					"  :rtype: NetworkTriangulation.Triangle or None\n"
+					"  :returns: the adjacent network triangle, or ``None`` if the triangle edge that is opposite the vertex at *index* is a\n"
+					"    boundary edge of the network triangulation (ie, a convex hull edge)\n"
+					"  :rtype: NetworkTriangulation.Triangle, or None\n"
 					"  :raises ValueError: if *index* is not in the range [0, 2]\n"
 					"\n"
 					"  To access the three adjacent triangles of a triangle in a network triangulation:\n"
@@ -374,8 +378,8 @@ export_network_triangulation()
 					"\n"
 					"  :type: bool\n"
 					"\n"
-					"  .. note:: A triangle is *in* the deforming region if its centroid is in the deforming region (where the deforming region "
-					"is defined to be *inside* the network's boundary polygon but *outside* any interior rigid block polygons).\n")
+					"  .. note:: A triangle is *in* the deforming region if its centroid is in the deforming region (where the deforming region is\n"
+					"     defined to be *inside* the network's boundary polygon but *outside* any interior rigid block polygons).\n")
 			.add_property("strain_rate",
 					&GPlatesApi::NetworkTriangulation::Triangle::get_strain_rate,
 					"Return the constant strain rate across this triangle.\n"
@@ -384,8 +388,8 @@ export_network_triangulation()
 					"\n"
 					"  .. note:: This will be ``pygplates.StrainRate.zero`` if this triangle is *not* :attr:`deforming <is_in_deforming_region>`.\n"
 					"\n"
-					"  .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over "
-					"a 1 Myr time interval and using the *equatorial* Earth radius :class:`pygplates.Earth.equatorial_radius_in_kms <Earth>`.\n"
+					"  .. note:: Strain rate is calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr\n"
+					"     time interval (see :ref:`pygplates_primer_strain_rate_methods` in the *Primer* documentation).\n"
 					"\n"
 					"  .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.\n")
 			// Make hashable based on the Delaunay face handle.
@@ -420,7 +424,7 @@ export_network_triangulation()
 						"\n"
 						"Vertices are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).\n"
 						"\n"
-						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation."
+						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"
 						"\n"
 						".. versionadded:: 0.50\n",
 						bp::no_init)
@@ -453,16 +457,16 @@ export_network_triangulation()
 					"\n"
 					"  :param velocity_delta_time: The time delta used to calculate velocity (defaults to 1 Myr).\n"
 					"  :type velocity_delta_time: float\n"
-					"  :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. "
-					"This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].\n"
+					"  :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This\n"
+					"    includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].\n"
 					"  :type velocity_delta_time_type: VelocityDeltaTimeType\n"
-					"  :param velocity_units: whether to return velocity as *kilometres per million years* or "
-					"*centimetres per year* (defaults to *kilometres per million years*)\n"
+					"  :param velocity_units: whether to return velocity as *kilometres per million years* or *centimetres per year* (defaults to\n"
+					"    *kilometres per million years*)\n"
 					"  :type velocity_units: VelocityUnits\n"
 					"  :param earth_radius_in_kms: the radius of the Earth in *kilometres* (defaults to ``pygplates.Earth.mean_radius_in_kms``)\n"
 					"  :type earth_radius_in_kms: float\n"
 					"  :rtype: Vector3D\n"
-					"  :raises ValueError: if *velocity_delta_time* is negative or zero.\n"
+					"  :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.\n"
 					"\n"
 					"  .. seealso:: :ref:`pygplates_primer_velocities` in the *Primer* documentation.\n")
 			.add_property("strain_rate",
@@ -471,8 +475,8 @@ export_network_triangulation()
 					"\n"
 					"  :type: StrainRate\n"
 					"\n"
-					"  .. note:: This is the area-averaged strain rate of :attr:`deforming <NetworkTriangulation.Triangle.is_in_deforming_region>` "
-					"triangles incident to this vertex.\n"
+					"  .. note:: This is the area-averaged strain rate of :attr:`deforming <NetworkTriangulation.Triangle.is_in_deforming_region>`\n"
+					"     triangles incident to this vertex.\n"
 					"\n"
 					"  .. seealso:: :ref:`pygplates_primer_strain_rates_in_triangulation` in the *Primer* documentation.\n")
 			// Make hashable based on the Delaunay vertex handle.

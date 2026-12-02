@@ -43,9 +43,8 @@ export_earth()
 			"Earth",
 			"Various Earth-related parameters (such as radius).\n"
 			"\n"
-			"The *radius* parameters are available as class attributes: :attr:`equatorial_radius_in_kms` "
-			"(6378.137 kms), :attr:`polar_radius_in_kms` (6356.7523142 kms) and :attr:`mean_radius_in_kms` "
-			"(6371.009 kms).\n"
+			"The *radius* parameters are available as class attributes: :attr:`equatorial_radius_in_kms` (6378.137 kms),\n"
+			":attr:`polar_radius_in_kms` (6356.7523142 kms) and :attr:`mean_radius_in_kms` (6371.009 kms).\n"
 			"\n"
 			"For example, to access the mean radius:\n"
 			"::\n"

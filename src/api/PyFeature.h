@@ -146,7 +146,7 @@ namespace GPlatesApi
 	 *
 	 *   Expected a GeometryOnSphere, or a coverage - where a coverage is a
 	 *   (GeometryOnSphere, scalar-values-dictionary) tuple and a scalar-values-dictionary is
-	 *   a 'dict' or a sequence of (scalar type, sequence of scalar values) tuples
+	 *   a 'dict' or a sequence of (scalar type, iterable of scalar values) tuples
 	 */
 	std::tuple<
 			GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type,
@@ -171,10 +171,10 @@ namespace GPlatesApi
 	 *
 	 * If @a type_error_string is not specified then it will default to:
 	 *
-	 *   Expected a GeometryOnSphere, or a sequence of GeometryOnSphere,
-	 *   or a coverage, or a sequence of coverages - where a coverage is a
+	 *   Expected a GeometryOnSphere, or an iterable of GeometryOnSphere,
+	 *   or a coverage, or an iterable of coverages - where a coverage is a
 	 *   (GeometryOnSphere, scalar-values-dictionary) tuple and a scalar-values-dictionary is
-	 *   a 'dict' or a sequence of (scalar type, sequence of scalar values) tuples
+	 *   a 'dict' or a sequence of (scalar type, iterable of scalar values) tuples
 	 */
 	std::tuple<
 			std::vector<GPlatesMaths::GeometryOnSphere::non_null_ptr_to_const_type>,

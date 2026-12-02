@@ -42,13 +42,18 @@ def geometry_on_sphere_get_points(geometry):
     ``p in seq``                 ``True`` if *p* is equal to a point in *seq*
     ``p not in seq``             ``False`` if *p* is equal to a point in *seq*
     ``seq[i]``                   the point of *seq* at index *i*
-    ``seq[i:j]``                 slice of *seq* from *i* to *j*
-    ``seq[i:j:k]``               slice of *seq* from *i* to *j* with step *k*
+    ``seq[i:j]``                 slice of *seq* from *i* to *j* (a ``list``)
+    ``seq[i:j:k]``               slice of *seq* from *i* to *j* with step *k* (a ``list``)
     ============================ ==========================================================
+    
+    In ``p in seq``, *p* can be a :class:`PointOnSphere`, a :class:`LatLonPoint`, or a (latitude,longitude)
+    or (x,y,z) sequence, and is compared as :class:`PointOnSphere` describes (but see the exception for a
+    *PointOnSphere* below).
     
     .. note:: The returned sequence is *read-only* and cannot be modified.
     
-    If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
+    If this geometry is a :class:`PointOnSphere` then the returned sequence is a new ``list`` containing just
+    that point, so in ``p in seq`` *p* must be a *PointOnSphere* (a :class:`LatLonPoint` or a tuple is never in it).
     For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
     :class:`PolygonOnSphere`) the length will equal the number of :class:`points<PointOnSphere>`
     contained within. For a :class:`PolygonOnSphere` the points include its exterior ring followed
@@ -94,7 +99,7 @@ def geometry_on_sphere_to_lat_lon_list(geometry):
     Returns the sequence of points, in this geometry, as (latitude,longitude) tuples (in degrees).
     
     :returns: a list of (latitude,longitude) tuples (in degrees)
-    :rtype: list of (float,float) tuples
+    :rtype: list[tuple[float, float]]
     
     If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
     For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
@@ -124,8 +129,6 @@ def geometry_on_sphere_to_lat_lon_array(geometry):
     :returns: a 2D array of (latitude,longitude) pairs (in degrees), with the number of points as the
               outer dimension and an inner dimension of two
     :rtype: numpy.ndarray
-    
-    .. warning:: This method should only be called if the ``numpy`` module is available.
     
     If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
     For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
@@ -179,7 +182,7 @@ def geometry_on_sphere_to_xyz_list(geometry):
     Returns the sequence of points, in this geometry, as (x,y,z) cartesian coordinate tuples.
     
     :returns: a list of (x,y,z) tuples
-    :rtype: list of (float,float,float) tuples
+    :rtype: list[tuple[float, float, float]]
     
     If this geometry is a :class:`PointOnSphere` then the returned sequence has length one.
     For other geometry types (:class:`MultiPointOnSphere`, :class:`PolylineOnSphere` and
@@ -203,8 +206,6 @@ def geometry_on_sphere_to_xyz_array(geometry):
     :returns: a 2D array of (x,y,z) triplets, with the number of points as the outer dimension and
               an inner dimension of three
     :rtype: numpy.ndarray
-    
-    .. warning:: This method should only be called if the ``numpy`` module is available.
     
     If you need a flat 1D numpy array then you can do something like:
     ::
@@ -266,33 +267,33 @@ del polygon_on_sphere_get_points
 
 def polyline_on_sphere_join(geometries, distance_threshold_radians=None, polyline_conversion=PolylineConversion.ignore_non_polyline):
     """join(geometries, [distance_threshold_radians], [polyline_conversion=PolylineConversion.ignore_non_polyline])
-    Joins geometries that have end points closer than a distance threshold.
+    Joins geometries that have end points within a distance threshold.
     
     :param geometries: the geometries to join
     :type geometries: iterable of GeometryOnSphere
-    :param distance_threshold_radians: optional closeness distance threshold in radians for joining to occur \
-    (if not specified then end point *equality* is used)
-    :type distance_threshold_radians: float
-    :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore \
-    those geometries in *geometries* that are not :class:`PolylineOnSphere` - defaults to \
-    *PolylineConversion.ignore_non_polyline*
+    :param distance_threshold_radians: optional closeness distance threshold in radians for joining to occur (if not specified then end point
+      *equality* is used)
+    :type distance_threshold_radians: float, or None
+    :param polyline_conversion: whether to raise error, convert to :class:`PolylineOnSphere` or ignore those geometries in *geometries* that are not
+      :class:`PolylineOnSphere` - defaults to *PolylineConversion.ignore_non_polyline*
     :type polyline_conversion: PolylineConversion
     :returns: a list of joined polylines
     :rtype: list of PolylineOnSphere
-    :raises GeometryTypeError: if *polyline_conversion* is *PolylineConversion.raise_if_non_polyline* and \
-    any geometry in *geometries* is not a :class:`PolylineOnSphere`
+    :raises GeometryTypeError: if *polyline_conversion* is *PolylineConversion.raise_if_non_polyline* and any geometry in *geometries* is not a
+      :class:`PolylineOnSphere`, or if *polyline_conversion* is *PolylineConversion.ignore_non_polyline* and anything in *geometries* is not a
+      :class:`GeometryOnSphere`
     
-    All pairs of geometries are tested for joining and only those with end points closer than *distance_threshold_radians*
-    radians are joined. Each joined polyline is further joined if possible until there are no more
+    All pairs of geometries are tested for joining and only those with end points no further apart than
+    *distance_threshold_radians* radians are joined. Each joined polyline is further joined if possible until there are no more
     possibilities for joining (or there is a single joined polyline that is a concatenation of all
     geometries in *geometries* - depending on *polyline_conversion*).
     
     .. note:: If *distance_threshold_radians* is not specified then the end points must be equal
-       (rather than separated by less than a threshold distance).
+       (rather than within a threshold distance).
     
     When determining if two geometries A and B can be joined the closest pair of end points
     (one from A and one from B) decides which end of each geometry can be joined, provided their
-    distance is less than *distance_threshold_radians* radians. If a third geometry C also has an
+    distance is no more than *distance_threshold_radians* radians. If a third geometry C also has an
     end point close enough to A then the closest of B and C is joined to A.
     
     Two geometries A and B are joined by prepending or appending a (possibly reversed) copy of the
@@ -310,7 +311,9 @@ def polyline_on_sphere_join(geometries, distance_threshold_radians=None, polylin
       joined_polylines = pygplates.PolylineOnSphere.join((polyline1, polyline2, polyline3), math.radians(3))
     
     Other geometries besides :class:`PolylineOnSphere` can be joined if *polyline_conversion* is
-    *PolylineConversion.convert_to_polyline*. This is useful for joining nearby points into polylines for example:
+    *PolylineConversion.convert_to_polyline*. This is useful for joining nearby points into polylines for example.
+    But a point is converted to a polyline of two identical points, and joining keeps both, so each point
+    appears twice in a joined polyline (with a zero-length segment between the two):
     ::
     
       # If all points are close enough then the returned list will have one joined polyline,

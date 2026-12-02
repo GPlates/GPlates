@@ -118,8 +118,8 @@ export_lat_lon_point()
 					"LatLonPoint",
 					"Represents a point in 2D geographic coordinates (latitude and longitude).\n"
 					"\n"
-					"LatLonPoints are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` "
-					"when compared) and are not hashable (cannot be used as a key in a ``dict``).\n"
+					"LatLonPoints are *not* equality (``==``, ``!=``) comparable (will raise ``TypeError`` when compared) and are not hashable\n"
+					"(cannot be used as a key in a ``dict``).\n"
 					"\n"
 					"The North and South poles are available as class attributes, :attr:`north_pole` and :attr:`south_pole`.\n"
 					"\n"
@@ -142,9 +142,8 @@ export_lat_lon_point()
 							"\n"
 							"    point = pygplates.LatLonPoint(latitude, longitude)\n"
 							"\n"
-							"  .. note:: *latitude* must satisfy :meth:`is_valid_latitude` and "
-							"*longitude* must satisfy :meth:`is_valid_longitude`, otherwise "
-							"*InvalidLatLonError* will be raised.\n"))
+							"  .. note:: *latitude* must satisfy :meth:`is_valid_latitude` and *longitude* must satisfy :meth:`is_valid_longitude`,\n"
+							"     otherwise *InvalidLatLonError* will be raised.\n"))
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -176,7 +175,9 @@ export_lat_lon_point()
 				"  :type longitude: float\n"
 				"  :rtype: bool\n"
 				"\n"
-				"  GPlates uses the half-open range (-180.0, 180.0], but accepts [-360.0, 360.0] as input\n"
+				"  A longitude in the range [-360, 360] is accepted as input, and a *LatLonPoint* keeps the longitude it was given.\n"
+				"  A longitude converted from a point (eg, by :meth:`PointOnSphere.to_lat_lon`) is in the closed range [-180, 180]\n"
+				"  (both ends can occur). See also :class:`DateLineWrapper`, which returns longitudes around a central meridian.\n"
 				"  ::\n"
 				"\n"
 				"    if pygplates.LatLonPoint.is_valid_longitude(longitude):\n"
@@ -212,7 +213,7 @@ export_lat_lon_point()
 				"to_xyz()\n"
 				"  Returns the cartesian coordinates as the tuple (x,y,z).\n"
 				"\n"
-				"  :rtype: the tuple (float,float,float)\n"
+				"  :rtype: tuple (float, float, float)\n"
 				"\n"
 				"  ::\n"
 				"\n"
@@ -224,7 +225,7 @@ export_lat_lon_point()
 				"to_lat_lon()\n"
 				"  Returns the tuple (latitude,longitude) in degrees.\n"
 				"\n"
-				"  :rtype: the tuple (float,float)\n"
+				"  :rtype: tuple (float, float)\n"
 				"\n"
 				"  ::\n"
 				"\n"

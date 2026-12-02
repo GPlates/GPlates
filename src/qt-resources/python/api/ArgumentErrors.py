@@ -171,10 +171,33 @@ def _install_argument_error_messages():
             return None
         return function
 
+    def join_type_field_continuations(lines):
+        """
+        The lines with each type field's continuation lines joined on to it.
+
+        A type field longer than the docstring line-width limit continues on lines indented past its
+        marker ('docs/pygplates/README.md', *Line width*). A continuation line is a non-blank line,
+        indented more than the field's line, that doesn't start another field or bullet. (The same
+        rule as '_join_type_field_continuations' in 'pygplates/stub/generate_stub.py'.)
+        """
+        joined = []
+        field_indent = None
+        for line in lines:
+            stripped = line.strip()
+            indent = len(line) - len(line.lstrip())
+            # A field starts ':name:' (a role, ':class:`X`', has a backquote after its second colon).
+            if (field_indent is not None and stripped and indent > field_indent
+                    and not re.match(r':[^:`]+:(\s|\Z)', stripped) and not stripped.startswith('* ')):
+                joined[-1] = joined[-1].rstrip() + ' ' + stripped
+                continue
+            joined.append(line)
+            field_indent = indent if any(type_field_re.match(line) for type_field_re in type_field_res) else None
+        return joined
+
     def documented_signatures(function):
         """[(arguments, {parameter name: type})], for each signature that 'function' documents."""
         signatures = []
-        for line in (function.__doc__ or '').split('\n'):
+        for line in join_type_field_continuations((function.__doc__ or '').split('\n')):
             match = signature_line_re.match(line)
             if match and match.group(1) == function.__name__:
                 signatures.append((match.group(2), {}))

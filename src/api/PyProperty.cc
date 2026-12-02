@@ -84,9 +84,8 @@ export_top_level_property()
 					"Property",
 					"Associates a property name with a property value.\n"
 					"\n"
-					"Properties are equality (``==``, ``!=``) comparable (but not hashable "
-					"- cannot be used as a key in a ``dict``). This includes comparing the property value "
-					"in the two properties being compared (see :class:`PropertyValue`) as well as the property name.\n"
+					"Properties are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). This includes\n"
+					"comparing the property value in the two properties being compared (see :class:`PropertyValue`) as well as the property name.\n"
 					"\n"
 					"A *Property* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.\n"
 					"\n"

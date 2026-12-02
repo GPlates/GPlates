@@ -672,6 +672,33 @@ class GpmlIrregularSamplingCase(unittest.TestCase):
         self.gpml_irregular_sampling.set_value(pygplates.XsInteger(10), 0, is_enabled=False)
         self.assertTrue(self.gpml_irregular_sampling[0].is_disabled())
 
+    def test_set_value_type(self):
+        # A value of another type is refused at an existing time, and also where a new time sample would be inserted
+        # (between time samples, or before or after all of them), leaving the time samples unchanged.
+        time_samples = list(self.gpml_irregular_sampling)
+        for time in (2, 1.5, -1, 10):
+            self.assertRaises(ValueError, self.gpml_irregular_sampling.set_value, pygplates.XsString('x'), time)
+        self.assertTrue(list(self.gpml_irregular_sampling) == time_samples)
+        self.gpml_irregular_sampling.set_value(pygplates.XsInteger(10), 1.5)
+        self.assertTrue(len(self.gpml_irregular_sampling) == 5)
+        # The check leaves the existing time samples' values attached to their samples: a value held before an insert,
+        # and changed after it, is still the sample's value when the sample's value is replaced.
+        sampling = pygplates.GpmlIrregularSampling([pygplates.GpmlTimeSample(pygplates.XsInteger(1), 0),
+                                                    pygplates.GpmlTimeSample(pygplates.XsInteger(2), 10)])
+        value = sampling[0].get_value()
+        sampling.set_value(pygplates.XsInteger(5), 5)
+        value.set_integer(100)
+        sampling[0].set_value(pygplates.XsInteger(7))
+        self.assertTrue(value.get_integer() == 100)
+        # Enumerations of different enumeration types are different types (and have no class of their own).
+        enumeration_sampling = pygplates.GpmlIrregularSampling([pygplates.GpmlTimeSample(
+                pygplates.Enumeration(pygplates.EnumerationType.create_gpml('SubductionPolarityEnumeration'), 'Left'), 0)])
+        self.assertRaises(ValueError, enumeration_sampling.set_value,
+                pygplates.Enumeration(pygplates.EnumerationType.create_gpml('DipSlipEnumeration'), 'Extension'), 10)
+        enumeration_sampling.set_value(
+                pygplates.Enumeration(pygplates.EnumerationType.create_gpml('SubductionPolarityEnumeration'), 'Right'), 10)
+        self.assertTrue(len(enumeration_sampling) == 2)
+
     def test_set(self):
         gpml_time_sample_list = self.gpml_irregular_sampling.get_time_samples()
         reversed_time_samples = list(reversed(self.original_time_samples))
@@ -925,7 +952,32 @@ class GpmlPiecewiseAggregationCase(unittest.TestCase):
                 self.gpml_piecewise_aggregation[1].get_end_time())]
         self.assertTrue(list(self.gpml_piecewise_aggregation) ==
                 [pygplates.GpmlTimeWindow(pygplates.XsInteger(i), bt, et) for i, bt, et in [(0,1,0), (10,3,1), (3,4,3)]])
-    
+
+    def test_set_value_type(self):
+        # A value of another type is refused, leaving the time windows unchanged (a split or clipped window included).
+        time_windows = list(self.gpml_piecewise_aggregation)
+        self.assertRaises(ValueError, self.gpml_piecewise_aggregation.set_value, pygplates.XsString('x'), 2.5, 1.5)
+        self.assertRaises(ValueError, self.gpml_piecewise_aggregation.set_value,
+                pygplates.GpmlConstantValue(pygplates.XsString('x')), 10, 5)
+        self.assertTrue(list(self.gpml_piecewise_aggregation) == time_windows)
+        # Windows that are not wrapped get a value that is not wrapped.
+        self.gpml_piecewise_aggregation.set_value(pygplates.XsInteger(10), 10, 5)
+        self.assertTrue(self.gpml_piecewise_aggregation[-1].get_value() == pygplates.XsInteger(10))
+        # Windows that are wrapped (as when read from a file) wrap a value given without a wrapper.
+        aggregation = pygplates.GpmlPiecewiseAggregation([
+                pygplates.GpmlTimeWindow(pygplates.GpmlConstantValue(pygplates.XsInteger(1)), 10, 0)])
+        held_value = aggregation[0].get_value()
+        new_time_window = aggregation.set_value(pygplates.XsInteger(2), 20, 10)
+        self.assertTrue(isinstance(new_time_window.get_value(), pygplates.GpmlConstantValue))
+        self.assertTrue(new_time_window.get_value().get_value() == pygplates.XsInteger(2))
+        aggregation.set_value(pygplates.GpmlConstantValue(pygplates.XsInteger(3)), 30, 20)
+        self.assertRaises(ValueError, aggregation.set_value, pygplates.XsString('x'), 40, 30)
+        self.assertTrue(len(aggregation) == 3)
+        # The check leaves the existing windows' values attached to their windows.
+        held_value.set_value(pygplates.XsInteger(100))
+        aggregation[0].set_value(pygplates.XsInteger(7))
+        self.assertTrue(held_value.get_value() == pygplates.XsInteger(100))
+
     def test_pickle(self):
         self.assertTrue(self.gpml_piecewise_aggregation == pickle.loads(pickle.dumps(self.gpml_piecewise_aggregation)))
         # Test pickling of GpmlTimeSampleList (returned by GpmlIrregularSampling.get_time_samples())...
@@ -1123,6 +1175,36 @@ class SetValueTypeCase(unittest.TestCase):
             self.assertRaises(ValueError, window.set_value, pygplates.GpmlPlateId(801))
             self.assertRaises(ValueError, window.set_value, pygplates.GpmlConstantValue(pygplates.GpmlPlateId(801)))
             self.assertTrue(window.get_value().get_value() == polygon)
+
+    def test_time_window_created_around_constant_value(self):
+        # A time window created around a 'GpmlConstantValue' has the type of the value inside it, as a window
+        # read from a file has. So a piecewise aggregation of such windows passes verification, and survives a save.
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            filename = os.path.join(tmp_dir, 'time_window.gpml')
+            with open(filename, 'w') as gpml_file:
+                gpml_file.write(self.TIME_WINDOW_GPML)
+            feature = next(iter(pygplates.FeatureCollection(filename)))
+            polygon = feature.get(pygplates.PropertyName.gpml_boundary).get_time_dependent_value()[0].get_value().get_value()
+
+            window = pygplates.GpmlTimeWindow(pygplates.GpmlConstantValue(polygon.clone()), 100, 0)
+            self.assertTrue(window.get_value_type() == pygplates.GpmlTopologicalPolygon)
+            self.assertTrue(isinstance(window.get_value(), pygplates.GpmlConstantValue))
+            # 'set_value()' compares a wrapped value by the type inside it.
+            self.assertRaises(ValueError, window.set_value, pygplates.GpmlConstantValue(pygplates.GpmlPlateId(801)))
+            window.set_value(pygplates.GpmlConstantValue(polygon.clone()))
+
+            piecewise_aggregation = pygplates.GpmlPiecewiseAggregation([window])
+            self.assertTrue(piecewise_aggregation.get_value_type() == pygplates.GpmlTopologicalPolygon)
+            new_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_closed_plate_boundary)
+            # Verifies the property value against the information model (which the wrapper's type failed).
+            new_feature.add(pygplates.PropertyName.gpml_boundary, piecewise_aggregation)
+
+            saved_filename = os.path.join(tmp_dir, 'time_window_saved.gpml')
+            pygplates.FeatureCollection([new_feature]).write(saved_filename)
+            saved_feature = next(iter(pygplates.FeatureCollection(saved_filename)))
+            saved_piecewise_aggregation = saved_feature.get(pygplates.PropertyName.gpml_boundary).get_time_dependent_value()
+            self.assertTrue(isinstance(saved_piecewise_aggregation, pygplates.GpmlPiecewiseAggregation))
+            self.assertTrue(saved_feature.get_topological_geometry() == polygon)
 
 
 class GpmlTimeSampleCase(unittest.TestCase):

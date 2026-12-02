@@ -872,17 +872,19 @@ _HTML_ID_RE = re.compile(r'\bid="([^"]+)"')
 
 # -- Old section anchors ---------------------------------------------------------
 
-# Sections of the pyGPlates 1.0 documentation that 1.1 renamed or regrouped, on pages that kept their
-# paths. Links to their anchors are published (the 1.0 documentation was served unversioned, and the
-# website sends its URLs to the same path below 'stable/'), so each page gives the old anchor back
-# with a label at the section now holding the content. They are listed here, frozen, so that a later
-# rewrite of these pages cannot drop one unnoticed. The single-page Primer's anchors are handled
+# Sections of the pyGPlates 1.0 documentation, on pages that kept their paths. Links to their anchors
+# are published (the 1.0 documentation was served unversioned, and the website sends its URLs to the
+# same path below 'stable/'), so where 1.1 renamed or regrouped a section, the page gives the old
+# anchor back with a label at the section now holding the content. They are listed here, frozen, so
+# that a later rewrite of these pages cannot drop one unnoticed (the Reference's 'reconstruction',
+# 'plate-partitioning' and 'utility' are its section titles' anchors, listed for the same reason). The single-page Primer's anchors are handled
 # above ('_OLD_PRIMER_TITLE_ANCHORS'), and numbered anchors ('#id4') are not kept, for the same
 # reason.
 _OLD_PAGE_ANCHORS = {
     'pygplates_getting_started.html': ['libgl-importerror-on-linux'],
     'pygplates_reference.html': ['rotation', 'velocity-and-strain', 'feature', 'feature-property',
-                                 'file-i-o', 'string', 'feature-property-value'],
+                                 'file-i-o', 'string', 'feature-property-value', 'reconstruction',
+                                 'topology', 'plate-partitioning', 'geometry', 'vector', 'utility'],
     'pygplates_sample_code.html': ['load-save', 'import', 'create-query-features',
                                    'reconstruct-features', 'topologies', 'velocities',
                                    'spatial-proximity'],

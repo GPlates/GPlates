@@ -78,17 +78,17 @@ def property_value_get_value(property_value, time=0):
     Extracts the value, of this possibly time-dependent property value, at the reconstruction *time*.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     
     If this property value is a time-dependent property (:class:`GpmlConstantValue`,
     :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) then a nested property
     value is extracted at the reconstruction *time* and returned. Otherwise this property value
     instance is simply returned as is (since it's not a time-dependent property value).
 
-    Returns ``None`` if this property value is a time-dependent property (:class:`GpmlConstantValue`,
-    :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`) and *time* is outside its
-    time range (of time samples or time windows).
+    Returns ``None`` if this property value is a :class:`GpmlIrregularSampling` or :class:`GpmlPiecewiseAggregation`
+    and *time* is outside its time range (of enabled time samples or time windows). A :class:`GpmlConstantValue`
+    has no time range.
     
     Note that if this property value is a :class:`GpmlIrregularSampling` instance then the extracted
     property value is interpolated (at reconstruction *time*) if property value can be interpolated
@@ -123,8 +123,8 @@ def gpml_constant_value_get_value(gpml_constant_value, time=0):
     Extracts the constant value contained within.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     
     Since the contained property value is constant, the *time* parameter is ignored.
     
@@ -149,8 +149,8 @@ def gpml_piecewise_aggregation_get_value(gpml_piecewise_aggregation, time=0):
     Extracts the value at the reconstruction *time*.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
     
     Returns ``None`` if *time* is outside the time ranges of all :meth:`time windows<get_time_windows>`.
     
@@ -173,15 +173,23 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
     """set_value(property_value, begin_time, end_time)
     Sets the value in the specified time window.
     
-    :param property_value: the property value to set
+    :param property_value: the property value to set (in a :class:`GpmlConstantValue` if the
+      aggregation will be written to a file: see :meth:`GpmlTimeWindow() <GpmlTimeWindow.__init__>`)
     :type property_value: PropertyValue
     :param begin_time: the begin time of the time window for the new property value
-    :type begin_time: float or GeoTimeInstant
+    :type begin_time: float, or GeoTimeInstant
     :param end_time: the end time of the time window for the new property value
-    :type end_time: float or GeoTimeInstant
+    :type end_time: float, or GeoTimeInstant
     :returns: the time window that is inserted into the time window sequence
     :rtype: GpmlTimeWindow
     :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
+    :raises ValueError: if *property_value* is not of the same type as the existing time windows
+
+    *property_value* must be of the type of the existing time windows (see :meth:`get_value_type`), since an
+    aggregation of mixed types is written to a file wrongly. If the existing time windows hold their values in a
+    :class:`GpmlConstantValue` (as those of an aggregation read from a GPML file do), a *property_value* that is not
+    in one is wrapped in one. Both rules are those of :meth:`GpmlTimeWindow.set_value`. A *property_value* that is
+    refused leaves the time windows unchanged.
 
     Any existing :meth:`time windows<get_time_windows>` that overlap the new time window
     (*begin_time*, *end_time*) are clipped, removed or split (depending on how they overlap) such
@@ -206,16 +214,35 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
       time_window = piecewise_aggregation.get_time_window_containing_time(time)
       if time_window:
           time_window.set_value(property_value)
+
+    .. versionchanged:: 1.1
+       Raises ``ValueError`` for a property value of a different type from the time windows, and wraps a
+       value in a :class:`GpmlConstantValue` where the time windows' values are wrapped.
     """
-    
+
     # Use GeoTimeInstant to compare (within epsilon) floating point time values.
     begin_time = GeoTimeInstant(begin_time)
     end_time = GeoTimeInstant(end_time)
-    
+
     if begin_time < end_time:
         raise GmlTimePeriodBeginTimeLaterThanEndTimeError("Begin time cannot be later than end time.")
-    
+
     time_windows = gpml_piecewise_aggregation.get_time_windows()
+
+    # The new window's value must be of the type of the existing ones, as 'GpmlTimeWindow.set_value()' requires of an
+    # existing one (the aggregation's value type would no longer match its values, and be written wrongly). Setting the
+    # value on a throwaway window like the first one does that check (comparing a 'GpmlConstantValue' by the type inside
+    # it), and wraps a bare value where the first one's is wrapped, so its value is the one to insert. Done before any
+    # window is changed, so that a refused value leaves them as they were. The throwaway holds a *copy* of the first
+    # window's value: given the value itself, it would take it from that window (detaching it).
+    if time_windows:
+        checking_time_window = GpmlTimeWindow(time_windows[0].get_value().clone(), 1, 0)
+        try:
+            checking_time_window.set_value(property_value)
+        except ValueError:
+            raise ValueError('Property value is not of the same type as the time windows') from None
+        property_value = checking_time_window.get_value()
+
     len_time_windows = len(time_windows)
     
     # Loop over existing time windows and adjust their extents if they overlap with new time window.
@@ -274,8 +301,8 @@ def gpml_piecewise_aggregation_get_time_window_containing_time(gpml_piecewise_ag
     Return the :class:`time window<GpmlTimeWindow>` that contains *time*.
     
     :param time: the time
-    :type time: float or GeoTimeInstant
-    :rtype: GpmlTimeWindow or None
+    :type time: float, or GeoTimeInstant
+    :rtype: GpmlTimeWindow, or None
 
     Returns ``None`` if *time* is outside the time ranges of all time windows.
     """
@@ -301,13 +328,14 @@ def gpml_irregular_sampling_get_value(gpml_irregular_sampling, time=0):
     Extracts the value at the reconstruction *time*.
     
     :param time: the time to extract value (defaults to present day)
-    :type time: float or GeoTimeInstant
-    :rtype: PropertyValue or None
-    :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is \
-    :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :type time: float, or GeoTimeInstant
+    :rtype: PropertyValue, or None
+    :raises InterpolationError: if a :meth:`time sample<get_time_samples>` bounding *time* has a time that is
+      :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`
 
     Returns ``None`` if *time* is outside the time range of the :meth:`time samples<get_time_samples>`
-    (including a *time* that is itself distant past or distant future).
+    (including a *time* that is itself distant past or distant future). Only the enabled time samples count
+    (see :meth:`get_enabled_time_samples`), and a sampling with one of them covers just the time of that sample.
     
     Note that the extracted property value is interpolated (at reconstruction *time*) if property
     value can be interpolated (currently only :class:`GpmlFiniteRotation` and :class:`XsDouble`),
@@ -354,19 +382,21 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
     :param property_value: the property value to set
     :type property_value: PropertyValue
     :param time: the time to set the value
-    :type time: float or GeoTimeInstant
+    :type time: float, or GeoTimeInstant
     :param description: description of the time sample
-    :type description: str or None
+    :type description: str, or None
     :param is_enabled: whether time sample is enabled (defaults to ``True``, as does ``None``)
-    :type is_enabled: bool or None
+    :type is_enabled: bool, or None
     :returns: the time sample that is modified, or inserted into the time sequence
     :rtype: GpmlTimeSample
-    :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or \
-    :meth:`distant future<GeoTimeInstant.is_distant_future>`
+    :raises ValueError: if *time* is :meth:`distant past<GeoTimeInstant.is_distant_past>`, :meth:`distant future<GeoTimeInstant.is_distant_future>` or
+      NaN, or if *property_value* is not of the same type as the existing time samples
 
     If an existing :meth:`time sample<get_time_samples>` matches *time* then it will be modified,
     otherwise a new :class:`time sample<GpmlTimeSample>` will be inserted into the sequence
-    such that the :meth:`time samples<get_time_samples>` remain ordered by time.
+    such that the :meth:`time samples<get_time_samples>` remain ordered by time. Either way,
+    *property_value* must be of the type of the existing time samples (see :meth:`get_value_type`),
+    since a sampling of mixed types is written to a file wrongly.
     
     This method assumes the precondition that the :meth:`time samples<get_time_samples>` are
     ordered by time from most recent to least recent.
@@ -379,21 +409,34 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
 
     .. versionchanged:: 1.1
        *is_enabled* set to ``None`` means enabled (previously it disabled the time sample).
+       Raises ``ValueError`` for a property value of a different type from the time samples.
     """
-    
+
     # 'None' means the default (enabled), rather than being converted to 'False' (disabled).
     if is_enabled is None:
         is_enabled = True
 
     # Use GeoTimeInstant to compare (within epsilon) floating point time values.
     time = GeoTimeInstant(time)
-    
+
     # Time must not be distant past/future.
     if not time.is_real():
         raise ValueError("Time value cannot be distant-past (float('inf')) or distant-future (float('-inf')).")
-    
+
     time_samples = gpml_irregular_sampling.get_time_samples()
-    
+
+    def raise_value_error_if_not_type_of_time_samples():
+        # A new time sample must be of the type of the existing ones, as 'GpmlTimeSample.set_value()' requires of
+        # an existing one (the sampling's value type would no longer match its values, and be written wrongly).
+        # Setting the value on a throwaway time sample like the first one does the same check (on the structural
+        # type, so it also tells apart enumeration types, which have no class of their own). The throwaway holds a
+        # *copy* of the first sample's value: given the value itself, it would take it from that sample (detaching it).
+        if time_samples:
+            try:
+                GpmlTimeSample(time_samples[0].get_value().clone(), time_samples[0].get_time()).set_value(property_value)
+            except ValueError:
+                raise ValueError('Property value is not of the same type as the time samples') from None
+
     # Insert a new time sample or modify existing time sample
     # (based on whether time matches an existing time sample).
     # This assumes time samples are ordered by time (most recent to least recent).
@@ -401,6 +444,7 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
         time_sample_time = time_sample.get_time()
         if time < time_sample_time:
             # Insert new time sample.
+            raise_value_error_if_not_type_of_time_samples()
             new_time_sample = GpmlTimeSample(property_value, time, description, is_enabled)
             time_samples.insert(time_sample_index, new_time_sample)
             return new_time_sample
@@ -413,6 +457,7 @@ def gpml_irregular_sampling_set_value(gpml_irregular_sampling, property_value, t
             return time_sample
     
     # Time is further in the past than any existing time samples (so just append to end of sequence).
+    raise_value_error_if_not_type_of_time_samples()
     new_time_sample = GpmlTimeSample(property_value, time, description, is_enabled)
     time_samples.append(new_time_sample)
     
@@ -425,11 +470,11 @@ del gpml_irregular_sampling_set_value
 
 
 def gpml_irregular_sampling_get_time_samples_bounding_time(gpml_irregular_sampling, time, include_disabled_samples=False):
-    """get_time_samples_bounding_time(time[, include_disabled_samples=False])
+    """get_time_samples_bounding_time(time, [include_disabled_samples=False])
     Return the two adjacent :class:`time samples<GpmlTimeSample>` that surround *time*.
     
     :param time: the time
-    :type time: float or GeoTimeInstant
+    :type time: float, or GeoTimeInstant
     :param include_disabled_samples: if True then disabled time samples are included in the search
     :type include_disabled_samples: bool
     :returns: the two time samples surrounding *time*, or ``None``

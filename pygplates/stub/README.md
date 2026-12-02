@@ -63,8 +63,9 @@ file as deltas, so an API change costs kilobytes, not another copy of a megabyte
      `docs/pygplates/README.md`; extend the grammar only for natural English that many docstrings
      share. `MANUAL_OVERRIDES` is the escape hatch for a signature the convention cannot express.
    - **Missing `:type:`/`:rtype:` fields** (emitted as `Any`): add the field. The
-     `CrossoverTypeFunction` entries are deliberately left on this list. (The `Crossover` named
-     tuple's fields are `Any` too, but it is not reported: it is emitted as a `typing.NamedTuple`.)
+     `CrossoverTypeFunction` entries are deliberately left on this list. (A named tuple such as
+     `Crossover` has no type fields: each field's type is the *Type* column of the table of fields
+     in its docstring, and a field missing from the table is `Any`, unreported.)
    - **Suspicious `:rtype:` omissions** (emitted as `-> None`): a C++ `void` function omits the
      field by convention, but this prose says it returns something - probably a forgotten field.
    - `WARNING:` lines are lint, chiefly the `list of A or list of B` ambiguity: a bare `or` binds

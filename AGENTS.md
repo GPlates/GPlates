@@ -220,7 +220,8 @@ new code is expected to match it. Measured over `src/`:
 - **Wrap at 100 columns**, counting a tab as 4. In existing code, match the surroundings instead:
   a line you add or change may be as long as the longest code line within 30 lines of it (either
   side), up to a hard limit of 130, so that it does not look out of place among them. pyGPlates
-  docstring literals (`src/api/`) neither count as neighbours nor are bound by either limit.
+  docstring literals (`src/api/`) neither count as neighbours nor are bound by either limit: they
+  have a limit of their own (`docs/pygplates/README.md`, *Line width*).
   Don't rewrap old code to suit either limit. (Much of the existing tree wraps nearer 80; about 4%
   of its lines exceed 100, and 0.4% exceed 130.)
 - **Pointer and reference tokens bind to the name**: `Type *name` and `Type &name`, never
