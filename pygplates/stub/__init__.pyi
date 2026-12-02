@@ -18417,13 +18417,13 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     :type reconstructable_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
     :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
-    :param reconstructed_geometries: the :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>` (depending on the optional keyword argument *reconstruct_type* - see *output_parameters* table) are either exported to a file (with specified filename) or *appended* to a Python ``list`` (note that the list is *not* cleared first and note that the list contents are affected by *group_with_feature* - see *output_parameters* table)
+    :param reconstructed_geometries: the :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>` (depending on the optional keyword argument *reconstruct_type*, below) are either exported to a file (with specified filename) or *appended* to a Python ``list`` (note that the list is *not* cleared first and note that the list contents are affected by *group_with_feature*, below)
     :type reconstructed_geometries: str, or os.PathLike, or list
     :param reconstruction_time: the specific geological time to reconstruct to
     :type reconstruction_time: float or GeoTimeInstant
     :param anchor_plate_id: The anchored plate id used during reconstruction. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
     :type anchor_plate_id: int, or None
-    :param output_parameters: variable number of keyword arguments specifying output parameters (see table below)
+    :param output_parameters: variable number of keyword arguments specifying output parameters (see below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
     :raises OpenFileForWritingError: if *reconstructed_geometries* is a filename in a folder that does not exist,
       or a GMT xy file that can't be opened for writing
@@ -18434,55 +18434,39 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
 
     The following optional keyword arguments are supported by *output_parameters*:
 
-    +--------------------------------------+----------------------------+----------------------------------+----------------------------------------------------------------------------------+
-    | Name                                 | Type                       | Default                          | Description                                                                      |
-    +======================================+============================+==================================+==================================================================================+
-    | reconstruct_type                     | ReconstructType            | ReconstructType.feature_geometry | - *ReconstructType.feature_geometry*:                                            |
-    |                                      |                            |                                  |   only reconstruct regular features (not motion paths or                         |
-    |                                      |                            |                                  |   flowlines), this generates                                                     |
-    |                                      |                            |                                  |   :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>`        |
-    |                                      |                            |                                  | - *ReconstructType.motion_path*:                                                 |
-    |                                      |                            |                                  |   only reconstruct motion path features, this generates                          |
-    |                                      |                            |                                  |   :class:`reconstructed motion paths<ReconstructedMotionPath>`                   |
-    |                                      |                            |                                  | - *ReconstructType.flowline*:                                                    |
-    |                                      |                            |                                  |   only reconstruct flowline features, this generates                             |
-    |                                      |                            |                                  |   :class:`reconstructed flowlines<ReconstructedFlowline>`                        |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | Only one of these types (a combination raises ``TypeError``).                    |
-    +--------------------------------------+----------------------------+----------------------------------+----------------------------------------------------------------------------------+
-    | group_with_feature                   | bool                       | False                            | | Group reconstructed geometries with their feature.                             |
-    |                                      |                            |                                  | | This can be useful when a feature has more than one geometry and hence         |
-    |                                      |                            |                                  |   more than one reconstructed geometry.                                          |
-    |                                      |                            |                                  | | *reconstructed_geometries* then becomes a list of tuples where each            |
-    |                                      |                            |                                  |   tuple contains a :class:`feature<Feature>` and a ``list`` of                   |
-    |                                      |                            |                                  |   reconstructed geometries.                                                      |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | .. note:: Only applies when *reconstructed_geometries* is a ``list``             |
-    |                                      |                            |                                  |    because exported files are always grouped with feature.                       |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | .. note:: Any *ReconstructType* can be grouped.                                  |
-    +--------------------------------------+----------------------------+----------------------------------+----------------------------------------------------------------------------------+
-    | export_wrap_to_dateline              | bool                       | True                             | | Wrap/clip reconstructed geometries to the dateline (currently                  |
-    |                                      |                            |                                  |   ignored unless exporting to an ESRI Shapefile format *file*).                  |
-    |                                      |                            |                                  | | Only applies when exporting to a file (ESRI Shapefile).                        |
-    +--------------------------------------+----------------------------+----------------------------------+----------------------------------------------------------------------------------+
-    | export_force_boundary_orientation    | PolygonOnSphereOrientation | ``None`` (don't force)           | Optionally force boundary orientation (clockwise or counter-clockwise):          |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | - ``PolygonOnSphere.Orientation.clockwise``                                      |
-    |                                      |                            |                                  | - ``PolygonOnSphere.Orientation.counter_clockwise``                              |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | .. note:: Only applies to reconstructed feature geometries that are *polygons*.  |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | .. note:: ESRI Shapefiles always use *clockwise* orientation.                    |
-    |                                      |                            |                                  |                                                                                  |
-    |                                      |                            |                                  | .. warning:: Only applies when exporting to a **file** (except ESRI Shapefile).  |
-    +--------------------------------------+----------------------------+----------------------------------+----------------------------------------------------------------------------------+
+    *reconstruct_type*
+      Which features are reconstructed, and so which type of reconstructed geometry is output:
+      ``pygplates.ReconstructType.feature_geometry`` (the default) reconstructs regular features (not motion paths or
+      flowlines) to :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>`,
+      ``pygplates.ReconstructType.motion_path`` reconstructs motion path features to
+      :class:`reconstructed motion paths<ReconstructedMotionPath>`, and ``pygplates.ReconstructType.flowline`` reconstructs
+      flowline features to :class:`reconstructed flowlines<ReconstructedFlowline>`. Only one of these types can be given
+      (a combination, such as ``pygplates.ReconstructType.motion_path | pygplates.ReconstructType.flowline``, raises
+      ``TypeError``).
 
-    Only the :class:`features<Feature>`, in *reconstructable_features*, that match the optional keyword argument *reconstruct_type* (see *output_parameters* table) are reconstructed. This also determines the type of reconstructed geometries output in *reconstructed_geometries* which are either :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>`.
+    *group_with_feature*
+      Whether to group the reconstructed geometries with their feature, which is useful when a feature has more than one
+      geometry. *reconstructed_geometries* then gets a tuple for each feature, holding the :class:`feature<Feature>` and a
+      ``list`` of its reconstructed geometries. Defaults to ``False``. Applies to any *reconstruct_type*, but only when
+      *reconstructed_geometries* is a ``list`` (an export file always groups them by feature).
+
+    *export_wrap_to_dateline*
+      Whether to wrap the exported geometries to the dateline (a geometry that crosses it is split there). Defaults to
+      ``True``. Only applies when exporting to an ESRI Shapefile: it is ignored for the other file formats, and when
+      appending to a ``list``.
+
+    *export_force_boundary_orientation*
+      The orientation to give the exported polygons: ``pygplates.PolygonOnSphere.Orientation.clockwise`` or
+      ``pygplates.PolygonOnSphere.Orientation.counter_clockwise``. Defaults to ``None``, which leaves the orientation of
+      each polygon as it is. Only applies to reconstructed feature geometries that are polygons (not motion paths or
+      flowlines), when *reconstructed_geometries* is a filename, and not to an ESRI Shapefile, which always stores its
+      polygons clockwise.
+
+    Only the :class:`features<Feature>`, in *reconstructable_features*, that match the optional keyword argument *reconstruct_type* (see above) are reconstructed. This also determines the type of reconstructed geometries output in *reconstructed_geometries* which are either :class:`reconstructed feature geometries<ReconstructedFeatureGeometry>` (default) or :class:`reconstructed motion paths<ReconstructedMotionPath>` or :class:`reconstructed flowlines<ReconstructedFlowline>`.
 
     .. note:: | *reconstructed_geometries* can be either an export filename or a Python ``list``.
               | In the latter case the reconstructed geometries (generated by the reconstruction) are appended to the Python ``list`` (instead of exported to a file).
-              | And if *group_with_feature* (see *output_parameters* table) is ``True`` then the list contains tuples that group each :class:`feature<Feature>` with a list of its reconstructed geometries.
+              | And if *group_with_feature* (see above) is ``True`` then the list contains tuples that group each :class:`feature<Feature>` with a list of its reconstructed geometries.
 
     The *reconstructed_geometries* are output in the same order as that of their respective features in *reconstructable_features* (the order across feature collections is also retained). This happens regardless of whether *reconstructable_features* and *reconstructed_geometries* include files or not.
 
