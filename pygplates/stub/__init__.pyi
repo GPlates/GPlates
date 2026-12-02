@@ -17573,7 +17573,7 @@ class Vector3D:
 
     @overload
     @staticmethod
-    def create_normalized(xyz: Sequence[float] | Vector3D) -> Vector3D:
+    def create_normalized(vector: Sequence[float] | Vector3D) -> Vector3D:
         """See :meth:`create_normalised`.
         """
 

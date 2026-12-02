@@ -179,9 +179,10 @@ _DUNDER_FALLBACK_SIGNATURES = {
 # For a member whose docstring has no signature line at all, multiple indices emit
 # '@overload' definitions.
 MANUAL_OVERRIDES = {
-    # An alias of 'create_normalised' - its docstring is just 'See create_normalised'.
+    # An alias of 'create_normalised' - its docstring is just 'See create_normalised'. Its keyword
+    # is 'vector' (its 'bp::arg'), not create_normalised's 'xyz'.
     'Vector3D.create_normalized': {
-        0: 'def create_normalized(xyz: Sequence[float] | Vector3D)'
+        0: 'def create_normalized(vector: Sequence[float] | Vector3D)'
            ' -> Vector3D',
         1: 'def create_normalized(x: float, y: float, z: float) -> Vector3D',
     },
