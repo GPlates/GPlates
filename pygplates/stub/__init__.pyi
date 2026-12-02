@@ -6330,7 +6330,7 @@ class GpmlPiecewiseAggregation(PropertyValue):
 
         :rtype: a class object of the property type (derived from PropertyValue), or None
 
-        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type). The type is that of its time windows (see :meth:`GpmlTimeWindow.get_value_type`).
+        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper other than a :class:`GpmlConstantValue` (eg, a :class:`GpmlIrregularSampling`). The type is that of its time windows (see :meth:`GpmlTimeWindow.get_value_type`).
 
         .. versionadded:: 0.21
         """
@@ -7141,7 +7141,7 @@ class GpmlTimeWindow:
 
         :rtype: a class object of the property type (derived from PropertyValue), or None
 
-        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type).
+        Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent wrapper other than a :class:`GpmlConstantValue` (eg, a :class:`GpmlIrregularSampling`).
 
         .. versionadded:: 0.21
         """
@@ -18408,7 +18408,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
     :type reconstructed_geometries: str, or os.PathLike, or list
     :param reconstruction_time: the specific geological time to reconstruct to
     :type reconstruction_time: float or GeoTimeInstant
-    :param anchor_plate_id: The anchored plate id used during reconstruction. Defaults to the default anchor plate of *rotation_model*.
+    :param anchor_plate_id: The anchored plate id used during reconstruction. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
     :type anchor_plate_id: int, or None
     :param output_parameters: variable number of keyword arguments specifying output parameters (see table below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
@@ -18670,7 +18670,7 @@ def reverse_reconstruct(reconstructable_features: FeatureCollection | str | os.P
     :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
     :param reconstruction_time: the specific geological time to reverse reconstruct from (note that this also :meth:`sets the geometry import time<Feature.set_geometry_import_time>`).
     :type reconstruction_time: float or GeoTimeInstant
-    :param anchor_plate_id: The anchored plate id used during reverse reconstruction. Defaults to the default anchor plate of *rotation_model*.
+    :param anchor_plate_id: The anchored plate id used during reverse reconstruction. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
     :type anchor_plate_id: int, or None
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
     :raises OpenFileForWritingError: if *reconstructable_features* specifies any filename that is not writeable (if any filenames are specified)

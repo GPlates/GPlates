@@ -3588,7 +3588,8 @@ export_gpml_piecewise_aggregation()
 				"\n"
 				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
 				"\n"
-				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type). "
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), or is a time-dependent "
+				"wrapper other than a :class:`GpmlConstantValue` (eg, a :class:`GpmlIrregularSampling`). "
 				"The type is that of its time windows (see :meth:`GpmlTimeWindow.get_value_type`).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
@@ -4393,7 +4394,8 @@ export_gpml_time_window()
 				"\n"
 				"  :rtype: a class object of the property type (derived from PropertyValue), or None\n"
 				"\n"
-				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type).\n"
+				"  Returns ``None`` if the type has no pyGPlates class (eg, an :class:`Enumeration` type), "
+				"or is a time-dependent wrapper other than a :class:`GpmlConstantValue` (eg, a :class:`GpmlIrregularSampling`).\n"
 				"\n"
 				"  .. versionadded:: 0.21\n")
 		.def("set_value",
