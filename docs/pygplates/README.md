@@ -168,6 +168,27 @@ those signature lines, dedents each block, and re-emits every extra one as a `py
 is that block's body. Read that function before changing docstring layout — in particular it also
 protects a `.. versionadded::` / `.. versionchanged::` written flush at column zero.
 
+### Line width
+
+A docstring line is at most **150 columns**, measured on the source line with a tab counted as 4,
+in both corpora. A long line scrolls sideways in an editor, and in the stub, which copies the
+docstring text.
+
+In `src/api/*.cc`, one source line holds one docstring line: end the literal with `\n`, as every
+docstring line already ends, and continue the text in the next literal, at the same indentation.
+Don't split one docstring line across several literals without a `\n`: the source lines get
+shorter, but the docstring and the stub keep the long line. reStructuredText joins the lines of a
+paragraph again, so the page is the same either way.
+
+- A line that continues a field (`:param x:`) or a bullet is indented past the field's or the
+  bullet's marker, as reStructuredText requires (eg, four spaces for a field at two).
+- A simple table may let its last column run past the border, so a long row wraps its last column
+  onto continuation lines, whose first column is blank. Sphinx gives the columns no widths, so the
+  page does not change.
+- A literal block (`::`) and the signature line are never wrapped.
+
+A line at or under the limit is left as it is: rewrapping short lines only churns the history.
+
 ### Class attributes
 
 A class attribute that Boost.Python defines with `def_readonly()` on a value that isn't a data
