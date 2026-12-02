@@ -6472,9 +6472,15 @@ class GpmlPolarityChronId(PropertyValue):
         """
 
 class GpmlPropertyDelegate(PropertyValue):
-    """A property value that represents a reference, or delegation, to a property in another feature.
+    """A reference to a property of another feature, by feature ID and property name.
+
+    Topologies use it to refer to the geometries that they are put together from, since a topology holds no coordinates of its own. Each :class:`topological section<GpmlTopologicalSection>` holds one, and each interior geometry of a :class:`GpmlTopologicalNetwork` is one. The feature is looked up by its feature ID when the topology is resolved, so that feature has to be loaded along with the topology.
+
+    A delegate is normally created for you by :meth:`GpmlTopologicalSection.create` or :meth:`GpmlTopologicalSection.create_network_interior`, which look at the feature to fill it in. It cannot be changed once it is created.
 
     A *GpmlPropertyDelegate* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` in the *Primer* documentation.
 
     .. versionadded:: 0.21
 
@@ -6487,14 +6493,16 @@ class GpmlPropertyDelegate(PropertyValue):
     __getstate_manages_dict__: ClassVar[bool]
 
     def __init__(self, feature_id: FeatureId, property_name: PropertyName, property_type: type[PropertyValue]) -> None:
-        """Create a reference, or delegation, to a property in another feature.
+        """Create a reference to a property of another feature.
 
-        :param feature_id: the referenced feature
+        :param feature_id: the feature ID of the referenced feature
         :type feature_id: FeatureId
         :param property_name: the name of the referenced property
         :type property_name: PropertyName
-        :param property_type: the type of the referenced property
+        :param property_type: the type of the referenced property, as a class (such as ``pygplates.GmlLineString`` for a polyline)
         :type property_type: a class object of a property type (derived from PropertyValue) except Enumeration and time-dependent wrappers GpmlConstantValue, GpmlIrregularSampling and GpmlPiecewiseAggregation.
+
+        The feature itself is not looked at, so nothing checks that it has such a property. :meth:`GpmlTopologicalSection.create` and :meth:`GpmlTopologicalSection.create_network_interior` do look at it, and are the usual way to reference a geometry.
 
         ::
 
@@ -6507,23 +6515,24 @@ class GpmlPropertyDelegate(PropertyValue):
     def __setstate__(self, state: Any) -> None: ...
 
     def get_feature_id(self) -> FeatureId:
-        """Returns the feature ID of the feature containing the delegated property.
+        """Returns the feature ID of the referenced feature.
 
         :rtype: FeatureId
         """
 
     def get_property_name(self) -> PropertyName:
-        """Returns the property name of the delegated property.
+        """Returns the name of the referenced property.
 
         :rtype: PropertyName
         """
 
-    def get_property_type(self) -> type[PropertyValue]:
-        """Returns the property type of the delegated property.
+    def get_property_type(self) -> type[PropertyValue] | None:
+        """Returns the type of the referenced property, as a class.
 
-        For example, it might return ``pygplates.GmlLineString`` which is a *class* object (not an instance).
+        :returns: a property value *class* (not an instance), such as ``pygplates.GmlLineString``, or ``None`` if the type has no class in pyGPlates
+        :rtype: a class object of the property type (derived from PropertyValue), or None
 
-        :rtype: a class object of the property type (derived from PropertyValue)
+        ``None`` is what a reference to a polygon returns if it was created by :meth:`GpmlTopologicalSection.create`, by :meth:`GpmlTopologicalSection.create_network_interior` or by GPlates. They record the type as ``gml:LinearRing``, which has no class in pyGPlates (:class:`GmlPolygon` is ``gml:Polygon``).
         """
 
 class GpmlPropertyDelegateList:
@@ -7252,9 +7261,15 @@ class GpmlTimeWindowList:
         """
 
 class GpmlTopologicalLine(PropertyValue):
-    """A topological line geometry that is resolved from topological sections.
+    """A topological line: a line that is put together, at each reconstruction time, from parts of the geometries of other features.
+
+    It holds a list of :class:`topological sections<GpmlTopologicalSection>`, in order along the line. Each section references a regular geometry of another feature (a point, a polyline or a polygon). A section that references another topological line is left out when the line is resolved. Resolving the line, into a :class:`ResolvedTopologicalLine`, intersects each section with the sections before and after it in the list, and keeps the part between the two intersections. The list does not wrap around, so the first and the last section each keep one of their ends whole.
+
+    A topological line is the geometry of a feature (see :meth:`Feature.create_topological_feature`), and that feature can in turn be a section of a topological polygon or network.
 
     A *GpmlTopologicalLine* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_topological_line_sections` in the *Primer* documentation.
 
     .. versionadded:: 0.21
 
@@ -7267,9 +7282,9 @@ class GpmlTopologicalLine(PropertyValue):
     __getstate_manages_dict__: ClassVar[bool]
 
     def __init__(self, sections: Iterable[GpmlTopologicalSection]) -> None:
-        """Create a topological line made from topological sections.
+        """Create a topological line from topological sections.
 
-        :param sections: An iterable of :class:`GpmlTopologicalSection` elements
+        :param sections: the sections, in order along the line (see :meth:`GpmlTopologicalSection.create`)
         :type sections: iterable of GpmlTopologicalSection
 
         ::
@@ -7280,23 +7295,28 @@ class GpmlTopologicalLine(PropertyValue):
     def __setstate__(self, state: Any) -> None: ...
 
     def get_sections(self) -> GpmlTopologicalSectionList:
-        """Returns the :class:`sections<GpmlTopologicalSection>` in a sequence that behaves as a python ``list``.
+        """Returns the :class:`sections<GpmlTopologicalSection>`, in a sequence that behaves as a Python ``list``.
 
         :rtype: GpmlTopologicalSectionList
 
-        Modifying the returned sequence will modify the internal state of the *GpmlTopologicalLine* instance:
+        The sequence is not a copy, so modifying it modifies this topological line:
         ::
 
           sections = topological_line.get_sections()
 
-          # Append a section
-          sections.append(pygplates.GpmlTopologicalPoint(...))
+          # Append a section, and remove the first section.
+          sections.append(topological_section)
+          del sections[0]
         """
 
 class GpmlTopologicalLineSection(GpmlTopologicalSection):
-    """A topological section referencing a line geometry.
+    """A topological section that references a line geometry of another feature: a polyline, a polygon (its exterior ring is used as a line) or, in a topological polygon or network, a topological line.
+
+    When the topology that holds the section is resolved, the line is intersected with the sections before and after it, and the part between the two intersections is the part that the topology uses. A line section also has a *reverse orientation* flag, which says which way the topology follows the line. It is only used where the two intersections do not say (see *Reverse order* in :meth:`GpmlTopologicalSection.create`, which is also the usual way to create a section).
 
     A *GpmlTopologicalLineSection* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_boundary_sub_segments` in the *Primer* documentation.
 
     .. versionadded:: 0.21
 
@@ -7309,52 +7329,67 @@ class GpmlTopologicalLineSection(GpmlTopologicalSection):
     __getstate_manages_dict__: ClassVar[bool]
 
     def __init__(self, gpml_property_delegate: GpmlPropertyDelegate, reverse_orientation: bool) -> None:
-        """Create a topological point section property value that references a feature property containing a line geometry.
+        """Create a topological line section that references a feature property containing a line geometry.
 
-        :param gpml_property_delegate: the line (polyline) property value
+        :param gpml_property_delegate: the reference to the property that contains the line geometry (a polyline, a polygon or a topological line)
         :type gpml_property_delegate: GpmlPropertyDelegate
-        :param reverse_orientation: whether the line was reversed when contributing to the parent topology
+        :param reverse_orientation: whether the topology follows the line from its last point to its first - only used where the line does not intersect both of its neighbouring sections (see *Reverse order* in :meth:`GpmlTopologicalSection.create`)
         :type reverse_orientation: bool
 
         ::
 
-          topological_line_section = pygplates.GpmlTopologicalLineSection(line_property_delegate, false)
+          line_property_delegate = pygplates.GpmlPropertyDelegate(
+              line_feature.get_feature_id(),
+              pygplates.PropertyName.gpml_center_line_of,
+              pygplates.GmlLineString)
+          topological_line_section = pygplates.GpmlTopologicalLineSection(line_property_delegate, False)
         """
 
     def __setstate__(self, state: Any) -> None: ...
 
     def get_property_delegate(self) -> GpmlPropertyDelegate:
-        """Returns the property value that references/delegates the source line geometry.
+        """Returns the reference to the feature property that contains the line geometry.
 
         :rtype: GpmlPropertyDelegate
         """
 
     def get_reverse_orientation(self) -> bool:
-        """Returns ``True`` if the line was reversed when contributing to the parent topology.
+        """Returns the *reverse orientation* flag: whether the topology follows the line from its last point to its first.
 
         :rtype: bool
+
+        The flag is not used where the line intersects both of its neighbouring sections (see *Reverse order* in :meth:`GpmlTopologicalSection.create`). :meth:`ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology` says which way a resolved topology follows the line.
         """
 
     def set_property_delegate(self, gpml_property_delegate: GpmlPropertyDelegate) -> None:
-        """Sets the property value that references/delegates the source line geometry.
+        """Sets the reference to the feature property that contains the line geometry.
 
-        :param gpml_property_delegate: the line (polyline) delegate property value
+        :param gpml_property_delegate: the reference to the property that contains the line geometry (a polyline, a polygon or a topological line)
         :type gpml_property_delegate: GpmlPropertyDelegate
         """
 
     def set_reverse_orientation(self, reverse_orientation: bool) -> None:
-        """Sets the property value that references/delegates the source line geometry.
+        """Sets the *reverse orientation* flag: whether the topology follows the line from its last point to its first.
 
-        :param reverse_orientation: whether the line was reversed when contributing to the parent topology
+        :param reverse_orientation: ``True`` to follow the line from its last point to its first - only used where the line does not intersect both of its neighbouring sections (see *Reverse order* in :meth:`GpmlTopologicalSection.create`)
         :type reverse_orientation: bool
         """
 
 class GpmlTopologicalNetwork(PropertyValue):
-    """A topological deforming network that is resolved from boundary topological sections and interior geometries.
+    """A topological network: a region that deforms, put together at each reconstruction time from the geometries of other features.
 
-    .. note:: If an interior geometry is a polygon then it becomes an interior rigid block.
+    It holds two lists:
+
+    * The *boundary sections* are :class:`topological sections<GpmlTopologicalSection>`, in order around the boundary, as in a :class:`GpmlTopologicalPolygon`.
+    * The *interiors* are optional. Each is a :class:`GpmlPropertyDelegate` that references a geometry whose points are added to the triangulation of the network. An interior that is a polygon also becomes a rigid block, which does not deform.
+
+    Resolving the network, into a :class:`ResolvedTopologicalNetwork`, joins the boundary sections as it does for a polygon, and triangulates the points of the boundary and of the interiors.
+
+    :meth:`GpmlTopologicalSection.create` and :meth:`GpmlTopologicalSection.create_network_interior` create the elements of the two lists, and :meth:`Feature.create_topological_network_feature` creates a feature from the network.
 
     A *GpmlTopologicalNetwork* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_topological_network` in the *Primer* documentation.
 
     .. versionadded:: 0.21
 
@@ -7367,12 +7402,12 @@ class GpmlTopologicalNetwork(PropertyValue):
     __getstate_manages_dict__: ClassVar[bool]
 
     def __init__(self, boundary_sections: Iterable[GpmlTopologicalSection], interiors: Iterable[GpmlPropertyDelegate] | None = None) -> None:
-        """Create a topological network made from boundary topological sections and interior geometries.
+        """Create a topological network from boundary sections and, optionally, interior geometries.
 
-        :param boundary_sections: An iterable of :class:`GpmlTopologicalSection` elements
+        :param boundary_sections: the sections of the boundary, in order around it (see :meth:`GpmlTopologicalSection.create`)
         :type boundary_sections: iterable of GpmlTopologicalSection
-        :param interiors: An iterable of :class:`GpmlPropertyDelegate` elements
-        :type interiors: iterable of GpmlPropertyDelegate
+        :param interiors: the interior geometries, if any (see :meth:`GpmlTopologicalSection.create_network_interior`)
+        :type interiors: iterable of GpmlPropertyDelegate, or None
 
         ::
 
@@ -7382,37 +7417,43 @@ class GpmlTopologicalNetwork(PropertyValue):
     def __setstate__(self, state: Any) -> None: ...
 
     def get_boundary_sections(self) -> GpmlTopologicalSectionList:
-        """Returns the :class:`boundary sections<GpmlTopologicalSection>` in a sequence that behaves as a python ``list``.
+        """Returns the :class:`boundary sections<GpmlTopologicalSection>`, in a sequence that behaves as a Python ``list``.
 
         :rtype: GpmlTopologicalSectionList
 
-        Modifying the returned sequence will modify the internal state of the *GpmlTopologicalNetwork* instance:
+        The sequence is not a copy, so modifying it modifies this topological network:
         ::
 
           boundary_sections = topological_network.get_boundary_sections()
 
-          # Append a section
-          boundary_sections.append(pygplates.GpmlTopologicalLineSection(...))
+          # Append a section.
+          boundary_sections.append(topological_section)
         """
 
     def get_interiors(self) -> GpmlPropertyDelegateList:
-        """Returns the :class:`interior geometries<GpmlPropertyDelegate>` in a sequence that behaves as a python ``list``.
+        """Returns the :class:`interior geometries<GpmlPropertyDelegate>`, in a sequence that behaves as a Python ``list``.
 
         :rtype: GpmlPropertyDelegateList
 
-        Modifying the returned sequence will modify the internal state of the *GpmlTopologicalNetwork* instance:
+        The sequence is not a copy, so modifying it modifies this topological network:
         ::
 
           interiors = topological_network.get_interiors()
 
-          # Append an interior
-          interiors.append(pygplates.GpmlPropertyDelegate(...))
+          # Append an interior geometry.
+          interiors.append(network_interior)
         """
 
 class GpmlTopologicalPoint(GpmlTopologicalSection):
-    """A topological section referencing a point geometry.
+    """A topological section that references a point geometry of another feature.
+
+    A point is not intersected with the sections before and after it. When the topology that holds the section is resolved, the point is joined to them by straight lines.
+
+    :meth:`GpmlTopologicalSection.create` is the usual way to create a section.
 
     A *GpmlTopologicalPoint* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` in the *Primer* documentation.
 
     .. versionadded:: 0.21
 
@@ -7425,35 +7466,45 @@ class GpmlTopologicalPoint(GpmlTopologicalSection):
     __getstate_manages_dict__: ClassVar[bool]
 
     def __init__(self, gpml_property_delegate: GpmlPropertyDelegate) -> None:
-        """Create a topological point section property value that references a feature property containing a point geometry.
+        """Create a topological point section that references a feature property containing a point geometry.
 
-        :param gpml_property_delegate: the point geometry property value
+        :param gpml_property_delegate: the reference to the property that contains the point geometry
         :type gpml_property_delegate: GpmlPropertyDelegate
 
         ::
 
+          point_property_delegate = pygplates.GpmlPropertyDelegate(
+              point_feature.get_feature_id(),
+              pygplates.PropertyName.gpml_position,
+              pygplates.GmlPoint)
           topological_point_section = pygplates.GpmlTopologicalPoint(point_property_delegate)
         """
 
     def __setstate__(self, state: Any) -> None: ...
 
     def get_property_delegate(self) -> GpmlPropertyDelegate:
-        """Returns the property value that references/delegates the source point geometry.
+        """Returns the reference to the feature property that contains the point geometry.
 
         :rtype: GpmlPropertyDelegate
         """
 
     def set_property_delegate(self, gpml_property_delegate: GpmlPropertyDelegate) -> None:
-        """Sets the property value that references/delegates the source point geometry.
+        """Sets the reference to the feature property that contains the point geometry.
 
-        :param gpml_property_delegate: the point geometry property value
+        :param gpml_property_delegate: the reference to the property that contains the point geometry
         :type gpml_property_delegate: GpmlPropertyDelegate
         """
 
 class GpmlTopologicalPolygon(PropertyValue):
-    """A topological polygon geometry that is resolved from topological sections.
+    """A topological polygon: a closed boundary, such as that of a rigid plate, put together at each reconstruction time from parts of the geometries of other features.
+
+    It holds a list of :class:`topological sections<GpmlTopologicalSection>`, in order around the boundary (in either direction). Each section references a regular geometry, or a topological line, of another feature. Resolving the polygon, into a :class:`ResolvedTopologicalBoundary`, intersects each section with the sections before and after it in the list (the last with the first), and joins the parts between the intersections into a polygon.
+
+    A topological polygon is the geometry of a feature (see :meth:`Feature.create_topological_feature`).
 
     A *GpmlTopologicalPolygon* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` and :ref:`pygplates_primer_boundary_sub_segments` in the *Primer* documentation.
 
     .. versionadded:: 0.21
 
@@ -7466,9 +7517,9 @@ class GpmlTopologicalPolygon(PropertyValue):
     __getstate_manages_dict__: ClassVar[bool]
 
     def __init__(self, exterior_sections: Iterable[GpmlTopologicalSection]) -> None:
-        """Create a topological polygon made from topological sections.
+        """Create a topological polygon from topological sections.
 
-        :param exterior_sections: An iterable of :class:`GpmlTopologicalSection` elements
+        :param exterior_sections: the sections of the boundary, in order around it (see :meth:`GpmlTopologicalSection.create`)
         :type exterior_sections: iterable of GpmlTopologicalSection
 
         ::
@@ -7479,34 +7530,42 @@ class GpmlTopologicalPolygon(PropertyValue):
     def __setstate__(self, state: Any) -> None: ...
 
     def get_boundary_sections(self) -> GpmlTopologicalSectionList:
-        """Returns the :class:`boundary sections<GpmlTopologicalSection>` in a sequence that behaves as a python ``list``.
+        """Returns the :class:`boundary sections<GpmlTopologicalSection>`, in a sequence that behaves as a Python ``list``.
 
         :rtype: GpmlTopologicalSectionList
 
-        Modifying the returned sequence will modify the internal state of the *GpmlTopologicalPolygon* instance:
+        The sequence is not a copy, so modifying it modifies this topological polygon:
         ::
 
           boundary_sections = topological_polygon.get_boundary_sections()
 
-          # Append a section
-          boundary_sections.append(pygplates.GpmlTopologicalLineSection(...))
+          # Append a section.
+          boundary_sections.append(topological_section)
 
         .. versionadded:: 0.24
         """
 
     def get_exterior_sections(self) -> GpmlTopologicalSectionList:
         """Same as :meth:`get_boundary_sections`.
+
+        :rtype: GpmlTopologicalSectionList
         """
 
 class GpmlTopologicalSection(PropertyValue):
-    """The base class inherited by all derived *topological section* property value classes.
+    """The base class of the two kinds of *topological section*. A section is one piece of a topological geometry: a reference to a geometry of another feature.
 
-    The list of derived topological section property value classes includes:
+    A topological geometry (a :class:`GpmlTopologicalLine`, a :class:`GpmlTopologicalPolygon`, or the boundary of a :class:`GpmlTopologicalNetwork`) holds no coordinates. It holds a list of sections, and each section holds a :class:`GpmlPropertyDelegate` that names a geometry property of another feature, by feature ID and property name. When the topology is resolved at a reconstruction time, each referenced geometry is reconstructed to that time, and the parts that the topology uses are joined together in the order of the list.
 
-    * :class:`GpmlTopologicalPoint`
-    * :class:`GpmlTopologicalLineSection`
+    The two kinds of section are:
 
-      .. versionadded:: 0.21
+    * :class:`GpmlTopologicalPoint`, which references a point
+    * :class:`GpmlTopologicalLineSection`, which references a polyline, a polygon or a topological line
+
+    :meth:`create` creates the right kind for a feature, so a section rarely needs to be created directly.
+
+    .. seealso:: :ref:`pygplates_primer_topological_features` in the *Primer* documentation, and the sample code :ref:`pygplates_create_topological_features`.
+
+    .. versionadded:: 0.21
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -7515,56 +7574,70 @@ class GpmlTopologicalSection(PropertyValue):
         """
 
     @staticmethod
-    def create(feature: Feature, geometry_property_name: PropertyName | None = ..., reverse_order: bool = ..., topological_geometry_type: GpmlTopologicalLine | GpmlTopologicalPolygon | GpmlTopologicalNetwork | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlTopologicalSection | None:
-        """Create a topological section referencing a feature geometry.
+    def create(feature: Feature, geometry_property_name: PropertyName | None = ..., reverse_order: bool = ..., topological_geometry_type: type[PropertyValue] | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlTopologicalSection | None:
+        """Create a topological section that references a geometry of a feature.
 
-        :param feature: the feature referenced by the returned topological section
+        :param feature: the feature whose geometry is referenced
         :type feature: Feature
-        :param geometry_property_name: the optional geometry property name used to find the geometry (topological or non-topological), if not specified then the default geometry property name associated with the feature's :class:`type<FeatureType>` is used instead
+        :param geometry_property_name: the name of the geometry property to reference - defaults to the default geometry property name of the feature's :class:`type<FeatureType>`
         :type geometry_property_name: PropertyName, or None
-        :param reverse_order: whether to reverse the topological section when it's used to resolve a topological geometry, this is ignored for *point* sections and only applies to a *line* section when it does not intersect both its neighbours (when resolving the parent topology) - defaults to False
+        :param reverse_order: whether the topology follows a line section from its last point to its first - only used where the section does not intersect both of its neighbours (see *Reverse order* below), and ignored for a point section - defaults to ``False``
         :type reverse_order: bool
-        :param topological_geometry_type: optional type of topological geometry that the returned section will be used for (if specified, then used to determine what type of feature geometry can be used as a section)
-        :type topological_geometry_type: GpmlTopologicalLine or GpmlTopologicalPolygon or GpmlTopologicalNetwork, or None
-        :param property_return: whether *feature* must have exactly one geometry property named *geometry_property_name* (or default), or whether the first one found is used - ``PropertyReturn.all`` is not supported (see note below)
+        :param topological_geometry_type: the class of the topological geometry that the section is for (:class:`GpmlTopologicalLine`, :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`), which decides what can be referenced (see below) - defaults to ``None``
+        :type topological_geometry_type: a class object (derived from PropertyValue), or None
+        :param property_return: ``PropertyReturn.exactly_one`` (the default) references a geometry only if it is the only one of its kind (regular or topological) with its name,
+          and ``PropertyReturn.first`` references the first of its kind (see *Finding the geometry* below) -
+          ``PropertyReturn.all`` is not supported (see *Several geometries with one name* below)
         :type property_return: PropertyReturn
+        :returns: a :class:`GpmlTopologicalPoint` for a point and a :class:`GpmlTopologicalLineSection` for anything else, or ``None`` if a section cannot be created (see below)
         :rtype: GpmlTopologicalSection (GpmlTopologicalLineSection or GpmlTopologicalPoint), or None
-        :raises ValueError: if *topological_geometry_type* is specified but is not one of the accepted types (:class:`GpmlTopologicalLine` or :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`), or if *property_return* is ``PropertyReturn.all``
+        :raises ValueError: if *topological_geometry_type* is the class of another property type (one that :class:`GpmlPropertyDelegate` accepts), or if *property_return* is ``PropertyReturn.all``
 
-        If *geometry_property_name* is not specified then the default geometry property name is determined from the feature's :class:`type<FeatureType>` - see :meth:`Feature.get_geometry` for more details.
+        What can be referenced depends on *topological_geometry_type*:
 
-        A regular point, polyline or polygon can be referenced by any topological geometry (topological line, polygon or network). However a topological *line* can only be referenced by a topological polygon or network. A regular polygon is referenced as a *line* section (a :class:`GpmlTopologicalLineSection`), as it is by the topology building tools in GPlates.
+        * A regular point, polyline or polygon can be a section of any topological geometry. A polygon is referenced as a *line* section (its exterior ring is used as a line), as the topology tools in GPlates do.
+        * A topological *line* can be a section of a topological polygon or network, but not of another topological line. So it is only referenced if *topological_geometry_type* is :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`.
 
-        .. note:: A topological section refers to its geometry only by the feature ID and *geometry_property_name*, so if *feature* has more than one geometry property with that name then the section cannot say which one it means, and resolving the topology uses the first one found. For this reason *property_return* defaults to ``PropertyReturn.exactly_one``, and ``PropertyReturn.first`` has to be asked for. ``PropertyReturn.first`` also uses the first geometry found to decide the type of section returned (line or point), and so it may not match the geometry used when resolving if the geometries differ in type. It looks at regular geometries before topological ones (a topological line is used only if no regular geometry has the name), so for a feature with both under that name this is not necessarily the first in the feature. ``PropertyReturn.all`` is not supported since each section returned would be the same reference.
+        Create the sections of a topological polygon, leaving out the features that cannot be sections:
+        ::
 
-        .. note:: It's fine to ignore *reverse_order* (leave it as the default) since it is not used when resolving the topological geometry provided it intersects both its neighbouring topological sections (in the topological geometry) - which applies only to line sections (not points). When a line section does not intersect both neighbouring sections then its reverse flag determines its orientation when rubber-banding the topology geometry.
+          boundary_sections = []
+          for section_feature in section_features:
+              boundary_section = pygplates.GpmlTopologicalSection.create(
+                  section_feature,
+                  topological_geometry_type=pygplates.GpmlTopologicalPolygon)
+              if boundary_section:
+                  boundary_sections.append(boundary_section)
+
+          topological_boundary_feature = pygplates.Feature.create_topological_feature(
+              pygplates.FeatureType.gpml_topological_closed_plate_boundary,
+              pygplates.GpmlTopologicalPolygon(boundary_sections))
+
+        **Finding the geometry.** Only the properties of *feature* with the one name are looked at: *geometry_property_name*, or the default name. (Where the default name has no geometry, :meth:`Feature.get_geometry` goes on to look at the other names. This function does not.) Regular geometries are looked for first, and topological geometries only if no regular geometry is found and *topological_geometry_type* is :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`. Each time, ``PropertyReturn.exactly_one`` finds a geometry only if it is the only one of its kind (regular or topological) with that name, and ``PropertyReturn.first`` finds the first.
 
         Returns ``None`` if:
 
         * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` has no default geometry property name, or
-        * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature* (or, if *property_return* is ``PropertyReturn.first``, there is none), or
-        * it's a regular geometry but it's not a point, polyline or polygon, or
-        * it's a regular point, polyline or polygon and *topological_geometry_type* is a topological network but *feature* is not reconstructable by plate ID or half-stage rotation (the only supported reconstructable types inside the deforming network Delaunay triangulation), or
-        * it's a topological polygon or network, or
-        * it's a topological line but *topological_geometry_type* is also a topological line (or not specified)
+        * no geometry is found (a topological line is not found unless *topological_geometry_type* is :class:`GpmlTopologicalPolygon` or :class:`GpmlTopologicalNetwork`), or
+        * the geometry is a regular geometry other than a point, polyline or polygon (that is, a multipoint), or
+        * the geometry is a topological polygon or network, or
+        * the geometry is a regular geometry, *topological_geometry_type* is :class:`GpmlTopologicalNetwork`, and *feature* has a ``gpml:reconstructionMethod`` property that is neither ``ByPlateId`` nor a half-stage rotation (a network can only move the points of its triangulation in those two ways)
 
-        Create a topological section to be used in a :class:`GpmlTopologicalPolygon`:
-        ::
+        **Several geometries with one name.** A section refers to its geometry by feature ID and property name only. So if *feature* has more than one geometry with that name, the section cannot say which one it means, and resolving the topology uses the first one found. That is why:
 
-          boundary_sections = []
+        * *property_return* defaults to ``PropertyReturn.exactly_one``, and ``PropertyReturn.first`` has to be asked for.
+        * With ``PropertyReturn.first``, regular geometries are looked for before topological ones, so the geometry referenced is not necessarily the first in *feature*.
+        * A name that holds both regular geometries and a topological line is ambiguous whatever *property_return* is:
+          resolving uses the first regular geometry.
+        * ``PropertyReturn.all`` is not supported: each section returned would be the same reference.
 
-          boundary_section = pygplates.GpmlTopologicalSection.create(referenced_feature, topological_geometry_type=pygplates.GpmlTopologicalPolygon)
-          if boundary_section:
-              boundary_sections.append(boundary_section)
+        **Reverse order.** *reverse_order* says which way the topology follows a line section: from its first point to its last (``False``), or from its last to its first (``True``). It is only used where the intersections of the section with its neighbours do not say:
 
-          ...
+        * A line section that intersects both of its neighbours (once each) does not use it, since the two intersections say which way. So it can be left as the default for such a section.
+        * A line section that intersects only one neighbour keeps the part on one side of that intersection, and *reverse_order* decides which. This is the case of the first and the last section of every topological line, which have only one neighbour. With ``False``, the first section of a line keeps the part *before* the intersection (in the order of its points), and the last section the part *after* it. If that is the wrong part, pass ``True``.
+        * A line section that intersects neither neighbour is used whole. Its ends are joined to its neighbours by straight lines (known as *rubber banding*), and *reverse_order* decides which end is joined to which neighbour.
 
-          topological_boundary = pygplates.GpmlTopologicalPolygon(boundary_sections)
-
-          topological_boundary_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_closed_plate_boundary)
-          topological_boundary_feature.set_topological_geometry(topological_boundary)
-
-        .. seealso:: :meth:`GpmlTopologicalLine.get_sections`, :meth:`GpmlTopologicalPolygon.get_boundary_sections` and :meth:`GpmlTopologicalNetwork.get_boundary_sections`
+        .. seealso:: :meth:`GpmlTopologicalLine.get_sections`, :meth:`GpmlTopologicalPolygon.get_boundary_sections` and :meth:`GpmlTopologicalNetwork.get_boundary_sections`. In the *Primer* documentation, :ref:`pygplates_primer_topological_features`, and the note on *reverse_order* in :ref:`pygplates_primer_boundary_sub_segments`. The sample code :ref:`pygplates_create_topological_features`.
 
         .. versionadded:: 0.24
 
@@ -7574,54 +7647,54 @@ class GpmlTopologicalSection(PropertyValue):
 
     @staticmethod
     def create_network_interior(feature: Feature, geometry_property_name: PropertyName | None = ..., property_return: PropertyReturn = PropertyReturn.exactly_one) -> GpmlPropertyDelegate | None:
-        """Create a topological network interior referencing a feature geometry.
+        """Create an interior geometry of a topological network: a reference to a geometry of a feature.
 
-        :param feature: the feature referenced by the returned network interior
+        :param feature: the feature whose geometry is referenced
         :type feature: Feature
-        :param geometry_property_name: the optional geometry property name used to find the geometry (topological or non-topological), if not specified then the default geometry property name associated with the feature's :class:`type<FeatureType>` is used instead
+        :param geometry_property_name: the name of the geometry property to reference - defaults to the default geometry property name of the feature's :class:`type<FeatureType>`
         :type geometry_property_name: PropertyName, or None
-        :param property_return: whether *feature* must have exactly one geometry property named *geometry_property_name* (or default), or whether the first one found is used - ``PropertyReturn.all`` is not supported (see the note in :meth:`create`)
+        :param property_return: ``PropertyReturn.exactly_one`` (the default) references a geometry only if it is the only one of its kind (regular or topological) with its name,
+          and ``PropertyReturn.first`` references the first of its kind - ``PropertyReturn.all`` is not supported
+          (see *Finding the geometry* and *Several geometries with one name* in :meth:`create`)
         :type property_return: PropertyReturn
+        :returns: the reference, or ``None`` if it cannot be created (see below)
         :rtype: GpmlPropertyDelegate, or None
         :raises ValueError: if *property_return* is ``PropertyReturn.all``
 
-        If *geometry_property_name* is not specified then the default geometry property name is determined from the feature's :class:`type<FeatureType>` - see :meth:`Feature.get_geometry` for more details.
+        Any regular geometry (a point, multipoint, polyline or polygon) or a topological *line* can be referenced. Its points become vertices of the triangulation of the network.
 
-        Any regular geometry (point, multipoint, polyline, polygon) or topological *line* can be referenced by a topological network interior.
+        .. note:: A regular *polygon* becomes a rigid block inside the network. It is not part of the deforming region, and anything inside it moves rigidly with the referenced feature (see :ref:`pygplates_primer_rigid_blocks` in the *Primer* documentation).
 
-        .. note:: If a regular *polygon* geometry is referenced then it will be treated as a *rigid* interior block in the topological network and will not be part of the deforming region. Anything inside this interior polygon geometry will move rigidly using the plate ID of the referenced feature.
+        The geometry is found as :meth:`create` finds one for a topological network (see *Finding the geometry* there).
 
         Returns ``None`` if:
 
         * *geometry_property_name* is not specified and the feature's :class:`type<FeatureType>` has no default geometry property name, or
-        * there is not exactly one geometry (topological or non-topological) property named *geometry_property_name* (or default) in *feature* (or, if *property_return* is ``PropertyReturn.first``, there is none), or
-        * it's a regular geometry but *feature* is not reconstructable by plate ID or half-stage rotation (the only supported reconstructable types inside the deforming network Delaunay triangulation), or
-        * it's a topological polygon or network
+        * no geometry is found, or
+        * the geometry is a topological polygon or network, or
+        * the geometry is a regular geometry, and *feature* has a ``gpml:reconstructionMethod`` property that is neither ``ByPlateId`` nor a half-stage rotation (a network can only move the points of its triangulation in those two ways)
 
-        Create a topological network interior:
+        Create a topological network that has interior geometries:
         ::
 
           network_interiors = []
+          for interior_feature in interior_features:
+              network_interior = pygplates.GpmlTopologicalSection.create_network_interior(interior_feature)
+              if network_interior:
+                  network_interiors.append(network_interior)
 
-          network_interior = pygplates.GpmlTopologicalSection.create_network_interior(referenced_interior_feature)
-          if network_interior:
-              network_interiors.append(network_interior)
+          network_boundary_sections = []
+          for boundary_feature in boundary_features:
+              boundary_section = pygplates.GpmlTopologicalSection.create(
+                  boundary_feature,
+                  topological_geometry_type=pygplates.GpmlTopologicalNetwork)
+              if boundary_section:
+                  network_boundary_sections.append(boundary_section)
 
-          ...
-          network_boundaries = []
+          topological_network_feature = pygplates.Feature.create_topological_network_feature(
+              pygplates.GpmlTopologicalNetwork(network_boundary_sections, network_interiors))
 
-          network_boundary = pygplates.GpmlTopologicalSection.create(referenced_boundary_feature)
-          if network_boundary:
-              network_boundaries.append(network_boundary)
-
-          ...
-
-          topological_network = pygplates.GpmlTopologicalNetwork(network_boundaries, network_interiors)
-
-          topological_network_feature = pygplates.Feature(pygplates.FeatureType.gpml_topological_network)
-          topological_network_feature.set_topological_geometry(topological_network)
-
-        .. seealso:: :meth:`GpmlTopologicalNetwork.get_interiors`
+        .. seealso:: :meth:`GpmlTopologicalNetwork.get_interiors`, and :ref:`pygplates_primer_topological_network` in the *Primer* documentation.
 
         .. versionadded:: 0.24
 
@@ -7630,17 +7703,19 @@ class GpmlTopologicalSection(PropertyValue):
         """
 
     def get_property_delegate(self) -> GpmlPropertyDelegate:
-        """Returns the property value that references/delegates the source geometry.
+        """Returns the reference to the feature property that contains the geometry of this section.
 
         :rtype: GpmlPropertyDelegate
         """
 
     def get_reverse_orientation(self) -> bool:
-        """Returns ``True`` if this topological section is a :class:`line <GpmlTopologicalLineSection>` and it was reversed when contributing to the parent topology.
+        """Returns the *reverse orientation* flag of this section: whether the topology follows it from its last point to its first.
 
         :rtype: bool
 
-        .. note:: If this topological section is a :class:`point <GpmlTopologicalPoint>` then ``False`` will always be returned.
+        Only a :class:`line section<GpmlTopologicalLineSection>` has the flag (it is the *reverse_order* argument of :meth:`create`). For a :class:`point section<GpmlTopologicalPoint>` this always returns ``False``.
+
+        The flag is not used where the section intersects both of its neighbours, so it does not always say which way a resolved topology follows the section. :meth:`ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology` does.
         """
 
 class GpmlTopologicalSectionList:
