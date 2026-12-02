@@ -80,10 +80,10 @@ A collection can also be created from features that are already in memory, or cr
        if volcano.get_valid_time()[0] >= 25:
            old_volcanoes.add(volcano)
 
-Like a feature, a collection is *unordered*. It can be iterated over, and indexed (``volcanoes[0]`` above is simply
-*a* volcano), but :meth:`~pygplates.FeatureCollection.add` has no position argument and the order has no meaning. To
-find features use :meth:`~pygplates.FeatureCollection.get` (or a list comprehension, as above) with a feature type, a
-feature ID, or a function that accepts a feature:
+A collection keeps its features in the order they were read or added in. It can be iterated over, and indexed
+(``volcanoes[0]`` above is the first volcano in the file), and :meth:`~pygplates.FeatureCollection.add` adds features
+after the existing ones (it has no position argument). To find features use :meth:`~pygplates.FeatureCollection.get`
+(or a list comprehension, as above) with a feature type, a feature ID, or a function that accepts a feature:
 ::
 
    all_volcanoes = volcanoes.get(
@@ -210,8 +210,10 @@ The value is an instance of one of the classes derived from :class:`pygplates.Pr
 
 The generic methods of :class:`pygplates.Feature` work with any property:
 
-* :meth:`~pygplates.Feature.add` adds a property (or several). Properties are unordered, so there is no position.
-* :meth:`~pygplates.Feature.set` replaces all properties of a name. It is the same as removing, then adding.
+* :meth:`~pygplates.Feature.add` adds a property (or several), after the existing properties (a feature keeps its
+  properties in order).
+* :meth:`~pygplates.Feature.set` replaces all properties of a name. It is the same as removing, then adding, except
+  that the new properties take the places of the old ones.
 * :meth:`~pygplates.Feature.remove` removes properties by name, by instance, or by a function that accepts a property.
 * :meth:`~pygplates.Feature.get` returns the properties matching a name (or function), and
   :meth:`~pygplates.Feature.get_value` returns their *values*, which is usually what is wanted.

@@ -754,6 +754,8 @@ class Feature:
       properties_in_feature = [property for property in feature]
       # assert(num_properties == len(properties_in_feature))
 
+    The properties are kept in order: :meth:`add` adds properties after the existing ones, and :meth:`set` puts them in the places of the existing properties of that name. A feature read from a GPML file need not have its properties in the order they are in the file.
+
     The following methods provide convenient ways to create :class:`features<Feature>`:
 
     * :meth:`create_reconstructable_feature`
@@ -928,7 +930,7 @@ class Feature:
           properties_added = feature.add(property_name, [property_value1, property_value2])
           # assert(len(properties_added) == 2)
 
-        A feature is an *unordered* collection of properties so there is no concept of where a property is inserted in the sequence of properties.
+        The properties are added after this feature's existing properties, in the order given.
 
         Note that even a feature of :class:`type<FeatureType>` *gpml:UnclassifiedFeature* will raise *InformationModelError* if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not recognised by the GPlates Geological Information Model (GPGIM).
 
@@ -961,7 +963,7 @@ class Feature:
               ])
           # assert(len(properties_added) == 6)
 
-        A feature is an *unordered* collection of properties so there is no concept of where a property is inserted in the sequence of properties.
+        The properties are added after this feature's existing properties, in the order given.
 
         Note that even a feature of :class:`type<FeatureType>` *gpml:UnclassifiedFeature* will raise *InformationModelError* if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not recognised by the GPlates Geological Information Model (GPGIM).
 
@@ -1409,7 +1411,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns a :class:`Property` only if *property_query* matches exactly one property, otherwise ``None`` is returned.
-        first                                   Returns the first :class:`Property` that matches *property_query* - however note that a feature is an *unordered* collection of properties. If no properties match then ``None`` is returned.
+        first                                   Returns the first :class:`Property` that matches *property_query*, in the order of this feature's properties. If no properties match then ``None`` is returned.
         all                                     Returns a ``list`` of :class:`properties<Property>` matching *property_query*. If no properties match then the returned list will be empty.
         ======================================= ==============
 
@@ -1492,7 +1494,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns a ``bool`` if exactly one *property_name* property is found, otherwise *default* is returned.
-        first                                   Returns the ``bool`` of the first *property_name* property - however note that a feature is an *unordered* collection of properties. Returns *default* if there are no *property_name* properties.
+        first                                   Returns the ``bool`` of the first *property_name* property, in the order of this feature's properties. Returns *default* if there are no *property_name* properties.
         all                                     Returns a ``list`` of ``bool`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
@@ -1535,7 +1537,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns the integer plate ID if exactly one 'gpml:conjugatePlateId' property is found,     otherwise *default* is returned.
-        first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property -     however note that a feature is an *unordered* collection of properties. Returns *default*     if there are no 'gpml:conjugatePlateId' properties.
+        first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property,     in the order of this feature's properties. Returns *default*     if there are no 'gpml:conjugatePlateId' properties.
         all                                     Returns a ``list`` of integer plate IDs of 'gpml:conjugatePlateId' properties.     Returns *default* if there are no 'gpml:conjugatePlateId' properties. Note that any 'gpml:conjugatePlateId' property with     a zero plate ID *will* be added to the list.
         ======================================= ==============
 
@@ -1636,7 +1638,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns a ``float`` if exactly one *property_name* property is found, otherwise *default* is returned.
-        first                                   Returns the ``float`` of the first *property_name* property - however note that a feature is an *unordered* collection of properties. Returns *default* if there are no *property_name* properties.
+        first                                   Returns the ``float`` of the first *property_name* property, in the order of this feature's properties. Returns *default* if there are no *property_name* properties.
         all                                     Returns a ``list`` of ``float`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
@@ -1738,7 +1740,7 @@ class Feature:
         PropertyReturn Value   Description
         ===================== ==============
         exactly_one           Returns the geometry if exactly one property matches, otherwise ``None``.
-        first                 Returns the geometry of the first matching property, or ``None`` if no property matches (a feature is an *unordered* collection of properties).
+        first                 Returns the geometry of the first matching property, or ``None`` if no property matches (a feature is an *ordered* collection of properties).
         all                   Returns a ``list`` of the geometries of the matching properties, which is empty if no property matches.
         ===================== ==============
 
@@ -1835,7 +1837,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns a ``int`` if exactly one *property_name* property is found, otherwise *default* is returned.
-        first                                   Returns the ``int`` of the first *property_name* property - however note that a feature is an *unordered* collection of properties. Returns *default* if there are no *property_name* properties.
+        first                                   Returns the ``int`` of the first *property_name* property, in the order of this feature's properties. Returns *default* if there are no *property_name* properties.
         all                                     Returns a ``list`` of ``int`` of *property_name* properties. Returns *default* if there are no *property_name* properties.
         ======================================= ==============
 
@@ -1905,7 +1907,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns the name ``str`` if exactly one 'gml:name' property is found,     otherwise *default* is returned.
-        first                                   Returns the name ``str`` of the first 'gml:name' property -     however note that a feature is an *unordered* collection of properties. Returns *default*     if there are no 'gml:name' properties.
+        first                                   Returns the name ``str`` of the first 'gml:name' property,     in the order of this feature's properties. Returns *default*     if there are no 'gml:name' properties.
         all                                     Returns a ``list`` of names (``str``) of 'gml:name' properties.     Returns *default* if there are no 'gml:name' properties. Note that any 'gml:name' property with an     empty name string *will* be added to the list.
         ======================================= ==============
 
@@ -2156,7 +2158,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns a ``str`` if exactly one *property_name* property is found, otherwise *default* is returned.
-        first                                   Returns the ``str`` of the first *property_name* property - however note that a feature is an *unordered* collection of properties. Returns *default* if there are no *property_name* properties.
+        first                                   Returns the ``str`` of the first *property_name* property, in the order of this feature's properties. Returns *default* if there are no *property_name* properties.
         all                                     Returns a ``list`` of ``str`` of *property_name* properties. Returns *default* if there are no *property_name* properties. Note that any *property_name* property with an empty name string *will* be added to the list.
         ======================================= ==============
 
@@ -2248,7 +2250,7 @@ class Feature:
         PropertyReturn Value   Description
         ===================== ==============
         exactly_one           Returns the topological geometry if exactly one property matches, otherwise ``None``.
-        first                 Returns the topological geometry of the first matching property, or ``None`` if no property matches (a feature is an *unordered* collection of properties).
+        first                 Returns the topological geometry of the first matching property, or ``None`` if no property matches (a feature is an *ordered* collection of properties).
         all                   Returns a ``list`` of the topological geometries of the matching properties, which is empty if no property matches.
         ===================== ==============
 
@@ -2364,7 +2366,7 @@ class Feature:
         PropertyReturn Value                     Description
         ======================================= ==============
         exactly_one                             Returns a :class:`value<PropertyValue>` only if *property_query* matches exactly one property, otherwise ``None`` is returned. Note that ``None`` can still be returned, even if exactly one property matches, due to :meth:`Property.get_value` returning ``None``.
-        first                                   Returns the :class:`value<PropertyValue>` of the first property matching *property_query* - however note that a feature is an *unordered* collection of properties. If no properties match then ``None`` is returned. Note that ``None`` can still be returned for the first matching property due to :meth:`Property.get_value` returning ``None``.
+        first                                   Returns the :class:`value<PropertyValue>` of the first property matching *property_query*, in the order of this feature's properties. If no properties match then ``None`` is returned. Note that ``None`` can still be returned for the first matching property due to :meth:`Property.get_value` returning ``None``.
         all                                     Returns a ``list`` of :class:`values<PropertyValue>` of properties matching *property_query*. If no properties match then the returned list will be empty. Any matching properties where :meth:`Property.get_value` returns ``None`` will not be added to the list.
         ======================================= ==============
 
@@ -2473,6 +2475,8 @@ class Feature:
           def set(feature, property_name, property_value, verify_information_model):
               feature.remove(property_name)
               return feature.add(property_name, property_value, verify_information_model)
+
+        The difference is the order of this feature's properties: the new properties take the places of the existing properties of that name (in order), and any more are added after this feature's other properties.
 
         Note that even a feature of :class:`type<FeatureType>` *gpml:UnclassifiedFeature* will raise *InformationModelError* if *verify_information_model* is *VerifyInformationModel.yes* and *property_name* is not recognised by the GPlates Geological Information Model (GPGIM).
 
@@ -12274,7 +12278,7 @@ class PropertyReturn(int):
       Value                      Description
       ========================== ==============
       PropertyReturn.exactly_one Return the single match only if *exactly one* property matches the query, otherwise return ``None``.
-      PropertyReturn.first       Return the first match, or ``None`` if nothing matches. Note that a feature is an *unordered* collection of properties, so this is only meaningful when the order does not matter.
+      PropertyReturn.first       Return the first match, in the order of the feature's properties (see :class:`Feature`), or ``None`` if nothing matches.
       PropertyReturn.all         Return a ``list`` of all matches (empty if nothing matches, except in the methods that return their *default* argument instead, such as :meth:`Feature.get_string`).
       ========================== ==============
     """

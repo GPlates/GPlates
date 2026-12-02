@@ -127,8 +127,8 @@ def get_name(feature, default='', property_return=PropertyReturn.exactly_one):
     ======================================= ==============
     exactly_one                             Returns the name ``str`` if exactly one 'gml:name' property is found, \
     otherwise *default* is returned.
-    first                                   Returns the name ``str`` of the first 'gml:name' property - \
-    however note that a feature is an *unordered* collection of properties. Returns *default* \
+    first                                   Returns the name ``str`` of the first 'gml:name' property, \
+    in the order of this feature's properties. Returns *default* \
     if there are no 'gml:name' properties.
     all                                     Returns a ``list`` of names (``str``) of 'gml:name' properties. \
     Returns *default* if there are no 'gml:name' properties. Note that any 'gml:name' property with an \
@@ -760,8 +760,8 @@ def get_conjugate_plate_id(feature, default=0, property_return=PropertyReturn.ex
     ======================================= ==============
     exactly_one                             Returns the integer plate ID if exactly one 'gpml:conjugatePlateId' property is found, \
     otherwise *default* is returned.
-    first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property - \
-    however note that a feature is an *unordered* collection of properties. Returns *default* \
+    first                                   Returns the integer plate ID of the first 'gpml:conjugatePlateId' property, \
+    in the order of this feature's properties. Returns *default* \
     if there are no 'gpml:conjugatePlateId' properties.
     all                                     Returns a ``list`` of integer plate IDs of 'gpml:conjugatePlateId' properties. \
     Returns *default* if there are no 'gpml:conjugatePlateId' properties. Note that any 'gpml:conjugatePlateId' property with \
