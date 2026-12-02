@@ -258,8 +258,12 @@ The examples from here on use the two plates of :ref:`pygplates_primer_topologic
   :class:`pygplates.ResolveTopologyType` values, such as
   ``pygplates.ResolveTopologyType.line | pygplates.ResolveTopologyType.boundary``.
 * **Which order.** By default the list is grouped by type (lines, then plates, then networks), and each group is in
-  the order of its topological features (across all the files). Pass ``same_order_as_topological_features=True`` to
-  get the order of the topological features, whatever their types.
+  the order of its topological features (across all the files). The exception is the networks of a snapshot from a
+  :class:`pygplates.TopologicalModel` whose topological features use different
+  :class:`pygplates.ResolveTopologyParameters`: they are grouped by those parameters (the groups in no defined order),
+  and are in the order of their topological features only within each group. Pass
+  ``same_order_as_topological_features=True`` to get the order of the topological features, whatever their types (in
+  such a snapshot too).
 * **Which objects are equal.** This only matters if you compare resolved topologies, or use them as keys of a
   ``dict``:
 

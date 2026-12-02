@@ -17177,7 +17177,7 @@ class TopologicalSnapshot:
         :rtype: list of TopologyPointLocation
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So if a point is inside both a boundary and a network then the network location is returned.
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So if a point is inside both a network and a boundary then its location in the network is returned. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched will have :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``.
 
@@ -17213,7 +17213,7 @@ class TopologicalSnapshot:
         :rtype: list[StrainRate | None], or tuple[list[StrainRate | None], list[TopologyPointLocation]]
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So a point that is inside a resolved topological network can generate a *non-zero* :class:`strain rate <StrainRate>`. However, a point that is inside a resolved topological boundary (but is outside all resolved topological networks searched) will generate a *zero* strain rate (``pygplates.StrainRate.zero``) since it is inside a *non-deforming* plate.
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So a point inside a network's deforming region can have a *non-zero* :class:`strain rate <StrainRate>`, but a point inside one of a network's interior rigid blocks, or inside a boundary and outside all networks searched, has a *zero* strain rate (``pygplates.StrainRate.zero``), since it is inside a *non-deforming* block or plate. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched (boundaries and networks) will have a strain rate of ``None``, and optionally (if *return_point_locations* is ``True``) have a :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``.
 
@@ -17263,7 +17263,7 @@ class TopologicalSnapshot:
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
         :raises ValueError: if *velocity_delta_time* is negative or zero, or NaN.
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So if a point is inside both a boundary and a network then the velocity of the network is returned.
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So if a point is inside both a network and a boundary then the velocity of the network is returned. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched will have a velocity of ``None``, and optionally (if *return_point_locations* is ``True``) have a :meth:`TopologyPointLocation.not_located_in_resolved_topology` returning ``True``.
 
@@ -17279,7 +17279,7 @@ class TopologicalSnapshot:
               velocity = velocities[point_index]
               topology_point_location = topology_point_locations[point_index]
 
-              if velocity:  # if point is inside a resolved boundary or network
+              if velocity is not None:  # if point is inside a resolved boundary or network
                   ...
 
         .. note:: It is more efficient to call ``topological_snapshot.get_point_velocities(points, return_point_locations=True)`` to get both velocities and point locations than it is to call both ``topological_snapshot.get_point_velocities(points)`` and ``topological_snapshot.get_point_locations(points)``.
@@ -17326,7 +17326,7 @@ class TopologicalSnapshot:
         :rtype: list[ResolvedTopologicalLine | ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. Otherwise they are grouped by type (lines, then boundaries, then networks), and each type is in the order of its topological features.
+        .. note:: If *same_order_as_topological_features* is ``True`` then the returned resolved topologies are sorted in the order of their respective topological features (see :meth:`constructor<__init__>`). This includes the order across any topological feature collections/files. Otherwise they are grouped by type (lines, then boundaries, then networks), and each type is in the order of its topological features. The exception is a snapshot from a :class:`TopologicalModel` whose topological features use different :class:`ResolveTopologyParameters`: its networks are grouped by those parameters (the groups in no defined order), and are in the order of their topological features only within each group.
 
         .. seealso:: :ref:`pygplates_primer_resolved_topologies` in the *Primer* documentation.
         """
@@ -17342,7 +17342,7 @@ class TopologicalSnapshot:
     def reconstruct_points(self, points: Sequence[PointOnSphere | LatLonPoint | Sequence[float]] | GeometryOnSphere, reconstruction_time: float | GeoTimeInstant, resolve_topology_types: ResolveTopologyType | int = ..., use_natural_neighbour_interpolation: bool = True, return_input_if_not_intersect: bool = False) -> list[PointOnSphere | None]:
         """Incrementally reconstruct the specified points (that lie within resolved topological boundaries/networks searched in this snapshot) to the specified reconstruction time.
 
-        :param points: sequence of points to reconstruct
+        :param points: sequence of points to reconstruct (``None`` is not accepted: to reconstruct a previous result again, leave out its ``None`` entries, or create it with *return_input_if_not_intersect* set to ``True``)
         :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this snapshot <get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
@@ -17357,7 +17357,7 @@ class TopologicalSnapshot:
         :raises ValueError: if *reconstruction_time* is distant-past (``float('inf')``) or distant-future (``float('-inf')``), or NaN
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
-        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` since networks typically *overlay* rigid plates. So if a point is inside both a boundary and a network then the network will reconstruct the point.
+        :class:`Resolved topological networks<ResolvedTopologicalNetwork>` have a higher priority than :class:`resolved topological boundaries<ResolvedTopologicalBoundary>`, since networks typically *overlay* rigid plates: a point is looked for in the boundaries searched only if it is outside all the networks searched (it is inside a network if it is inside the network's deforming region or one of its interior rigid blocks). So if a point is inside both a network and a boundary then the network reconstructs it. If a point is inside more than one network (or, outside all networks, inside more than one boundary), which of them is used is not defined: it can depend on the order of the topologies and on the points before it in *points* (:ref:`pygplates_primer_topology_gaps_and_overlaps` says how to find overlaps).
 
         .. note:: Each point that is *outside* all resolved topologies searched will return ``None``, unless *return_input_if_not_intersect* is ``True`` in which case the input point is returned unchanged.
 
