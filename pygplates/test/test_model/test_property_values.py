@@ -952,7 +952,32 @@ class GpmlPiecewiseAggregationCase(unittest.TestCase):
                 self.gpml_piecewise_aggregation[1].get_end_time())]
         self.assertTrue(list(self.gpml_piecewise_aggregation) ==
                 [pygplates.GpmlTimeWindow(pygplates.XsInteger(i), bt, et) for i, bt, et in [(0,1,0), (10,3,1), (3,4,3)]])
-    
+
+    def test_set_value_type(self):
+        # A value of another type is refused, leaving the time windows unchanged (a split or clipped window included).
+        time_windows = list(self.gpml_piecewise_aggregation)
+        self.assertRaises(ValueError, self.gpml_piecewise_aggregation.set_value, pygplates.XsString('x'), 2.5, 1.5)
+        self.assertRaises(ValueError, self.gpml_piecewise_aggregation.set_value,
+                pygplates.GpmlConstantValue(pygplates.XsString('x')), 10, 5)
+        self.assertTrue(list(self.gpml_piecewise_aggregation) == time_windows)
+        # Windows that are not wrapped get a value that is not wrapped.
+        self.gpml_piecewise_aggregation.set_value(pygplates.XsInteger(10), 10, 5)
+        self.assertTrue(self.gpml_piecewise_aggregation[-1].get_value() == pygplates.XsInteger(10))
+        # Windows that are wrapped (as when read from a file) wrap a value given without a wrapper.
+        aggregation = pygplates.GpmlPiecewiseAggregation([
+                pygplates.GpmlTimeWindow(pygplates.GpmlConstantValue(pygplates.XsInteger(1)), 10, 0)])
+        held_value = aggregation[0].get_value()
+        new_time_window = aggregation.set_value(pygplates.XsInteger(2), 20, 10)
+        self.assertTrue(isinstance(new_time_window.get_value(), pygplates.GpmlConstantValue))
+        self.assertTrue(new_time_window.get_value().get_value() == pygplates.XsInteger(2))
+        aggregation.set_value(pygplates.GpmlConstantValue(pygplates.XsInteger(3)), 30, 20)
+        self.assertRaises(ValueError, aggregation.set_value, pygplates.XsString('x'), 40, 30)
+        self.assertTrue(len(aggregation) == 3)
+        # The check leaves the existing windows' values attached to their windows.
+        held_value.set_value(pygplates.XsInteger(100))
+        aggregation[0].set_value(pygplates.XsInteger(7))
+        self.assertTrue(held_value.get_value() == pygplates.XsInteger(100))
+
     def test_pickle(self):
         self.assertTrue(self.gpml_piecewise_aggregation == pickle.loads(pickle.dumps(self.gpml_piecewise_aggregation)))
         # Test pickling of GpmlTimeSampleList (returned by GpmlIrregularSampling.get_time_samples())...

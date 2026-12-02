@@ -183,6 +183,13 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
     :returns: the time window that is inserted into the time window sequence
     :rtype: GpmlTimeWindow
     :raises GmlTimePeriodBeginTimeLaterThanEndTimeError: if begin time is later than end time
+    :raises ValueError: if *property_value* is not of the same type as the existing time windows
+
+    *property_value* must be of the type of the existing time windows (see :meth:`get_value_type`), as
+    :meth:`GpmlTimeWindow.set_value` requires, since an aggregation of mixed types is written to a file
+    wrongly. And if the existing time windows hold their values in a :class:`GpmlConstantValue` (as an
+    aggregation read from a GPML file does), a *property_value* given without one is wrapped in one, as
+    :meth:`GpmlTimeWindow.set_value` does. A *property_value* that is refused leaves the time windows unchanged.
 
     Any existing :meth:`time windows<get_time_windows>` that overlap the new time window
     (*begin_time*, *end_time*) are clipped, removed or split (depending on how they overlap) such
@@ -207,16 +214,35 @@ def gpml_piecewise_aggregation_set_value(gpml_piecewise_aggregation, property_va
       time_window = piecewise_aggregation.get_time_window_containing_time(time)
       if time_window:
           time_window.set_value(property_value)
+
+    .. versionchanged:: 1.1
+       Raises ``ValueError`` for a property value of a different type from the time windows, and wraps a
+       value in a :class:`GpmlConstantValue` where the time windows' values are wrapped.
     """
-    
+
     # Use GeoTimeInstant to compare (within epsilon) floating point time values.
     begin_time = GeoTimeInstant(begin_time)
     end_time = GeoTimeInstant(end_time)
-    
+
     if begin_time < end_time:
         raise GmlTimePeriodBeginTimeLaterThanEndTimeError("Begin time cannot be later than end time.")
-    
+
     time_windows = gpml_piecewise_aggregation.get_time_windows()
+
+    # The new window's value must be of the type of the existing ones, as 'GpmlTimeWindow.set_value()' requires of an
+    # existing one (the aggregation's value type would no longer match its values, and be written wrongly). Setting the
+    # value on a throwaway window like the first one does that check (comparing a 'GpmlConstantValue' by the type inside
+    # it), and wraps a bare value where the first one's is wrapped, so its value is the one to insert. Done before any
+    # window is changed, so that a refused value leaves them as they were. The throwaway holds a *copy* of the first
+    # window's value: given the value itself, it would take it from that window (detaching it).
+    if time_windows:
+        checking_time_window = GpmlTimeWindow(time_windows[0].get_value().clone(), 1, 0)
+        try:
+            checking_time_window.set_value(property_value)
+        except ValueError:
+            raise ValueError('Property value is not of the same type as the time windows') from None
+        property_value = checking_time_window.get_value()
+
     len_time_windows = len(time_windows)
     
     # Loop over existing time windows and adjust their extents if they overlap with new time window.
