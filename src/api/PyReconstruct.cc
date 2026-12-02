@@ -692,7 +692,7 @@ export_reconstruct()
 			"\n"
 			"  .. note:: Features are reconstructed as by a :class:`ReconstructSnapshot`: only within their valid time (both ends "
 			"included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all "
-			"(see :meth:`ReconstructSnapshot.__init__`).\n"
+			"(see :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).\n"
 			"\n"
 			"  .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. "
 			"And any filenames are read (using :class:`FeatureCollection`) each time this function is called. "

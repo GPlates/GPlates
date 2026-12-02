@@ -1086,7 +1086,7 @@ export_net_rotation()
 				"  :rtype: NetRotation, or dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation], or None\n"
 				"  :raises ValueError: if *resolved_topology* is specified but is neither a :class:`ResolvedTopologicalBoundary` nor a :class:`ResolvedTopologicalNetwork`.\n"
 				"\n"
-				"  .. note:: Any resolved boundary or network that did not intersect any sample points (see *point_distribution* in :meth:`__init__`) will **not contribute net rotation**. "
+				"  .. note:: Any resolved boundary or network that did not intersect any sample points (see *point_distribution* in :meth:`NetRotationSnapshot() <__init__>`) will **not contribute net rotation**. "
 				"And if a contributing :class:`resolved boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` "
 				"then ``0`` will be used.\n"
 				"\n"

@@ -193,6 +193,14 @@ paragraph again, so the page is the same either way.
 
 A line at or under the limit is left as it is: rewrapping short lines only churns the history.
 
+### Links to a constructor
+
+A link that names a constructor shows the call and links to `__init__`, as Primer prose does (see
+*Links in Primer prose*): `` :meth:`GmlDataBlock() <GmlDataBlock.__init__>` ``, or, in the class's own
+docstrings, `` :meth:`GmlDataBlock() <__init__>` ``. Not `` :meth:`GmlDataBlock.__init__` ``, which
+shows `GmlDataBlock.__init__()`. A link with prose for its text (`` :meth:`constructor<__init__>` ``)
+is fine as it is.
+
 ### Class attributes
 
 A class attribute that Boost.Python defines with `def_readonly()` on a value that isn't a data

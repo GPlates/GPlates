@@ -604,7 +604,7 @@ each :class:`finite rotation<pygplates.FiniteRotation>` is wrapped in a
 :class:`pygplates.GpmlFiniteRotation`, which is a type of
 :class:`property value<pygplates.PropertyValue>`.
 
-:meth:`pygplates.FiniteRotation.__init__` expects an angle in radians, not degrees, so each angle
+:meth:`pygplates.FiniteRotation() <pygplates.FiniteRotation.__init__>` expects an angle in radians, not degrees, so each angle
 is converted with ``math.radians()``.
 
 .. sample-code:: pygplates_create_common_feature_types_total_reconstruction_sequence.py

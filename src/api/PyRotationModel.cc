@@ -747,7 +747,7 @@ export_rotation_model()
 					"total/stage and equivalent/relative rotations using :meth:`get_rotation`. "
 					":class:`Reconstruction trees<ReconstructionTree>` can also be created at any instant "
 					"of geological time and these are cached internally depending on the "
-					"*reconstruction_tree_cache_size* parameter passed to :meth:`__init__`. "
+					"*reconstruction_tree_cache_size* parameter passed to :meth:`RotationModel() <__init__>`. "
 					"This cache size parameter controls the size of an internal least-recently-used cache of "
 					"reconstruction trees (evicts least recently requested reconstruction tree when a new "
 					"reconstruction time is requested that does not currently exist in the cache). This enables "

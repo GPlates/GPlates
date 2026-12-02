@@ -735,7 +735,7 @@ class EnumerationType:
 class Feature:
     """The feature is an abstract model of some geological or plate-tectonic object or concept of interest defined by the `GPlates Geological Information Model <http://www.gplates.org/docs/gpgim>`_ (GPGIM). A feature consists of a collection of :class:`properties<Property>`, a :class:`feature type<FeatureType>` and a :class:`feature id<FeatureId>`.
 
-    The feature type restricts which properties the feature can have (see :meth:`__init__`), except that a feature of type *gpml:UnclassifiedFeature* (the default) accepts every property in the GPGIM, any number of times.
+    The feature type restricts which properties the feature can have (see :meth:`Feature() <__init__>`), except that a feature of type *gpml:UnclassifiedFeature* (the default) accepts every property in the GPGIM, any number of times.
 
     The following operations for iterating over the properties in a feature are supported:
 
@@ -2676,7 +2676,7 @@ class Feature:
           mid_ocean_ridge_feature.set_geometry(ridge_geometry_at_digitisation_time)
           pygplates.reverse_reconstruct(mid_ocean_ridge_feature, rotation_model, time_of_digitisation)
 
-        **Coverages.** A coverage is given as a tuple of a geometry and its scalar values. The scalar values are what :meth:`GmlDataBlock.__init__` accepts: a ``dict`` that maps each :class:`ScalarType` to a sequence of scalar values, or a sequence of (scalar type, scalar values) tuples.
+        **Coverages.** A coverage is given as a tuple of a geometry and its scalar values. The scalar values are what :meth:`GmlDataBlock() <GmlDataBlock.__init__>` accepts: a ``dict`` that maps each :class:`ScalarType` to a sequence of scalar values, or a sequence of (scalar type, scalar values) tuples.
 
         * Each scalar type must have one scalar value for each point of the geometry. For a polygon those are the points of its exterior ring and then of each of its interior rings, as :meth:`get_points<GeometryOnSphere.get_points>` returns them.
         * Only these property names can have coverages: ``gpml:boundary``, ``gpml:centerLineOf``, ``gpml:domainSet``, ``gpml:meshPoints``, ``gpml:multiPosition``, ``gpml:outlineOf`` and ``gpml:unclassifiedGeometry``. A coverage under any other property name raises *InformationModelError*, whatever *verify_information_model* is.
@@ -6250,7 +6250,7 @@ class GpmlPiecewiseAggregation(PropertyValue):
 
           piecewise_aggregation = pygplates.GpmlPiecewiseAggregation(time_windows)
 
-        The piecewise aggregation's value type is that of its first time window (see :meth:`GpmlTimeWindow.get_value_type`). To write it to a file, create each time window around a :class:`GpmlConstantValue` (see :meth:`GpmlTimeWindow.__init__`).
+        The piecewise aggregation's value type is that of its first time window (see :meth:`GpmlTimeWindow.get_value_type`). To write it to a file, create each time window around a :class:`GpmlConstantValue` (see :meth:`GpmlTimeWindow() <GpmlTimeWindow.__init__>`).
         """
 
     def __iter__(self) -> Any: ...
@@ -6385,7 +6385,7 @@ class GpmlPiecewiseAggregation(PropertyValue):
         """Sets the value in the specified time window.
 
         :param property_value: the property value to set (in a :class:`GpmlConstantValue` if the
-          aggregation will be written to a file: see :meth:`GpmlTimeWindow.__init__`)
+          aggregation will be written to a file: see :meth:`GpmlTimeWindow() <GpmlTimeWindow.__init__>`)
         :type property_value: PropertyValue
         :param begin_time: the begin time of the time window for the new property value
         :type begin_time: float, or GeoTimeInstant
@@ -7062,7 +7062,7 @@ class GpmlTimeSampleList:
 class GpmlTimeWindow:
     """A time window associates an arbitrary property value with a specific time period. The property value does not vary over the time period of the window. Typically a sequence of time windows are used in a :class:`GpmlPiecewiseAggregation` where the sequence of windows form a *piecewise-constant* (staircase function) property value over time (since each time window has a *constant* property value) assuming the windows do not have overlaps or gaps in time.
 
-    A time window in a GPML file holds its property value in a :class:`GpmlConstantValue`, so a window read from a file does too, and a window that will be written to a file should (see :meth:`__init__`).
+    A time window in a GPML file holds its property value in a :class:`GpmlConstantValue`, so a window read from a file does too, and a window that will be written to a file should (see :meth:`GpmlTimeWindow() <__init__>`).
 
     Time windows are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``). This includes comparing the property value in the two time windows being compared (see :class:`PropertyValue`) as well as the time period.
 
@@ -9263,7 +9263,7 @@ class NetRotationSnapshot:
         :rtype: NetRotation, or dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation], or None
         :raises ValueError: if *resolved_topology* is specified but is neither a :class:`ResolvedTopologicalBoundary` nor a :class:`ResolvedTopologicalNetwork`.
 
-        .. note:: Any resolved boundary or network that did not intersect any sample points (see *point_distribution* in :meth:`__init__`) will **not contribute net rotation**. And if a contributing :class:`resolved boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` then ``0`` will be used.
+        .. note:: Any resolved boundary or network that did not intersect any sample points (see *point_distribution* in :meth:`NetRotationSnapshot() <__init__>`) will **not contribute net rotation**. And if a contributing :class:`resolved boundary<ResolvedTopologicalBoundary>` does not have a :meth:`reconstruction plate ID<Feature.get_reconstruction_plate_id>` then ``0`` will be used.
 
         The net rotation of a resolved topology is its contribution to the :meth:`total net rotation<get_total_net_rotation>`, normalised by the area of its own sample points. It is not the rotation of the plate. For example, the net rotation of a rigid plate that is small, and far from its rotation pole, is up to one and a half times as fast as the plate rotates.
 
@@ -12740,7 +12740,7 @@ class ReconstructModel:
         :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
         :raises FileFormatNotSupportedError: if any input file format (identified by any reconstructable and rotation filename extensions) does not support reading (when filenames specified)
 
-        .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot.__init__`).
+        .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).
 
         Load a reconstruct model (and its associated rotation model):
         ::
@@ -16023,7 +16023,7 @@ class RotationModel:
 
     .. seealso:: :ref:`pygplates_primer_plate_reconstruction_hierarchy` in the *Primer* documentation.
 
-    This class provides an easy way to query rotations in any of the four combinations of total/stage and equivalent/relative rotations using :meth:`get_rotation`. :class:`Reconstruction trees<ReconstructionTree>` can also be created at any instant of geological time and these are cached internally depending on the *reconstruction_tree_cache_size* parameter passed to :meth:`__init__`. This cache size parameter controls the size of an internal least-recently-used cache of reconstruction trees (evicts least recently requested reconstruction tree when a new reconstruction time is requested that does not currently exist in the cache). This enables reconstruction trees associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache. This benefit also applies when querying rotations with :meth:`get_rotation` since it, in turn, requests reconstruction trees.
+    This class provides an easy way to query rotations in any of the four combinations of total/stage and equivalent/relative rotations using :meth:`get_rotation`. :class:`Reconstruction trees<ReconstructionTree>` can also be created at any instant of geological time and these are cached internally depending on the *reconstruction_tree_cache_size* parameter passed to :meth:`RotationModel() <__init__>`. This cache size parameter controls the size of an internal least-recently-used cache of reconstruction trees (evicts least recently requested reconstruction tree when a new reconstruction time is requested that does not currently exist in the cache). This enables reconstruction trees associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache. This benefit also applies when querying rotations with :meth:`get_rotation` since it, in turn, requests reconstruction trees.
 
     .. note:: A *RotationModel* reads the rotations of its rotation features when it is created, so modifying those features afterwards changes neither it nor a rotation model adapted from it. Create a new *RotationModel* after modifying them. See :ref:`pygplates_primer_modifying_rotations` in the *Primer* documentation.
 
@@ -16367,7 +16367,7 @@ class ScalarType:
 class SortPartitioningPlates(int):
     """The order in which partitioning plates are searched when partitioning.
 
-      Accepted by :meth:`PlatePartitioner.__init__` and :func:`partition_into_plates`. The order matters when partitioning plates overlap each other, because the first plate found to contain a geometry (or part of it) wins. Resolved topologies do not tend to overlap, but reconstructed static polygons do (at reconstruction times other than present day), so their order affects the result. Grouping by partition type searches resolved topological networks first, because they usually overlay the resolved topological boundaries.
+      Accepted by :meth:`PlatePartitioner() <PlatePartitioner.__init__>` and :func:`partition_into_plates`. The order matters when partitioning plates overlap each other, because the first plate found to contain a geometry (or part of it) wins. Resolved topologies do not tend to overlap, but reconstructed static polygons do (at reconstruction times other than present day), so their order affects the result. Grouping by partition type searches resolved topological networks first, because they usually overlay the resolved topological boundaries.
 
       ======================================================== ==============
       Value                                                    Description
@@ -17843,7 +17843,7 @@ class VelocityUnits(int):
 class VerifyInformationModel(int):
     """Whether to check feature types, property names and property values against the GPlates Geological Information Model (GPGIM).
 
-      Accepted by the :class:`Feature` methods that create or set properties (for example :meth:`Feature.__init__`, :meth:`Feature.add`, :meth:`Feature.set` and :meth:`Feature.set_geometry`) and by the ``Feature.create_*`` functions.
+      Accepted by the :class:`Feature` methods that create or set properties (for example :meth:`Feature() <Feature.__init__>`, :meth:`Feature.add`, :meth:`Feature.set` and :meth:`Feature.set_geometry`) and by the ``Feature.create_*`` functions.
 
       ========================== ==============
       Value                      Description
@@ -18341,7 +18341,7 @@ def partition_into_plates(partitioning_features: FeatureCollection | str | os.Pa
     :param anchor_plate_id: The anchored plate id used to reconstruct/resolve *partitioning_features*         (and to reverse reconstruct the partitioned features).         Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
     :type anchor_plate_id: int, or None
 
-    :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped         (see :meth:`PlatePartitioner.__init__`); defaults to about 90 metres on the Earth, and zero keeps every piece
+    :param sliver_width_threshold_radians: a cut polygon's pieces narrower than this are dropped         (see :meth:`PlatePartitioner() <PlatePartitioner.__init__>`); defaults to about 90 metres on the Earth, and zero keeps every piece
     :type sliver_width_threshold_radians: float, or None
 
     :returns: the partitioned and unpartitioned features, in the format specified by *partition_return*         (see :class:`PartitionReturn`)         (**note:** new features are always returned, never the originals passed in via *features_to_partition*)
@@ -18486,7 +18486,7 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
 
     .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if the reconstructed geometries are of more than one type (points, multi-points, polylines and polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_point.shp`` and ``export/export_polyline.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, no feature of the requested type is valid at the reconstruction time), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write. See :ref:`pygplates_primer_exporting_reconstructed_geometries` in the *Primer* documentation.
 
-    .. note:: Features are reconstructed as by a :class:`ReconstructSnapshot`: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot.__init__`).
+    .. note:: Features are reconstructed as by a :class:`ReconstructSnapshot`: only within their valid time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features not at all (see :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).
 
     .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`ReconstructModel` when reconstructing to more than one time.
 

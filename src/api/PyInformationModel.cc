@@ -39,7 +39,7 @@ export_information_model()
 			"VerifyInformationModel",
 			"Whether to check feature types, property names and property values against the GPlates Geological Information Model (GPGIM).\n"
 			"\n"
-			"  Accepted by the :class:`Feature` methods that create or set properties (for example :meth:`Feature.__init__`, :meth:`Feature.add`, :meth:`Feature.set` and :meth:`Feature.set_geometry`) and by the ``Feature.create_*`` functions.\n"
+			"  Accepted by the :class:`Feature` methods that create or set properties (for example :meth:`Feature() <Feature.__init__>`, :meth:`Feature.add`, :meth:`Feature.set` and :meth:`Feature.set_geometry`) and by the ``Feature.create_*`` functions.\n"
 			"\n"
 			"  ========================== ==============\n"
 			"  Value                      Description\n"

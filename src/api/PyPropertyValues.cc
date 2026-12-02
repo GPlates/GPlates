@@ -3551,7 +3551,7 @@ export_gpml_piecewise_aggregation()
 				"\n"
 				"  The piecewise aggregation's value type is that of its first time window (see "
 				":meth:`GpmlTimeWindow.get_value_type`). To write it to a file, create each time window around "
-				"a :class:`GpmlConstantValue` (see :meth:`GpmlTimeWindow.__init__`).\n")
+				"a :class:`GpmlConstantValue` (see :meth:`GpmlTimeWindow() <GpmlTimeWindow.__init__>`).\n")
 		// Pickle support...
 		//
 		// Note: This adds an __init__ method accepting a single argument (of type 'bytes') that supports pickling.
@@ -4324,7 +4324,7 @@ export_gpml_time_window()
 					"\n"
 					"A time window in a GPML file holds its property value in a :class:`GpmlConstantValue`, "
 					"so a window read from a file does too, and a window that will be written to a file should "
-					"(see :meth:`__init__`).\n"
+					"(see :meth:`GpmlTimeWindow() <__init__>`).\n"
 					"\n"
 					"Time windows are equality (``==``, ``!=``) comparable (but not hashable "
 					"- cannot be used as a key in a ``dict``). This includes comparing the property value "

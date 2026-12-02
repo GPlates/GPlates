@@ -458,7 +458,7 @@ export_reconstruct_model()
 			"\n"
 			"  .. note:: Each snapshot reconstructs the features as a :class:`ReconstructSnapshot` does: only within their valid "
 			"time (both ends included), a feature with no reconstruction plate ID as if on plate zero, and topological features "
-			"not at all (see :meth:`ReconstructSnapshot.__init__`).\n"
+			"not at all (see :meth:`ReconstructSnapshot() <ReconstructSnapshot.__init__>`).\n"
 			"\n"
 			"  Load a reconstruct model (and its associated rotation model):\n"
 			"  ::\n"

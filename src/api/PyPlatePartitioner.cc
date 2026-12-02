@@ -651,7 +651,7 @@ export_plate_partitioner()
 			"SortPartitioningPlates",
 			"The order in which partitioning plates are searched when partitioning.\n"
 			"\n"
-			"  Accepted by :meth:`PlatePartitioner.__init__` and :func:`partition_into_plates`. The order matters when partitioning plates overlap each other, because the first plate found to contain a geometry (or part of it) wins. Resolved topologies do not tend to overlap, but reconstructed static polygons do (at reconstruction times other than present day), so their order affects the result. Grouping by partition type searches resolved topological networks first, because they usually overlay the resolved topological boundaries.\n"
+			"  Accepted by :meth:`PlatePartitioner() <PlatePartitioner.__init__>` and :func:`partition_into_plates`. The order matters when partitioning plates overlap each other, because the first plate found to contain a geometry (or part of it) wins. Resolved topologies do not tend to overlap, but reconstructed static polygons do (at reconstruction times other than present day), so their order affects the result. Grouping by partition type searches resolved topological networks first, because they usually overlay the resolved topological boundaries.\n"
 			"\n"
 			"  ======================================================== ==============\n"
 			"  Value                                                    Description\n"
