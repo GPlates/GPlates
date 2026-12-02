@@ -9028,7 +9028,7 @@ class NetRotation:
 
         For example, if this is the net rotation for a single topological plate then the returned area would be the sum of the sample areas of those sample points in the :meth:`point distribution<NetRotationSnapshot.__init__>` that fell within the polygon boundary of the topological plate.
 
-        To convert from steradians (square radians) to square kms multiply, by the square of the :class:`Earth's radius<Earth>`:
+        To convert from steradians (square radians) to square kms, multiply by the square of the :class:`Earth's radius<Earth>`:
         ::
 
           area_in_square_kms = net_rotation.get_area() * pygplates.Earth.mean_radius_in_kms**2
@@ -9180,7 +9180,7 @@ class NetRotationSnapshot:
         """Return the net rotation of the specified resolved topology (or a net rotation for each topology as a ``dict``).
 
         :param resolved_topology: Optional resolved topology to retrieve net rotation for. If not specified then net rotations for all resolved boundaries and networks that **contribute net rotation** are returned (returned as a ``dict``).
-        :type resolved_topology: ResolvedTopologicalBoundary or ResolvedTopologicalNetwork, or None
+        :type resolved_topology: ResolvedTopologicalBoundary, or ResolvedTopologicalNetwork, or None
         :returns: If *resolved_topology* is specified then returns the :class:`NetRotation` of that resolved topology boundary or network (or ``None`` if *resolved_topology* does **not contribute net rotation**). Otherwise returns a ``dict`` mapping each :class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` that **contributes net rotation** to its :class:`NetRotation`.
         :rtype: NetRotation, or dict[ResolvedTopologicalBoundary | ResolvedTopologicalNetwork, NetRotation], or None
         :raises ValueError: if *resolved_topology* is specified but is neither a :class:`ResolvedTopologicalBoundary` nor a :class:`ResolvedTopologicalNetwork`.
@@ -9204,7 +9204,7 @@ class NetRotationSnapshot:
           for resolved_topology in net_rotation_snapshot.get_topological_snapshot().get_resolved_topologies():
               net_rotation = net_rotation_snapshot.get_net_rotation(resolved_topology)
               # Not all resolved topologies in our topological snapshot will necessarily contribute net rotation.
-              if net_rotation:
+              if net_rotation is not None:
                   print('Topology {} has net rotation {}'.format(resolved_topology.get_feature().get_name(), net_rotation.get_finite_rotation()))
 
         The ``dict`` is in the same order as that loop: the resolved boundaries, and then the resolved networks, of the :meth:`topological snapshot<get_topological_snapshot>`.
@@ -9238,7 +9238,7 @@ class NetRotationSnapshot:
         ::
 
           total_net_rotation = pygplates.NetRotation()  # zero net rotation
-          # Get the net rotation of each resolved topology that contributed to the toal net rotation (extract *values* from dict).
+          # Get the net rotation of each resolved topology that contributed to the total net rotation (extract *values* from dict).
           for resolved_topology_net_rotation in net_rotation_snapshot.get_net_rotation().values():
               total_net_rotation += resolved_topology_net_rotation
 
@@ -9253,6 +9253,7 @@ class NetworkTriangulation:
     This is the triangulation of the convex hull of the vertices obtained from the network's resolved boundary (polygon), and any interior rigid blocks (polygons) and any interior geometries (points or lines), and, for a rift network, the points added to give its exponential stretching profile (see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).
 
     .. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.
+
     .. versionadded:: 0.50
     """
 
@@ -9262,6 +9263,7 @@ class NetworkTriangulation:
         Triangles are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).
 
         .. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -9282,7 +9284,7 @@ class NetworkTriangulation:
             :param index: the index of this triangle's vertex (in the range [0, 2])
             :type index: int
             :returns: the adjacent network triangle, or ``None`` if the triangle edge that is opposite the vertex at *index* is a boundary edge of the network triangulation (ie, a convex hull edge)
-            :rtype: NetworkTriangulation.Triangle or None
+            :rtype: NetworkTriangulation.Triangle, or None
             :raises ValueError: if *index* is not in the range [0, 2]
 
             To access the three adjacent triangles of a triangle in a network triangulation:
@@ -9337,6 +9339,7 @@ class NetworkTriangulation:
         Vertices are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).
 
         .. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.
+
         .. versionadded:: 0.50
         """
 
@@ -9406,7 +9409,7 @@ class NetworkTriangulation:
     def get_triangles(self) -> Sequence[NetworkTriangulation.Triangle]:
         """Returns a read-only sequence of the triangles in this triangulation.
 
-        :rtype: a read-only sequence of NetworkTriangulation.Triangle
+        :rtype: sequence of NetworkTriangulation.Triangle
 
         The following operations for accessing the triangles in the returned read-only sequence are supported:
 
@@ -9431,13 +9434,13 @@ class NetworkTriangulation:
           for triangle_index in range(num_triangles):
              triangle = triangles[triangle_index]
 
-        .. note:: The returned sequence is *read-only* and cannot be modified.
+        .. note:: The returned sequence is *read-only* and cannot be modified. It cannot be sliced either (``triangles[0:2]`` raises :class:`ArgumentError`), so slice ``list(triangles)`` instead.
         """
 
     def get_vertices(self) -> Sequence[NetworkTriangulation.Vertex]:
         """Returns a read-only sequence of the vertices in this triangulation.
 
-        :rtype: a read-only sequence of NetworkTriangulation.Vertex
+        :rtype: sequence of NetworkTriangulation.Vertex
 
         The following operations for accessing the vertices in the returned read-only sequence are supported:
 
@@ -9462,7 +9465,7 @@ class NetworkTriangulation:
           for vertex_index in range(num_vertices):
              vertex = vertices[vertex_index]
 
-        .. note:: The returned sequence is *read-only* and cannot be modified.
+        .. note:: The returned sequence is *read-only* and cannot be modified. It cannot be sliced either (``vertices[0:2]`` raises :class:`ArgumentError`), so slice ``list(vertices)`` instead.
         """
 
 class OpenFileForReadingError(GPlatesError):
@@ -13404,7 +13407,7 @@ class ReconstructedGeometryTimeSpan:
           # Reconstruct points in 'geometry' from 100Ma to present day using class MyDeactivatePoints to deactivate them (in this case subduct).
           topological_model.reconstruct_geometry(geometry, 100, deactivate_points=MyDeactivatePoints())
 
-        .. warning:: If you create your own Python class that inherits this base class then you must call the base class *__init__* method otherwise you will get a *Boost.Python.ArgumentError* exception. Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* (so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.
+        .. warning:: If you create your own Python class that inherits this base class then you must call the base class *__init__* method otherwise you will get an :class:`ArgumentError` exception. Note that if you do not define an *__init__* method in your derived class then Python will call the base class *__init__* (so you don't have to do anything). However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.
 
         .. seealso:: :ref:`pygplates_primer_using_topological_reconstruction_deactivating_points` in the *Primer* documentation.
 
@@ -13438,8 +13441,6 @@ class ReconstructedGeometryTimeSpan:
             .. note:: If the current time is *younger* than the previous time (``current_time < prev_time``) then we are reconstructing *forward* in time. Conversely, if the current time is *older* than the previous time (``current_time > prev_time``) then we are reconstructing *backward* in time.
 
             .. note:: This function is called for each point that is reconstructed using :meth:`TopologicalModel.reconstruct_geometry` at each time step.
-
-            .. note:: This function might be inadvertently documented twice.
 
             .. seealso:: :ref:`pygplates_primer_using_topological_reconstruction_deactivating_points` in the *Primer* documentation.
             """
@@ -13555,7 +13556,7 @@ class ReconstructedGeometryTimeSpan:
         :type scalar_type: ScalarType, or None
         :param return_inactive_points: Whether to return scalars associated with inactive points. If ``True`` then each scalar corresponding to an inactive point stores ``None`` instead of a scalar and hence the size of each ``list`` of scalars is equal to the number of points (and scalars) in the initial geometry (which are all initially active). By default only scalars for active points are returned.
         :type return_inactive_points: bool
-        :returns: If *scalar_type* is specified then a ``list`` of scalar values associated with *scalar_type* at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping available scalar types with their associated scalar values ``list`` at *reconstruction_time* (or ``None`` if no scalar types are available). Returns ``None`` if no points are active at *reconstruction_time*.
+        :returns: If *scalar_type* is specified then a ``list`` of scalar values associated with *scalar_type* at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping each available scalar type (the four built-in ones, which always are, and any given to :meth:`TopologicalModel.reconstruct_geometry` as *initial_scalars*) to its scalar values ``list`` at *reconstruction_time*. Returns ``None`` if no points are active at *reconstruction_time*.
         :rtype: list[float | None], or dict[ScalarType, list[float | None]], or None
         :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
 
@@ -13664,7 +13665,7 @@ class ReconstructedGeometryTimeSpan:
         .. versionadded:: 0.46
 
         .. versionchanged:: 0.47
-           Added *earth_radius_in_kms* argument (that defaults to *pygplates.Earth.mean_radius_in_kms*). Previously *pygplates.Earth.equatorial_radius_in_kms* was hardwired internally).
+           Added *earth_radius_in_kms* argument (that defaults to *pygplates.Earth.mean_radius_in_kms*). Previously *pygplates.Earth.equatorial_radius_in_kms* was hardwired internally.
         """
 
 class ReconstructedMotionPath(ReconstructionGeometry):
@@ -14251,7 +14252,7 @@ class ResolveTopologyParameters:
        Added pickle support.
 
     .. versionchanged:: 0.49
-       Added a class attribute for each parameter.
+       Added a read-only attribute for each parameter.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -14329,7 +14330,7 @@ class ResolveTopologyParameters:
 
         :type: float
 
-        Rifts edges in network triangulation are sub-divided to fit an exponential strain rate profile in the rift stretching direction.
+        Rift edges in network triangulation are sub-divided to fit an exponential strain rate profile in the rift stretching direction.
 
         .. note:: Sub-division is also limited by :attr:`rift_strain_rate_resolution`.
 
@@ -14357,7 +14358,7 @@ class ResolveTopologyParameters:
 
         Rift edges in the network triangulation are sub-divided until the strain rate matches the exponential curve (within this tolerance).
 
-        .. Note:: Sub-division is also limited by :attr:`rift_edge_length_threshold_degrees`.
+        .. note:: Sub-division is also limited by :attr:`rift_edge_length_threshold_degrees`.
 
         .. seealso:: :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation.
 
@@ -16588,11 +16589,11 @@ class Strain:
         ::
 
           time_increment_1myr_in_seconds = 1e6 * 365.25 * 24 * 60 * 60
-          previous_strain = pygplates.Strain.identity
-          previous_strain_rate = pygplates.StrainRate.zero
+          previous_strain = pygplates.Strain.identity  # undeformed at 100Ma
+          previous_strain_rate = pygplates.StrainRate(...)  # the strain rate at 100Ma
 
-          for time in range(100, -1, -1):
-              current_strain_rate = pygplates.StrainRate(...)
+          for time in range(99, -1, -1):
+              current_strain_rate = pygplates.StrainRate(...)  # the strain rate at 'time'
               current_strain = pygplates.Strain.accumulate(previous_strain,
                   previous_strain_rate, current_strain_rate, time_increment_1myr_in_seconds)
 
@@ -16891,7 +16892,7 @@ class TopologicalModel:
 
         .. seealso:: :ref:`pygplates_primer_topological_model` in the *Primer* documentation.
 
-        .. note:: All reconstructions (including resolving topologies and reconstructing regular features and :meth:`geometries<reconstruct_geometry>`) use *anchor_plate_id*. So if you need to use a different anchor plate ID then you'll need to create a new :class:`TopologicalModel<__init__>`. However this should only be done if necessary since each :class:`TopologicalModel` created can consume a reasonable amount of CPU and memory (since it caches resolved topologies and reconstructed geometries over geological time).
+        .. note:: All reconstructions (including resolving topologies and reconstructing regular features and :meth:`geometries<reconstruct_geometry>`) use *anchor_plate_id*. So if you need to use a different anchor plate ID then you'll need to create a new :class:`TopologicalModel`. However this should only be done if necessary since each :class:`TopologicalModel` created can consume a reasonable amount of CPU and memory (since it caches resolved topologies and reconstructed geometries over geological time).
 
         .. note:: The *topological_snapshot_cache_size* parameter controls the size of an internal least-recently-used cache of topological snapshots (evicts least recently requested topological snapshot when a new reconstruction time is requested that does not currently exist in the cache). This enables topological snapshots associated with different reconstruction times to be re-used instead of re-creating them, provided they have not been evicted from the cache. This benefit also applies when reconstructing geometries with :meth:`reconstruct_geometry` since it, in turn, requests topological snapshots.
 
@@ -16949,7 +16950,7 @@ class TopologicalModel:
         :param initial_scalars: optional mapping of scalar types to iterables of initial scalar values
         :type initial_scalars: dict mapping each ScalarType to an iterable of float, or a sequence of (ScalarType, iterable of float) tuples, or None
         :param deactivate_points: Specify how points are deactivated when reconstructed forward and/or backward in time, or specify ``None`` to disable deactivation of points (which is useful if you know your points are on continental crust where they're typically always active, as opposed to oceanic crust that is produced at mid-ocean ridges and consumed at subduction zones). Note that you can use your own class derived from :class:`ReconstructedGeometryTimeSpan.DeactivatePoints` or use the provided class :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`. Defaults to a default-constructed :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`.
-        :type deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints or None
+        :type deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints, or None
         :param deformation_uses_natural_neighbour_interpolation: If ``True`` then any point that lies (at any time) within a deforming region of a resolved topological network will be reconstructed using natural neighbour interpolation (otherwise barycentric interpolation will be used) - see :meth:`ResolvedTopologicalNetwork.reconstruct_point`. Defaults to ``True``.
         :type deformation_uses_natural_neighbour_interpolation: bool
         :rtype: ReconstructedGeometryTimeSpan
@@ -17095,8 +17096,8 @@ class TopologicalSnapshot:
 
         :param export_filename: the name of the export file
         :type export_filename: str, or os.PathLike
-        :param resolve_topological_section_types: Determines whether :class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` (or both types) are listed in the exported resolved topological sections. Note that ``pygplates.ResolveTopologyType.line`` cannot be specified since only topologies with boundaries are considered. Defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>`.
-        :type resolve_topological_section_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topological_section_types: Determines whether :class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` (or both types) are listed in the exported resolved topological sections. It is a :class:`ResolveTopologyType` value, or both combined with ``|`` (``pygplates.ResolveTopologyType.line`` cannot be specified since only topologies with boundaries are considered). Defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>`.
+        :type resolve_topological_section_types: ResolveTopologyType, or int
         :param export_topological_line_sub_segments: Whether to export the individual sub-segments of each boundary segment that came from a resolved topological line (``True``) or export a single geometry per boundary segment (``False``). Defaults to ``True``.
         :type export_topological_line_sub_segments: bool
         :param wrap_to_dateline: Whether to wrap/clip resolved topological sections to the dateline (currently ignored unless exporting to an ESRI Shapefile format *file*). Defaults to ``True``.
@@ -17136,8 +17137,8 @@ class TopologicalSnapshot:
 
         :param export_filename: the name of the export file
         :type export_filename: str, or os.PathLike
-        :param resolve_topology_types: specifies the resolved topology types to export - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>`)
-        :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topology_types: specifies the resolved topology types to export: a :class:`ResolveTopologyType` value, or several combined with ``|`` - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>`)
+        :type resolve_topology_types: ResolveTopologyType, or int
         :param wrap_to_dateline: Whether to wrap/clip resolved topologies to the dateline (currently ignored unless exporting to an ESRI Shapefile format *file*). Defaults to ``True``.
         :type wrap_to_dateline: bool
         :param force_boundary_orientation: Optionally force boundary orientation to clockwise (``PolygonOnSphere.Orientation.clockwise``) or counter-clockwise (``PolygonOnSphere.Orientation.counter_clockwise``). Only applies to resolved topological *boundaries* and *networks* (excludes *lines*). Note that ESRI Shapefiles always use *clockwise* orientation (and so ignore this parameter).
@@ -17180,8 +17181,8 @@ class TopologicalSnapshot:
 
         :param points: sequence of points at which to find containing topologies
         :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
-        :param resolve_topology_types: specifies the resolved topology types to search - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
-        :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topology_types: specifies the resolved topology types to search: a :class:`ResolveTopologyType` value, or several combined with ``|`` - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
+        :type resolve_topology_types: ResolveTopologyType, or int
         :rtype: list of TopologyPointLocation
         :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
 
@@ -17213,8 +17214,8 @@ class TopologicalSnapshot:
 
         :param points: sequence of points at which to calculate strain rates
         :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
-        :param resolve_topology_types: specifies the resolved topology types to use for strain rates - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
-        :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topology_types: specifies the resolved topology types to use for strain rates: a :class:`ResolveTopologyType` value, or several combined with ``|`` - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
+        :type resolve_topology_types: ResolveTopologyType, or int
         :param return_point_locations: whether to also return the resolved topological boundary/network that contains each point - defaults to ``False``
         :type return_point_locations: bool
         :returns: the strain rate of each point (``None`` for each point *outside* all resolved topologies searched), and (if *return_point_locations* is ``True``) also the :class:`location <TopologyPointLocation>` of each point
@@ -17254,8 +17255,8 @@ class TopologicalSnapshot:
 
         :param points: sequence of points at which to calculate velocities
         :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
-        :param resolve_topology_types: specifies the resolved topology types to use for calculating velocities - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
-        :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topology_types: specifies the resolved topology types to use for calculating velocities: a :class:`ResolveTopologyType` value, or several combined with ``|`` - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
+        :type resolve_topology_types: ResolveTopologyType, or int
         :param velocity_delta_time: The time delta used to calculate velocities (defaults to 1 Myr).
         :type velocity_delta_time: float
         :param velocity_delta_time_type: How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].
@@ -17308,8 +17309,8 @@ class TopologicalSnapshot:
     def get_resolved_topological_sections(self, resolve_topological_section_types: ResolveTopologyType | int = ..., same_order_as_topological_features: bool = False) -> list[ResolvedTopologicalSection]:
         """Returns the resolved topological sections of the requested type(s).
 
-        :param resolve_topological_section_types: Determines whether :class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` (or both types) are listed in the returned resolved topological sections. Note that ``pygplates.ResolveTopologyType.line`` cannot be specified since only topologies with boundaries are considered. Defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>`.
-        :type resolve_topological_section_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topological_section_types: Determines whether :class:`ResolvedTopologicalBoundary` or :class:`ResolvedTopologicalNetwork` (or both types) are listed in the returned resolved topological sections. It is a :class:`ResolveTopologyType` value, or both combined with ``|`` (``pygplates.ResolveTopologyType.line`` cannot be specified since only topologies with boundaries are considered). Defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>`.
+        :type resolve_topological_section_types: ResolveTopologyType, or int
         :param same_order_as_topological_features: whether the returned resolved topological sections are sorted in the order of the topological features (including order across topological files, if there were any) - defaults to ``False``
         :type same_order_as_topological_features: bool
         :rtype: list of ResolvedTopologicalSection
@@ -17326,8 +17327,8 @@ class TopologicalSnapshot:
     def get_resolved_topologies(self, resolve_topology_types: ResolveTopologyType | int = ..., same_order_as_topological_features: bool = False) -> list[ResolvedTopologicalLine | ResolvedTopologicalBoundary | ResolvedTopologicalNetwork]:
         """Returns the resolved topologies of the requested type(s).
 
-        :param resolve_topology_types: specifies the resolved topology types to return - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>`
-        :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topology_types: specifies the resolved topology types to return: a :class:`ResolveTopologyType` value, or several combined with ``|`` - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>`
+        :type resolve_topology_types: ResolveTopologyType, or int
         :param same_order_as_topological_features: whether the returned resolved topologies are sorted in the order of the topological features (including order across topological files, if there were any) - defaults to ``False``
         :type same_order_as_topological_features: bool
         :returns: the :class:`resolved topological lines<ResolvedTopologicalLine>`, :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (depending on the optional argument *resolve_topology_types*) - by default :class:`resolved topological lines<ResolvedTopologicalLine>` are excluded
@@ -17354,8 +17355,8 @@ class TopologicalSnapshot:
         :type points: sequence of PointOnSphere or LatLonPoint or sequence (latitude,longitude) in degrees or (x,y,z), or GeometryOnSphere
         :param reconstruction_time: The time to reconstruct *to*. This can be older or younger than the :meth:`reconstruction time of this snapshot <get_reconstruction_time>`.
         :type reconstruction_time: float or GeoTimeInstant
-        :param resolve_topology_types: specifies the resolved topology types to search - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
-        :type resolve_topology_types: a bitwise combination of ResolveTopologyType enumeration values
+        :param resolve_topology_types: specifies the resolved topology types to search: a :class:`ResolveTopologyType` value, or several combined with ``|`` - defaults to :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (excludes :class:`resolved topological lines<ResolvedTopologicalLine>` since lines cannot contain points)
+        :type resolve_topology_types: ResolveTopologyType, or int
         :param use_natural_neighbour_interpolation: If ``True`` and a point lies within the deforming region of a resolved network, then the reconstructed point is the interpolation of the natural neighbour deformed triangulation vertex positions (otherwise barycentric interpolation is used). Only applies if resolved networks are specified in *resolve_topology_types*. Defaults to ``True``.
         :type use_natural_neighbour_interpolation: bool
         :param return_input_if_not_intersect: Whether to return the *input* point for each point that does *not* intersect any resolved topological boundaries/networks searched in this snapshot - if ``False`` then ``None`` is returned. Defaults to ``False``.
@@ -17395,10 +17396,10 @@ class TopologyPointLocation:
 
     TopologyPointLocations are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).
 
-      .. versionadded:: 0.29
+    .. versionadded:: 0.29
 
-      .. versionchanged:: 0.47
-         Equality compares object *state* instead of object *identity*.
+    .. versionchanged:: 0.47
+       Equality compares object *state* instead of object *identity*.
     """
 
     def __eq__(self, other: object) -> bool: ...
@@ -17424,14 +17425,14 @@ class TopologyPointLocation:
         """Query if point is located in a :class:`resolved topological boundary<ResolvedTopologicalBoundary>`.
 
         :returns: the resolved topological boundary that contains the point, otherwise ``None``
-        :rtype: ResolvedTopologicalBoundary or None
+        :rtype: ResolvedTopologicalBoundary, or None
         """
 
     def located_in_resolved_network(self) -> ResolvedTopologicalNetwork | None:
         """Query if point is located in a :class:`resolved topological network<ResolvedTopologicalNetwork>`.
 
         :returns: the resolved topological network that contains the point, otherwise ``None``
-        :rtype: ResolvedTopologicalNetwork or None
+        :rtype: ResolvedTopologicalNetwork, or None
 
         .. note:: The point can be anywhere inside a resolved topological network - inside its deforming region or inside any one of its interior rigid blocks (if it has any).
         """

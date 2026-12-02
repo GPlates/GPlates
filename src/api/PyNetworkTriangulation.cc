@@ -252,7 +252,7 @@ export_network_triangulation()
 						"the points added to give its exponential stretching profile "
 						"(see :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation).\n"
 						"\n"
-						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation."
+						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"
 						"\n"
 						".. versionadded:: 0.50\n",
 						bp::no_init)
@@ -261,7 +261,7 @@ export_network_triangulation()
 					"get_triangles()\n"
 					"  Returns a read-only sequence of the triangles in this triangulation.\n"
 					"\n"
-					"  :rtype: a read-only sequence of NetworkTriangulation.Triangle\n"
+					"  :rtype: sequence of NetworkTriangulation.Triangle\n"
 					"\n"
 					"  The following operations for accessing the triangles in the returned read-only sequence are supported:\n"
 					"\n"
@@ -286,13 +286,14 @@ export_network_triangulation()
 					"    for triangle_index in range(num_triangles):\n"
 					"       triangle = triangles[triangle_index]\n"
 					"\n"
-					"  .. note:: The returned sequence is *read-only* and cannot be modified.\n")
+					"  .. note:: The returned sequence is *read-only* and cannot be modified. It cannot be sliced either "
+					"(``triangles[0:2]`` raises :class:`ArgumentError`), so slice ``list(triangles)`` instead.\n")
 			.def("get_vertices",
 					&GPlatesApi::NetworkTriangulation::get_vertices_view,
 					"get_vertices()\n"
 					"  Returns a read-only sequence of the vertices in this triangulation.\n"
 					"\n"
-					"  :rtype: a read-only sequence of NetworkTriangulation.Vertex\n"
+					"  :rtype: sequence of NetworkTriangulation.Vertex\n"
 					"\n"
 					"  The following operations for accessing the vertices in the returned read-only sequence are supported:\n"
 					"\n"
@@ -317,7 +318,8 @@ export_network_triangulation()
 					"    for vertex_index in range(num_vertices):\n"
 					"       vertex = vertices[vertex_index]\n"
 					"\n"
-					"  .. note:: The returned sequence is *read-only* and cannot be modified.\n")
+					"  .. note:: The returned sequence is *read-only* and cannot be modified. It cannot be sliced either "
+					"(``vertices[0:2]`` raises :class:`ArgumentError`), so slice ``list(vertices)`` instead.\n")
 		;
 
 		//
@@ -330,7 +332,7 @@ export_network_triangulation()
 						"\n"
 						"Triangles are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).\n"
 						"\n"
-						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation."
+						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"
 						"\n"
 						".. versionadded:: 0.50\n",
 						bp::no_init)
@@ -360,7 +362,7 @@ export_network_triangulation()
 					"  :type index: int\n"
 					"  :returns: the adjacent network triangle, or ``None`` if the triangle edge that is opposite the vertex "
 					"at *index* is a boundary edge of the network triangulation (ie, a convex hull edge)\n"
-					"  :rtype: NetworkTriangulation.Triangle or None\n"
+					"  :rtype: NetworkTriangulation.Triangle, or None\n"
 					"  :raises ValueError: if *index* is not in the range [0, 2]\n"
 					"\n"
 					"  To access the three adjacent triangles of a triangle in a network triangulation:\n"
@@ -422,7 +424,7 @@ export_network_triangulation()
 						"\n"
 						"Vertices are equality (``==``, ``!=``) comparable and hashable (can be used as a key in a ``dict``).\n"
 						"\n"
-						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation."
+						".. seealso:: :ref:`pygplates_primer_network_triangulation` in the *Primer* documentation.\n"
 						"\n"
 						".. versionadded:: 0.50\n",
 						bp::no_init)

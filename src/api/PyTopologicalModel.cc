@@ -1580,10 +1580,10 @@ export_topological_model()
 					"\n"
 					"TopologyPointLocations are equality (``==``, ``!=``) comparable (but not hashable - cannot be used as a key in a ``dict``).\n"
 					"\n"
-					"  .. versionadded:: 0.29\n"
+					".. versionadded:: 0.29\n"
 					"\n"
-					"  .. versionchanged:: 0.47\n"
-					"     Equality compares object *state* instead of object *identity*.\n",
+					".. versionchanged:: 0.47\n"
+					"   Equality compares object *state* instead of object *identity*.\n",
 					// Don't allow creation from python side...
 					bp::no_init)
 		.def("not_located_in_resolved_topology",
@@ -1599,14 +1599,14 @@ export_topological_model()
 				"  Query if point is located in a :class:`resolved topological boundary<ResolvedTopologicalBoundary>`.\n"
 				"\n"
 				"  :returns: the resolved topological boundary that contains the point, otherwise ``None``\n"
-				"  :rtype: ResolvedTopologicalBoundary or None\n")
+				"  :rtype: ResolvedTopologicalBoundary, or None\n")
 		.def("located_in_resolved_network",
 				&GPlatesApi::topology_point_located_in_resolved_network,
 				"located_in_resolved_network()\n"
 				"  Query if point is located in a :class:`resolved topological network<ResolvedTopologicalNetwork>`.\n"
 				"\n"
 				"  :returns: the resolved topological network that contains the point, otherwise ``None``\n"
-				"  :rtype: ResolvedTopologicalNetwork or None\n"
+				"  :rtype: ResolvedTopologicalNetwork, or None\n"
 				"\n"
 				"  .. note:: The point can be anywhere inside a resolved topological network - inside its deforming region "
 				"or inside any one of its interior rigid blocks (if it has any).\n")
@@ -1855,7 +1855,7 @@ export_topological_model()
 					"\n"
 					"  .. versionchanged:: 0.47\n"
 					"     Added *earth_radius_in_kms* argument (that defaults to *pygplates.Earth.mean_radius_in_kms*). "
-					"Previously *pygplates.Earth.equatorial_radius_in_kms* was hardwired internally).\n")
+					"Previously *pygplates.Earth.equatorial_radius_in_kms* was hardwired internally.\n")
 			.def("get_scalar_values",
 					&GPlatesApi::reconstructed_geometry_time_span_get_scalar_values,
 					(bp::arg("reconstruction_time"),
@@ -1880,9 +1880,10 @@ export_topological_model()
 					"By default only scalars for active points are returned.\n"
 					"  :type return_inactive_points: bool\n"
 					"  :returns: If *scalar_type* is specified then a ``list`` of scalar values associated with *scalar_type* "
-					"at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping available "
-					"scalar types with their associated scalar values ``list`` at *reconstruction_time* (or ``None`` if no scalar types "
-					"are available). Returns ``None`` if no points are active at *reconstruction_time*.\n"
+					"at *reconstruction_time* (or ``None`` if no matching scalar type), otherwise a ``dict`` mapping each available "
+					"scalar type (the four built-in ones, which always are, and any given to :meth:`TopologicalModel.reconstruct_geometry` "
+					"as *initial_scalars*) to its scalar values ``list`` at *reconstruction_time*. "
+					"Returns ``None`` if no points are active at *reconstruction_time*.\n"
 					"  :rtype: list[float | None], or dict[ScalarType, list[float | None]], or None\n"
 					"  :raises ValueError: if *reconstruction_time* is "
 					":meth:`distant past<GeoTimeInstant.is_distant_past>` or "
@@ -2033,7 +2034,7 @@ export_topological_model()
 						"  topological_model.reconstruct_geometry(geometry, 100, deactivate_points=MyDeactivatePoints())\n"
 						"\n"
 						".. warning:: If you create your own Python class that inherits this base class then you must call the base class *__init__* "
-						"method otherwise you will get a *Boost.Python.ArgumentError* exception. Note that if you do not define an *__init__* method "
+						"method otherwise you will get an :class:`ArgumentError` exception. Note that if you do not define an *__init__* method "
 						"in your derived class then Python will call the base class *__init__* (so you don't have to do anything). "
 						"However if you do define *__init__* in your derived class then it must explicitly call the base class *__init__*.\n"
 						"\n"
@@ -2086,9 +2087,6 @@ export_topological_model()
 					"\n"
 					"  .. note:: This function is called for each point that is reconstructed using :meth:`TopologicalModel.reconstruct_geometry` "
 					"at each time step.\n"
-					"\n"
-					// For some reason Sphinx (tested version 3.4.3) seems to repeat this docstring twice (not sure why, so we'll let users know)...
-					"  .. note:: This function might be inadvertently documented twice.\n"
 					"\n"
 					"  .. seealso:: :ref:`pygplates_primer_using_topological_reconstruction_deactivating_points` in the *Primer* documentation.\n")
 		;
@@ -2261,7 +2259,7 @@ export_topological_model()
 			"\n"
 			"  .. note:: All reconstructions (including resolving topologies and reconstructing regular features and "
 			":meth:`geometries<reconstruct_geometry>`) use *anchor_plate_id*. So if you need to use a different "
-			"anchor plate ID then you'll need to create a new :class:`TopologicalModel<__init__>`. However this should "
+			"anchor plate ID then you'll need to create a new :class:`TopologicalModel`. However this should "
 			"only be done if necessary since each :class:`TopologicalModel` created can consume a reasonable amount of "
 			"CPU and memory (since it caches resolved topologies and reconstructed geometries over geological time).\n"
 			"\n"
@@ -2354,7 +2352,7 @@ export_topological_model()
 				"Note that you can use your own class derived from :class:`ReconstructedGeometryTimeSpan.DeactivatePoints` or "
 				"use the provided class :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`. "
 				"Defaults to a default-constructed :class:`ReconstructedGeometryTimeSpan.DefaultDeactivatePoints`.\n"
-				"  :type deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints or None\n"
+				"  :type deactivate_points: ReconstructedGeometryTimeSpan.DeactivatePoints, or None\n"
 				"  :param deformation_uses_natural_neighbour_interpolation: If ``True`` then any point that lies (at any time) within a deforming region of a "
 				"resolved topological network will be reconstructed using natural neighbour interpolation (otherwise barycentric interpolation will be used) - "
 				"see :meth:`ResolvedTopologicalNetwork.reconstruct_point`. Defaults to ``True``.\n"

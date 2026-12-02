@@ -306,7 +306,7 @@ export_resolve_topology_parameters()
 					"   Added pickle support.\n"
 					"\n"
 					".. versionchanged:: 0.49\n"
-					"   Added a class attribute for each parameter.\n",
+					"   Added a read-only attribute for each parameter.\n",
 					// We need this (even though "__init__" is defined) since
 					// there is no publicly-accessible default constructor...
 					bp::no_init)
@@ -385,7 +385,7 @@ export_resolve_topology_parameters()
 				"\n"
 				"  Rift edges in the network triangulation are sub-divided until the strain rate matches the exponential curve (within this tolerance).\n"
 				"\n"
-				"  .. Note:: Sub-division is also limited by :attr:`rift_edge_length_threshold_degrees`.\n"
+				"  .. note:: Sub-division is also limited by :attr:`rift_edge_length_threshold_degrees`.\n"
 				"\n"
 				"  .. seealso:: :ref:`pygplates_primer_exponential_rift_stretching_profile` in the *Primer* documentation.\n"
 				"\n"
@@ -397,7 +397,7 @@ export_resolve_topology_parameters()
 				"\n"
 				"  :type: float\n"
 				"\n"
-				"  Rifts edges in network triangulation are sub-divided to fit an exponential strain rate profile in the rift stretching direction.\n"
+				"  Rift edges in network triangulation are sub-divided to fit an exponential strain rate profile in the rift stretching direction.\n"
 				"\n"
 				"  .. note:: Sub-division is also limited by :attr:`rift_strain_rate_resolution`.\n"
 				"\n"

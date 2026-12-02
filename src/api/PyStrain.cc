@@ -378,7 +378,6 @@ export_strain()
 	//
 	bp::class_<GPlatesAppLogic::DeformationStrain>(
 					"Strain",
-					"\n"
 					"The strain at a particular location (parcel of crust) is tracked over time and represents the accumulated deformation undergone by that parcel of crust.\n"
 					"\n"
 					"The strain is stored as the deformation gradient tensor :math:`\\boldsymbol F`, in spherical polar coordinates with the radial dimension ignored. It transforms a direction in the *initial* configuration (at a time before deformation began) to a direction in the *current* configuration, and stretches it. The initial direction is in the local South-East coordinate system at the location that the parcel of crust occupied initially, and the current direction is in the local South-East coordinate system at the location that it occupies currently.\n"
@@ -471,7 +470,7 @@ export_strain()
 		.def("get_principal_strain",
 				&GPlatesApi::strain_get_principal_strain,
 				(bp::arg("principal_angle_type") = GPlatesApi::PrincipalAngleType::MAJOR_SOUTH),
-				"get_principal_strain([principal_angle_type=PrincipalAngleType.major_south])\n"
+				"get_principal_strain([principal_angle_type=pygplates.PrincipalAngleType.major_south])\n"
 				"  Return the maximum and minimum strains (along principal axes), and the angle of the major principal axis.\n"
 				"\n"
 				"  :param principal_angle_type: how the angle of the major principal axis is defined relative to the local coordinate system "
@@ -536,11 +535,11 @@ export_strain()
 				"  ::\n"
 				"\n"
 				"    time_increment_1myr_in_seconds = 1e6 * 365.25 * 24 * 60 * 60\n"
-				"    previous_strain = pygplates.Strain.identity\n"
-				"    previous_strain_rate = pygplates.StrainRate.zero\n"
+				"    previous_strain = pygplates.Strain.identity  # undeformed at 100Ma\n"
+				"    previous_strain_rate = pygplates.StrainRate(...)  # the strain rate at 100Ma\n"
 				"\n"
-				"    for time in range(100, -1, -1):\n"
-				"        current_strain_rate = pygplates.StrainRate(...)\n"
+				"    for time in range(99, -1, -1):\n"
+				"        current_strain_rate = pygplates.StrainRate(...)  # the strain rate at 'time'\n"
 				"        current_strain = pygplates.Strain.accumulate(previous_strain,\n"
 				"            previous_strain_rate, current_strain_rate, time_increment_1myr_in_seconds)\n"
 				"\n"

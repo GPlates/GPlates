@@ -454,9 +454,8 @@ The mathematics of strain rate
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 A strain rate is stored as the spatial gradients of velocity :math:`\boldsymbol L` (in units of :math:`second^{-1}`),
-in `spherical polar coordinates
-<https://www.brown.edu/Departments/Engineering/Courses/En221/Notes/Polar_Coords/Polar_Coords.htm>`_ with the radial
-dimension ignored:
+in `spherical polar coordinates <https://solidmechanics.org/Text/AppendixD/AppendixD.php>`_ with the radial dimension
+ignored:
 
 .. math::
 
