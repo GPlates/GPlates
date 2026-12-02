@@ -18554,26 +18554,29 @@ def reconstruct(reconstructable_features: FeatureCollection | str | os.PathLike 
 @deprecated('The recon_files, rot_files, time, anchor_plate_id, export_file_name form is deprecated: use reconstruct(reconstructable_features, rotation_model, reconstructed_geometries, reconstruction_time, anchor_plate_id)')
 def reconstruct(recon_files: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rot_files: RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[RotationModel | FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], time: float, anchor_plate_id: int | None, export_file_name: str | os.PathLike) -> None: ...
 
-def resolve_topologies(topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, resolved_topologies: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, resolved_topological_sections: str | os.PathLike | list = ..., anchor_plate_id: int = ..., default_resolve_topology_parameters: ResolveTopologyParameters = ..., **output_parameters: Any) -> None:
+def resolve_topologies(topological_features: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]], rotation_model: FeatureCollection | str | os.PathLike | Feature | Sequence[Feature] | Sequence[FeatureCollection | str | os.PathLike | Feature | Sequence[Feature]] | RotationModel, resolved_topologies: str | os.PathLike | list, reconstruction_time: float | GeoTimeInstant, resolved_topological_sections: str | os.PathLike | list | None = ..., anchor_plate_id: int | None = ..., default_resolve_topology_parameters: ResolveTopologyParameters | None = ..., **output_parameters: Any) -> None:
     """Resolve topological features (lines, boundaries and networks) to a specific geological time.
 
-    :param topological_features: The topological boundary and network features and the topological section features they reference (regular and topological lines) as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types. **Note**: Each entry can optionally be a 2-tuple (entry, :class:`ResolveTopologyParameters`) to override *default_resolve_topology_parameters* for that entry.
+    :param topological_features: The topological features (lines, boundaries and networks) and the features of the topological sections that they reference (regular features and topological lines), as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, ``list`` or ``tuple``) of any combination of those four types. The topological features and their sections can be together in one feature collection or file, or spread over several. Each entry can optionally be a 2-tuple (entry, :class:`ResolveTopologyParameters`) to override *default_resolve_topology_parameters* for that entry.
     :type topological_features: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types
     :param rotation_model: A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.
     :type rotation_model: FeatureCollection, or str, or os.PathLike, or Feature, or sequence of Feature, or sequence of any combination of those four types, or RotationModel
-    :param resolved_topologies: the :class:`resolved topological lines<ResolvedTopologicalLine>`, :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (depending on the optional keyword argument *resolve_topology_types* - see *output_parameters* table) are either exported to a file (with specified filename) or *appended* to a python ``list`` (note that the list is *not* cleared first)
-    :type resolved_topologies: str, or os.PathLike or list
+    :param resolved_topologies: A filename to export the resolved topologies to, or a ``list`` to append them to (the list is not cleared first). The resolved topologies are the :class:`resolved topological lines<ResolvedTopologicalLine>`, :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` selected by the keyword argument *resolve_topology_types* (by default, the boundaries and networks).
+    :type resolved_topologies: str, or os.PathLike, or list
     :param reconstruction_time: the specific geological time to resolve to
     :type reconstruction_time: float or GeoTimeInstant
-    :param resolved_topological_sections: The :class:`resolved topological sections<ResolvedTopologicalSection>`  are either exported to a file (with specified filename) or *appended* to a python ``list`` (note that the list is *not* cleared first). Default is to do neither.
-    :type resolved_topological_sections: str, or os.PathLike or list
-    :param anchor_plate_id: The anchored plate id used during reconstruction. Defaults to the default anchor plate of *rotation_model*.
-    :type anchor_plate_id: int
-    :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`).
-    :type default_resolve_topology_parameters: ResolveTopologyParameters
-    :param output_parameters: Variable number of keyword arguments specifying output parameters (see table below). Default is no keyword arguments.
+    :param resolved_topological_sections: A filename to export the :class:`resolved topological sections<ResolvedTopologicalSection>` to, or a ``list`` to append them to (the list is not cleared first). Their shared sub-segments cover each part of the boundaries of the resolved topologies once, whereas the boundary sub-segments of neighbouring resolved topologies overlap (see :ref:`pygplates_primer_shared_sub_segments` in the *Primer* documentation). By default they are neither exported nor appended.
+    :type resolved_topological_sections: str, or os.PathLike, or list, or None
+    :param anchor_plate_id: The anchored plate id used during reconstruction. Defaults to the default anchor plate of *rotation_model* (or zero if *rotation_model* is not a :class:`RotationModel`).
+    :type anchor_plate_id: int, or None
+    :param default_resolve_topology_parameters: Default parameters used to resolve topologies. Note that these can optionally be overridden in *topological_features*. Defaults to :meth:`default-constructed ResolveTopologyParameters<ResolveTopologyParameters.__init__>`.
+    :type default_resolve_topology_parameters: ResolveTopologyParameters, or None
+    :param output_parameters: optional keyword arguments that select what is output and how it is exported (see the list below)
     :raises OpenFileForReadingError: if any input file is not readable (when filenames specified)
-    :raises OpenFileForWritingError: if *resolved_topologies* is a filename and it is not writeable
+    :raises OpenFileForWritingError: if *resolved_topologies* or *resolved_topological_sections* is a filename in a folder
+      that does not exist, or a GMT xy file that can't be opened for writing
+    :raises GPlatesError: if *resolved_topologies* or *resolved_topological_sections* is a Shapefile, GeoJSON or OGR GMT
+      filename that can't be written (eg, an existing file of that name is read-only)
     :raises FileFormatNotSupportedError: if any input file format (identified by any topological and rotation filename extensions) does not support reading (when filenames specified), or if *resolved_topologies* or *resolved_topological_sections* is a filename and it is not supported for writing
     :raises ValueError: if *reconstruction_time* is :meth:`distant past<GeoTimeInstant.is_distant_past>` or :meth:`distant future<GeoTimeInstant.is_distant_future>`, or NaN
     :raises ValueError: if *resolve_topology_types* (if specified) contains a flag that is not one of ``pygplates.ResolveTopologyType.line``, ``pygplates.ResolveTopologyType.boundary`` or ``pygplates.ResolveTopologyType.network``
@@ -18581,81 +18584,24 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
 
     The following optional keyword arguments are supported by *output_parameters*:
 
-    +--------------------------------------+----------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | Name                                 | Type                       | Default                                                         | Description                                                                      |
-    +======================================+============================+=================================================================+==================================================================================+
-    | resolve_topology_types               | int                        | ``ResolveTopologyType.boundary | ResolveTopologyType.network``  | A bitwise combination of any of the following:                                   |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | - ``ResolveTopologyType.line``:                                                  |
-    |                                      |                            |                                                                 | - ``ResolveTopologyType.boundary``:                                              |
-    |                                      |                            |                                                                 | - ``ResolveTopologyType.network``:                                               |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | Determines whether to output :class:`ResolvedTopologicalLine`,                   |
-    |                                      |                            |                                                                 | :class:`ResolvedTopologicalBoundary` and :class:`ResolvedTopologicalNetwork`.    |
-    +--------------------------------------+----------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | resolve_topological_section_types    | int                        | Same value as *resolve_topology_types* (if specified),          | A bitwise combination of any of the following:                                   |
-    |                                      |                            | otherwise its default value                                     |                                                                                  |
-    |                                      |                            | ``ResolveTopologyType.boundary | ResolveTopologyType.network``  | - ``ResolveTopologyType.boundary``:                                              |
-    |                                      |                            |                                                                 | - ``ResolveTopologyType.network``:                                               |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | .. note:: ``ResolveTopologyType.line`` is excluded since only                    |
-    |                                      |                            |                                                                 |    topologies with boundaries are considered.                                    |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | Determines whether :class:`ResolvedTopologicalBoundary` or                       |
-    |                                      |                            |                                                                 | :class:`ResolvedTopologicalNetwork` (or both types) are referenced in the        |
-    |                                      |                            |                                                                 | :class:`resolved topological sections<pygplates.ResolvedTopologicalSection>`     |
-    |                                      |                            |                                                                 | of *resolved_topological_sections*.                                              |
-    +--------------------------------------+----------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | export_topological_line_sub_segments | bool                       | True                                                            | | Export the individual sub-segments of each boundary segment that came from a   |
-    |                                      |                            |                                                                 |   resolved topological line (instead of exporting a single geometry per          |
-    |                                      |                            |                                                                 |   boundary segment).                                                             |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | .. note:: Only applies when exporting to a file specified with                   |
-    |                                      |                            |                                                                 |    *resolved_topological_sections*.                                              |
-    |                                      |                            |                                                                 | .. seealso:: :meth:`TopologicalSnapshot.export_resolved_topological_sections`    |
-    +--------------------------------------+----------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | export_wrap_to_dateline              | bool                       | True                                                            | | Wrap/clip resolved topologies to the dateline (currently                       |
-    |                                      |                            |                                                                 |   ignored unless exporting to an ESRI Shapefile format *file*).                  |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | .. note:: Only applies when exporting to a file (ESRI Shapefile).                |
-    +--------------------------------------+----------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------------------+
-    | export_force_boundary_orientation    | PolygonOnSphereOrientation | ``None`` (don't force)                                          | Optionally force boundary orientation (clockwise or counter-clockwise):          |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | - ``PolygonOnSphere.Orientation.clockwise``                                      |
-    |                                      |                            |                                                                 | - ``PolygonOnSphere.Orientation.counter_clockwise``                              |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | .. note:: Only applies to resolved topological *boundaries* and *networks*.      |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | .. note:: ESRI Shapefiles always use *clockwise* orientation.                    |
-    |                                      |                            |                                                                 |                                                                                  |
-    |                                      |                            |                                                                 | .. warning:: Only applies when exporting to a **file** (except ESRI Shapefile).  |
-    +--------------------------------------+----------------------------+-----------------------------------------------------------------+----------------------------------------------------------------------------------+
+    *resolve_topology_types*
+      The types of resolved topology to output to *resolved_topologies*: a :class:`ResolveTopologyType` value, or several combined with ``|``. Defaults to ``pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network``. Resolved topological lines are left out by default since they are typically only used as topological sections of boundaries and networks.
 
-    | The argument *topological_features* consists of the *topological* :class:`features<Feature>` as well as the topological sections (also :class:`features<Feature>`) that are referenced by the *topological* features.
-    | They can all be mixed in a single :class:`feature collection<FeatureCollection>` or file, or they can be distributed across multiple :class:`feature collections<FeatureCollection>` or files.
-    | For example the dynamic polygons in the `GPlates geodata <http://www.gplates.org/download.html#download-gplates-compatible-data>`_ have everything in a single file.
+    *resolve_topological_section_types*
+      The types of resolved topology that the resolved topological sections are found from: ``pygplates.ResolveTopologyType.boundary``, ``pygplates.ResolveTopologyType.network`` or both (combined with ``|``). ``pygplates.ResolveTopologyType.line`` cannot be specified since only topologies with boundaries are considered. A resolved topological section is output only if a resolved topology of one of these types uses it in its boundary, and only those resolved topologies are listed as sharing its sub-segments (see :meth:`ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies`). Defaults to the value of *resolve_topology_types* without ``pygplates.ResolveTopologyType.line`` (if that leaves no type, no sections are output).
 
-    .. note:: Topological *sections* can be regular features or topological *line* features. The latter are typically used for sections of a plate polygon (or network) boundary that are deforming.
+    *export_topological_line_sub_segments*
+      Whether each shared sub-segment that came from a resolved topological line is exported as its individual sub-segments (see :meth:`ResolvedTopologicalSharedSubSegment.get_sub_segments`), each with the properties of its own feature (such as plate ID and feature type), or as a single geometry with the properties of the topological line feature. Defaults to ``True`` (the individual sub-segments). Only applies when *resolved_topological_sections* is a filename (see :meth:`TopologicalSnapshot.export_resolved_topological_sections`).
 
-    | The argument *resolved_topologies* can be either an export filename or a python ``list``.
-    | In the latter case the resolved topologies generated by the reconstruction are appended to the python ``list`` (instead of exported to a file).
+    *export_wrap_to_dateline*
+      Whether to wrap the exported geometries to the dateline (a geometry that crosses it is split there). Defaults to ``True``. Only applies when exporting to an ESRI Shapefile: it is ignored for the other file formats, and when appending to a ``list``.
 
-    | A similar argument *resolved_topological_sections* can also be either an export filename or a python ``list``.
-    | In the latter case the :class:`resolved topological sections<pygplates.ResolvedTopologicalSection>` generated by the reconstruction are appended to the python ``list`` (instead of exported to a file).
+    *export_force_boundary_orientation*
+      The orientation to give the polygons of the exported resolved boundaries and networks: ``pygplates.PolygonOnSphere.Orientation.clockwise`` or ``pygplates.PolygonOnSphere.Orientation.counter_clockwise``. Defaults to ``None``, which leaves each polygon with the orientation it was resolved with. Only applies when *resolved_topologies* is a filename, and not to an ESRI Shapefile, which always stores its polygons clockwise.
 
-    | Both *resolved_topologies* and *resolved_topological_sections* are output in the same order as that of their respective features in *topological_features* (the order across feature collections is also retained). This happens regardless of whether *topological_features*, and *resolved_topologies* and *resolved_topological_sections*, include files or not.
+    The resolved topologies, and the resolved topological sections, are output in the same order as that of their respective features in *topological_features* (the order across feature collections is also retained), whether they are exported to a file or appended to a ``list``.
 
-    .. note:: | :class:`Resolved topological sections<pygplates.ResolvedTopologicalSection>` can be used to find the unique (non-overlapping) set of boundary sub-segments that are shared by the resolved topologies.
-              | Each resolved topology also has a list of its boundary sub-segments but they overlap with the boundary sub-segments of neighbouring topologies.
-
-    | The optional keyword argument *resolve_topology_types* (see *output_parameters* table) determines the type of resolved topologies output to *resolved_topologies*.
-    | This can consist of :class:`resolved topological lines<ResolvedTopologicalLine>`, :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` (and any combination of them).
-    | By default only :class:`resolved topological boundaries<ResolvedTopologicalBoundary>` and :class:`resolved topological networks<ResolvedTopologicalNetwork>` are output since :class:`resolved topological lines<ResolvedTopologicalLine>` are typically only used as topological sections for resolved topological boundaries and networks.
-
-    | A similar optional keyword argument is *resolve_topological_section_types* (see *output_parameters* table).
-    | This determines which resolved topology types are referenced in the :meth:`shared sub-segments<ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies>` of the *resolved_topological_sections*.
-
-    The following *export* file formats are currently supported:
+    The filename extension of an export file determines its format. The following *export* file formats are currently supported:
 
     =============================== =======================
     Export File Format              Filename Extension
@@ -18666,59 +18612,44 @@ def resolve_topologies(topological_features: FeatureCollection | str | os.PathLi
     GMT xy                          '.xy'
     =============================== =======================
 
-    .. warning:: | Currently, resolved topological **networks** exported to *OGR GMT* or *ESRI Shapefile* will not be loaded if the exported file is subsequently loaded into `GPlates <http://www.gplates.org>`_.
-                 | The resolved topological networks will still be in the exported file though.
-
-    .. note:: When exporting to a file, the filename extension of *resolved_topologies* determines the export file format.
-
     .. note:: A Shapefile, GeoJSON or OGR GMT file holds one type of geometry. So if resolved lines are exported to *resolved_topologies* together with resolved boundaries or networks (polygons), such an export writes one file for each type, in a folder named after the export file (eg, ``export/export_polyline.shp`` and ``export/export_polygon.shp`` for ``export.shp``), and no ``export.shp``. If there is nothing to write (eg, at a time before the topologies exist), such an export writes no file, and removes an existing file of the same name. A GMT xy export always writes one file, with only its header if there is nothing to write.
+
+    This function is the older way to resolve topologies. A :class:`TopologicalSnapshot` resolves the same topologies, and can then be asked for more than this function outputs (see :ref:`pygplates_primer_topological_snapshot` in the *Primer* documentation). :meth:`TopologicalSnapshot.export_resolved_topologies` and :meth:`TopologicalSnapshot.export_resolved_topological_sections` export what this function exports, and :meth:`TopologicalSnapshot.get_resolved_topologies` and :meth:`TopologicalSnapshot.get_resolved_topological_sections` return what this function appends to a ``list`` (when their *same_order_as_topological_features* is ``True``).
 
     .. note:: If *rotation_model* is not a :class:`RotationModel` then a temporary one is created internally. And any filenames are read (using :class:`FeatureCollection`) each time this function is called. So this function is less efficient than :class:`TopologicalModel` when resolving at more than one time.
 
-    Resolving a file containing dynamic plate polygons to a shapefile at 10Ma:
+    Resolve the topologies in a file at 10 Ma, exporting the resolved boundaries and networks to one Shapefile and their resolved topological sections to another:
     ::
 
       pygplates.resolve_topologies(
-          'dynamic_plate_polygons.gpml', 'rotations.rot', 'resolved_plate_polygons_10Ma.shp', 10)
+          'topologies.gpml', 'rotations.rot', 'resolved_topologies_10Ma.shp', 10,
+          'resolved_sections_10Ma.shp')
 
-    | Resolving the same file but also exporting resolved topological sections.
-    | These are the unique (non-duplicated) segments (shared by neighbouring topology boundaries).
-
-    ::
-
-      pygplates.resolve_topologies(
-         'dynamic_plate_polygons.gpml', 'rotations.rot', 'resolved_plate_polygons_10Ma.shp', 10,
-         'resolved_plate_segments_10Ma.shp')
-
-    Resolving only topological networks in a file containing both dynamic plate polygons and deforming networks:
-    ::
-
-      pygplates.resolve_topologies(
-          'plate_polygons_and_networks.gpml', 'rotations.rot', 'resolved_networks_10Ma.shp', 10,
-          resolve_topology_types=pygplates.ResolveTopologyType.network)
-
-    Writing only resolved networks to ``resolved_networks_10Ma.shp`` but writing shared boundary segments between resolved plate polygons *and* networks to ``resolved_boundary_segments_10Ma.shp``:
-    ::
-
-      pygplates.resolve_topologies(
-          'plate_polygons_and_networks.gpml', 'rotations.rot', 'resolved_networks_10Ma.shp', 10,
-          'resolved_boundary_segments_10Ma.shp',
-          resolve_topology_types=pygplates.ResolveTopologyType.network,
-          resolve_topological_section_types=pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network)
-
-    Resolving to a list of topologies and a list of topological sections:
+    Append them to lists instead:
     ::
 
       resolved_topologies = []
       resolved_topological_sections = []
       pygplates.resolve_topologies(
-          'plate_polygons_and_networks.gpml', 'rotations.rot', resolved_topologies, 10,
-           resolved_topological_sections)
+          'topologies.gpml', 'rotations.rot', resolved_topologies, 10,
+          resolved_topological_sections)
 
-    .. seealso:: :class:`TopologicalModel` and :class:`TopologicalSnapshot`, and :ref:`pygplates_primer_resolve_topologies_function` in the *Primer* documentation.
+      for resolved_topology in resolved_topologies:
+          print(resolved_topology.get_feature().get_name())
+
+    Export only the resolved networks, but the resolved topological sections of both the boundaries and the networks (by default the sections would follow *resolve_topology_types*, and be those of the networks only):
+    ::
+
+      pygplates.resolve_topologies(
+          'topologies.gpml', 'rotations.rot', 'resolved_networks_10Ma.shp', 10,
+          'resolved_sections_10Ma.shp',
+          resolve_topology_types=pygplates.ResolveTopologyType.network,
+          resolve_topological_section_types=pygplates.ResolveTopologyType.boundary | pygplates.ResolveTopologyType.network)
+
+    .. seealso:: :class:`TopologicalModel` and :class:`TopologicalSnapshot`, and :ref:`pygplates_primer_resolve_topologies_function` and :ref:`pygplates_primer_exporting_resolved_topologies` in the *Primer* documentation.
 
     .. versionchanged:: 0.29
-       The output order of *resolved_topological_sections* is now same as that of their respective features in *topological_features* (the order across feature collections is also retained). Previously the order was only retained for *resolved_topologies*.
+       The *resolved_topological_sections* are output in the same order as that of their respective features in *topological_features* (the order across feature collections is also retained). Previously only the *resolved_topologies* were.
 
     .. versionchanged:: 0.31
        Added *default_resolve_topology_parameters* argument.
