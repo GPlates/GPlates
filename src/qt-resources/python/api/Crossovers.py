@@ -325,9 +325,12 @@ def find_crossovers(
     :rtype: list[Crossover]
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-    to another (fixed) plate at a particular geological time. It is found where the youngest *enabled* time sample of one
-    rotation sequence, and the oldest *enabled* time sample of another, have the same time and the same moving plate ID
-    but different fixed plate IDs.
+    to another (fixed) plate at a particular geological time. The rotation sequences of each moving plate are put in order
+    of the time of their youngest *enabled* time sample, and a crossover is found where two sequences next to each other
+    in that order have different fixed plate IDs, and the oldest *enabled* time sample of the younger sequence has the
+    same time as the youngest *enabled* time sample of the older one. Only sequences next to each other are compared, so
+    a sequence that overlaps a crossover in time can hide it (see :ref:`pygplates_primer_overlapping_sequences` in the
+    *Primer* documentation).
 
     A rotation feature has a :class:`feature type<FeatureType>` of `total reconstruction sequence
     <http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence>`_ and contains a time sequence
@@ -544,8 +547,9 @@ def synchronise_crossovers(
         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified, \
         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all \
         crossovers due to an infinite \
-        cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be \
-        processed and results saved to rotation features (and rotation files, if any).
+        cycle between crossovers. In all cases (success or failure) as many crossovers as possible are \
+        synchronised in the rotation features, which are written back to their rotation files (if any) only if \
+        at least one crossover was synchronised.
     :rtype: bool
     :raises ValueError: if *crossover_filter* is a non-empty iterable of crossovers and *rotation_features* has \
         no features other than those loaded from filenames (so the crossovers can't have been found in them)

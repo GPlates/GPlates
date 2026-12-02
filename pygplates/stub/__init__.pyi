@@ -16001,6 +16001,8 @@ class RotationModel:
 
     .. note:: A *RotationModel* reads the rotations of its rotation features when it is created, so modifying those features afterwards changes neither it nor a rotation model adapted from it. Create a new *RotationModel* after modifying them. See :ref:`pygplates_primer_modifying_rotations` in the *Primer* documentation.
 
+    .. note:: Where a moving plate has more than one rotation sequence at a time (the two sequences of a crossover at the crossover time, or two sequences that overlap in time), a reconstruction tree uses only one of them, and which one is not specified. See :ref:`pygplates_primer_overlapping_sequences` in the *Primer* documentation.
+
     A *RotationModel* can also be `pickled <https://docs.python.org/3/library/pickle.html>`_.
 
     .. versionchanged:: 0.42
@@ -18218,9 +18220,12 @@ def find_crossovers(rotation_features: FeatureCollection | str | os.PathLike | F
     :rtype: list[Crossover]
 
     A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-    to another (fixed) plate at a particular geological time. It is found where the youngest *enabled* time sample of one
-    rotation sequence, and the oldest *enabled* time sample of another, have the same time and the same moving plate ID
-    but different fixed plate IDs.
+    to another (fixed) plate at a particular geological time. The rotation sequences of each moving plate are put in order
+    of the time of their youngest *enabled* time sample, and a crossover is found where two sequences next to each other
+    in that order have different fixed plate IDs, and the oldest *enabled* time sample of the younger sequence has the
+    same time as the youngest *enabled* time sample of the older one. Only sequences next to each other are compared, so
+    a sequence that overlaps a crossover in time can hide it (see :ref:`pygplates_primer_overlapping_sequences` in the
+    *Primer* documentation).
 
     A rotation feature has a :class:`feature type<FeatureType>` of `total reconstruction sequence
     <http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence>`_ and contains a time sequence
@@ -18771,7 +18776,7 @@ def synchronise_crossovers(rotation_features: FeatureCollection | str | os.PathL
     :param crossover_results: If specified then a tuple of (:class:`Crossover`, :class:`CrossoverResult` value)         is appended for each filtered crossover - the appended tuples are sorted by crossover time - default is None
     :type crossover_results: list[tuple[Crossover, int]], or None
 
-    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible will be         processed and results saved to rotation features (and rotation files, if any).
+    :returns: True on success. False if the type of any crossover is ``CrossoverType.unknown``, or if there is         no plate circuit from the moving plate of any crossover to its synchronised crossover's fixed plate at the         crossover time (either of which generates a ``CrossoverResult.error`` in *crossover_results*, if specified,         and leaves that crossover's time samples unchanged). Also returns False if unable to synchronise all         crossovers due to an infinite         cycle between crossovers. In all cases (success or failure) as many crossovers as possible are         synchronised in the rotation features, which are written back to their rotation files (if any) only if         at least one crossover was synchronised.
     :rtype: bool
     :raises ValueError: if *crossover_filter* is a non-empty iterable of crossovers and *rotation_features* has         no features other than those loaded from filenames (so the crossovers can't have been found in them)
 
