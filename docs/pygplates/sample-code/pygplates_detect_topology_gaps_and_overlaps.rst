@@ -7,7 +7,7 @@ This example resolves topological plate polygons (and deforming networks) over a
 geological times, and detects any gaps and overlaps in their coverage of the globe.
 
 The sub-segments beside a gap or an overlap are written to a file for each time. The files can be
-loaded into `GPlates <http://www.gplates.org>`_, to see where the gaps and overlaps are alongside
+loaded into `GPlates <https://www.gplates.org>`_, to see where the gaps and overlaps are alongside
 the dynamic plate polygons.
 
 There is a gap or an overlap where:
@@ -170,7 +170,7 @@ Visualising gaps and overlaps in GPlates
 """"""""""""""""""""""""""""""""""""""""
 
 The output files, such as ``anomalous_sub_segments_at_10Ma.gpml``, can be loaded into
-`GPlates <http://www.gplates.org>`_ to see where the topological errors are on the globe.
+`GPlates <https://www.gplates.org>`_ to see where the topological errors are on the globe.
 
 .. figure:: ../images/anomalous_sub_segments.png
 

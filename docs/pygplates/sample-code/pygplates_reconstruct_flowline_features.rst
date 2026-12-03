@@ -4,7 +4,7 @@ Reconstruct flowline features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This example shows two scenarios that reconstruct
-`flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features to a past geological time.
+`flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features to a past geological time.
 
 .. seealso:: :ref:`pygplates_reconstruct_motion_path_features` and :ref:`pygplates_reconstruct_regular_features`
 
@@ -18,7 +18,7 @@ This example shows two scenarios that reconstruct
 Exported reconstructed flowlines to a file
 ++++++++++++++++++++++++++++++++++++++++++
 
-This example reconstructs `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
+This example reconstructs `flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
 features and exports the results to a Shapefile.
 
 .. seealso:: :ref:`pygplates_create_flowline_feature` and :ref:`pygplates_query_flowline_feature`

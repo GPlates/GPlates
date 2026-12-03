@@ -51,7 +51,7 @@ export_information_model()
 			"  VerifyInformationModel.no  Do not verify. Any property can then be added to any feature, but GPlates may not recognise the result.\n"
 			"  ========================== ==============\n"
 			"\n"
-			"  .. seealso:: The `GPGIM <http://www.gplates.org/docs/gpgim/>`_ documentation for the feature types and their properties.\n")
+			"  .. seealso:: The `GPGIM <https://www.gplates.org/docs/gpgim/>`_ documentation for the feature types and their properties.\n")
 			.value("yes", GPlatesApi::VerifyInformationModel::YES)
 			.value("no", GPlatesApi::VerifyInformationModel::NO);
 }

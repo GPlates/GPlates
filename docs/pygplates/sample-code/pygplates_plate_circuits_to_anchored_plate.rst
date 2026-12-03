@@ -8,7 +8,7 @@ This example prints the plate circuit path from each plate in the
 to the anchor plate, at a reconstruction time.
 
 The output is similar to the ``Plate Circuits to Anchored Plate`` tab of the
-``Total Reconstruction Poles`` dialog in `GPlates <http://www.gplates.org>`_.
+``Total Reconstruction Poles`` dialog in `GPlates <https://www.gplates.org>`_.
 
 .. seealso:: :ref:`pygplates_plate_rotation_hierarchy`
 

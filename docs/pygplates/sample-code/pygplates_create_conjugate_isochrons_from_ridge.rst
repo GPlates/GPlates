@@ -73,7 +73,7 @@ isochrons at ``isochron_creation_time``, not at present day.
    :fragment: isochron-geometry
 
 :meth:`pygplates.Feature.create_reconstructable_feature` creates each
-`isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature. The left isochron moves
+`isochron <https://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature. The left isochron moves
 with the left plate of the ridge, and has the right plate as its conjugate. The right isochron,
 created the same way, has the two plate IDs swapped.
 

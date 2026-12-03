@@ -6,9 +6,9 @@ Reconstruct regular features
 This example shows two scenarios that reconstruct *regular* features to a past geological time.
 
 Regular features are all features except
-`topological <http://www.gplates.org/docs/gpgim/#gpml:TopologicalFeature>`_ features,
-`motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features and
-`flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features.
+`topological <https://www.gplates.org/docs/gpgim/#gpml:TopologicalFeature>`_ features,
+`motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features and
+`flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features.
 
 .. seealso:: :ref:`pygplates_reconstruct_motion_path_features` and :ref:`pygplates_reconstruct_flowline_features`
 
