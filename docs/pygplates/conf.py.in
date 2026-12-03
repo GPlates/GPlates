@@ -152,6 +152,9 @@ def setup(app):
     app.connect('missing-reference', resolve_inherited_member)
     # Link the names in the Reference page's one-line summaries (see 'resolve_reference_summary').
     app.connect('missing-reference', resolve_reference_summary)
+    # Leave 'instance' and 'object' out of the "Bases:" line (see 'remove_uninformative_bases').
+    app.connect('autodoc-process-bases', remove_uninformative_bases)
+    app.connect('object-description-transform', remove_empty_bases)
 
 
 #
@@ -222,6 +225,35 @@ def resolve_reference_summary(app, env, node, contnode):
         return None
     return env.get_domain('py').resolve_xref(
             env, node['refdoc'], app.builder, node['reftype'], 'pygplates.' + target, node, contnode)
+
+
+#
+# Leave the base classes that tell a reader nothing out of a class's "Bases:" line.
+#
+# Every class that pyGPlates defines in C++, other than an enumeration or an exception, derives from
+# 'Boost.Python.instance' (directly, or through a base class that pyGPlates documents), which
+# pyGPlates does not document, so many class pages said "Bases: instance", without a link. A
+# pure-Python class with no other base (eg, 'CrossoverTypeFunction') said "Bases: object". Once
+# they are removed, a class whose only base was one of them has an empty list of bases, and autodoc
+# (Sphinx 9.1) still writes "Bases:" with nothing after it. So 'remove_empty_bases' then removes
+# that paragraph, which is the first in the class's description.
+#
+def remove_uninformative_bases(app, name, obj, options, bases):
+    def is_uninformative(base):
+        if base is object:
+            return True
+        return (getattr(base, '__module__', None) == 'Boost.Python' and
+                getattr(base, '__name__', None) == 'instance')
+    bases[:] = [base for base in bases if not is_uninformative(base)]
+
+
+def remove_empty_bases(app, domain, objtype, contentnode):
+    if domain != 'py' or objtype not in ('class', 'exception') or not len(contentnode):
+        return
+    from docutils import nodes as docutils_nodes
+    first = contentnode[0]
+    if isinstance(first, docutils_nodes.paragraph) and first.astext().strip() == 'Bases:':
+        contentnode.remove(first)
 
 
 #
