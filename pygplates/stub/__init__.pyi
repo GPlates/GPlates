@@ -14705,7 +14705,7 @@ class ReconstructedFeatureGeometry(ReconstructionGeometry):
               velocity_stage_rotation = rotation_model.get_rotation(
                   reconstructed_feature_geometry.get_reconstruction_time(),
                   reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id(),
-                  reconstructed_feature_geometry.get_reconstruction_time() + 1.0)
+                  from_time=reconstructed_feature_geometry.get_reconstruction_time() + 1.0)
               velocities = pygplates.calculate_velocities(
                   reconstructed_feature_geometry.get_reconstructed_geometry_points(),
                   velocity_stage_rotation,
@@ -15597,7 +15597,7 @@ class ReconstructionTree:
 
           #...or even better...
 
-          stage_rotation = rotation_model.get_rotation(15, 802, 20)
+          stage_rotation = rotation_model.get_rotation(15, 802, from_time=20)
 
         If the *anchored* plate of both reconstruction trees differs then *DifferentAnchoredPlatesInReconstructionTreesError* is raised.
         In this situation you can instead use :meth:`get_relative_stage_rotation` and set its *fixed_plate_id* parameter to the
@@ -15709,7 +15709,7 @@ class ReconstructionTree:
 
           #...or even better...
 
-          stage_rotation = rotation_model.get_rotation(15, 802, 20, 291)
+          stage_rotation = rotation_model.get_rotation(15, 802, from_time=20, fixed_plate_id=291)
 
         .. note:: This function, unlike :meth:`get_equivalent_stage_rotation`, will still work correctly if the *anchored* plate of both
            reconstruction trees differ (not that this is usually the case - just that it's allowed).
@@ -20656,7 +20656,7 @@ def calculate_velocities(domain_points: Sequence[PointOnSphere | LatLonPoint | S
 
       # Get the rotation from 11Ma to 10Ma, and the feature's reconstruction plate ID.
       equivalent_stage_rotation = rotation_model.get_rotation(
-          10, reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id(), 11)
+          10, reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id(), from_time=11)
 
       # Get the reconstructed geometry points.
       reconstructed_points = reconstructed_feature_geometry.get_reconstructed_geometry().get_points()

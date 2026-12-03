@@ -537,6 +537,45 @@ plain CSS in `_static/theme_overrides.css`, with no Sphinx extension (such as `s
 install: as many equal columns as fit the content column, and a single column on a narrow screen.
 A new chapter needs a card and a toctree entry.
 
+## Common pitfalls page
+
+`pygplates_gotchas.rst` ("Common pitfalls") is the chapter between Sample code and the Reference. It
+lists the places where pyGPlates does not do what a user might expect, each with a link to where it
+is explained. Its file name is its published address, so the file keeps its name whatever the title
+is. *Links in Primer prose* applies to its prose.
+
+- **What earns an entry.** First, code that runs without an error and gives a wrong or surprising
+  answer. Then an error whose message does not say what to do. A rule that is merely detailed is not
+  a trap. The page is meant to be read through, so it aims for 15 to 25 entries: fewer that are real
+  are better than more that are padding.
+- **An entry describes the release it is published with**: how that release behaves, whether the
+  behaviour is by design, a known limitation, or something that a later release may change.
+  Behaviour that is by design, but that a reader could take for a defect, says so, and why (a
+  feature has no result outside its valid time because that is what a valid time is for). An entry
+  does not predict a later release, since each release series keeps its own documentation, frozen at
+  its versioned address (see *Publishing*). When a later release changes the behaviour, the pull
+  request that changes it updates or removes the entry. So the issue or plan for such a change names
+  the entry's label.
+- **A bug that is being fixed is not an entry**: it is reported, not documented. A known limitation
+  that stays in the release can be an entry, stated as behaviour.
+- **Nor is a problem with the installation.** A problem that comes from how pyGPlates was installed,
+  or from the system it runs on, goes in *Troubleshooting* (in `pygplates_getting_started.rst`),
+  whenever it shows up. This page is for behaviour that is the same in every installation.
+- **An entry** has a label (`pygplates_gotchas_<subject>`), a heading that states the rule (or the
+  symptom), a few sentences on what happens and what to do about it, an example where code makes it
+  clearer, and a *Read more* line that links the Primer section (or the Reference entry) that
+  explains it. The explanation stays there. An entry says only enough to recognise the trap, so that
+  the two cannot drift apart.
+- **The groups** are the Primer's pages, in the Primer's order.
+- **An example is a `::` block**, as in the Primer, and no test runs it. So run each one when you
+  write or change it. It must run as shown, given what the page's introduction says of every example
+  (the `import` lines and `rotation_model` are left out, and the files are the Primer's example
+  files) and anything the entry itself says it uses, such as the variables of an example in the
+  Primer. A result is in a comment beside its `print()`: the text that is printed, which may be
+  followed by `: ` or ` (` and a remark. Round a number in the code (`round(x, 2)`) unless its value
+  is exact and prints the same everywhere (a whole number of degrees, say, or π/2), and don't
+  shorten it in the comment.
+
 ## Math markup
 
 The narrative pages (the primer and the sample-code walkthroughs) use `:math:` roles and `.. math::`

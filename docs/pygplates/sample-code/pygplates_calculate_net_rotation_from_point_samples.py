@@ -71,7 +71,8 @@ for time in range(0, max_time + 1, time_increment):
         # The plate that the sample point is on, and the rotation of that plate from 'time + delta_time' to 'time'.
         plate_id = reconstructed_static_polygon.get_feature().get_reconstruction_plate_id()
         if plate_id not in plate_stage_rotations:
-            plate_stage_rotations[plate_id] = rotation_model.get_rotation(time, plate_id, time + delta_time)
+            plate_stage_rotations[plate_id] = rotation_model.get_rotation(
+                    time, plate_id, from_time=time + delta_time)
         # [end: stage-rotation]
 
         # [fragment: create-sample]

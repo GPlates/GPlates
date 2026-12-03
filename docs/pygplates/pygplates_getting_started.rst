@@ -32,7 +32,8 @@ Alternatively, you can install pyGPlates *from source code*.
 However, you then need to install its dependency libraries and the compilation tools first.
 
 .. note:: Be sure to remove the locations of any pyGPlates versions older than 1.0 from the ``PYTHONPATH``
-   environment variable. Otherwise you will likely get an ``ImportError`` when ``pygplates`` is imported.
+   environment variable. Otherwise one of them may be imported in place of the version you install (see
+   :ref:`pygplates_getting_started_troubleshooting_wrong_pygplates`).
 
 .. note:: Before version 1.0, pyGPlates was installed manually from pre-compiled binaries (zip files for Windows
    and macOS, and Debian packages for Ubuntu). This required setting the ``PYTHONPATH`` environment variable to the
@@ -305,11 +306,39 @@ Now you can use pyGPlates. For example, to see the pyGPlates version:
 Troubleshooting
 ---------------
 
-This section covers issues you might encounter when installing or running pyGPlates.
+This section covers problems caused by how pyGPlates is installed, or by the system it runs on, such as an error when
+importing it. For pyGPlates functions and classes that behave differently from what you might expect, see
+:ref:`pygplates_gotchas`.
 
 .. contents::
    :local:
    :depth: 1
+
+.. _pygplates_getting_started_troubleshooting_wrong_pygplates:
+
+Another pyGPlates is imported
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Python looks for ``pygplates`` in the directories on the ``PYTHONPATH`` environment variable *before* the ones that
+``pip`` and ``conda`` install into. So if ``PYTHONPATH`` holds the location of another pyGPlates (a version older than
+1.0, which was installed that way, or a build of your own), that one is imported, and not the one you installed. The
+import then either fails with an ``ImportError`` (if the other pyGPlates was built for another version of Python), or
+succeeds, and you are using the other version without knowing it. A class or function that it lacks then raises an
+``AttributeError``, such as ``AttributeError: module 'pygplates' has no attribute 'ReconstructSnapshot'``.
+
+A file of your own called ``pygplates.py`` does the same. Python looks in the directory of the script that it runs
+first of all, so a script called ``pygplates.py``, or any script beside it, imports that file in place of pyGPlates.
+The error is then one such as ``AttributeError: module 'pygplates' has no attribute 'FeatureCollection'``.
+
+To see which pyGPlates is imported, and its version, run this in the directory of your script:
+::
+
+  python -c "import pygplates; print(pygplates.__file__); print(pygplates.__version__)"
+
+With a ``pygplates.py`` of your own the command ends in a traceback, since that file has no ``__version__``. Its name
+is in the first line printed, or in the traceback if the file itself uses pyGPlates.
+
+Once you know which file is imported, remove its location from ``PYTHONPATH``, or rename your ``pygplates.py``.
 
 .. The second label is the section's anchor in the pyGPlates 1.0 documentation, whose links are
    published (see '_OLD_PAGE_ANCHORS' in conf.py).
@@ -582,4 +611,5 @@ This Shapefile can be loaded into the `GPlates desktop application <https://www.
 to see these locations on the globe.
 
 To see what else pyGPlates can do, go on to :ref:`pygplates_overview`. It shows common tasks, each with a few lines
-of code, and says where each is explained.
+of code, and says where each is explained. And when a script of your own runs but gives a result that you did not
+expect, look in :ref:`pygplates_gotchas`.
