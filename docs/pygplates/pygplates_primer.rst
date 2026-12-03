@@ -37,8 +37,9 @@ Each page of the Primer covers one area, and can be read on its own:
   reference. It also covers modifying the poles in rotation features, and finding and synchronising crossovers
   (changes of fixed plate).
 * :ref:`pygplates_primer_reconstruction` covers reconstructing features to past times: what a feature needs in order
-  to be reconstructed (and why one can silently fail to move, or to appear), reconstruct models and snapshots, the
-  anchor plate, motion paths and flowlines, and exporting reconstructed geometries.
+  to be reconstructed (why one can silently fail to move, and why one has no result outside its valid time),
+  reconstruct models and snapshots, the anchor plate, motion paths and flowlines, and exporting reconstructed
+  geometries.
 * :ref:`pygplates_primer_plate_partitioning` covers finding which plate a geometry is in, and assigning plate IDs with
   the result: static polygons versus topologies as the partitioning plates, splitting a feature or keeping it whole,
   the properties that are copied, partitioning at a past time, and why the search order matters when plates overlap.
