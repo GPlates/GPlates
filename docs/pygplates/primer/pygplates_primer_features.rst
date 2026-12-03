@@ -180,6 +180,11 @@ the feature collection to several functions, avoids reading the file several tim
 the features they are given (such as :func:`pygplates.reverse_reconstruct`) modify them in place and, if they were
 given a filename, save the modified features back to that file.
 
+The classes that rotate, reconstruct and resolve features each use the features that they can, and ignore the rest,
+without an error: a rotation model ignores features that are not rotation features, a reconstruction ignores rotation
+features and topological features, and resolving topologies ignores rotation features. So a file of features and a
+rotation file that are passed the wrong way around give an empty result, not an error.
+
 
 .. _pygplates_primer_feature_properties:
 
@@ -664,12 +669,15 @@ creating a collection from another one, shares the features rather than copying 
    shallow_copy[0].set_reconstruction_plate_id(701)    # Also changes the first feature in 'volcanoes'.
 
 :meth:`pygplates.Feature.clone` and :meth:`pygplates.FeatureCollection.clone` make independent copies, with all their
-properties. Each cloned feature gets a **new feature ID**, because two features with the same ID confuse anything
-that looks features up by ID, which is how a topology finds the features that make up its boundary. So clone a feature to
+properties. Each cloned feature gets a **new feature ID**, because two features with the same ID confuse anything that
+looks features up by ID, which is how a topology finds the features that make up its boundary. So clone a feature to
 derive a new one from it, not to make a backup of a feature that a topology refers to. To make a copy that keeps the
 feature ID, which is what a backup needs, `pickle <https://docs.python.org/3/library/pickle.html>`_ the feature (or
-save it to a GPML file) and load it again. For the same reason there is rarely a need to pass a *feature_id*
-argument when creating a feature: leave it out, and a unique ID is generated.
+save it to a GPML file) and load it again. A clone of a topology refers to the same sections as the topology, by their
+feature IDs. So a topology that is given clones of its sections, in place of the originals, does not find them, and
+cloning a whole collection of topologies and their sections gives a copy that resolves nothing on its own. Because a
+feature ID should be unique, there is rarely a need to pass a *feature_id* argument when creating a feature: leave it
+out, and a unique ID is generated.
 
 Two features compare equal only if they are the *same* feature. A feature does not equal its clone, even though all
 their properties are equal. (So ``==`` is the identity test for features, and ``is`` cannot be used for it: each
