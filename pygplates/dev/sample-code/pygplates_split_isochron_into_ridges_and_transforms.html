@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Split an isochron into ridge and transform segments &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Split an isochron into ridge and transform segments &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_split_isochron_into_ridges_and_transforms.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -72,6 +72,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_sample_code.html#parallel-processing">Parallel processing</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -161,7 +162,11 @@ reconstruction plate ID, a conjugate plate ID and polyline geometry.</p>
     <span class="c1"># Calculate the stage rotation at the isochron birth time of the isochron's plate relative</span>
     <span class="c1"># to its conjugate plate.</span>
     <span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-            <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">begin_time</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">)</span>
+            <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="n">plate_id</span><span class="p">,</span>
+            <span class="n">from_time</span><span class="o">=</span><span class="n">begin_time</span><span class="p">,</span>
+            <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">,</span>
+            <span class="n">anchor_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">)</span>
     <span class="n">stage_pole</span><span class="p">,</span> <span class="n">stage_angle_radians</span> <span class="o">=</span> <span class="n">stage_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
 
     <span class="c1"># Present day geometries need to be rotated, relative to the conjugate plate, to the 'from' time</span>
@@ -169,7 +174,11 @@ reconstruction plate ID, a conjugate plate ID and polyline geometry.</p>
     <span class="c1"># the stage rotation. To avoid having to rotate the present day geometries into this stage pole</span>
     <span class="c1"># reference frame we can instead apply the inverse rotation to the stage pole itself.</span>
     <span class="n">stage_pole_reference_frame</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-            <span class="n">begin_time</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">)</span>
+            <span class="n">begin_time</span><span class="p">,</span>
+            <span class="n">plate_id</span><span class="p">,</span>
+            <span class="n">from_time</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">,</span>
+            <span class="n">anchor_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">)</span>
     <span class="n">stage_pole</span> <span class="o">=</span> <span class="n">stage_pole_reference_frame</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span> <span class="n">stage_pole</span>
 
     <span class="c1"># A feature usually has a single geometry but it could have more - iterate over them all.</span>
@@ -240,13 +249,17 @@ the isochron (its time of appearance).</p>
 <p><a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> returns the stage rotation of the isochron’s plate
 <code class="docutils literal notranslate"><span class="pre">plate_id</span></code> relative to its conjugate plate <code class="docutils literal notranslate"><span class="pre">conjugate_plate_id</span></code>, at the isochron’s birth time.
 It is the rotation from <code class="docutils literal notranslate"><span class="pre">begin_time</span></code> to <code class="docutils literal notranslate"><span class="pre">begin_time</span> <span class="pre">+</span> <span class="pre">1</span></code>, which is 1My earlier.</p>
-<p>The anchor plate (the last argument) is also set to <code class="docutils literal notranslate"><span class="pre">conjugate_plate_id</span></code>. Leaving it as zero
+<p>The anchor plate (<em>anchor_plate_id</em>) is also set to <code class="docutils literal notranslate"><span class="pre">conjugate_plate_id</span></code>. Leaving it as zero
 should give the same result. It is set to the conjugate plate in case there is no plate circuit
 path from plate zero to plate <code class="docutils literal notranslate"><span class="pre">conjugate_plate_id</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Calculate the stage rotation at the isochron birth time of the isochron's plate relative</span>
 <span class="c1"># to its conjugate plate.</span>
 <span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-        <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">begin_time</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">)</span>
+        <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">plate_id</span><span class="p">,</span>
+        <span class="n">from_time</span><span class="o">=</span><span class="n">begin_time</span><span class="p">,</span>
+        <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">,</span>
+        <span class="n">anchor_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>The stage pole of the stage rotation is the location on the globe of its rotation axis.</p>
@@ -290,7 +303,11 @@ pole, because it is the geometry that the stage rotation
 <span class="c1"># the stage rotation. To avoid having to rotate the present day geometries into this stage pole</span>
 <span class="c1"># reference frame we can instead apply the inverse rotation to the stage pole itself.</span>
 <span class="n">stage_pole_reference_frame</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-        <span class="n">begin_time</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">)</span>
+        <span class="n">begin_time</span><span class="p">,</span>
+        <span class="n">plate_id</span><span class="p">,</span>
+        <span class="n">from_time</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">,</span>
+        <span class="n">anchor_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">)</span>
 <span class="n">stage_pole</span> <span class="o">=</span> <span class="n">stage_pole_reference_frame</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span> <span class="n">stage_pole</span>
 </pre></div>
 </div>

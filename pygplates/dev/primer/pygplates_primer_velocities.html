@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Velocities &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Velocities &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_velocities.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -84,6 +84,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -187,7 +188,7 @@ model.</p></li>
 <span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
 
 <span class="c1"># The motion of plate 801 (Australia) from 11 Ma to 10 Ma, relative to the anchor plate.</span>
-<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
 <span class="n">pole</span><span class="p">,</span> <span class="n">angle</span> <span class="o">=</span> <span class="n">stage_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">pole</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">(),</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">angle</span><span class="p">))</span>    <span class="c1"># A pole near (26.5, 30.7), and 0.588 degrees (in 1 Myr).</span>
 
@@ -408,7 +409,7 @@ where that does not help.</p>
 plate at <em>either</em> end of a stage rotation, the whole stage rotation is the identity rotation. So every velocity
 from it is zero, nothing moves the interval to rescue it, and again there is no error:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Present day, with the interval from 0 Ma to -1 Ma.</span>
-<span class="n">stage_rotation_into_future</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">stage_rotation_into_future</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">stage_rotation_into_future</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>    <span class="c1"># True, so every velocity is zero</span>
 </pre></div>
 </div>
@@ -467,8 +468,8 @@ plate at the same point and subtract:</p>
 <span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span>
     <span class="n">site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span>
 
-<span class="n">velocity_801</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">velocity_802</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">802</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">velocity_801</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">11</span><span class="p">),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">velocity_802</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">([</span><span class="n">point</span><span class="p">],</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">802</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">11</span><span class="p">),</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
 
 <span class="c1"># The velocity of plate 801 relative to plate 802, at 'point'.</span>
 <span class="n">relative_velocity</span> <span class="o">=</span> <span class="n">velocity_801</span> <span class="o">-</span> <span class="n">velocity_802</span>
@@ -481,9 +482,10 @@ plate at the same point and subtract:</p>
 <a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">rotation_model.get_rotation(10,</span> <span class="pre">801,</span> <span class="pre">11,</span> <span class="pre">fixed_plate_id=802)</span></code> is also the motion of plate 801 relative
-to plate 802, but it is expressed in the frame in which plate 802 is held still. It gives the same velocities as
-anchoring plate 802 does, and like them it belongs with positions that are reconstructed relative to plate 802.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rotation_model.get_rotation(10,</span> <span class="pre">801,</span> <span class="pre">from_time=11,</span> <span class="pre">fixed_plate_id=802)</span></code> is also the motion of plate 801
+relative to plate 802, but it is expressed in the frame in which plate 802 is held still. It gives the same
+velocities as anchoring plate 802 does, and like them it belongs with positions that are reconstructed relative to
+plate 802.</p>
 </div>
 </section>
 <section id="velocities-at-arbitrary-points">

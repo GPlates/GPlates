@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculate velocities by plate ID &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Calculate velocities by plate ID &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_calculate_velocities_by_plate_id.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -82,6 +82,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_sample_code.html#parallel-processing">Parallel processing</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -225,7 +226,7 @@ must exist at 10Ma (according to its valid time) to get any.</p>
 
     <span class="c1"># Get the rotation of plate 'domain_plate_id' from 'reconstruction_time + delta_time' to 'reconstruction_time'.</span>
     <span class="n">equivalent_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-            <span class="n">reconstruction_time</span><span class="p">,</span> <span class="n">domain_plate_id</span><span class="p">,</span> <span class="n">reconstruction_time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
+            <span class="n">reconstruction_time</span><span class="p">,</span> <span class="n">domain_plate_id</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">reconstruction_time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
 
     <span class="c1"># A feature usually has a single geometry but it could have more - iterate over them all,</span>
     <span class="c1"># whatever their property names.</span>
@@ -351,11 +352,11 @@ created without a default anchor plate.</p>
 <span class="n">equivalent_total_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">,</span> <span class="n">domain_plate_id</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Given a third argument, the same method returns the <em>stage</em> rotation of the plate from that time
-(11Ma) to 10Ma.</p>
+<p>Given <em>from_time</em> as well, the same method returns the <em>stage</em> rotation of the plate from that
+time (11Ma) to 10Ma.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Get the rotation of plate 'domain_plate_id' from 'reconstruction_time + delta_time' to 'reconstruction_time'.</span>
 <span class="n">equivalent_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-        <span class="n">reconstruction_time</span><span class="p">,</span> <span class="n">domain_plate_id</span><span class="p">,</span> <span class="n">reconstruction_time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
+        <span class="n">reconstruction_time</span><span class="p">,</span> <span class="n">domain_plate_id</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">reconstruction_time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
 </pre></div>
 </div>
 <p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_all_geometries" title="pygplates.Feature.get_all_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_all_geometries()</span></code></a> returns a list, since a feature can contain more than

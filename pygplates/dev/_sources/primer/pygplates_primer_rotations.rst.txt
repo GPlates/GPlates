@@ -516,7 +516,7 @@ In pyGPlates it is obtained from :meth:`pygplates.RotationModel.get_rotation` by
 
   from_time = 10
 
-  equivalent_stage_rotation = rotation_model.get_rotation(to_time, moving_plate, from_time)
+  equivalent_stage_rotation = rotation_model.get_rotation(to_time, moving_plate, from_time=from_time)
 
   print(equivalent_stage_rotation ==
       rotation_model.get_rotation(to_time, moving_plate) *
@@ -547,7 +547,8 @@ In pyGPlates it is obtained from :meth:`pygplates.RotationModel.get_rotation` by
 and the fixed plate:
 ::
 
-  relative_stage_rotation = rotation_model.get_rotation(to_time, moving_plate, from_time, fixed_plate)
+  relative_stage_rotation = rotation_model.get_rotation(
+      to_time, moving_plate, from_time=from_time, fixed_plate_id=fixed_plate)
 
   print(relative_stage_rotation ==
       rotation_model.get_rotation(to_time, fixed_plate).get_inverse() *

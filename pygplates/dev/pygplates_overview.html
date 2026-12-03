@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What can pyGPlates do? &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>What can pyGPlates do? &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/pygplates_overview.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=a5980d67"></script>
+      <script src="_static/documentation_options.js?v=6e119daa"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -63,6 +63,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -106,6 +107,7 @@ data files that it needs (and where to get them) and an explanation of each step
 <p>The code under each task is part of its sample, so it is not a complete script. It leaves out the <code class="docutils literal notranslate"><span class="pre">import</span></code> lines
 (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pygplates</span></code>, and <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">math</span></code> where it uses <code class="docutils literal notranslate"><span class="pre">math</span></code>), and where it uses any other name that it does
 not define, the text says what the name is.</p>
+<p>When code of your own runs but gives a result that you did not expect, see <a class="reference internal" href="pygplates_gotchas.html#pygplates-gotchas"><span class="std std-ref">Common pitfalls</span></a>.</p>
 <nav class="contents local" id="contents">
 <ul class="simple">
 <li><p><a class="reference internal" href="#reconstruct-features-to-a-past-time-and-export-them" id="id1">Reconstruct features to a past time and export them</a></p></li>
@@ -281,7 +283,11 @@ years before. <a class="reference internal" href="generated/pygplates.FiniteRota
 <span class="c1"># Calculate the stage rotation at the isochron birth time of the isochron's plate relative</span>
 <span class="c1"># to its conjugate plate.</span>
 <span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
-        <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">begin_time</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">)</span>
+        <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+        <span class="n">plate_id</span><span class="p">,</span>
+        <span class="n">from_time</span><span class="o">=</span><span class="n">begin_time</span><span class="p">,</span>
+        <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">,</span>
+        <span class="n">anchor_plate_id</span><span class="o">=</span><span class="n">conjugate_plate_id</span><span class="p">)</span>
 <span class="n">stage_pole</span><span class="p">,</span> <span class="n">stage_angle_radians</span> <span class="o">=</span> <span class="n">stage_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
 </pre></div>
 </div>

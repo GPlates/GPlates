@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Net rotation &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Net rotation &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_net_rotation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -85,6 +85,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -314,7 +315,7 @@ rigid plate, as it does for velocities. If two rigid plates overlap then the fir
 <section id="the-net-rotation-of-one-plate-is-not-the-rotation-of-the-plate">
 <span id="pygplates-primer-net-rotation-of-one-plate"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">The net rotation of one plate is not the rotation of the plate</a><a class="headerlink" href="#the-net-rotation-of-one-plate-is-not-the-rotation-of-the-plate" title="Link to this heading"></a></h3>
 <p>Plate 801 rotates at 0.588 degrees per million years about a pole at (26.5, 30.7):</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">stage_rotation</span><span class="o">.</span><span class="n">get_lat_lon_euler_pole_and_angle_degrees</span><span class="p">())</span>    <span class="c1"># (26.48, 30.71, 0.5883)</span>
 </pre></div>
 </div>
@@ -459,7 +460,7 @@ does an integer that is zero or negative.</p>
 <a class="reference internal" href="../generated/pygplates.NetRotation.html#pygplates.NetRotation.create_sample_from_rotation_rate" title="pygplates.NetRotation.create_sample_from_rotation_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_sample_from_rotation_rate()</span></code></a>) and add them up. This reproduces the net rotation of
 ‘Plate’ above, from the sample points of the default grid that are inside the plate and not inside the zone:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># The rotation of plate 801 from 11 Ma to 10 Ma, which is the default time interval at 10 Ma.</span>
-<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
 
 <span class="n">resolved_topologies</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
     <span class="p">(</span><span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_resolved_boundary</span><span class="p">())</span>

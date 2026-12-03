@@ -63,7 +63,7 @@ The calculation can be done by hand, with :func:`pygplates.calculate_velocities`
    rotation_model = pygplates.RotationModel('rotations.rot')
 
    # The motion of plate 801 (Australia) from 11 Ma to 10 Ma, relative to the anchor plate.
-   stage_rotation = rotation_model.get_rotation(10, 801, 11)
+   stage_rotation = rotation_model.get_rotation(10, 801, from_time=11)
    pole, angle = stage_rotation.get_euler_pole_and_angle()
    print(pole.to_lat_lon(), math.degrees(angle))    # A pole near (26.5, 30.7), and 0.588 degrees (in 1 Myr).
 
@@ -283,7 +283,7 @@ that the plates stood still.
    ::
 
       # Present day, with the interval from 0 Ma to -1 Ma.
-      stage_rotation_into_future = rotation_model.get_rotation(-1, 801, 0)
+      stage_rotation_into_future = rotation_model.get_rotation(-1, 801, from_time=0)
       print(stage_rotation_into_future.represents_identity_rotation())    # True, so every velocity is zero
 
 
@@ -351,8 +351,8 @@ plate at the same point and subtract:
    point = pygplates.ReconstructSnapshot(
        site, rotation_model, 10).get_reconstructed_geometries()[0].get_reconstructed_geometry()
 
-   velocity_801 = pygplates.calculate_velocities([point], rotation_model.get_rotation(10, 801, 11), 1)[0]
-   velocity_802 = pygplates.calculate_velocities([point], rotation_model.get_rotation(10, 802, 11), 1)[0]
+   velocity_801 = pygplates.calculate_velocities([point], rotation_model.get_rotation(10, 801, from_time=11), 1)[0]
+   velocity_802 = pygplates.calculate_velocities([point], rotation_model.get_rotation(10, 802, from_time=11), 1)[0]
 
    # The velocity of plate 801 relative to plate 802, at 'point'.
    relative_velocity = velocity_801 - velocity_802
@@ -363,9 +363,10 @@ This is what a plate boundary needs, where the two plates meet at the same point
 :class:`pygplates.PlateBoundaryStatistic` is such a difference, the right plate relative to the left plate (see
 :ref:`pygplates_primer_plate_boundary_statistics`).
 
-.. note:: ``rotation_model.get_rotation(10, 801, 11, fixed_plate_id=802)`` is also the motion of plate 801 relative
-   to plate 802, but it is expressed in the frame in which plate 802 is held still. It gives the same velocities as
-   anchoring plate 802 does, and like them it belongs with positions that are reconstructed relative to plate 802.
+.. note:: ``rotation_model.get_rotation(10, 801, from_time=11, fixed_plate_id=802)`` is also the motion of plate 801
+   relative to plate 802, but it is expressed in the frame in which plate 802 is held still. It gives the same
+   velocities as anchoring plate 802 does, and like them it belongs with positions that are reconstructed relative to
+   plate 802.
 
 
 .. _pygplates_primer_point_velocities:

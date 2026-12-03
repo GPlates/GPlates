@@ -63,9 +63,9 @@ not have: the feature is simply not moved, whatever the anchor plate. So a featu
 expected it to usually has a missing, or mistyped, plate ID.
 
 **Its valid time**, the period it exists for (:meth:`~pygplates.Feature.get_valid_time`). A feature is only
-reconstructed to times within its valid time, both ends included. At any other time it produces **no result**, and
-again no error. A feature without a valid time exists for all time. So the *number* of reconstructed geometries
-changes with the reconstruction time:
+reconstructed to times within its valid time, both ends included. At any other time it does not exist, so it produces
+**no result**. That is what a valid time is for, and so it is not an error. A feature without a valid time exists for
+all time. So the *number* of reconstructed geometries changes with the reconstruction time:
 ::
 
    volcanoes = pygplates.FeatureCollection('volcanoes.gpml')    # Four volcanoes, that appear at 40, 30, 20 and 10 Ma.

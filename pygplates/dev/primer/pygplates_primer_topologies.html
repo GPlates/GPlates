@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Topologies &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Topologies &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_topologies.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -83,6 +83,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -186,12 +187,14 @@ must be given to the topological model along with the topologies, in the same fi
 The plate ID of the topology says how the <em>interior</em> moves. It is the plate ID behind the velocity of a point inside
 the plate (see <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-point-velocities-topologies"><span class="std std-ref">With topologies</span></a>), and the one assigned to features partitioned by
 the plate (see <a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-static-polygons-vs-topologies"><span class="std std-ref">Static polygons or topologies</span></a>).</p></li>
-<li><p><strong>Resolving does not report problems.</strong> A topology outside its valid time is not resolved. A section that cannot be
-found, or is outside its own valid time, is left out, and the boundary is closed with the sections that remain. So
-is a section whose feature ID belongs to more than one loaded feature, as happens when the same file is given
-twice. If
-they cannot make a polygon then there is no resolved topology at all. None of this raises an error, or prints a
-warning (see <a class="reference internal" href="#pygplates-primer-topology-gaps-and-overlaps"><span class="std std-ref">Gaps and overlaps</span></a> for how to look for it).</p></li>
+<li><p><strong>A topology is resolved only within its valid time.</strong> And a section outside its <em>own</em> valid time is left out, with
+the boundary closed by the sections that remain. Both are intended. It is what a valid time is for: a feature has no
+result at a time when it does not exist.</p></li>
+<li><p><strong>Resolving does not report problems.</strong> A section that cannot be found is left out too, and the boundary is closed
+with the sections that remain. So is a section whose feature ID belongs to more than one loaded feature, as happens
+when the same file is given twice. If the sections that remain cannot make a polygon then there is no resolved
+topology at all. None of this raises an error, or prints a warning (see
+<a class="reference internal" href="#pygplates-primer-topology-gaps-and-overlaps"><span class="std std-ref">Gaps and overlaps</span></a> for how to look for it).</p></li>
 </ul>
 <p>The topologies in the <a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a> do not move, so most of the examples in
 this section use two small plates that do. They meet along a trench. The north plate and the trench do not move (plate

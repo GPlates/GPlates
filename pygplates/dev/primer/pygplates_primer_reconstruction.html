@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reconstruction &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Reconstruction &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_reconstruction.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -78,6 +78,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -179,9 +180,9 @@ A feature without one is on plate zero, so it stays still only while the anchor 
 not have: the feature is simply not moved, whatever the anchor plate. So a feature that has not moved when you
 expected it to usually has a missing, or mistyped, plate ID.</p>
 <p><strong>Its valid time</strong>, the period it exists for (<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_valid_time" title="pygplates.Feature.get_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_valid_time()</span></code></a>). A feature is only
-reconstructed to times within its valid time, both ends included. At any other time it produces <strong>no result</strong>, and
-again no error. A feature without a valid time exists for all time. So the <em>number</em> of reconstructed geometries
-changes with the reconstruction time:</p>
+reconstructed to times within its valid time, both ends included. At any other time it does not exist, so it produces
+<strong>no result</strong>. That is what a valid time is for, and so it is not an error. A feature without a valid time exists for
+all time. So the <em>number</em> of reconstructed geometries changes with the reconstruction time:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'volcanoes.gpml'</span><span class="p">)</span>    <span class="c1"># Four volcanoes, that appear at 40, 30, 20 and 10 Ma.</span>
 
 <span class="k">for</span> <span class="n">reconstruction_time</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">45</span><span class="p">):</span>

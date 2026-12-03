@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PyGPlates 1.2.0.dev13 documentation &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>PyGPlates 1.2.0.dev14 documentation &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/index.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=a5980d67"></script>
+      <script src="_static/documentation_options.js?v=6e119daa"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -49,6 +49,7 @@
 <li class="toctree-l1"><a class="reference internal" href="pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -66,7 +67,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">PyGPlates 1.2.0.dev13 documentation</li>
+      <li class="breadcrumb-item active">PyGPlates 1.2.0.dev14 documentation</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -77,7 +78,7 @@
            <div itemprop="articleBody">
              
   <section id="pygplates-release-documentation">
-<span id="pygplates-index"></span><h1>PyGPlates 1.2.0.dev13 documentation<a class="headerlink" href="#pygplates-release-documentation" title="Link to this heading"></a></h1>
+<span id="pygplates-index"></span><h1>PyGPlates 1.2.0.dev14 documentation<a class="headerlink" href="#pygplates-release-documentation" title="Link to this heading"></a></h1>
 <p>PyGPlates enables access to <a class="reference external" href="http://www.gplates.org">GPlates</a>
 functionality via the <a class="reference external" href="http://www.python.org">Python</a> programming language.</p>
 <p>This documentation has the following chapters:</p>
@@ -101,6 +102,10 @@ functionality via the <a class="reference external" href="http://www.python.org"
 <div class="pygplates-card docutils container">
 <p><a class="reference internal" href="pygplates_sample_code.html#pygplates-sample-code"><span class="std std-ref">Sample code</span></a></p>
 <p>Has complete scripts that solve common plate tectonic problems, each explained step by step.</p>
+</div>
+<div class="pygplates-card docutils container">
+<p><a class="reference internal" href="pygplates_gotchas.html#pygplates-gotchas"><span class="std std-ref">Common pitfalls</span></a></p>
+<p>Lists the places where pyGPlates does not do what you might expect, and where each is explained.</p>
 </div>
 <div class="pygplates-card docutils container">
 <p><a class="reference internal" href="pygplates_reference.html#pygplates-reference"><span class="std std-ref">Reference</span></a></p>
@@ -131,6 +136,7 @@ functionality via the <a class="reference external" href="http://www.python.org"
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_getting_started.html#troubleshooting">Troubleshooting</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_getting_started.html#another-pygplates-is-imported">Another pyGPlates is imported</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates_getting_started.html#libgl-or-glib-importerror-on-linux">libGL or glib ImportError on Linux</a></li>
 </ul>
 </li>
@@ -326,6 +332,58 @@ functionality via the <a class="reference external" href="http://www.python.org"
 </li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_sample_code.html#parallel-processing">Parallel processing</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="sample-code/pygplates_process_times_in_parallel_with_multiprocessing.html">Process times in parallel with multiprocessing</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_gotchas.html">Common pitfalls</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#features">Features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-convenience-method-returns-a-default-when-the-property-is-missing">A convenience method returns a default when the property is missing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#none-can-mean-more-than-one"><code class="docutils literal notranslate"><span class="pre">None</span></code> can mean more than one</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-larger-time-is-an-earlier-time">A larger time is an earlier time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#the-geometry-of-a-feature-is-its-present-day-geometry">The geometry of a feature is its present day geometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-clone-has-a-new-feature-id">A clone has a new feature ID</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#only-gpml-keeps-everything">Only GPML keeps everything</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#the-wrong-file-is-not-an-error-and-an-unreadable-one-may-not-be">The wrong file is not an error, and an unreadable one may not be</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#geometries">Geometries</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#latitude-comes-before-longitude">Latitude comes before longitude</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#angles-and-distances-are-in-radians">Angles and distances are in radians</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#in-and-distance-do-not-look-inside-a-polygon"><code class="docutils literal notranslate"><span class="pre">in</span></code> and <code class="docutils literal notranslate"><span class="pre">distance()</span></code> do not look inside a polygon</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#the-edges-of-a-polygon-are-great-circle-arcs">The edges of a polygon are great circle arcs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#rotations">Rotations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#rotations-compose-from-right-to-left">Rotations compose from right to left</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#the-third-argument-of-get-rotation-is-a-time">The third argument of <code class="docutils literal notranslate"><span class="pre">get_rotation()</span></code> is a time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-fixed-plate-is-not-an-anchor-plate">A fixed plate is not an anchor plate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-plate-with-no-rotation-is-not-moved">A plate with no rotation is not moved</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-model-does-not-follow-changes-to-its-features">A model does not follow changes to its features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#reconstruction">Reconstruction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-snapshot-does-not-return-one-result-for-each-feature">A snapshot does not return one result for each feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#left-and-right-plate-ids-do-not-make-a-ridge-spread">Left and right plate IDs do not make a ridge spread</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#an-exported-file-holds-reconstructed-positions">An exported file holds reconstructed positions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#plate-partitioning">Plate partitioning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#partitioning-returns-new-features-and-some-of-them-are-unpartitioned">Partitioning returns new features, and some of them are unpartitioned</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-partitioner-at-a-past-time-expects-positions-at-that-time">A partitioner at a past time expects positions at that time</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#velocities">Velocities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#calculate-velocities-needs-reconstructed-points"><code class="docutils literal notranslate"><span class="pre">calculate_velocities()</span></code> needs reconstructed points</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#topologies">Topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#resolving-topologies-reports-no-problems">Resolving topologies reports no problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#a-shared-boundary-is-listed-by-both-of-its-plates">A shared boundary is listed by both of its plates</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_gotchas.html#reconstruction-using-topologies">Reconstruction using topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pygplates_gotchas.html#the-list-of-points-gets-shorter-as-points-are-deactivated">The list of points gets shorter as points are deactivated</a></li>
 </ul>
 </li>
 </ul>

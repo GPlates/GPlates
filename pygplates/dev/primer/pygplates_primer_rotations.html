@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rotations &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Rotations &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_rotations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -90,6 +90,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -609,7 +610,7 @@ plate from where it was at <span class="math notranslate nohighlight">\(t_{from}
 <p>In pyGPlates it is obtained from <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> by also passing the time to rotate from:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">from_time</span> <span class="o">=</span> <span class="mi">10</span>
 
-<span class="n">equivalent_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="p">)</span>
+<span class="n">equivalent_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">from_time</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">equivalent_stage_rotation</span> <span class="o">==</span>
     <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">)</span> <span class="o">*</span>
@@ -633,7 +634,8 @@ separated at the anchor plate (see <a class="reference internal" href="#pygplate
 equivalent total rotations: of the two plates, at the two times.</p>
 <p>In pyGPlates it is obtained from <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> by passing both the time to rotate from
 and the fixed plate:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">relative_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="p">,</span> <span class="n">fixed_plate</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">relative_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+    <span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">from_time</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">fixed_plate</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">relative_stage_rotation</span> <span class="o">==</span>
     <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">fixed_plate</span><span class="p">)</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span>

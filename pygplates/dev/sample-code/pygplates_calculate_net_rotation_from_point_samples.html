@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calculate net rotation from point samples &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Calculate net rotation from point samples &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_calculate_net_rotation_from_point_samples.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -81,6 +81,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_sample_code.html#parallel-processing">Parallel processing</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -216,7 +217,8 @@ topologies, and the net rotation of each plate, at each time over a time period.
         <span class="c1"># The plate that the sample point is on, and the rotation of that plate from 'time + delta_time' to 'time'.</span>
         <span class="n">plate_id</span> <span class="o">=</span> <span class="n">reconstructed_static_polygon</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">plate_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">plate_stage_rotations</span><span class="p">:</span>
-            <span class="n">plate_stage_rotations</span><span class="p">[</span><span class="n">plate_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
+            <span class="n">plate_stage_rotations</span><span class="p">[</span><span class="n">plate_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+                    <span class="n">time</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
 
         <span class="c1"># The contribution of the sample point to net rotation.</span>
         <span class="n">net_rotation_sample</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">NetRotation</span><span class="o">.</span><span class="n">create_sample_from_finite_rotation</span><span class="p">(</span>
@@ -326,7 +328,8 @@ and kept in a dictionary.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># The plate that the sample point is on, and the rotation of that plate from 'time + delta_time' to 'time'.</span>
 <span class="n">plate_id</span> <span class="o">=</span> <span class="n">reconstructed_static_polygon</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span>
 <span class="k">if</span> <span class="n">plate_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">plate_stage_rotations</span><span class="p">:</span>
-    <span class="n">plate_stage_rotations</span><span class="p">[</span><span class="n">plate_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
+    <span class="n">plate_stage_rotations</span><span class="p">[</span><span class="n">plate_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+            <span class="n">time</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">time</span> <span class="o">+</span> <span class="n">delta_time</span><span class="p">)</span>
 </pre></div>
 </div>
 <p><a class="reference internal" href="../generated/pygplates.NetRotation.html#pygplates.NetRotation.create_sample_from_finite_rotation" title="pygplates.NetRotation.create_sample_from_finite_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.NetRotation.create_sample_from_finite_rotation()</span></code></a> creates the contribution of one

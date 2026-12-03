@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Features &mdash; pygplates 1.2.0.dev13 documentation</title>
+  <title>Features &mdash; pygplates 1.2.0.dev14 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_features.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=a5980d67"></script>
+      <script src="../_static/documentation_options.js?v=6e119daa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -82,6 +82,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
 </ul>
 
@@ -352,6 +353,10 @@ argument can be any of the following, so there is usually no need to create a fe
 the feature collection to several functions, avoids reading the file several times. The few functions that <em>modify</em>
 the features they are given (such as <a class="reference internal" href="../generated/pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.reverse_reconstruct()</span></code></a>) modify them in place and, if they were
 given a filename, save the modified features back to that file.</p>
+<p>The classes that rotate, reconstruct and resolve features each use the features that they can, and ignore the rest,
+without an error: a rotation model ignores features that are not rotation features, a reconstruction ignores rotation
+features and topological features, and resolving topologies ignores rotation features. So a file of features and a
+rotation file that are passed the wrong way around give an empty result, not an error.</p>
 </section>
 </section>
 <section id="properties">
@@ -829,12 +834,15 @@ creating a collection from another one, shares the features rather than copying 
 </pre></div>
 </div>
 <p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.clone" title="pygplates.Feature.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.clone()</span></code></a> and <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.clone" title="pygplates.FeatureCollection.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureCollection.clone()</span></code></a> make independent copies, with all their
-properties. Each cloned feature gets a <strong>new feature ID</strong>, because two features with the same ID confuse anything
-that looks features up by ID, which is how a topology finds the features that make up its boundary. So clone a feature to
+properties. Each cloned feature gets a <strong>new feature ID</strong>, because two features with the same ID confuse anything that
+looks features up by ID, which is how a topology finds the features that make up its boundary. So clone a feature to
 derive a new one from it, not to make a backup of a feature that a topology refers to. To make a copy that keeps the
 feature ID, which is what a backup needs, <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickle</a> the feature (or
-save it to a GPML file) and load it again. For the same reason there is rarely a need to pass a <em>feature_id</em>
-argument when creating a feature: leave it out, and a unique ID is generated.</p>
+save it to a GPML file) and load it again. A clone of a topology refers to the same sections as the topology, by their
+feature IDs. So a topology that is given clones of its sections, in place of the originals, does not find them, and
+cloning a whole collection of topologies and their sections gives a copy that resolves nothing on its own. Because a
+feature ID should be unique, there is rarely a need to pass a <em>feature_id</em> argument when creating a feature: leave it
+out, and a unique ID is generated.</p>
 <p>Two features compare equal only if they are the <em>same</em> feature. A feature does not equal its clone, even though all
 their properties are equal. (So <code class="docutils literal notranslate"><span class="pre">==</span></code> is the identity test for features, and <code class="docutils literal notranslate"><span class="pre">is</span></code> cannot be used for it: each
 time a feature is fetched, from a collection for example, a new Python object refers to it, so
