@@ -345,11 +345,11 @@ if (GPLATES_BUILD_GPLATES)
 
     #   CPACK_NSIS_HELP_LINK - URL to a web site providing assistance in installing your application.
     #
-    SET(CPACK_NSIS_HELP_LINK "http://www.gplates.org")
+    SET(CPACK_NSIS_HELP_LINK "https://www.gplates.org")
 
     #   CPACK_NSIS_URL_INFO_ABOUT - URL to a web site providing more information about your application.
     #
-    SET(CPACK_NSIS_URL_INFO_ABOUT "http://www.gplates.org")
+    SET(CPACK_NSIS_URL_INFO_ABOUT "https://www.gplates.org")
 
     #   CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL - Ask about uninstalling previous versions first.
     #
@@ -508,7 +508,7 @@ if (GPLATES_BUILD_GPLATES)
     #                                   from which the original source can be obtained and any additional upstream documentation
     #                                   or information may be found.
     #
-    SET(CPACK_DEBIAN_PACKAGE_HOMEPAGE "http://www.gplates.org")
+    SET(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://www.gplates.org")
 
     #   CPACK_DEBIAN_PACKAGE_SECTION (CPACK_DEBIAN_<COMPONENT>_PACKAGE_SECTION) - Set Section control field e.g. admin, devel, doc, ...
     #
