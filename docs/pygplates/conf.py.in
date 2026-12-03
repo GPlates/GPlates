@@ -150,6 +150,8 @@ def setup(app):
     app.connect('build-finished', check_old_anchors)
     # Link inherited members to the base class that documents them (see 'resolve_inherited_member').
     app.connect('missing-reference', resolve_inherited_member)
+    # Link the names in the Reference page's one-line summaries (see 'resolve_reference_summary').
+    app.connect('missing-reference', resolve_reference_summary)
 
 
 #
@@ -197,6 +199,29 @@ def resolve_inherited_member(app, env, node, contnode):
         if resolved is not None:
             return resolved
     return None
+
+
+#
+# Link the names in the one-line summaries of the Reference page's tables.
+#
+# Autosummary copies the first sentence of each docstring into the tables of
+# 'pygplates_reference.rst'. A docstring names other classes and functions without the module
+# (':class:`PolylineOnSphere`'), which resolves on the class's own page, since the class template
+# sets the current module to pygplates. The Reference page has no current module, so there such a
+# name was not a link (and, with 'nitpicky' off, not a warning either). It cannot have one:
+# '.. currentmodule:: pygplates' there makes autosummary warn that every 'pygplates.X' entry
+# includes the current module, which fails the '-W' build, and writing the entries without the
+# module would change the names the tables show. So, on that page only, an unqualified target is
+# looked up as a name in the pygplates module.
+#
+def resolve_reference_summary(app, env, node, contnode):
+    if node.get('refdomain') != 'py' or node.get('refdoc') != 'pygplates_reference':
+        return None
+    target = node.get('reftarget', '')
+    if not target or target.startswith('pygplates.') or node.get('py:module'):
+        return None
+    return env.get_domain('py').resolve_xref(
+            env, node['refdoc'], app.builder, node['reftype'], 'pygplates.' + target, node, contnode)
 
 
 #
