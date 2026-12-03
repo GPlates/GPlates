@@ -24,7 +24,7 @@ these examples pass ``None`` as the default.
 Query a *coastline* feature
 +++++++++++++++++++++++++++
 
-This example queries `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ features.
+This example queries `coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ features.
 
 .. seealso:: :ref:`pygplates_create_coastline_feature`
 
@@ -44,7 +44,7 @@ Sample code
 Details
 """""""
 
-For each `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature the script
+For each `coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature the script
 prints:
 
 - the name of its :class:`feature type<pygplates.FeatureType>`,
@@ -114,11 +114,11 @@ Output
 Query an *isochron* feature
 +++++++++++++++++++++++++++
 
-This example queries `isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ features.
+This example queries `isochron <https://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ features.
 
 It is the same as :ref:`pygplates_query_coastline_feature`, except that it also queries the
-`gpml:conjugatePlateId <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ property,
-which `isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ features support.
+`gpml:conjugatePlateId <https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_ property,
+which `isochron <https://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ features support.
 
 .. seealso:: :ref:`pygplates_create_isochron_feature`
 
@@ -137,7 +137,7 @@ Sample code
 Details
 """""""
 
-For each `isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature the script prints
+For each `isochron <https://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature the script prints
 what :ref:`pygplates_query_coastline_feature` prints, and also its
 :meth:`conjugate plate ID<pygplates.Feature.get_conjugate_plate_id>`.
 
@@ -153,8 +153,8 @@ Output
 """"""
 
 Some of the features mixed in with the isochrons were
-`passive continental boundaries <http://www.gplates.org/docs/gpgim/#gpml:PassiveContinentalBoundary>`_
-that had no `conjugate plate ID <http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_.
+`passive continental boundaries <https://www.gplates.org/docs/gpgim/#gpml:PassiveContinentalBoundary>`_
+that had no `conjugate plate ID <https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId>`_.
 For those, :meth:`pygplates.Feature.get_conjugate_plate_id` returns its default value of zero,
 as can be seen in the following output:
 
@@ -196,7 +196,7 @@ as can be seen in the following output:
 Query a *mid-ocean ridge* feature
 +++++++++++++++++++++++++++++++++
 
-This example queries `mid-ocean ridge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_ features.
+This example queries `mid-ocean ridge <https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_ features.
 
 .. seealso:: :ref:`pygplates_create_mid_ocean_ridge_feature`
 
@@ -216,7 +216,7 @@ Sample code
 Details
 """""""
 
-The name of the `mid-ocean ridge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_
+The name of the `mid-ocean ridge <https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_
 :class:`feature type<pygplates.FeatureType>`, and the feature's
 :meth:`name<pygplates.Feature.get_name>` and :meth:`description<pygplates.Feature.get_description>`,
 are printed as in :ref:`pygplates_query_coastline_feature`.
@@ -225,7 +225,7 @@ are printed as in :ref:`pygplates_query_coastline_feature`.
    :fragment: print-name-and-description
 
 A mid-ocean ridge reconstructs either by plate ID or by half-stage rotation. Which one is
-determined by its `reconstruction method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_,
+determined by its `reconstruction method <https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_,
 returned by :meth:`pygplates.Feature.get_reconstruction_method`. It returns ``'ByPlateId'`` for a
 feature that has no reconstruction method property.
 
@@ -276,7 +276,7 @@ Output
 Query a *subduction zone* feature
 +++++++++++++++++++++++++++++++++
 
-This example queries `subduction zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_ features.
+This example queries `subduction zone <https://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_ features.
 
 .. seealso:: :ref:`pygplates_create_subduction_zone_feature`
 
@@ -297,7 +297,7 @@ Sample code
 Details
 """""""
 
-The name of the `subduction zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_
+The name of the `subduction zone <https://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_
 :class:`feature type<pygplates.FeatureType>`, and the feature's
 :meth:`name<pygplates.Feature.get_name>`, :meth:`description<pygplates.Feature.get_description>`
 and :meth:`plate ID<pygplates.Feature.get_reconstruction_plate_id>`, are printed as in
@@ -314,7 +314,7 @@ default of zero.
 .. sample-code:: pygplates_query_common_feature_types_subduction_zone.py
    :fragment: conjugate-plate-id
 
-The `subduction polarity <http://www.gplates.org/docs/gpgim/#gpml:subductionPolarity>`_ is an
+The `subduction polarity <https://www.gplates.org/docs/gpgim/#gpml:subductionPolarity>`_ is an
 enumeration property, so it is queried with :meth:`pygplates.Feature.get_enumeration`.
 
 This returns the enumeration value as a string (``'Left'``, ``'Right'`` or ``'Unknown'``) if the
@@ -379,7 +379,7 @@ Output
 Query a *virtual geomagnetic pole* feature
 ++++++++++++++++++++++++++++++++++++++++++
 
-This example queries `virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_ features.
+This example queries `virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_ features.
 
 .. seealso:: :ref:`pygplates_create_virtual_geomagnetic_pole_feature`
 
@@ -400,7 +400,7 @@ Sample code
 Details
 """""""
 
-The name of the `virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
+The name of the `virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
 :class:`feature type<pygplates.FeatureType>`, and the feature's
 :meth:`name<pygplates.Feature.get_name>`, :meth:`description<pygplates.Feature.get_description>`
 and :meth:`plate ID<pygplates.Feature.get_reconstruction_plate_id>`, are printed as in
@@ -409,10 +409,10 @@ and :meth:`plate ID<pygplates.Feature.get_reconstruction_plate_id>`, are printed
 .. sample-code:: pygplates_query_common_feature_types_virtual_geomagnetic_pole.py
    :fragment: print-name-and-plate-id
 
-The `gpml:averageInclination <http://www.gplates.org/docs/gpgim/#gpml:averageInclination>`_,
-`gpml:averageDeclination <http://www.gplates.org/docs/gpgim/#gpml:averageDeclination>`_,
-`gpml:poleA95 <http://www.gplates.org/docs/gpgim/#gpml:poleA95>`_ and
-`gpml:averageAge <http://www.gplates.org/docs/gpgim/#gpml:averageAge>`_ properties are
+The `gpml:averageInclination <https://www.gplates.org/docs/gpgim/#gpml:averageInclination>`_,
+`gpml:averageDeclination <https://www.gplates.org/docs/gpgim/#gpml:averageDeclination>`_,
+`gpml:poleA95 <https://www.gplates.org/docs/gpgim/#gpml:poleA95>`_ and
+`gpml:averageAge <https://www.gplates.org/docs/gpgim/#gpml:averageAge>`_ properties are
 floating-point numbers, so each is queried with :meth:`pygplates.Feature.get_double`.
 
 Passing ``None`` as the default makes it return ``None`` when the feature does not have exactly
@@ -423,7 +423,7 @@ if it is present.
    :fragment: doubles
 
 The default geometry of a virtual geomagnetic pole feature is its
-`pole position <http://www.gplates.org/docs/gpgim/#gpml:polePosition>`_, so
+`pole position <https://www.gplates.org/docs/gpgim/#gpml:polePosition>`_, so
 :meth:`pygplates.Feature.get_geometry` returns it when no property name is specified.
 
 It is a :class:`pygplates.PointOnSphere`, and :meth:`pygplates.PointOnSphere.to_lat_lon` returns
@@ -432,7 +432,7 @@ its latitude and longitude.
 .. sample-code:: pygplates_query_common_feature_types_virtual_geomagnetic_pole.py
    :fragment: pole-position
 
-The `average sample site position <http://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition>`_
+The `average sample site position <https://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition>`_
 is not the default geometry, so its property name must be given to
 :meth:`pygplates.Feature.get_geometry`. Otherwise the pole position would be returned again.
 
@@ -478,7 +478,7 @@ Output
 Query a *motion path* feature
 +++++++++++++++++++++++++++++
 
-This example queries `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features.
+This example queries `motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features.
 
 .. seealso:: :ref:`pygplates_create_motion_path_feature` and :ref:`pygplates_reconstruct_motion_path_features`
 
@@ -499,7 +499,7 @@ Sample code
 Details
 """""""
 
-The name of the `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
+The name of the `motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
 :class:`feature type<pygplates.FeatureType>`, and the feature's
 :meth:`name<pygplates.Feature.get_name>` and :meth:`description<pygplates.Feature.get_description>`,
 are printed as in :ref:`pygplates_query_coastline_feature`.
@@ -508,8 +508,8 @@ are printed as in :ref:`pygplates_query_coastline_feature`.
    :fragment: print-name-and-description
 
 A motion path is the path of its seed points, which are attached to the
-`gpml:reconstructionPlateId <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ plate,
-relative to the `gpml:relativePlate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ plate.
+`gpml:reconstructionPlateId <https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ plate,
+relative to the `gpml:relativePlate <https://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ plate.
 
 The two plate IDs are printed using :meth:`pygplates.Feature.get_reconstruction_plate_id` and
 :meth:`pygplates.Feature.get_relative_plate`.
@@ -558,7 +558,7 @@ Output
 Query a *flowline* feature
 ++++++++++++++++++++++++++
 
-This example queries `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features.
+This example queries `flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ features.
 
 .. seealso:: :ref:`pygplates_create_flowline_feature` and :ref:`pygplates_reconstruct_flowline_features`
 
@@ -577,7 +577,7 @@ Sample code
 Details
 """""""
 
-The name of the `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
+The name of the `flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
 :class:`feature type<pygplates.FeatureType>`, and the feature's
 :meth:`name<pygplates.Feature.get_name>` and :meth:`description<pygplates.Feature.get_description>`,
 are printed as in :ref:`pygplates_query_coastline_feature`.
@@ -586,8 +586,8 @@ are printed as in :ref:`pygplates_query_coastline_feature`.
    :fragment: print-name-and-description
 
 A flowline tracks its seed points spreading away from a mid-ocean ridge, into the
-`gpml:leftPlate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ plate and the
-`gpml:rightPlate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ plate.
+`gpml:leftPlate <https://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ plate and the
+`gpml:rightPlate <https://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ plate.
 
 The two plate IDs are printed using :meth:`pygplates.Feature.get_left_plate` and
 :meth:`pygplates.Feature.get_right_plate`.
@@ -636,7 +636,7 @@ Output
 Query a *total reconstruction sequence* (rotation) feature
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-This example queries `total reconstruction sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_ features.
+This example queries `total reconstruction sequence <https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_ features.
 
 .. seealso:: :ref:`pygplates_create_total_reconstruction_sequence_feature` and :ref:`pygplates_modify_reconstruction_pole`
 
@@ -667,7 +667,7 @@ skips.
 .. sample-code:: pygplates_query_common_feature_types_total_reconstruction_sequence.py
    :fragment: total-reconstruction-pole
 
-The name of the `total reconstruction sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
+The name of the `total reconstruction sequence <https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
 :class:`feature type<pygplates.FeatureType>`, and the feature's
 :meth:`name<pygplates.Feature.get_name>` and :meth:`description<pygplates.Feature.get_description>`,
 are printed as in :ref:`pygplates_query_coastline_feature`. Then the moving and fixed plate IDs,

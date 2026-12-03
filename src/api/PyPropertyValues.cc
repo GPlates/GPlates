@@ -1866,7 +1866,7 @@ export_gpml_constant_value()
 					"GpmlConstantValue",
 					"The most basic case of a time-dependent property value is one that is constant for all time. The other two types are\n"
 					":class:`GpmlIrregularSampling` and :class:`GpmlPiecewiseAggregation`. The GPlates Geological Information Model (GPGIM) defines\n"
-					"those properties that are time-dependent (see the `GPGIM documentation <http://www.gplates.org/docs/gpgim>`_) and those that\n"
+					"those properties that are time-dependent (see the `GPGIM documentation <https://www.gplates.org/docs/gpgim/>`_) and those that\n"
 					"are not. For example, a :class:`GpmlPlateId` property value is used in *gpml:reconstructionPlateId* properties, of general\n"
 					":class:`feature types<FeatureType>`, and also in *gpml:relativePlate* properties of motion path features. In the former case\n"
 					"it is expected to be wrapped in a :class:`GpmlConstantValue` while in the latter case it is not.\n"
