@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlTimeWindow &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GpmlTimeWindow &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlTimeWindow.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Enumeration.html">pygplates.Enumeration</a></li>
@@ -97,8 +95,14 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -136,9 +140,16 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.GpmlTimeWindow">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">GpmlTimeWindow</span></span><a class="headerlink" href="#pygplates.GpmlTimeWindow" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>A time window associates an arbitrary property value with a specific time period. The property value does not vary over the time period of the window. Typically a sequence of time windows are used in a <a class="reference internal" href="pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPiecewiseAggregation</span></code></a> where the sequence of windows form a <em>piecewise-constant</em> (staircase function) property value over time (since each time window has a <em>constant</em> property value) assuming the windows do not have overlaps or gaps in time.</p>
-<p>Time windows are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). This includes comparing the property value in the two time windows being compared (see <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a>) as well as the time period.</p>
+<dd><p>A time window associates an arbitrary property value with a specific time period. The property value does not vary over the
+time period of the window. Typically a sequence of time windows are used in a <a class="reference internal" href="pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPiecewiseAggregation</span></code></a> where the
+sequence of windows form a <em>piecewise-constant</em> (staircase function) property value over time (since each time window has a
+<em>constant</em> property value) assuming the windows do not have overlaps or gaps in time.</p>
+<p>In a GPML file, a time window holds its property value in a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a>. So a window read from
+a file holds its value that way, and a window that will be written to a file should too
+(see <a class="reference internal" href="#pygplates.GpmlTimeWindow.__init__" title="pygplates.GpmlTimeWindow.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTimeWindow()</span></code></a>).</p>
+<p>Time windows are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). This
+includes comparing the property value in the two time windows being compared (see <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a>) as well as the time
+period.</p>
 <p>A <em>GpmlTimeWindow</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.42: </span>Added pickle support.</p>
@@ -150,19 +161,29 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>property_value</strong> (<a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – arbitrary property value</p></li>
-<li><p><strong>begin_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the begin time of the time window</p></li>
-<li><p><strong>end_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the end time of the time window</p></li>
+<li><p><strong>property_value</strong> (<a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – arbitrary property value (in a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> if the window will be written to a file)</p></li>
+<li><p><strong>begin_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the begin time of the time window</p></li>
+<li><p><strong>end_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the end time of the time window</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if begin time is later than end time</p>
 </dd>
 </dl>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_window</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTimeWindow</span><span class="p">(</span><span class="n">property_value</span><span class="p">,</span> <span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_window</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTimeWindow</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlConstantValue</span><span class="p">(</span><span class="n">property_value</span><span class="p">),</span> <span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Note that <em>begin_time</em> must be further in the past than the <em>end_time</em> <code class="docutils literal notranslate"><span class="pre">begin_time</span> <span class="pre">&gt;</span> <span class="pre">end_time</span></code>.</p>
+<p>Note that <em>begin_time</em> must not be later than <em>end_time</em> (<code class="docutils literal notranslate"><span class="pre">begin_time</span> <span class="pre">&gt;=</span> <span class="pre">end_time</span></code>).</p>
+<p>If the window will be written to a file (in a <a class="reference internal" href="pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPiecewiseAggregation</span></code></a>), wrap <em>property_value</em> in a
+<a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a>, as above. A window whose value is not wrapped is written without the wrapper that
+reading a GPML file requires, and the property comes back as an opaque <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a> when the file is read.</p>
+<p>If <em>property_value</em> is a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> then the window’s <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">value</span> <span class="pre">type</span></code></a> is the
+type of the value inside it, as for a window read from a GPML file.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.1: </span>A <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> gives the window the type of the value inside it (previously <code class="docutils literal notranslate"><span class="pre">gpml:ConstantValue</span></code>, so a
+piecewise aggregation of such windows failed verification and did not read back after it was written).</p>
+</div>
 </dd></dl>
 
 <p class="rubric">Methods</p>
@@ -181,7 +202,7 @@
 <td><p>Returns the property value of this time window.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_value_type</span></code></a>()</p></td>
-<td><p>Returns the type of property value returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a>.</p></td>
+<td><p>Returns the type of the property value returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a>, or of the value inside it if that is a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> (as it is in a window read from a file).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlTimeWindow.set_begin_time" title="pygplates.GpmlTimeWindow.set_begin_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_begin_time</span></code></a>(time)</p></td>
 <td><p>Sets the begin time of this time window.</p></td>
@@ -203,7 +224,8 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
-<p>You can use <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code></a> with the returned <code class="docutils literal notranslate"><span class="pre">float</span></code> to check for <em>distant past</em> or <em>distant future</em> for example. See <a class="reference internal" href="pygplates.GmlTimeInstant.html#pygplates.GmlTimeInstant.get_time" title="pygplates.GmlTimeInstant.get_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GmlTimeInstant.get_time()</span></code></a> for more details.</p>
+<p>You can use <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code></a> with the returned <code class="docutils literal notranslate"><span class="pre">float</span></code> to check for <em>distant past</em> or <em>distant future</em> for example. See
+<a class="reference internal" href="pygplates.GmlTimeInstant.html#pygplates.GmlTimeInstant.get_time" title="pygplates.GmlTimeInstant.get_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GmlTimeInstant.get_time()</span></code></a> for more details.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -215,7 +237,8 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
-<p>You can use <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code></a> with the returned <code class="docutils literal notranslate"><span class="pre">float</span></code> to check for <em>distant past</em> or <em>distant future</em> for example. See <a class="reference internal" href="pygplates.GmlTimeInstant.html#pygplates.GmlTimeInstant.get_time" title="pygplates.GmlTimeInstant.get_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GmlTimeInstant.get_time()</span></code></a> for more details.</p>
+<p>You can use <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code></a> with the returned <code class="docutils literal notranslate"><span class="pre">float</span></code> to check for <em>distant past</em> or <em>distant future</em> for example. See
+<a class="reference internal" href="pygplates.GmlTimeInstant.html#pygplates.GmlTimeInstant.get_time" title="pygplates.GmlTimeInstant.get_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GmlTimeInstant.get_time()</span></code></a> for more details.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -232,13 +255,16 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlTimeWindow.get_value_type">
 <span class="sig-name descname"><span class="pre">get_value_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlTimeWindow.get_value_type" title="Link to this definition"></a></dt>
-<dd><p>Returns the type of property value returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a>.</p>
+<dd><p>Returns the type of the property value returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a>, or of the value inside it if that is a
+<a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> (as it is in a window read from a file).</p>
 <p>For example, it might return <code class="docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code> which is a <em>class</em> object (not an instance).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>a class object of the property type (derived from PropertyValue)</p>
+<dd class="field-odd"><p>a class object of the property type (derived from PropertyValue), or None</p>
 </dd>
 </dl>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if the type has no pyGPlates class (eg, an <a class="reference internal" href="pygplates.Enumeration.html#pygplates.Enumeration" title="pygplates.Enumeration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enumeration</span></code></a> type), or is a time-dependent wrapper other
+than a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> (eg, a <a class="reference internal" href="pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code></a>).</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.21.</span></p>
 </div>
@@ -250,7 +276,7 @@
 <dd><p>Sets the begin time of this time window.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the begin time of this time window</p>
+<dd class="field-odd"><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the begin time of this time window</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if begin time is later than end time</p>
@@ -264,7 +290,7 @@
 <dd><p>Sets the end time of this time window.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the end time of this time window</p>
+<dd class="field-odd"><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the end time of this time window</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if begin time is later than end time</p>
@@ -281,13 +307,19 @@
 <dd class="field-odd"><p><strong>property_value</strong> (<a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – property value of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a>, or a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> containing one</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>property_value</em> is not of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a>, and is not a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> containing one</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>property_value</em> is not of the same type as <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a>, and is not a
+<a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> containing one</p>
 </dd>
 </dl>
-<p>This essentially replaces the previous property value. Note that an alternative is to directly modify the property value returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> using its property value methods.</p>
-<p>A time window read from a GPML file holds its value in a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a>, and <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a> is the type of the value inside it. A <em>property_value</em> of that type is then wrapped in a new <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> (with the same description), since the window needs the wrapper to be written to a file correctly.</p>
+<p>This essentially replaces the previous property value. Note that an alternative is to directly modify the property value
+returned by <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value" title="pygplates.GpmlTimeWindow.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> using its property value methods.</p>
+<p>If this window’s value is in a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> (as it is in a window read from a GPML file, or
+created around one) then <a class="reference internal" href="#pygplates.GpmlTimeWindow.get_value_type" title="pygplates.GpmlTimeWindow.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a> is the type of the value inside it. A <em>property_value</em> of that
+type that is not itself in a <a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a> is then wrapped in a new one (with the same description),
+since the window needs the wrapper to be written to a file correctly.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a property value of another type, and wraps the value of a window read from a file.</p>
+<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a property value of another type, and wraps the value of a window whose value is in a
+<a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a>.</p>
 </div>
 </dd></dl>
 

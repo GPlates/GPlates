@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reconstruction &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Reconstruction &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_reconstruction.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,6 +47,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -178,9 +179,9 @@ A feature without one is on plate zero, so it stays still only while the anchor 
 not have: the feature is simply not moved, whatever the anchor plate. So a feature that has not moved when you
 expected it to usually has a missing, or mistyped, plate ID.</p>
 <p><strong>Its valid time</strong>, the period it exists for (<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_valid_time" title="pygplates.Feature.get_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_valid_time()</span></code></a>). A feature is only
-reconstructed to times within its valid time. At any other time it produces <strong>no result</strong>, and again no error. A
-feature without a valid time exists for all time. So the <em>number</em> of reconstructed geometries changes with the
-reconstruction time:</p>
+reconstructed to times within its valid time, both ends included. At any other time it produces <strong>no result</strong>, and
+again no error. A feature without a valid time exists for all time. So the <em>number</em> of reconstructed geometries
+changes with the reconstruction time:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'volcanoes.gpml'</span><span class="p">)</span>    <span class="c1"># Four volcanoes, that appear at 40, 30, 20 and 10 Ma.</span>
 
 <span class="k">for</span> <span class="n">reconstruction_time</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">45</span><span class="p">):</span>
@@ -251,8 +252,9 @@ change. Rather than reason about which is which, create a new model after modify
 <span id="pygplates-primer-reconstructed-feature-geometries"></span><h3><a class="toc-backref" href="#id4" role="doc-backlink">Reconstructed feature geometries</a><a class="headerlink" href="#reconstructed-feature-geometries" title="Link to this heading"></a></h3>
 <p>A snapshot returns a list of <a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a>, each of which ties a reconstructed
 geometry back to where it came from. (Use that, rather than the position in the list, to match a result to its
-feature. The list is only guaranteed to be in the order of the features if <em>same_order_as_reconstructable_features</em>
-is <code class="docutils literal notranslate"><span class="pre">True</span></code>.)</p>
+feature, since a feature can produce none, or more than one. The list is in the order of the features. The one
+exception is a list of more than one <a class="reference internal" href="#pygplates-primer-reconstruct-types"><span class="std std-ref">type</span></a>, which gives all of one type
+before the next, each in the order of the features, unless <em>same_order_as_reconstructable_features</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.)</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">snapshot</span> <span class="o">=</span> <span class="n">reconstruct_model</span><span class="o">.</span><span class="n">reconstruct_snapshot</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">reconstructed_feature_geometry</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">():</span>
@@ -436,7 +438,7 @@ not load it back into pyGPlates as features, because pyGPlates would treat those
 positions. Each exported file records the reconstruction time and anchor plate it was exported at (as the <code class="docutils literal notranslate"><span class="pre">TIME</span></code>
 and <code class="docutils literal notranslate"><span class="pre">ANCHOR</span></code> attributes of each geometry, or in the header of a GMT xy file).</p>
 </div>
-<p>Four details of exporting are worth knowing:</p>
+<p>Five details of exporting are worth knowing:</p>
 <ul class="simple">
 <li><p><strong>Shapefile attributes.</strong> The original attributes of features that were loaded from a Shapefile are written to the
 exported file only if <em>all</em> the reconstructed features came from a <strong>single</strong> feature collection (or file). The
@@ -447,6 +449,9 @@ name, plate ID, valid time, and so on). Either way, the exported geometries are 
 <a class="reference internal" href="pygplates_primer_features.html#pygplates-primer-file-formats"><span class="std std-ref">writing features</span></a>, an export of more than one type (points and polylines, say,
 or points and multi-points) creates a directory instead, named after the file, with a file for each type. A GMT xy
 file holds them all.</p></li>
+<li><p><strong>Nothing to write.</strong> If no geometry of the type is reconstructed (no feature is valid at the reconstruction time,
+say), a Shapefile, GeoJSON or OGR GMT export writes no file, and removes an existing file of the same name. A GMT xy
+export writes a file with only its header.</p></li>
 <li><p><strong>The date line.</strong> Geometries exported to a Shapefile are cut at the date line by default, since most software that
 reads Shapefiles needs that (see <a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-date-line-wrapping"><span class="std std-ref">Date line wrapping</span></a>). Pass <code class="docutils literal notranslate"><span class="pre">wrap_to_dateline=False</span></code> to keep
 them whole. The other formats are never cut.</p></li>

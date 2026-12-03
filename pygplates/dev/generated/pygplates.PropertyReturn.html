@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.PropertyReturn &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.PropertyReturn &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.PropertyReturn.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,18 +47,22 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.CoverageReturn.html">pygplates.CoverageReturn</a></li>
@@ -123,7 +127,8 @@
 <dt class="sig sig-object py" id="pygplates.PropertyReturn">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">PropertyReturn</span></span><a class="headerlink" href="#pygplates.PropertyReturn" title="Link to this definition"></a></dt>
 <dd><p>How many matching properties (or property values, or geometries) a query returns.</p>
-<p>Accepted by <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get" title="pygplates.Feature.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get()</span></code></a>, <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_value()</span></code></a>, <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_geometry()</span></code></a> and the other <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> methods that query properties.</p>
+<p>Accepted by <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get" title="pygplates.Feature.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get()</span></code></a>, <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_value()</span></code></a>, <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_geometry()</span></code></a> and the other <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> methods that
+query properties.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Value</p></th>
@@ -135,10 +140,12 @@
 <td><p>Return the single match only if <em>exactly one</em> property matches the query, otherwise return <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>PropertyReturn.first</p></td>
-<td><p>Return the first match, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if nothing matches. Note that a feature is an <em>unordered</em> collection of properties, so this is only meaningful when the order does not matter.</p></td>
+<td><p>Return the first match, in the order of the feature’s properties (see <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a>), or <code class="docutils literal notranslate"><span class="pre">None</span></code> if
+nothing matches.</p></td>
 </tr>
 <tr class="row-even"><td><p>PropertyReturn.all</p></td>
-<td><p>Return a <code class="docutils literal notranslate"><span class="pre">list</span></code> of all matches (empty if nothing matches).</p></td>
+<td><p>Return a <code class="docutils literal notranslate"><span class="pre">list</span></code> of all matches (empty if nothing matches, except in the methods that return their
+<em>default</em> argument instead, such as <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_string" title="pygplates.Feature.get_string"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_string()</span></code></a>).</p></td>
 </tr>
 </tbody>
 </table>

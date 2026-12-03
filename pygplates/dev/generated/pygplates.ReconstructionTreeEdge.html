@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ReconstructionTreeEdge &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.ReconstructionTreeEdge &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ReconstructionTreeEdge.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,9 +47,15 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.RotationModel.html">pygplates.RotationModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.FiniteRotation.html">pygplates.FiniteRotation</a></li>
@@ -65,13 +71,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -109,8 +113,9 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.ReconstructionTreeEdge">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">ReconstructionTreeEdge</span></span><a class="headerlink" href="#pygplates.ReconstructionTreeEdge" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>A reconstruction tree edge represents a moving/fixed plate pair in the graph of the plate-reconstruction hierarchy. See <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a> and <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a> in the <em>Primer</em> documentation.</p>
+<dd><p>A reconstruction tree edge represents a moving/fixed plate pair in the graph of the plate-reconstruction hierarchy. See
+<a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a> and <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a> in the <em>Primer</em>
+documentation.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.ReconstructionTreeEdge.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.ReconstructionTreeEdge.__init__" title="Link to this definition"></a></dt>
@@ -147,14 +152,18 @@ This class cannot be instantiated from Python</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.ReconstructionTreeEdge.get_child_edges">
 <span class="sig-name descname"><span class="pre">get_child_edges</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.ReconstructionTreeEdge.get_child_edges" title="Link to this definition"></a></dt>
-<dd><p>Returns a <em>view</em>, of the child <a class="reference internal" href="#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge"><code class="xref py py-class docutils literal notranslate"><span class="pre">edges</span></code></a> of this edge, that supports iteration over the child edges as well as indexing into the child edges.</p>
+<dd><p>Returns a <em>view</em>, of the child <a class="reference internal" href="#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge"><code class="xref py py-class docutils literal notranslate"><span class="pre">edges</span></code></a> of this edge, that supports iteration over the child edges
+as well as indexing into the child edges.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>sequence of <a class="reference internal" href="#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge">ReconstructionTreeEdge</a></p>
 </dd>
 </dl>
-<p>A child edge is one step further from the top (or root) of the reconstruction tree (further from the anchor plate). The fixed plate id of each child edge matches the moving plate id of this edge.</p>
-<p>Note that the <em>view</em> object returned by this method is not a <code class="docutils literal notranslate"><span class="pre">list</span></code> or an <em>iterator</em> but, like dictionary views in Python 3, a <code class="docutils literal notranslate"><span class="pre">list</span></code> or <em>iterator</em> can be obtained from the <em>view</em> as in <code class="docutils literal notranslate"><span class="pre">list(edge.get_child_edges())</span></code> or <code class="docutils literal notranslate"><span class="pre">iter(edge.get_child_edges())</span></code>.</p>
+<p>A child edge is one step further from the top (or root) of the reconstruction tree (further from the anchor plate). The fixed
+plate id of each child edge matches the moving plate id of this edge.</p>
+<p>Note that the <em>view</em> object returned by this method is not a <code class="docutils literal notranslate"><span class="pre">list</span></code> or an <em>iterator</em> but, like dictionary views in Python 3, a
+<code class="docutils literal notranslate"><span class="pre">list</span></code> or <em>iterator</em> can be obtained from the <em>view</em> as in <code class="docutils literal notranslate"><span class="pre">list(edge.get_child_edges())</span></code> or
+<code class="docutils literal notranslate"><span class="pre">iter(edge.get_child_edges())</span></code>.</p>
 <p>The returned view provides the following operations for accessing the child edges:</p>
 <table class="docutils align-default">
 <thead>
@@ -234,15 +243,19 @@ This class cannot be instantiated from Python</p>
 <dt class="sig sig-object py" id="pygplates.ReconstructionTreeEdge.get_parent_edge">
 <span class="sig-name descname"><span class="pre">get_parent_edge</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.ReconstructionTreeEdge.get_parent_edge" title="Link to this definition"></a></dt>
 <dd><p>Return the parent edge of this edge, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if this edge has no parent.</p>
-<p>This method can be used to traverse the plate circuit from an arbitrary plate (moving plate id on an edge) to the anchor plate (terminating at <code class="docutils literal notranslate"><span class="pre">None</span></code>) and visiting moving/fixed relative plate <a class="reference internal" href="pygplates.FiniteRotation.html#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">rotations</span></code></a> along the way.</p>
+<p>This method can be used to traverse the plate circuit from an arbitrary plate (moving plate id on an edge) to the anchor plate
+(terminating at <code class="docutils literal notranslate"><span class="pre">None</span></code>) and visiting moving/fixed relative plate <a class="reference internal" href="pygplates.FiniteRotation.html#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">rotations</span></code></a> along the way.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge">ReconstructionTreeEdge</a> or None</p>
+<dd class="field-odd"><p><a class="reference internal" href="#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge">ReconstructionTreeEdge</a>, or None</p>
 </dd>
 </dl>
-<p>The parent edge is one step closer to the top (or root) of the reconstruction tree (closer to the anchor plate). The moving plate id of the parent edge matches the fixed plate id of this edge.</p>
-<p><code class="docutils literal notranslate"><span class="pre">None</span></code> is returned if this edge is already at the top of the reconstruction tree (if its fixed plate id is the anchor plate id).</p>
-<p>The following example demonstrates following the plate circuit path from a plate (moving plate of an edge) to the anchor plate (at the top/root of the reconstruction tree):</p>
+<p>The parent edge is one step closer to the top (or root) of the reconstruction tree (closer to the anchor plate). The moving
+plate id of the parent edge matches the fixed plate id of this edge.</p>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> is returned if this edge is already at the top of the reconstruction tree (if its fixed plate id is the anchor plate
+id).</p>
+<p>The following example demonstrates following the plate circuit path from a plate (moving plate of an edge) to the anchor plate
+(at the top/root of the reconstruction tree):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'Plate:'</span><span class="p">,</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_moving_plate_id</span><span class="p">())</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_parent_edge</span><span class="p">():</span>

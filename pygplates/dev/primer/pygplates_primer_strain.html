@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strain and strain rate &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Strain and strain rate &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_strain.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -564,8 +565,8 @@ increment (0.38 for the single step), which must stay well below one (see
 <section id="the-mathematics-of-strain-rate">
 <span id="pygplates-primer-strain-rate-mathematics"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">The mathematics of strain rate</a><a class="headerlink" href="#the-mathematics-of-strain-rate" title="Link to this heading"></a></h2>
 <p>A strain rate is stored as the spatial gradients of velocity <span class="math notranslate nohighlight">\(\boldsymbol L\)</span> (in units of <span class="math notranslate nohighlight">\(second^{-1}\)</span>),
-in <a class="reference external" href="https://www.brown.edu/Departments/Engineering/Courses/En221/Notes/Polar_Coords/Polar_Coords.htm">spherical polar coordinates</a> with the radial
-dimension ignored:</p>
+in <a class="reference external" href="https://solidmechanics.org/Text/AppendixD/AppendixD.php">spherical polar coordinates</a> with the radial dimension
+ignored:</p>
 <div class="math notranslate nohighlight">
 \[\begin{split}\boldsymbol L &amp;= \boldsymbol v \boldsymbol \nabla\\
 \begin{bmatrix} L_{\theta\theta} &amp; L_{\theta\phi} \\ L_{\phi\theta} &amp; L_{\phi\phi} \end{bmatrix} &amp;=
@@ -764,11 +765,17 @@ is the <em>younger</em> of the two geological times.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>The scheme is only accurate while each strain rate multiplied by <span class="math notranslate nohighlight">\(\Delta t\)</span> is small (well below
-one). A step multiplies <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> by <span class="math notranslate nohighlight">\(\det(\boldsymbol I + \boldsymbol{L}_{t}
-\frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})\)</span>, which changes sign
-once a strain rate times <span class="math notranslate nohighlight">\(\frac{\Delta t}{2}\)</span> passes about one. The strain is then not physical: its
-determinant is not positive, and <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_principal_strain" title="pygplates.Strain.get_principal_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_principal_strain()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> for it. For
-scale, a strain rate of <span class="math notranslate nohighlight">\(5 \times 10^{-15}\)</span> per second (the default maximum of
+one). A step multiplies <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> by the factor <span class="math notranslate nohighlight">\(\det(\boldsymbol I + \boldsymbol{L}_{t}
+\frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})\)</span>. Once a strain rate
+times <span class="math notranslate nohighlight">\(\frac{\Delta t}{2}\)</span> passes about one, the strain is not physical:</p>
+<ul class="simple">
+<li><p>Usually the factor then changes sign, so the determinant is not positive, and
+<a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_principal_strain" title="pygplates.Strain.get_principal_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_principal_strain()</span></code></a> returns zero principal strains for such a strain (<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code>
+with the default angle type).</p></li>
+<li><p>But where both principal strain rates pass that limit together (as an isotropic strain rate does), the factor
+stays positive: <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> is turned through 180 degrees, and its principal strains are not zero.</p></li>
+</ul>
+<p>For scale, a strain rate of <span class="math notranslate nohighlight">\(5 \times 10^{-15}\)</span> per second (the default maximum of
 <a class="reference internal" href="#pygplates-primer-strain-rate-clamping"><span class="std std-ref">clamping</span></a>) times 1 Myr is 0.16.</p>
 </div>
 </section>

@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlPolarityChronId &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GpmlPolarityChronId &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlPolarityChronId.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Enumeration.html">pygplates.Enumeration</a></li>
@@ -97,8 +95,14 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -150,13 +154,17 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>era</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – the era of the chron (‘Cenozoic’ or ‘Mesozoic’)</p></li>
-<li><p><strong>major_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29</p></li>
-<li><p><strong>minor_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended, and so on</p></li>
+<li><p><strong>major_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad
+regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29</p></li>
+<li><p><strong>minor_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for
+the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended,
+and so on</p></li>
 <li><p><strong>verify_information_model</strong> (<a class="reference internal" href="pygplates.VerifyInformationModel.html#pygplates.VerifyInformationModel" title="pygplates.VerifyInformationModel"><em>VerifyInformationModel</em></a>) – whether to check the information model for valid <em>era</em></p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and <em>era</em> is not a recognised era value</p>
+<dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and <em>era</em> is not a recognised era
+value</p>
 </dd>
 </dl>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create the identifier 'C34ad' for Cenozoic isochron, major region 34, sub region a, sub region d:</span>
@@ -212,7 +220,7 @@
 <dd class="field-odd"><p>the era, or None if the era was not initialised</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or None</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -226,7 +234,7 @@
 <dd class="field-odd"><p>the major region, or None if the major region was not initialised</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -240,7 +248,7 @@
 <dd class="field-odd"><p>the minor region, or None if the minor region was not initialised</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or None</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -257,7 +265,8 @@
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and <em>era</em> is not a recognised era string value</p>
+<dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and <em>era</em> is not a recognised era
+string value</p>
 </dd>
 </dl>
 </dd></dl>
@@ -268,7 +277,8 @@
 <dd><p>Sets the major region.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>major_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29</p>
+<dd class="field-odd"><p><strong>major_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – the number indicating the major region the chron is in - Cenozoic isochrons have been classified into broad
+regions identified by the numbers 1 to 34, Mesozoic isochrons use the numbers 1 to 29</p>
 </dd>
 </dl>
 </dd></dl>
@@ -279,7 +289,9 @@
 <dd><p>Sets the minor region.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>minor_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended, and so on</p>
+<dd class="field-odd"><p><strong>minor_region</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – the sequence of letters indicating the sub-region the chron is located in - the letters a-z are used for
+the initial sub-region, and if further polarity reversals have been discovered within that chron, a second letter is appended,
+and so on</p>
 </dd>
 </dl>
 </dd></dl>

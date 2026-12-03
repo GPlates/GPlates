@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rotations &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Rotations &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_rotations.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -71,6 +72,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#crossovers">Crossovers</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#finding-crossovers">Finding crossovers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#more-than-one-sequence-at-a-time">More than one sequence at a time</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#crossover-types">Crossover types</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#synchronising-crossovers">Synchronising crossovers</a></li>
 </ul>
@@ -158,8 +160,9 @@ modify the rotations in rotation features, and crossovers.</p>
 <li><p><a class="reference internal" href="#crossovers" id="id19">Crossovers</a></p>
 <ul>
 <li><p><a class="reference internal" href="#finding-crossovers" id="id20">Finding crossovers</a></p></li>
-<li><p><a class="reference internal" href="#crossover-types" id="id21">Crossover types</a></p></li>
-<li><p><a class="reference internal" href="#synchronising-crossovers" id="id22">Synchronising crossovers</a></p></li>
+<li><p><a class="reference internal" href="#more-than-one-sequence-at-a-time" id="id21">More than one sequence at a time</a></p></li>
+<li><p><a class="reference internal" href="#crossover-types" id="id22">Crossover types</a></p></li>
+<li><p><a class="reference internal" href="#synchronising-crossovers" id="id23">Synchronising crossovers</a></p></li>
 </ul>
 </li>
 </ul>
@@ -392,8 +395,9 @@ In a tree anchored at plate <em>802</em>, the edge of plate <em>701</em> has the
 the inverse of the rotation of <em>802</em> relative to <em>701</em>. The plates in a tree are those that are joined to the
 anchored plate by rotation sequences at that time. For this rotation file they are the same plates with either
 anchor plate.</p></li>
-<li><p>At the time of a <a class="reference internal" href="#pygplates-primer-crossovers"><span class="std std-ref">crossover</span></a> a moving plate has two fixed plates, and the tree
-uses only one of them.</p></li>
+<li><p>A moving plate has two rotation sequences at the time of a <a class="reference internal" href="#pygplates-primer-crossovers"><span class="std std-ref">crossover</span></a>, and
+wherever two of its sequences overlap in time. The tree uses only one of them (see
+<a class="reference internal" href="#pygplates-primer-overlapping-sequences"><span class="std std-ref">More than one sequence at a time</span></a>).</p></li>
 </ul>
 <p>For example:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">99999</span><span class="p">))</span>                                   <span class="c1"># None</span>
@@ -1033,17 +1037,32 @@ the equivalent rotation of its own fixed plate shows whether the crossover is sy
 <span class="nb">print</span><span class="p">((</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mf">10.0001</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>   <span class="c1"># about (-9.2, 5.7)</span>
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>At the crossover time itself the rotation model follows only one of the two sequences, and which one is not
-specified, so do not rely on it. That is why the example looks either side of 10Ma. When the crossover is
-synchronised both sequences give the same rotation at that time, and the question does not arise.</p>
-</div>
+<p>The example looks either side of 10Ma because at 10Ma itself the rotation model follows only one of the two sequences,
+and which one is not specified (see <a class="reference internal" href="#pygplates-primer-overlapping-sequences"><span class="std std-ref">More than one sequence at a time</span></a>).</p>
 <p>A <em>crossover_filter</em> function limits the crossovers that are returned. For example,
 <code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">crossover:</span> <span class="pre">crossover.moving_plate_id</span> <span class="pre">==</span> <span class="pre">2</span></code> returns only the crossovers of plate <em>2</em>.</p>
 </section>
+<section id="more-than-one-sequence-at-a-time">
+<span id="pygplates-primer-overlapping-sequences"></span><h3><a class="toc-backref" href="#id21" role="doc-backlink">More than one sequence at a time</a><a class="headerlink" href="#more-than-one-sequence-at-a-time" title="Link to this heading"></a></h3>
+<p>A moving plate can have more than one rotation sequence at a time: the two sequences of a crossover, at the crossover
+time, or two sequences that overlap in time. A <a class="reference internal" href="#pygplates-primer-reconstruction-trees"><span class="std std-ref">reconstruction tree</span></a> has
+one edge for each moving plate, so it uses only one of those sequences. Which one is not specified: it can change with
+the anchor plate, and with the order of the rotation features. So do not rely on it.</p>
+<p>Where the sequences give the same rotation, as the two of a synchronised crossover do at the crossover time, the
+choice makes no difference. Where they do not, the moving plate, and every plate that moves relative to it, can jump
+from one rotation to the other. So synchronise crossovers, and avoid overlapping sequences.</p>
+<p><a class="reference internal" href="../generated/pygplates.find_crossovers.html#pygplates.find_crossovers" title="pygplates.find_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.find_crossovers()</span></code></a> compares each rotation sequence of a moving plate only with the next one (in order
+of their youngest times). So a sequence that overlaps a crossover can hide it. Here plate <em>2</em> also moves relative to
+plate <em>4</em> from 5Ma to 15Ma, and the crossover at 10Ma is no longer found:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>
+<span class="n">rotation_features</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">create_rotation_sequence</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)))</span>   <span class="c1"># 0</span>
+</pre></div>
+</div>
+</section>
 <section id="crossover-types">
-<span id="pygplates-primer-crossover-types"></span><h3><a class="toc-backref" href="#id21" role="doc-backlink">Crossover types</a><a class="headerlink" href="#crossover-types" title="Link to this heading"></a></h3>
+<span id="pygplates-primer-crossover-types"></span><h3><a class="toc-backref" href="#id22" role="doc-backlink">Crossover types</a><a class="headerlink" href="#crossover-types" title="Link to this heading"></a></h3>
 <p>Synchronising a crossover changes one of its two sequences to match the other. The <em>type</em> of the crossover, a
 <a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverType</span></code></a> value, says which sequence is changed, and how much of it:</p>
 <ul class="simple">
@@ -1142,7 +1161,7 @@ supplies a default, or pass one type to use for every crossover:</p>
 and the young and old rotation sequences, and returns a <code class="docutils literal notranslate"><span class="pre">CrossoverType</span></code> value.</p>
 </section>
 <section id="synchronising-crossovers">
-<span id="pygplates-primer-synchronising-crossovers"></span><h3><a class="toc-backref" href="#id22" role="doc-backlink">Synchronising crossovers</a><a class="headerlink" href="#synchronising-crossovers" title="Link to this heading"></a></h3>
+<span id="pygplates-primer-synchronising-crossovers"></span><h3><a class="toc-backref" href="#id23" role="doc-backlink">Synchronising crossovers</a><a class="headerlink" href="#synchronising-crossovers" title="Link to this heading"></a></h3>
 <p><a class="reference internal" href="../generated/pygplates.synchronise_crossovers.html#pygplates.synchronise_crossovers" title="pygplates.synchronise_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.synchronise_crossovers()</span></code></a> finds the crossovers, as above, and synchronises each one according to its
 type. It changes the rotation features that you pass in:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>

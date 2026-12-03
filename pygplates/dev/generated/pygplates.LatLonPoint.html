@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.LatLonPoint &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.LatLonPoint &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.LatLonPoint.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,17 +47,15 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.PointOnSphere.html">pygplates.PointOnSphere</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.MultiPointOnSphere.html">pygplates.MultiPointOnSphere</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.PolylineOnSphere.html">pygplates.PolylineOnSphere</a></li>
@@ -69,9 +67,17 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.DateLineWrapper.html">pygplates.DateLineWrapper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.Vector3D.html">pygplates.Vector3D</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.LocalCartesian.html">pygplates.LocalCartesian</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -109,9 +115,9 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.LatLonPoint">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">LatLonPoint</span></span><a class="headerlink" href="#pygplates.LatLonPoint" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>Represents a point in 2D geographic coordinates (latitude and longitude).</p>
-<p>LatLonPoints are <em>not</em> equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (will raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> when compared) and are not hashable (cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
+<dd><p>Represents a point in 2D geographic coordinates (latitude and longitude).</p>
+<p>LatLonPoints are <em>not</em> equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (will raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> when compared) and are not hashable
+(cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
 <p>The North and South poles are available as class attributes, <a class="reference internal" href="#pygplates.LatLonPoint.north_pole" title="pygplates.LatLonPoint.north_pole"><code class="xref py py-attr docutils literal notranslate"><span class="pre">north_pole</span></code></a> and <a class="reference internal" href="#pygplates.LatLonPoint.south_pole" title="pygplates.LatLonPoint.south_pole"><code class="xref py py-attr docutils literal notranslate"><span class="pre">south_pole</span></code></a>.</p>
 <p>A <em>LatLonPoint</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
 <div class="versionchanged">
@@ -137,7 +143,8 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><em>latitude</em> must satisfy <a class="reference internal" href="#pygplates.LatLonPoint.is_valid_latitude" title="pygplates.LatLonPoint.is_valid_latitude"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_valid_latitude()</span></code></a> and <em>longitude</em> must satisfy <a class="reference internal" href="#pygplates.LatLonPoint.is_valid_longitude" title="pygplates.LatLonPoint.is_valid_longitude"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_valid_longitude()</span></code></a>, otherwise <em>InvalidLatLonError</em> will be raised.</p>
+<p><em>latitude</em> must satisfy <a class="reference internal" href="#pygplates.LatLonPoint.is_valid_latitude" title="pygplates.LatLonPoint.is_valid_latitude"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_valid_latitude()</span></code></a> and <em>longitude</em> must satisfy <a class="reference internal" href="#pygplates.LatLonPoint.is_valid_longitude" title="pygplates.LatLonPoint.is_valid_longitude"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_valid_longitude()</span></code></a>,
+otherwise <em>InvalidLatLonError</em> will be raised.</p>
 </div>
 </dd></dl>
 
@@ -245,7 +252,9 @@
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
 </dd>
 </dl>
-<p>GPlates uses the half-open range (-180.0, 180.0], but accepts [-360.0, 360.0] as input</p>
+<p>A longitude in the range [-360, 360] is accepted as input, and a <em>LatLonPoint</em> keeps the longitude it was given.
+A longitude converted from a point (eg, by <a class="reference internal" href="pygplates.PointOnSphere.html#pygplates.PointOnSphere.to_lat_lon" title="pygplates.PointOnSphere.to_lat_lon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PointOnSphere.to_lat_lon()</span></code></a>) is in the closed range [-180, 180]
+(both ends can occur). See also <a class="reference internal" href="pygplates.DateLineWrapper.html#pygplates.DateLineWrapper" title="pygplates.DateLineWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">DateLineWrapper</span></code></a>, which returns longitudes around a central meridian.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">LatLonPoint</span><span class="o">.</span><span class="n">is_valid_longitude</span><span class="p">(</span><span class="n">longitude</span><span class="p">):</span>
   <span class="o">...</span>
 </pre></div>
@@ -258,7 +267,7 @@
 <dd><p>Returns the tuple (latitude,longitude) in degrees.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the tuple (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>,<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>)</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>)</p>
 </dd>
 </dl>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="o">=</span> <span class="n">lat_lon_point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
@@ -283,7 +292,7 @@
 <dd><p>Returns the cartesian coordinates as the tuple (x,y,z).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the tuple (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>,<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>,<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>)</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>)</p>
 </dd>
 </dl>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">lat_lon_point</span><span class="o">.</span><span class="n">to_xyz</span><span class="p">()</span>

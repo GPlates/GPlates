@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Net rotation &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Net rotation &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_net_rotation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -419,7 +420,9 @@ one degree, so <span class="math notranslate nohighlight">\(180 \times 360\)</sp
 <a class="reference internal" href="../generated/pygplates.NetRotationModel.html#pygplates.NetRotationModel.__init__" title="pygplates.NetRotationModel.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.NetRotationModel()</span></code></a> changes that, in one of two ways:</p>
 <ul class="simple">
 <li><p>An integer <span class="math notranslate nohighlight">\(N\)</span> selects a grid of <span class="math notranslate nohighlight">\(N \times 2N\)</span> points. A coarse grid is faster but less accurate, and it
-can miss a small topology altogether, in which case that topology contributes nothing.</p></li>
+can miss a small topology altogether, in which case that topology contributes nothing. The time taken is
+proportional to the number of points, so each doubling of <span class="math notranslate nohighlight">\(N\)</span> takes four times as long, and it grows with the
+number of topologies too, since each point is tested against the networks and then the plates.</p></li>
 <li><p>A sequence of (point, sample area) tuples selects any distribution of points. The sample area is the area of the
 surface that the point stands for, in steradians. For a distribution that is uniform over the sphere, that is
 <span class="math notranslate nohighlight">\(4\pi\)</span> divided by the number of points. For a latitude-longitude grid it shrinks towards the poles, where the

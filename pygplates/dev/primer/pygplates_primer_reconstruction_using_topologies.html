@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reconstruction using topologies &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Reconstruction using topologies &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_reconstruction_using_topologies.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -550,7 +551,7 @@ depends on which side of the initial time the reconstruction time is on:</p>
 </div>
 <p>A reconstruction time outside the time range has no nearer slot. In all three diagrams a query at 25 Ma starts from
 the oldest time slot (at 20 Ma), whichever way the points were reconstructed. Likewise a query at a time younger than
-the youngest time slot starts from the youngest time slot.</p>
+the youngest time slot, which can be a future (negative) time, starts from the youngest time slot.</p>
 <p>The table sets out what each query returns in each case. The initial time and the reconstruction plate ID are the ones
 that were given to <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a>:</p>
 <table class="docutils align-default">
@@ -573,7 +574,9 @@ that were given to <a class="reference internal" href="../generated/pygplates.To
 <td><p>Those of the nearer slot, incrementally reconstructed (away from the initial time) to the reconstruction time.</p></td>
 <td><p>Those of the oldest time slot (if the reconstruction time is older) or the youngest time slot (if it is
 younger), <em>rigidly</em> reconstructed to the reconstruction time using the reconstruction plate ID. Without one
-there is no rigid rotation, so the points of that time slot are effectively returned.</p></td>
+there is no rigid rotation, so the points of that time slot are effectively returned. To a future time,
+where a rotation file usually has no rotations, the plate’s motion is extrapolated: the rigid rotation is
+then the plate’s motion over a period of the same length that ends at present day.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-topology-locations"><span class="std std-ref">Topology locations</span></a></p></td>
 <td><p>The plate or network that contains each point (if any).</p></td>
@@ -584,7 +587,9 @@ there is no rigid rotation, so the points of that time slot are effectively retu
 <td><p>Determined by the plate or network that contains each point.</p></td>
 <td><p>Those of the nearer slot.</p></td>
 <td><p>Determined by the reconstruction plate ID, at the positions of the points at the reconstruction time. Zero
-without one.</p></td>
+without one. Also zero where the time interval of the velocity cannot be moved to where the plate has
+rotations (see <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a>), as happens at a future time once that whole
+interval is in the future.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a></p></td>
 <td><p>Determined by the network that contains each point. Zero for a point that is not in a deforming network.</p></td>
@@ -621,8 +626,15 @@ points that are <em>outside</em> all resolved topologies (see
 with it, and their velocities are determined by it.</p></li>
 </ul>
 <p>Each query of a quantity in a snapshot (such as the points or their velocities) returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if <em>none</em> of the
-points are active at the reconstruction time. Otherwise it returns a list of values, one for each point. Each query
-has a <code class="docutils literal notranslate"><span class="pre">return_inactive_points</span></code> argument that decides which points are in the list:</p>
+points are active at the reconstruction time. Otherwise it returns a list of values, one for each point.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If the time slot further from the initial time has deactivated <em>every</em> point that is active in the nearer
+slot, then a query at any time between those two time slots also returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, although the nearer slot has
+active points. This always happens when the point of a single-point geometry is deactivated. Query at the nearer
+time slot instead.</p>
+</div>
+<p>Each query has a <code class="docutils literal notranslate"><span class="pre">return_inactive_points</span></code> argument that decides which points are in the list:</p>
 <ul class="simple">
 <li><p>It defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>, so that only quantities associated with <em>active</em> points are returned. The list then gets
 shorter as points are deactivated, and the index of a point in the list can change.</p></li>

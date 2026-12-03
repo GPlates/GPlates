@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ReconstructedGeometryTimeSpan &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.ReconstructedGeometryTimeSpan &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ReconstructedGeometryTimeSpan.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,12 +48,20 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">pygplates.ReconstructedGeometryTimeSpan</a><ul>
@@ -70,15 +78,11 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html">pygplates.ResolvedTopologicalSubSegment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSection.html">pygplates.ResolvedTopologicalSection</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -116,8 +120,8 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.ReconstructedGeometryTimeSpan">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">ReconstructedGeometryTimeSpan</span></span><a class="headerlink" href="#pygplates.ReconstructedGeometryTimeSpan" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>A history of geometries <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">using</span> <span class="pre">topologies</span></code></a> over geological time.</p>
+<dd><p>A history of geometries <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">using</span> <span class="pre">topologies</span></code></a> over geological
+time.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span"><span class="std std-ref">Reconstructed geometry time span</span></a> in the <em>Primer</em> documentation.</p>
@@ -176,9 +180,10 @@ This class cannot be instantiated from Python</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">DeactivatePoints</span></span><a class="headerlink" href="#pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>The base class interface for deactivating geometry points as they are reconstructed forward and/or backward in time.</p>
-<p>To create your own class that inherits this base class and overrides its <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate" title="pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deactivate</span> <span class="pre">method</span></code></a> and then use that when <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructing</span> <span class="pre">a</span> <span class="pre">geometry</span> <span class="pre">using</span> <span class="pre">topologies</span></code></a>:</p>
+<dd><p>The base class interface for deactivating geometry points as they are reconstructed forward and/or backward in time.</p>
+<p>To create your own class that inherits this base class and overrides its
+<a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate" title="pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deactivate</span> <span class="pre">method</span></code></a> and then use that when
+<a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructing</span> <span class="pre">a</span> <span class="pre">geometry</span> <span class="pre">using</span> <span class="pre">topologies</span></code></a>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyDeactivatePoints</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructedGeometryTimeSpan</span><span class="o">.</span><span class="n">DeactivatePoints</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">MyDeactivatePoints</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -195,7 +200,11 @@ This class cannot be instantiated from Python</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>If you create your own Python class that inherits this base class then you must call the base class <em>__init__</em> method otherwise you will get a <em>Boost.Python.ArgumentError</em> exception. Note that if you do not define an <em>__init__</em> method in your derived class then Python will call the base class <em>__init__</em> (so you don’t have to do anything). However if you do define <em>__init__</em> in your derived class then it must explicitly call the base class <em>__init__</em>.</p>
+<p>If you create your own Python class that inherits this base class then you must call the base class
+<em>__init__</em> method otherwise you will get an <a class="reference internal" href="pygplates.ArgumentError.html#pygplates.ArgumentError" title="pygplates.ArgumentError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArgumentError</span></code></a> exception. Note that if you do not define an
+<em>__init__</em> method in your derived class then Python will call the base class <em>__init__</em> (so you don’t have to do
+anything). However if you do define <em>__init__</em> in your derived class then it must explicitly call the base class
+<em>__init__</em>.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -221,18 +230,20 @@ This class cannot be instantiated from Python</p>
 <li><p><strong>current_time</strong> (float): the time associated with the current position of the point</p></li>
 <li><p><strong>Return type</strong>: bool</p></li>
 </ul>
-<p>The above parameters represent the previous and current position/location-in-topologies/time of a single point in the <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">being</span> <span class="pre">reconstructed</span></code></a>. If you return <code class="docutils literal notranslate"><span class="pre">True</span></code> then the point will be deactivated and will not have a position at the <em>next</em> time (where <code class="docutils literal notranslate"><span class="pre">next_time</span> <span class="pre">=</span> <span class="pre">current_time</span> <span class="pre">+</span> <span class="pre">(current_time</span> <span class="pre">-</span> <span class="pre">prev_time)</span></code>).</p>
+<p>The above parameters represent the previous and current position/location-in-topologies/time of a single point in the
+<a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">geometry</span> <span class="pre">being</span> <span class="pre">reconstructed</span></code></a>. If you return <code class="docutils literal notranslate"><span class="pre">True</span></code> then the point is
+deactivated at <em>current_time</em>: its last position is <em>prev_point</em> (at <em>prev_time</em>), and it has no position at <em>current_time</em>,
+nor at any time further from the initial time.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If the current time is <em>younger</em> than the previous time (<code class="docutils literal notranslate"><span class="pre">current_time</span> <span class="pre">&lt;</span> <span class="pre">prev_time</span></code>) then we are reconstructing <em>forward</em> in time and the next time will be <em>younger</em> than the current time (<code class="docutils literal notranslate"><span class="pre">next_time</span> <span class="pre">&lt;</span> <span class="pre">current_time</span></code>). Conversely, if the current time is <em>older</em> than the previous time (<code class="docutils literal notranslate"><span class="pre">current_time</span> <span class="pre">&gt;</span> <span class="pre">prev_time</span></code>) then we are reconstructing <em>backward</em> in time and the next time will be <em>older</em> than the current time (<code class="docutils literal notranslate"><span class="pre">next_time</span> <span class="pre">&gt;</span> <span class="pre">current_time</span></code>).</p>
+<p>If the current time is <em>younger</em> than the previous time (<code class="docutils literal notranslate"><span class="pre">current_time</span> <span class="pre">&lt;</span> <span class="pre">prev_time</span></code>) then we are reconstructing
+<em>forward</em> in time. Conversely, if the current time is <em>older</em> than the previous time (<code class="docutils literal notranslate"><span class="pre">current_time</span> <span class="pre">&gt;</span> <span class="pre">prev_time</span></code>) then
+we are reconstructing <em>backward</em> in time.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This function is called for each point that is reconstructed using <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a> at each time step.</p>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This function might be inadvertently documented twice.</p>
+<p>This function is called for each point that is reconstructed using <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a>
+at each time step.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -276,8 +287,15 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed crustal stretching factors. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return crustal stretching factors associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each crustal stretching factor corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned <code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only crustal stretching factors for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed crustal stretching factors. Can be any time, including a future
+(negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return crustal stretching factors associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code>
+then each crustal stretching factor corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned
+<code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only
+crustal stretching factors for active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -287,12 +305,14 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> in the <em>Primer</em> documentation.</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> in the <em>Primer</em>
+documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.50.</span></p>
@@ -306,8 +326,15 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed crustal thicknesses. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return crustal thicknesses associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each crustal thickness corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned <code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thicknesses for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed crustal thicknesses. Can be any time, including a future
+(negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return crustal thicknesses associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each
+crustal thickness corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned <code class="docutils literal notranslate"><span class="pre">list</span></code> is equal
+to the number of points in the initial geometry (which are all initially active). By default only crustal thicknesses for
+active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -317,12 +344,14 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> in the <em>Primer</em> documentation.</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> in the <em>Primer</em>
+documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.50.</span></p>
@@ -336,8 +365,15 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed crustal thinning factors. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return crustal thinning factors associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each crustal thinning factor corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned <code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only crustal thinning factors for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed crustal thinning factors. Can be any time, including a future
+(negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return crustal thinning factors associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then
+each crustal thinning factor corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned
+<code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only
+crustal thinning factors for active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -347,12 +383,14 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> in the <em>Primer</em> documentation.</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> in the <em>Primer</em>
+documentation.</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.50.</span></p>
@@ -366,8 +404,14 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed geometry points. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return inactive geometry points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a point and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of points is equal to the number of points in the initial geometry (which are all initially active). By default only active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed geometry points. Can be any time, including a future (negative)
+time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return inactive geometry points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each inactive point stores
+<code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a point and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of points is equal to the number of points in the initial
+geometry (which are all initially active). By default only active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -377,7 +421,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere">PointOnSphere</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -389,23 +434,37 @@ This class cannot be instantiated from Python</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.ReconstructedGeometryTimeSpan.get_scalar_values">
 <span class="sig-name descname"><span class="pre">get_scalar_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reconstruction_time</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">scalar_type</span></span></em><span class="optional">]</span><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">return_inactive_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.ReconstructedGeometryTimeSpan.get_scalar_values" title="Link to this definition"></a></dt>
-<dd><p>Returns scalar values at a specific reconstruction time either for a single scalar type (as a <code class="docutils literal notranslate"><span class="pre">list</span></code>) or for all scalar types (as a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
+<dd><p>Returns scalar values at a specific reconstruction time either for a single scalar type (as a <code class="docutils literal notranslate"><span class="pre">list</span></code>) or for all scalar
+types (as a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed scalar values. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>scalar_type</strong> (<a class="reference internal" href="pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><em>ScalarType</em></a><em>, or </em><em>None</em>) – Optional scalar type to retrieve scalar values for (returned as a <code class="docutils literal notranslate"><span class="pre">list</span></code>). If not specified then all scalar values for all scalar types are returned (returned as a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return scalars associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each scalar corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a scalar and hence the size of each <code class="docutils literal notranslate"><span class="pre">list</span></code> of scalars is equal to the number of points (and scalars) in the initial geometry (which are all initially active). By default only scalars for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed scalar values. Can be any time, including a future (negative)
+time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>scalar_type</strong> (<a class="reference internal" href="pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><em>ScalarType</em></a><em>, or </em><em>None</em>) – Optional scalar type to retrieve scalar values for (returned as a <code class="docutils literal notranslate"><span class="pre">list</span></code>). If not specified then all
+scalar values for all scalar types are returned (returned as a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return scalars associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each scalar
+corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a scalar and hence the size of each <code class="docutils literal notranslate"><span class="pre">list</span></code> of scalars is
+equal to the number of points (and scalars) in the initial geometry (which are all initially active). By default only
+scalars for active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>If <em>scalar_type</em> is specified then a <code class="docutils literal notranslate"><span class="pre">list</span></code> of scalar values associated with <em>scalar_type</em> at <em>reconstruction_time</em> (or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no matching scalar type), otherwise a <code class="docutils literal notranslate"><span class="pre">dict</span></code> mapping available scalar types with their associated scalar values <code class="docutils literal notranslate"><span class="pre">list</span></code> at <em>reconstruction_time</em> (or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no scalar types are available). Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if no points are active at <em>reconstruction_time</em>.</p>
+<dd class="field-even"><p>If <em>scalar_type</em> is specified then a <code class="docutils literal notranslate"><span class="pre">list</span></code> of scalar values associated with <em>scalar_type</em> at
+<em>reconstruction_time</em> (or <code class="docutils literal notranslate"><span class="pre">None</span></code> if no matching scalar type), otherwise a <code class="docutils literal notranslate"><span class="pre">dict</span></code> mapping each available scalar type
+(the four built-in ones, which always are, and any given to <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a> as
+<em>initial_scalars</em>) to its scalar values <code class="docutils literal notranslate"><span class="pre">list</span></code> at <em>reconstruction_time</em>. Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if no points are active at
+<em>reconstruction_time</em>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None], or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference internal" href="pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType">ScalarType</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None]], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -421,8 +480,14 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract strain rates. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return strain rates associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each strain rate corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a strain rate and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of strain rates is equal to the number of points in the initial geometry (which are all initially active). By default only strain rates for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract strain rates. Can be any time, including a future (negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return strain rates associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each strain
+rate corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a strain rate and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of
+strain rates is equal to the number of points in the initial geometry (which are all initially active). By default only
+strain rates for active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -432,7 +497,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate">StrainRate</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -441,7 +507,8 @@ This class cannot be instantiated from Python</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are calculated over a 1 Myr time interval and using the <em>equatorial</em> Earth radius <a class="reference internal" href="pygplates.Earth.html#pygplates.Earth" title="pygplates.Earth"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Earth.equatorial_radius_in_kms</span></code></a>.</p>
+<p>Strain rates in deforming networks are calculated from the spatial gradients of velocity where the velocities are
+calculated over a 1 Myr time interval (see <a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-rate-methods"><span class="std std-ref">Getting a strain rate</span></a> in the <em>Primer</em> documentation).</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.46.</span></p>
@@ -455,8 +522,14 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract accumulated strains. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return strains associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each strain corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a strain and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of strains is equal to the number of points in the initial geometry (which are all initially active). By default only strains for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract accumulated strains. Can be any time, including a future (negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return strains associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each strain
+corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a strain and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of strains is
+equal to the number of points in the initial geometry (which are all initially active). By default only strains for active
+points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -466,7 +539,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="pygplates.Strain.html#pygplates.Strain" title="pygplates.Strain">Strain</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -485,8 +559,15 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed tectonic subsidence values. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return tectonic subsidence values associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each tectonic subsidence value corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned <code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only tectonic subsidence values for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract reconstructed tectonic subsidence values. Can be any time, including a future
+(negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return tectonic subsidence values associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code>
+then each tectonic subsidence value corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> and hence the size of the returned
+<code class="docutils literal notranslate"><span class="pre">list</span></code> is equal to the number of points in the initial geometry (which are all initially active). By default only
+tectonic subsidence values for active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -496,7 +577,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -520,7 +602,11 @@ This class cannot be instantiated from Python</p>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>]</p>
 </dd>
 </dl>
-<p>The oldest time, youngest time and time increment are the same as were specified in <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a>. And the number of time slots is <span class="math notranslate nohighlight">\(\frac{(oldest\_time - youngest\_time)}{time\_increment} + 1\)</span> which is an integer value (since <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a> requires the oldest to youngest time period to be an integer multiple of the time increment).</p>
+<p>The oldest time, youngest time and time increment are the same as were specified in
+<a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a>. And the number of time slots is
+<span class="math notranslate nohighlight">\(\frac{(oldest\_time - youngest\_time)}{time\_increment} + 1\)</span> which is an integer value (since
+<a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalModel.reconstruct_geometry()</span></code></a> requires the oldest to youngest time period to be an integer multiple of the
+time increment).</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span"><span class="std std-ref">Reconstructed geometry time span</span></a> in the <em>Primer</em> documentation.</p>
@@ -537,8 +623,14 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract topology point locations. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return topology locations associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each topology location corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a topology location and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of topology locations is equal to the number of points in the initial geometry (which are all initially active). By default only topology locations for active points are returned.</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract topology point locations. Can be any time, including a future (negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return topology locations associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each
+topology location corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a topology location and hence the size of
+the <code class="docutils literal notranslate"><span class="pre">list</span></code> of topology locations is equal to the number of points in the initial geometry (which are all initially
+active). By default only topology locations for active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -548,7 +640,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation">TopologyPointLocation</a> | None], or None</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -564,12 +657,20 @@ This class cannot be instantiated from Python</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract velocities. Can be any non-negative time (doesn’t have to be an integer and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>).</p></li>
+<li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – Time to extract velocities. Can be any time, including a future (negative) time.
+It doesn’t have to be an integer, and can be outside the <a class="reference internal" href="#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">span</span></code></a>
+(<a class="reference internal" href="../primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> in the <em>Primer</em> documentation says what is
+returned there).</p></li>
 <li><p><strong>velocity_delta_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The time delta used to calculate velocities (defaults to 1 Myr).</p></li>
-<li><p><strong>velocity_delta_time_type</strong> (<a class="reference internal" href="pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><em>VelocityDeltaTimeType</em></a>) – How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].</p></li>
-<li><p><strong>velocity_units</strong> (<a class="reference internal" href="pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><em>VelocityUnits</em></a>) – whether to return velocities as <em>kilometres per million years</em> or <em>centimetres per year</em> (defaults to <em>kilometres per million years</em>)</p></li>
+<li><p><strong>velocity_delta_time_type</strong> (<a class="reference internal" href="pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><em>VelocityDeltaTimeType</em></a>) – How the two velocity times are calculated relative to the reconstruction time. This
+includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].</p></li>
+<li><p><strong>velocity_units</strong> (<a class="reference internal" href="pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><em>VelocityUnits</em></a>) – whether to return velocities as <em>kilometres per million years</em> or <em>centimetres per year</em> (defaults to
+<em>kilometres per million years</em>)</p></li>
 <li><p><strong>earth_radius_in_kms</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the radius of the Earth in <em>kilometres</em> (defaults to <code class="docutils literal notranslate"><span class="pre">pygplates.Earth.mean_radius_in_kms</span></code>)</p></li>
-<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return velocities associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each velocity corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a velocity and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of velocities is equal to the number of points in the initial geometry (which are all initially active). By default only velocities for active points are returned.</p></li>
+<li><p><strong>return_inactive_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to return velocities associated with inactive points. If <code class="docutils literal notranslate"><span class="pre">True</span></code> then each velocity
+corresponding to an inactive point stores <code class="docutils literal notranslate"><span class="pre">None</span></code> instead of a velocity and hence the size of the <code class="docutils literal notranslate"><span class="pre">list</span></code> of velocities
+is equal to the number of points in the initial geometry (which are all initially active). By default only velocities for
+active points are returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -580,8 +681,9 @@ This class cannot be instantiated from Python</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero, or NaN.</p></li>
 </ul>
 </dd>
 </dl>
@@ -593,7 +695,8 @@ This class cannot be instantiated from Python</p>
 <p><span class="versionmodified added">Added in version 0.46.</span></p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.47: </span>Added <em>earth_radius_in_kms</em> argument (that defaults to <em>pygplates.Earth.mean_radius_in_kms</em>). Previously <em>pygplates.Earth.equatorial_radius_in_kms</em> was hardwired internally).</p>
+<p><span class="versionmodified changed">Changed in version 0.47: </span>Added <em>earth_radius_in_kms</em> argument (that defaults to <em>pygplates.Earth.mean_radius_in_kms</em>). Previously
+<em>pygplates.Earth.equatorial_radius_in_kms</em> was hardwired internally.</p>
 </div>
 </dd></dl>
 

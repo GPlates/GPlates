@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ReconstructedMotionPath &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.ReconstructedMotionPath &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ReconstructedMotionPath.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,9 +47,15 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructModel.html">pygplates.ReconstructModel</a></li>
@@ -65,13 +71,11 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructionGeometry.html">pygplates.ReconstructionGeometry</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -111,13 +115,23 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">ReconstructedMotionPath</span></span><a class="headerlink" href="#pygplates.ReconstructedMotionPath" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="pygplates.ReconstructionGeometry.html#pygplates.ReconstructionGeometry" title="pygplates.ReconstructionGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructionGeometry</span></code></a></p>
 <p>The reconstructed history of a plate’s motion in the form of a path of points over geological time.</p>
-<p><a class="reference internal" href="pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructModel</span></code></a>, <a class="reference internal" href="pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot" title="pygplates.ReconstructSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructSnapshot</span></code></a> or <a class="reference internal" href="pygplates.reconstruct.html#pygplates.reconstruct" title="pygplates.reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reconstruct()</span></code></a> can be used to generate <em>ReconstructedMotionPath</em> instances.</p>
+<p><a class="reference internal" href="pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructModel</span></code></a>, <a class="reference internal" href="pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot" title="pygplates.ReconstructSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructSnapshot</span></code></a> or <a class="reference internal" href="pygplates.reconstruct.html#pygplates.reconstruct" title="pygplates.reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reconstruct()</span></code></a> can be used to generate
+<em>ReconstructedMotionPath</em> instances.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <div class="line-block">
-<div class="line">Although a single motion path <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> has only a single seed geometry that seed geometry can be either a <a class="reference internal" href="pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointOnSphere</span></code></a> or a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>.</div>
-<div class="line">And since there is one <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">motion</span> <span class="pre">path</span></code></a> per seed point there can be, in the case of a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>, multiple <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">motion</span> <span class="pre">paths</span></code></a> per motion path <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a>.</div>
+<div class="line">Although a single motion path <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> has only a single seed geometry that seed geometry can be
+either a <a class="reference internal" href="pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PointOnSphere</span></code></a> or a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>.</div>
+<div class="line">And since there is one <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">motion</span> <span class="pre">path</span></code></a> per seed point there can be, in
+the case of a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>, multiple <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">motion</span> <span class="pre">paths</span></code></a>
+per motion path <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a>.</div>
 </div>
+</div>
+<p>There is no reconstructed motion path at a reconstruction time at or older than the oldest of the feature’s times (see
+<a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_times" title="pygplates.Feature.get_times"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_times()</span></code></a>), since a path needs at least two points.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_reconstruction.html#pygplates-primer-motion-paths"><span class="std std-ref">Motion paths</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.ReconstructedMotionPath.__init__">
@@ -166,7 +180,8 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Multiple <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">motion</span> <span class="pre">paths</span></code></a> can be associated with the same motion path <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> if its seed geometry is a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>.</p>
+<p>Multiple <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">motion</span> <span class="pre">paths</span></code></a> can be associated with the same motion path
+<a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> if its seed geometry is a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>.</p>
 </div>
 </dd></dl>
 
@@ -179,11 +194,21 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere">PolylineOnSphere</a></p>
 </dd>
 </dl>
-<p>The returned points plot the history of motion of the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_present_day_seed_point" title="pygplates.ReconstructedMotionPath.get_present_day_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">seed</span> <span class="pre">point</span></code></a> on the plate associated with <code class="docutils literal notranslate"><span class="pre">get_feature().get_reconstruction_plate_id()</span></code> relative to the plate associated with <code class="docutils literal notranslate"><span class="pre">get_feature().get_relative_plate()</span></code>.</p>
-<p>The first point in the returned <a class="reference internal" href="pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> is the furthest in the geological past and subsequent points are progressively more recent with the last point being the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_reconstructed_seed_point" title="pygplates.ReconstructedMotionPath.get_reconstructed_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">seed</span> <span class="pre">point</span></code></a>.</p>
+<p>The returned points plot the history of motion of the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_present_day_seed_point" title="pygplates.ReconstructedMotionPath.get_present_day_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">seed</span> <span class="pre">point</span></code></a> on the plate associated
+with <code class="docutils literal notranslate"><span class="pre">get_feature().get_reconstruction_plate_id()</span></code> relative to the plate associated with
+<code class="docutils literal notranslate"><span class="pre">get_feature().get_relative_plate()</span></code>.</p>
+<p>The first point in the returned <a class="reference internal" href="pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> is the furthest in the geological past and subsequent points are
+progressively more recent with the last point being the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_reconstructed_seed_point" title="pygplates.ReconstructedMotionPath.get_reconstructed_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">seed</span> <span class="pre">point</span></code></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This is just one of the motion paths associated with this <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_feature" title="pygplates.ReconstructedMotionPath.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feature's</span></code></a> seed geometry if that seed geometry is a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>.</p>
+<p>At a reconstruction time younger than the youngest of the feature’s times (see <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_times" title="pygplates.Feature.get_times"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.get_times()</span></code></a>), the last
+point is instead the point at that youngest time, and the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_reconstructed_seed_point" title="pygplates.ReconstructedMotionPath.get_reconstructed_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">seed</span> <span class="pre">point</span></code></a> is
+not in the motion path.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This is just one of the motion paths associated with this <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_feature" title="pygplates.ReconstructedMotionPath.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feature's</span></code></a> seed geometry if that seed
+geometry is a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>.</p>
 </div>
 <p>Iterate over the motion path points:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">reconstructed_motion_path</span><span class="o">.</span><span class="n">get_motion_path</span><span class="p">():</span>
@@ -203,7 +228,8 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This is just one of the seed points in this <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_feature" title="pygplates.ReconstructedMotionPath.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feature's</span></code></a> seed geometry if that seed geometry is a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>. The remaining seed points are associated with other <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedMotionPath</span></code></a> instances.</p>
+<p>This is just one of the seed points in this <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_feature" title="pygplates.ReconstructedMotionPath.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feature's</span></code></a> seed geometry if that seed geometry is a
+<a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>. The remaining seed points are associated with other <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedMotionPath</span></code></a> instances.</p>
 </div>
 </dd></dl>
 
@@ -216,7 +242,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.Property.html#pygplates.Property" title="pygplates.Property">Property</a></p>
 </dd>
 </dl>
-<p>This is the <a class="reference internal" href="pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">Property</span></code></a> that the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_present_day_seed_point" title="pygplates.ReconstructedMotionPath.get_present_day_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">present</span> <span class="pre">day</span> <span class="pre">seed</span> <span class="pre">point</span></code></a> and the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_reconstructed_seed_point" title="pygplates.ReconstructedMotionPath.get_reconstructed_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">seed</span> <span class="pre">point</span></code></a> are obtained from.</p>
+<p>This is the <a class="reference internal" href="pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">Property</span></code></a> that the <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_present_day_seed_point" title="pygplates.ReconstructedMotionPath.get_present_day_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">present</span> <span class="pre">day</span> <span class="pre">seed</span> <span class="pre">point</span></code></a> and the
+<a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_reconstructed_seed_point" title="pygplates.ReconstructedMotionPath.get_reconstructed_seed_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">seed</span> <span class="pre">point</span></code></a> are obtained from.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -230,7 +257,8 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This is just one of the seed points in this <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_feature" title="pygplates.ReconstructedMotionPath.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feature's</span></code></a> seed geometry if that seed geometry is a <a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>. The remaining seed points are associated with other <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedMotionPath</span></code></a> instances.</p>
+<p>This is just one of the seed points in this <a class="reference internal" href="#pygplates.ReconstructedMotionPath.get_feature" title="pygplates.ReconstructedMotionPath.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">feature's</span></code></a> seed geometry if that seed geometry is a
+<a class="reference internal" href="pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a>. The remaining seed points are associated with other <a class="reference internal" href="#pygplates.ReconstructedMotionPath" title="pygplates.ReconstructedMotionPath"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedMotionPath</span></code></a> instances.</p>
 </div>
 </dd></dl>
 
@@ -242,8 +270,10 @@ This class cannot be instantiated from Python</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>velocity_delta_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The time delta used to calculate velocity (defaults to 1 Myr).</p></li>
-<li><p><strong>velocity_delta_time_type</strong> (<a class="reference internal" href="pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><em>VelocityDeltaTimeType</em></a>) – How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].</p></li>
-<li><p><strong>velocity_units</strong> (<a class="reference internal" href="pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><em>VelocityUnits</em></a>) – whether to return velocity as <em>kilometres per million years</em> or <em>centimetres per year</em> (defaults to <em>kilometres per million years</em>)</p></li>
+<li><p><strong>velocity_delta_time_type</strong> (<a class="reference internal" href="pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><em>VelocityDeltaTimeType</em></a>) – How the two velocity times are calculated relative to the reconstruction time. This includes
+[t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].</p></li>
+<li><p><strong>velocity_units</strong> (<a class="reference internal" href="pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><em>VelocityUnits</em></a>) – whether to return velocity as <em>kilometres per million years</em> or <em>centimetres per year</em> (defaults to
+<em>kilometres per million years</em>)</p></li>
 <li><p><strong>earth_radius_in_kms</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the radius of the Earth in <em>kilometres</em> (defaults to <code class="docutils literal notranslate"><span class="pre">pygplates.Earth.mean_radius_in_kms</span></code>)</p></li>
 </ul>
 </dd>
@@ -251,10 +281,11 @@ This class cannot be instantiated from Python</p>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero, or NaN.</p>
 </dd>
 </dl>
-<p>This is the velocity of the <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruction</span> <span class="pre">plate</span></code></a> of the motion path feature relative to the anchor plate (it is not relative to its <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_relative_plate" title="pygplates.Feature.get_relative_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">relative</span> <span class="pre">plate</span></code></a>).</p>
+<p>This is the velocity of the <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruction</span> <span class="pre">plate</span></code></a> of the motion path feature
+relative to the anchor plate (it is not relative to its <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_relative_plate" title="pygplates.Feature.get_relative_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">relative</span> <span class="pre">plate</span></code></a>).</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../primer/pygplates_primer_velocities.html#pygplates-primer-reconstructed-feature-velocities"><span class="std std-ref">The velocity of a reconstructed feature</span></a> in the <em>Primer</em> documentation.</p>

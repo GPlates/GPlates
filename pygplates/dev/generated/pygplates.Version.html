@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.Version &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.Version &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.Version.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,18 +47,22 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Earth.html">pygplates.Earth</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GeoTimeInstant.html">pygplates.GeoTimeInstant</a></li>
@@ -105,13 +109,18 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.Version">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">Version</span></span><a class="headerlink" href="#pygplates.Version" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>A version of pyGPlates (GPlates Python API).</p>
-<p>Versions are defined by the <a class="reference external" href="https://www.python.org/dev/peps/pep-0440/">PEP440 versioning scheme</a> as <code class="docutils literal notranslate"><span class="pre">N.N[.N][{a|b|rc}N][.postN][.devN]</span></code> where <code class="docutils literal notranslate"><span class="pre">N.N[.N]</span></code> is the major.minor[.patch] version and <code class="docutils literal notranslate"><span class="pre">[{a|b|rc}N][.postN][.devN]</span></code> is an optional release suffix. Examples include <code class="docutils literal notranslate"><span class="pre">1.0.0</span></code> for an official release, <code class="docutils literal notranslate"><span class="pre">1.0.0.dev1</span></code> for a first development release and <code class="docutils literal notranslate"><span class="pre">1.0.0rc1</span></code> for a first release candidate.</p>
-<p>All comparison operators (==, !=, &lt;, &lt;=, &gt;, &gt;=) are supported and <code class="docutils literal notranslate"><span class="pre">Version</span></code> is hashable (can be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). And <code class="docutils literal notranslate"><span class="pre">Version</span></code> can be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
+<dd><p>A version of pyGPlates (GPlates Python API).</p>
+<p>Versions are defined by the <a class="reference external" href="https://www.python.org/dev/peps/pep-0440/">PEP440 versioning scheme</a> as
+<code class="docutils literal notranslate"><span class="pre">N.N[.N][{a|b|rc}N][.postN][.devN]</span></code> where <code class="docutils literal notranslate"><span class="pre">N.N[.N]</span></code> is the major.minor[.patch] version and <code class="docutils literal notranslate"><span class="pre">[{a|b|rc}N][.postN][.devN]</span></code> is an
+optional release suffix. Examples include <code class="docutils literal notranslate"><span class="pre">1.0.0</span></code> for an official release, <code class="docutils literal notranslate"><span class="pre">1.0.0.dev1</span></code> for a first development release and
+<code class="docutils literal notranslate"><span class="pre">1.0.0rc1</span></code> for a first release candidate.</p>
+<p>All comparison operators (==, !=, &lt;, &lt;=, &gt;, &gt;=) are supported and <code class="docutils literal notranslate"><span class="pre">Version</span></code> is hashable (can be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). And
+<code class="docutils literal notranslate"><span class="pre">Version</span></code> can be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
 <div class="line-block">
-<div class="line">During the lifespan of pyGPlates, the <a class="reference internal" href="#pygplates.Version.get_imported_version" title="pygplates.Version.get_imported_version"><code class="xref py py-meth docutils literal notranslate"><span class="pre">imported</span> <span class="pre">pyGPlates</span> <span class="pre">version</span></code></a> has been updated for each API change. So it can be used to ensure new API additions are present in the imported pyGPlates library.</div>
-<div class="line">For example, if we are using an API function that was added in version <code class="docutils literal notranslate"><span class="pre">1.0</span></code> (the official public release of pyGPlates in 2025) then we can ensure we are using a sufficient API version by checking this at the beginning of our script:</div>
+<div class="line">During the lifespan of pyGPlates, the <a class="reference internal" href="#pygplates.Version.get_imported_version" title="pygplates.Version.get_imported_version"><code class="xref py py-meth docutils literal notranslate"><span class="pre">imported</span> <span class="pre">pyGPlates</span> <span class="pre">version</span></code></a> has been updated for each API change.
+So it can be used to ensure new API additions are present in the imported pyGPlates library.</div>
+<div class="line">For example, if we are using an API function that was added in version <code class="docutils literal notranslate"><span class="pre">1.0</span></code> (the official public release of pyGPlates in 2025)
+then we can ensure we are using a sufficient API version by checking this at the beginning of our script:</div>
 </div>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Version</span><span class="o">.</span><span class="n">get_imported_version</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Version</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Using pygplates version </span><span class="si">{0}</span><span class="s1"> but version </span><span class="si">{1}</span><span class="s1"> or greater is required'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
@@ -141,7 +150,7 @@
 <li><p><strong>major</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – the major version number</p></li>
 <li><p><strong>minor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – the minor version number</p></li>
 <li><p><strong>patch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – the patch version number (defaults to zero)</p></li>
-<li><p><strong>release_suffix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – the optional release PEP440 suffix <code class="docutils literal notranslate"><span class="pre">[{a|b|rc}N][.postN][.devN]</span></code> (defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
+<li><p><strong>release_suffix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – the optional release PEP440 suffix <code class="docutils literal notranslate"><span class="pre">[{a|b|rc}N][.postN][.devN]</span></code> (defaults to <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
@@ -293,6 +302,11 @@
 <dt class="sig sig-object py" id="pygplates.Version.get_prerelease_suffix">
 <span class="sig-name descname"><span class="pre">get_prerelease_suffix</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.Version.get_prerelease_suffix" title="Link to this definition"></a></dt>
 <dd><p>Same as <a class="reference internal" href="#pygplates.Version.get_release_suffix" title="pygplates.Version.get_release_suffix"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_release_suffix()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, or None</p>
+</dd>
+</dl>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.34.</span></p>
 </div>
@@ -307,7 +321,7 @@
 <dd><p>Return the PEP440 release suffix (matching pattern <code class="docutils literal notranslate"><span class="pre">[{a|b|rc}N][.postN][.devN]</span></code>), or <code class="docutils literal notranslate"><span class="pre">None</span></code> if a <em>final</em> release.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> or None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, or None</p>
 </dd>
 </dl>
 <div class="versionadded">

@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.find_crossovers &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.find_crossovers &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.find_crossovers.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,9 +47,15 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.RotationModel.html">pygplates.RotationModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.FiniteRotation.html">pygplates.FiniteRotation</a></li>
@@ -65,13 +71,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -113,9 +117,14 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>rotation_features</strong> (<a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>,         or </em><em>sequence</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><em>any combination</em><em> of </em><em>those four types</em>) – A rotation feature collection, or rotation filename, or         rotation feature, or sequence of rotation features, or a sequence (eg, <code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">tuple</span></code>)         of any combination of those four types</p></li>
+<li><p><strong>rotation_features</strong> (<a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><em>any combination</em><em> of </em><em>those
+four types</em>) – A rotation feature collection, or rotation filename, or rotation feature, or sequence of rotation features, or a
+sequence (eg, <code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">tuple</span></code>) of any combination of those four types</p></li>
 <li><p><strong>crossover_filter</strong> (<em>callable</em><em> (</em><em>accepting single Crossover argument</em><em>)</em><em>, or </em><em>None</em>) – A predicate function to determine which crossovers to return</p></li>
-<li><p><strong>crossover_type_function</strong> (<em>callable</em><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> (</em><em>a CrossoverType value</em><em>)</em>) – A function that determines the type of each crossover, or a         <a class="reference internal" href="pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">CrossoverType</span></code></a> value to give every crossover that type - a function accepts the arguments         (crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id,         young_crossover_rotation_sequence, old_crossover_rotation_sequence) and returns a <a class="reference internal" href="pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">CrossoverType</span></code></a> value -         default is <a class="reference internal" href="pygplates.CrossoverTypeFunction.html#pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment" title="pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CrossoverTypeFunction.type_from_xo_tags_in_comment()</span></code></a></p></li>
+<li><p><strong>crossover_type_function</strong> (<em>callable</em><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> (</em><em>a CrossoverType value</em><em>)</em>) – A function that determines the type of each crossover, or a <a class="reference internal" href="pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">CrossoverType</span></code></a> value to give every crossover
+that type - a function accepts the arguments (crossover_time, moving_plate_id, young_crossover_fixed_plate_id, old_crossover_fixed_plate_id,
+young_crossover_rotation_sequence, old_crossover_rotation_sequence) and returns a <a class="reference internal" href="pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">CrossoverType</span></code></a> value - default is
+<a class="reference internal" href="pygplates.CrossoverTypeFunction.html#pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment" title="pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CrossoverTypeFunction.type_from_xo_tags_in_comment()</span></code></a></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -126,9 +135,16 @@
 </dd>
 </dl>
 <p>A crossover occurs when the motion of a (moving) plate crosses over from one (fixed) plate to move relative
-to another (fixed) plate at a particular geological time. It is found where the youngest <em>enabled</em> time sample of one
-rotation sequence, and the oldest <em>enabled</em> time sample of another, have the same time and the same moving plate ID
-but different fixed plate IDs.</p>
+to another (fixed) plate at a particular geological time. To find them, the rotation sequences of each moving plate
+are put in order of the time of their youngest <em>enabled</em> time sample. A crossover is found where two sequences next
+to each other in that order:</p>
+<ul class="simple">
+<li><p>have different fixed plate IDs, and</p></li>
+<li><p>meet at one time (the oldest <em>enabled</em> time sample of the younger sequence has the same time as the youngest
+<em>enabled</em> time sample of the older one).</p></li>
+</ul>
+<p>Only sequences next to each other are compared, so a sequence that overlaps a crossover in time can hide it
+(see <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-overlapping-sequences"><span class="std std-ref">More than one sequence at a time</span></a> in the <em>Primer</em> documentation).</p>
 <p>A rotation feature has a <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> of <a class="reference external" href="http://www.earthbyte.org/Resources/GPGIM/public/#TotalReconstructionSequence">total reconstruction sequence</a> and contains a time sequence
 of <a class="reference internal" href="pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">finite</span> <span class="pre">rotations</span></code></a> (see <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.get_total_reconstruction_pole" title="pygplates.Feature.get_total_reconstruction_pole"><code class="xref py py-meth docutils literal notranslate"><span class="pre">total</span> <span class="pre">reconstruction</span> <span class="pre">pole</span></code></a>)
 for a specific fixed/moving plate pair. In some cases a single moving/fixed rotation sequence is separated

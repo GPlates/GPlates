@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Features &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Features &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_features.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,6 +47,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Features</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#what-is-a-feature">What is a feature</a></li>
@@ -197,10 +198,10 @@ in a single operation: a collection corresponds to a file.</p>
         <span class="n">old_volcanoes</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">volcano</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Like a feature, a collection is <em>unordered</em>. It can be iterated over, and indexed (<code class="docutils literal notranslate"><span class="pre">volcanoes[0]</span></code> above is simply
-<em>a</em> volcano), but <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.add" title="pygplates.FeatureCollection.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> has no position argument and the order has no meaning. To
-find features use <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.get" title="pygplates.FeatureCollection.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a> (or a list comprehension, as above) with a feature type, a
-feature ID, or a function that accepts a feature:</p>
+<p>A collection keeps its features in the order in which they were read or added. It can be iterated over, and indexed
+(<code class="docutils literal notranslate"><span class="pre">volcanoes[0]</span></code> above is the first volcano in the file). <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.add" title="pygplates.FeatureCollection.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> adds features
+after the existing ones (it has no position argument). To find features use <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.get" title="pygplates.FeatureCollection.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a>
+(or a list comprehension, as above) with a feature type, a feature ID, or a function that accepts a feature:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">all_volcanoes</span> <span class="o">=</span> <span class="n">volcanoes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
     <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">,</span>
     <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureReturn</span><span class="o">.</span><span class="n">all</span><span class="p">)</span>
@@ -241,7 +242,8 @@ one feature matches, so it suits a lookup by feature ID.</p>
 <td><p>.grot</p></td>
 <td><p>Yes</p></td>
 <td><p>Yes</p></td>
-<td><p>Rotation features only.</p></td>
+<td><p>Rotation features. Reading also gives one more feature, a
+<code class="docutils literal notranslate"><span class="pre">gpml:FeatureCollectionMetadata</span></code> with the file’s metadata.</p></td>
 </tr>
 <tr class="row-odd"><td><p>PLATES4 rotation</p></td>
 <td><p>.rot</p></td>
@@ -291,11 +293,17 @@ one feature matches, so it suits a lookup by feature ID.</p>
 <td><p>No</p></td>
 <td><p>Virtual geomagnetic pole features.</p></td>
 </tr>
+<tr class="row-odd"><td><p>GeoSciML</p></td>
+<td><p>.gsml</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+<td><p>Features read from a GeoSciML document.</p></td>
+</tr>
 </tbody>
 </table>
 <p>A filename whose extension is not recognised raises <a class="reference internal" href="../generated/pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FileFormatNotSupportedError</span></code></a>. So does reading a
-format that can only be written (<code class="docutils literal notranslate"><span class="pre">.xy</span></code>), or writing one that can only be read (<code class="docutils literal notranslate"><span class="pre">.vgp</span></code>). A file that cannot be
-opened raises <a class="reference internal" href="../generated/pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForReadingError</span></code></a> or <a class="reference internal" href="../generated/pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForWritingError</span></code></a>.</p>
+format that can only be written (<code class="docutils literal notranslate"><span class="pre">.xy</span></code>), or writing one that can only be read (<code class="docutils literal notranslate"><span class="pre">.vgp</span></code> or <code class="docutils literal notranslate"><span class="pre">.gsml</span></code>). A file that
+cannot be opened raises <a class="reference internal" href="../generated/pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForReadingError</span></code></a> or <a class="reference internal" href="../generated/pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForWritingError</span></code></a>.</p>
 <p><strong>Only GPML stores everything.</strong> Every other format stores the subset of a feature that it has room for, so a
 feature that is saved to it and loaded again can come back with fewer properties. For example a description
 survives a Shapefile but not a PLATES4 line file, and topological features survive only GPML. A Shapefile, GeoJSON,
@@ -369,8 +377,10 @@ lists the type of its value and how many times it may occur in a feature.</p>
 <em>Reference</em> lists them all, grouped by what they hold.</p>
 <p>The generic methods of <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> work with any property:</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> adds a property (or several). Properties are unordered, so there is no position.</p></li>
-<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> replaces all properties of a name. It is the same as removing, then adding.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> adds a property (or several), after the existing properties (a feature keeps its
+properties in order).</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> replaces all properties of a name. It is the same as removing, then adding, except
+that the new properties take the places of the old ones.</p></li>
 <li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.remove" title="pygplates.Feature.remove"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code></a> removes properties by name, by instance, or by a function that accepts a property.</p></li>
 <li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get" title="pygplates.Feature.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a> returns the properties matching a name (or function), and
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> returns their <em>values</em>, which is usually what is wanted.</p></li>

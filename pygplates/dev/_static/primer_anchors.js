@@ -61,6 +61,7 @@ var PRIMER_ANCHORS = {
  "pygplates-primer-net-rotation-single-topology": "primer/pygplates_primer_net_rotation.html",
  "pygplates-primer-net-rotation-time-interval": "primer/pygplates_primer_net_rotation.html",
  "pygplates-primer-network-triangulation": "primer/pygplates_primer_deformation.html",
+ "pygplates-primer-overlapping-sequences": "primer/pygplates_primer_rotations.html",
  "pygplates-primer-partition-features": "primer/pygplates_primer_plate_partitioning.html",
  "pygplates-primer-partition-geometry": "primer/pygplates_primer_plate_partitioning.html",
  "pygplates-primer-partition-into-plates-function": "primer/pygplates_primer_plate_partitioning.html",

@@ -95,11 +95,14 @@ A topological network can *optionally* have interior islands that are rigid. The
 block does not deform: all of it moves with the plate ID of its own feature.
 
 .. note:: Any interior geometry of a network (see :meth:`pygplates.GpmlTopologicalSection.create_network_interior`)
-   that is a *polygon* is considered a rigid block. And the *interior* rings (if any) of a rigid block polygon are
-   ignored (ie, only the exterior ring applies).
+   that is a *polygon* is considered a rigid block. Avoid holes (interior rings) in such a polygon. A point inside a
+   hole is not in the rigid block, and where it is found instead depends on what is asked: the point queries of a
+   network, such as :meth:`pygplates.ResolvedTopologicalNetwork.get_point_location`, find it in the deforming region,
+   but a :class:`pygplates.PlatePartitioner` finds it in neither the rigid block nor the network
+   (:meth:`~pygplates.ResolvedTopologicalNetwork.get_rigid_blocks` says why).
 
 Each rigid block is represented by a :class:`pygplates.ReconstructedFeatureGeometry`, and is obtained from a
-:class:`pygplates.ResolvedTopologicalNetwork` with :meth:`~pygplates.ResolvedTopologicalNetwork.get_rigid_blocks`:
+:class:`pygplates.ResolvedTopologicalNetwork` with ``get_rigid_blocks()``:
 ::
 
    rigid_blocks = resolved_topological_network.get_rigid_blocks()
@@ -285,6 +288,19 @@ and with them it rises towards the rift axis:
 
    # ['1.05e-15', '1.07e-15', '1.10e-15']    without the rift plate IDs
    # ['8.36e-16', '1.05e-15', '1.35e-15']    with them
+
+The points that the rift adds to the interior of the deforming triangulation (to give the exponential profile) are
+added only along some of the edges of the triangulation. Such an edge runs from a vertex that moves with the rift's
+left or right plate (a vertex on an un-stretched side of the rift) to either:
+
+* a vertex that moves with neither plate (a vertex towards the rift axis), or
+* a vertex that moves with the other plate.
+
+A vertex moves with a plate if its stage rotation, over the 1 Myr before the reconstruction time, is that of the
+plate. So the sections along the un-stretched sides of the rift should be reconstructed with the rift's left and right
+plate IDs (or with plates that move in the same way), as they are above. If no vertex moves with either plate then no
+points are added to the triangulation, and the strain rate stays constant across the rift, as it does without the rift
+plate IDs.
 
 There are also three other rift parameters, in addition to the rift left/right plate IDs. They are optional, and each
 can be set in either of two places:

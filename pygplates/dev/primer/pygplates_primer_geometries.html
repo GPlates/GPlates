@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Geometries and vectors &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Geometries and vectors &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_geometries.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">Geometries and vectors</a><ul>
@@ -700,10 +701,11 @@ sphere, since a point on the sphere cannot tell longitude 180 from -180:</p>
 <span class="c1"># [(5.11..., -180.0), (10.0, -170.0)]</span>
 </pre></div>
 </div>
-<p>The type of the result depends on the type of geometry. A point gives a <code class="docutils literal notranslate"><span class="pre">LatLonPoint</span></code> and a
-multi-point gives a single wrapped multi-point, since neither can be cut. A polyline gives a <em>list</em> of wrapped
-polylines, and a polygon gives a <em>list</em> of wrapped polygons, with one entry if the geometry does not cross the date
-line. <a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.wrap" title="pygplates.DateLineWrapper.wrap"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wrap()</span></code></a> lists the methods of each wrapped type.</p>
+<p>The type of the result depends on the type of geometry. A point gives a <code class="docutils literal notranslate"><span class="pre">LatLonPoint</span></code> and a multi-point gives a
+single <a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.LatLonMultiPoint" title="pygplates.DateLineWrapper.LatLonMultiPoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper.LatLonMultiPoint</span></code></a>, since neither can be cut. A polyline gives a <em>list</em> of
+<a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.LatLonPolyline" title="pygplates.DateLineWrapper.LatLonPolyline"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper.LatLonPolyline</span></code></a>, and a polygon gives a <em>list</em> of
+<a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.LatLonPolygon" title="pygplates.DateLineWrapper.LatLonPolygon"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper.LatLonPolygon</span></code></a>. Either list has one entry if the geometry does not cross the date
+line.</p>
 <p>Two options matter for maps:</p>
 <ul class="simple">
 <li><p><strong>The central meridian.</strong> A map that is not centred on longitude zero has its edges somewhere other than the date
@@ -717,8 +719,8 @@ whose edge is curved (such as Mollweide): without the extra points, the side of 
 edge of the map is drawn as a straight line that cuts the corner.</p></li>
 </ul>
 <p>Since wrapping and tessellating both add points, each wrapped polyline and polygon can also say which of its points
-were in the original geometry (<code class="docutils literal notranslate"><span class="pre">get_is_original_point_flags()</span></code>). This is useful when only the original points
-should be drawn with a symbol.</p>
+were in the original geometry (<a class="reference internal" href="../generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.LatLonPolyline.get_is_original_point_flags" title="pygplates.DateLineWrapper.LatLonPolyline.get_is_original_point_flags"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_is_original_point_flags()</span></code></a>, and
+the same method of a <code class="docutils literal notranslate"><span class="pre">LatLonPolygon</span></code>). This is useful when only the original points should be drawn with a symbol.</p>
 </section>
 <section id="vectors">
 <span id="pygplates-primer-vectors"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Vectors</a><a class="headerlink" href="#vectors" title="Link to this heading"></a></h2>

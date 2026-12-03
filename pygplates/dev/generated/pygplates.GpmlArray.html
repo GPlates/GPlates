@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlArray &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GpmlArray &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlArray.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Enumeration.html">pygplates.Enumeration</a></li>
@@ -97,8 +95,14 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -156,67 +160,76 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code> if <em>x</em> is an item of <em>s</em></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">+=</span> <span class="pre">t</span></code></p></td>
-<td><p>the <em>GpmlArray</em> instance <em>s</em> is extended by sequence <em>t</em></p></td>
+<td><p>the <em>GpmlArray</em> instance <em>s</em> is extended by iterable <em>t</em></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">+</span> <span class="pre">t</span></code></p></td>
-<td><p>the concatenation of sequences <em>s</em> and <em>t</em> where either, or both, is a <em>GpmlArray</em></p></td>
+<td><p>a new <em>GpmlArray</em> that is the concatenation of iterables <em>s</em> and <em>t</em>, where either, or both, is a <em>GpmlArray</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">==</span> <span class="pre">t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if <em>t</em> is also a <em>GpmlArray</em> and their elements are equal, in the same order</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span></code></p></td>
 <td><p>the item of <em>s</em> at index <em>i</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span> <span class="pre">=</span> <span class="pre">x</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span> <span class="pre">=</span> <span class="pre">x</span></code></p></td>
 <td><p>replace the item of <em>s</em> at index <em>i</em> with <em>x</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i]</span></code></p></td>
 <td><p>remove the item at index <em>i</em> from <em>s</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span></code></p></td>
-<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span></code></p></td>
+<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> (a <code class="docutils literal notranslate"><span class="pre">list</span></code>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
-<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> is replaced by the contents of the sequence <em>t</em> (the slice and <em>t</em> can be different lengths)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
+<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> is replaced by the contents of the iterable <em>t</em> (the slice and <em>t</em> can be
+different lengths)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j]</span></code></p></td>
 <td><p>same as <code class="docutils literal notranslate"><span class="pre">s[i:j]</span> <span class="pre">=</span> <span class="pre">[]</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code></p></td>
-<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> with step <em>k</em></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code></p></td>
+<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> with step <em>k</em> (a <code class="docutils literal notranslate"><span class="pre">list</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j:k]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j:k]</span></code></p></td>
 <td><p>removes the elements of <code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code> from the list</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
-<td><p>the elements of <code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code> are replaced by those of <em>t</em> (the slice and <em>t</em> <strong>must</strong> be the same length if <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">!=</span> <span class="pre">1</span></code>)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
+<td><p>the elements of <code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code> are replaced by those of <em>t</em> (the slice and <em>t</em> <strong>must</strong> be the same
+length if <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">!=</span> <span class="pre">1</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">len(s)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">len(s)</span></code></p></td>
 <td><p>length of <em>s</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.append(x)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.append(x)</span></code></p></td>
 <td><p>add element <em>x</em> to the end of <em>s</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.extend(t)</span></code></p></td>
-<td><p>add the elements in sequence <em>t</em> to the end of <em>s</em></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.extend(t)</span></code></p></td>
+<td><p>add the elements in iterable <em>t</em> to the end of <em>s</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.insert(i,x)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.insert(i,x)</span></code></p></td>
 <td><p>insert element <em>x</em> at index <em>i</em> in <em>s</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.pop([i])</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.pop([i])</span></code></p></td>
 <td><p>removes the element at index <em>i</em> in <em>s</em> and returns it (defaults to last element)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.remove(x)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.remove(x)</span></code></p></td>
 <td><p>removes the first element in <em>s</em> that equals <em>x</em> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.count(x)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.count(x)</span></code></p></td>
 <td><p>number of occurrences of <em>x</em> in <em>s</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.index(x[,i[,j]])</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.index(x[,i[,j]])</span></code></p></td>
 <td><p>smallest <em>k</em> such that <code class="docutils literal notranslate"><span class="pre">s[k]</span> <span class="pre">==</span> <span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;=</span> <span class="pre">k</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.reverse()</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.reverse()</span></code></p></td>
 <td><p>reverses the items of <em>s</em> in place</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reversed(s)</span></code></p></td>
+<td><p>iterates over the elements of <em>s</em> in reverse order</p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.sort(key[,reverse])</span></code></p></td>
-<td><p>sort the items of <em>s</em> in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed <em>cmp</em>)</p></td>
+<td><p>sort the items of <em>s</em> in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed
+<em>cmp</em>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -228,19 +241,20 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlArray.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elements</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.__init__" title="Link to this definition"></a></dt>
-<dd><p>Create an array from a sequence of property value elements.</p>
+<dd><p>Create an array from an iterable of property value elements.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>elements</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – A sequence of <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a> elements.</p>
+<dd class="field-odd"><p><strong>elements</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – An iterable of <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a> elements.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – if sequence is empty</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – if <em>elements</em> is empty</p>
 </dd>
 </dl>
 <p>Note that all elements should have the same type (such as <a class="reference internal" href="pygplates.GmlTimePeriod.html#pygplates.GmlTimePeriod" title="pygplates.GmlTimePeriod"><code class="xref py py-class docutils literal notranslate"><span class="pre">GmlTimePeriod</span></code></a>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The sequence of elements must <strong>not</strong> be empty (for technical implementation reasons), otherwise a <em>RuntimeError</em> exception will be thrown.</p>
+<p><em>elements</em> must <strong>not</strong> be empty (for technical implementation reasons), otherwise a <em>RuntimeError</em> exception will be
+thrown.</p>
 </div>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">array</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlArray</span><span class="p">(</span><span class="n">elements</span><span class="p">)</span>
 </pre></div>
@@ -251,7 +265,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlArray.__init__" title="pygplates.GpmlArray.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(elements)</p></td>
-<td><p>Create an array from a sequence of property value elements.</p></td>
+<td><p>Create an array from an iterable of property value elements.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.accept_visitor" title="pygplates.PropertyValue.accept_visitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">accept_visitor</span></code></a>(visitor)</p></td>
 <td><p>Accept a property value visitor so that it can visit this property value.</p></td>
@@ -266,7 +280,7 @@
 <td><p>Number of occurrences of <em>x</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlArray.extend" title="pygplates.GpmlArray.extend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extend</span></code></a>(t)</p></td>
-<td><p>Add the elements in sequence <em>t</em> to the end.</p></td>
+<td><p>Add the elements in iterable <em>t</em> to the end.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.get_geometry" title="pygplates.PropertyValue.get_geometry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_geometry</span></code></a>()</p></td>
 <td><p>Extracts the <a class="reference internal" href="pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">geometry</span></code></a> if this property value contains a geometry.</p></td>
@@ -274,7 +288,7 @@
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.get_value" title="pygplates.PropertyValue.get_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_value</span></code></a>([time=0])</p></td>
 <td><p>Extracts the value, of this possibly time-dependent property value, at the reconstruction <em>time</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlArray.index" title="pygplates.GpmlArray.index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">index</span></code></a>(x[,i[,j]])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlArray.index" title="pygplates.GpmlArray.index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">index</span></code></a>(x, [i], [j])</p></td>
 <td><p>Smallest <em>k</em> such that the <em>k</em> th element equals <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;=</span> <span class="pre">k</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlArray.insert" title="pygplates.GpmlArray.insert"><code class="xref py py-obj docutils literal notranslate"><span class="pre">insert</span></code></a>(i, x)</p></td>
@@ -289,7 +303,7 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlArray.reverse" title="pygplates.GpmlArray.reverse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reverse</span></code></a>()</p></td>
 <td><p>Reverses the items in place.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlArray.sort" title="pygplates.GpmlArray.sort"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort</span></code></a>(key[,reverse])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlArray.sort" title="pygplates.GpmlArray.sort"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort</span></code></a>(key, [reverse=False])</p></td>
 <td><p>Sort the items in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed <em>cmp</em>).</p></td>
 </tr>
 </tbody>
@@ -322,7 +336,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlArray.extend">
 <span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.extend" title="Link to this definition"></a></dt>
-<dd><p>Add the elements in sequence <em>t</em> to the end.</p>
+<dd><p>Add the elements in iterable <em>t</em> to the end.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>t</strong> (iterable of <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a>) – the elements to add</p>
@@ -332,7 +346,7 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlArray.index">
-<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.index" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em><span class="optional">]</span><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.index" title="Link to this definition"></a></dt>
 <dd><p>Smallest <em>k</em> such that the <em>k</em> th element equals <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;=</span> <span class="pre">k</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -352,7 +366,8 @@
 <dt class="sig sig-object py" id="pygplates.GpmlArray.insert">
 <span class="sig-name descname"><span class="pre">insert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.insert" title="Link to this definition"></a></dt>
 <dd><p>Insert element <em>x</em> at index <em>i</em>.</p>
-<p>Like <code class="docutils literal notranslate"><span class="pre">list.insert()</span></code>, an index <em>i</em> past either end of the sequence inserts at that end (rather than raising <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>).</p>
+<p>Like <code class="docutils literal notranslate"><span class="pre">list.insert()</span></code>, an index <em>i</em> past either end of the sequence inserts at that end (rather than raising
+<code class="docutils literal notranslate"><span class="pre">IndexError</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -396,7 +411,7 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlArray.sort">
-<span class="sig-name descname"><span class="pre">sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">reverse</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.sort" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">reverse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlArray.sort" title="Link to this definition"></a></dt>
 <dd><p>Sort the items in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed <em>cmp</em>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

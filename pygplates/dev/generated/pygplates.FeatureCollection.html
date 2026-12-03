@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.FeatureCollection &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.FeatureCollection &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.FeatureCollection.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Feature.html">pygplates.Feature</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">pygplates.FeatureCollection</a><ul>
@@ -72,8 +70,14 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -111,8 +115,8 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.FeatureCollection">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">FeatureCollection</span></span><a class="headerlink" href="#pygplates.FeatureCollection" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>A feature collection aggregates a set of features into a collection. This is traditionally so that a group of features can be loaded, saved or unloaded in a single operation.</p>
+<dd><p>A feature collection aggregates a set of features into a collection. This is traditionally so that a group of features can be
+loaded, saved or unloaded in a single operation.</p>
 <p>For example, to read coastline features from a file:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">coastline_feature_collection</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'coastlines.gpml'</span><span class="p">)</span>
 </pre></div>
@@ -122,7 +126,11 @@
 <span class="n">coastline_feature_collection</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'coastlines.gpml'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The format of a file is determined by its filename extension. GPML (<code class="docutils literal notranslate"><span class="pre">.gpml</span></code>, or compressed as <code class="docutils literal notranslate"><span class="pre">.gpmlz</span></code> or <code class="docutils literal notranslate"><span class="pre">.gpml.gz</span></code>) is the only format that stores every feature type and property. The other formats are PLATES4 line (<code class="docutils literal notranslate"><span class="pre">.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">.pla</span></code>) and rotation (<code class="docutils literal notranslate"><span class="pre">.rot</span></code>), GPlates rotation (<code class="docutils literal notranslate"><span class="pre">.grot</span></code>), ESRI Shapefile (<code class="docutils literal notranslate"><span class="pre">.shp</span></code>), GeoJSON (<code class="docutils literal notranslate"><span class="pre">.geojson</span></code>, <code class="docutils literal notranslate"><span class="pre">.json</span></code>), GeoPackage (<code class="docutils literal notranslate"><span class="pre">.gpkg</span></code>), OGR GMT (<code class="docutils literal notranslate"><span class="pre">.gmt</span></code>), GMT xy (<code class="docutils literal notranslate"><span class="pre">.xy</span></code>, write only) and GMAP Virtual Geomagnetic Poles (<code class="docutils literal notranslate"><span class="pre">.vgp</span></code>, read only).</p>
+<p>The format of a file is determined by its filename extension. GPML (<code class="docutils literal notranslate"><span class="pre">.gpml</span></code>, or compressed as <code class="docutils literal notranslate"><span class="pre">.gpmlz</span></code> or <code class="docutils literal notranslate"><span class="pre">.gpml.gz</span></code>) is
+the only format that stores every feature type and property. The other formats are PLATES4 line (<code class="docutils literal notranslate"><span class="pre">.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">.pla</span></code>) and
+rotation (<code class="docutils literal notranslate"><span class="pre">.rot</span></code>), GPlates rotation (<code class="docutils literal notranslate"><span class="pre">.grot</span></code>), ESRI Shapefile (<code class="docutils literal notranslate"><span class="pre">.shp</span></code>), GeoJSON (<code class="docutils literal notranslate"><span class="pre">.geojson</span></code>, <code class="docutils literal notranslate"><span class="pre">.json</span></code>), GeoPackage
+(<code class="docutils literal notranslate"><span class="pre">.gpkg</span></code>), OGR GMT (<code class="docutils literal notranslate"><span class="pre">.gmt</span></code>), GMT xy (<code class="docutils literal notranslate"><span class="pre">.xy</span></code>, write only), GMAP Virtual Geomagnetic Poles (<code class="docutils literal notranslate"><span class="pre">.vgp</span></code>, read only) and
+GeoSciML (<code class="docutils literal notranslate"><span class="pre">.gsml</span></code>, read only).</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-file-formats"><span class="std std-ref">File formats</span></a> in the <em>Primer</em> documentation, for what each format stores.</p>
@@ -164,7 +172,8 @@
 <p><span class="versionmodified changed">Changed in version 0.42: </span>Added pickle support.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as <a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as
+<a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.FeatureCollection.__init__">
@@ -172,12 +181,14 @@
 <dd><p>Create a new feature collection instance.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>features</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><em>a sequence</em><em> (</em><em>eg</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>) of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>a single Feature</em><em>, or </em><em>None</em>) – an optional filename, or sequence of features, or a single feature</p>
+<dd class="field-odd"><p><strong>features</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><em>a sequence</em><em> (</em><em>eg</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>) of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>a single Feature</em><em>, or
+</em><em>None</em>) – an optional filename, or sequence of features, or a single feature</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><strong>OpenFileForReadingError</strong></a> – if file is not readable (if filename specified)</p></li>
-<li><p><a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><strong>FileFormatNotSupportedError</strong></a> – if file format (identified by the filename extension) does not support reading (when filename specified)</p></li>
+<li><p><a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><strong>FileFormatNotSupportedError</strong></a> – if file format (identified by the filename extension) does not support reading (when
+filename specified)</p></li>
 </ul>
 </dd>
 </dl>
@@ -198,7 +209,8 @@
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Since a <a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureCollection</span></code></a> is an iterable sequence of features it can be used in the <em>features</em> argument.</p>
-<p>This creates a shallow copy much in the same way as with a Python list (for example <code class="docutils literal notranslate"><span class="pre">shallow_copy_list</span> <span class="pre">=</span> <span class="pre">list(original_list)</span></code>):</p>
+<p>This creates a shallow copy much in the same way as with a Python list (for example
+<code class="docutils literal notranslate"><span class="pre">shallow_copy_list</span> <span class="pre">=</span> <span class="pre">list(original_list)</span></code>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shallow_copy_feature_collection</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">original_feature_collection</span><span class="p">)</span>
 
 <span class="c1"># Modifying the collection/list of features in the shallow copy will not affect the original...</span>
@@ -214,10 +226,23 @@
 </div>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as <a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as
+<a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be
+read at all can give an empty feature collection. There are two exceptions:</p>
+<ul class="simple">
+<li><p>A Shapefile, GeoJSON, GeoPackage or OGR GMT file that cannot be read as that format raises
+<em>OpenFileForReadingError</em>.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">.gpmlz</span></code> or <code class="docutils literal notranslate"><span class="pre">.gpml.gz</span></code> file that is not gzip-compressed raises <em>FileFormatNotSupportedError</em>.</p></li>
+</ul>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileFormatNotSupportedError</span></code></a> for a format that is write only (such as <code class="docutils literal notranslate"><span class="pre">.xy</span></code>), rather than returning an empty feature collection.</p>
+<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileFormatNotSupportedError</span></code></a> for a format that is write only (such as <code class="docutils literal notranslate"><span class="pre">.xy</span></code>), rather than returning an empty
+feature collection.
+Raises <a class="reference internal" href="pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenFileForReadingError</span></code></a> for a <code class="docutils literal notranslate"><span class="pre">.grot</span></code> or <code class="docutils literal notranslate"><span class="pre">.gsml</span></code> file that cannot be opened, as for the other formats.</p>
 </div>
 </dd></dl>
 
@@ -256,8 +281,9 @@
 <dd class="field-odd"><p><strong>feature</strong> (<a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>iterable</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a>) – one or more features to add</p>
 </dd>
 </dl>
-<p>A feature collection is an <em>unordered</em> collection of features so there is no concept of where a feature is inserted in the sequence of features.</p>
-<p>This does not check for duplicates: a feature added twice is in this collection twice (and is written twice to a file). <a class="reference internal" href="#pygplates.FeatureCollection.remove" title="pygplates.FeatureCollection.remove"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code></a> removes every copy.</p>
+<p>The features are added after this collection’s existing features, in the order given.</p>
+<p>This does not check for duplicates: a feature added twice is in this collection twice (and is written twice to a file).
+<a class="reference internal" href="#pygplates.FeatureCollection.remove" title="pygplates.FeatureCollection.remove"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code></a> removes every copy.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature_collection</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span>
 <span class="n">feature_collection</span><span class="o">.</span><span class="n">add</span><span class="p">([</span><span class="n">feature1</span><span class="p">,</span> <span class="n">feature2</span><span class="p">])</span>
 </pre></div>
@@ -273,7 +299,8 @@
 <dd class="field-odd"><p><a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection">FeatureCollection</a></p>
 </dd>
 </dl>
-<p>This creates a new <a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureCollection</span></code></a> instance with cloned versions of this collection’s features. And the cloned features (in the cloned collection) are each created with a unique <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureId</span></code></a>.</p>
+<p>This creates a new <a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureCollection</span></code></a> instance with cloned versions of this collection’s features. And the cloned
+features (in the cloned collection) are each created with a unique <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureId</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -290,6 +317,9 @@
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature">Feature</a>, or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature">Feature</a>, or None</p>
 </dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – if <em>feature_query</em> is not one of the above types</p>
+</dd>
 </dl>
 <p>The following table maps <em>feature_return</em> values to return values:</p>
 <table class="docutils align-default">
@@ -300,13 +330,17 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>exactly_one</p></td>
-<td><p>Returns a <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> only if <em>feature_query</em> matches exactly one feature, otherwise <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned.</p></td>
+<td><p>Returns a <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> only if <em>feature_query</em> matches exactly one feature,
+otherwise <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned.</p></td>
 </tr>
 <tr class="row-odd"><td><p>first</p></td>
-<td><p>Returns the first <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> that matches <em>feature_query</em> - however note that a feature collection is an <em>unordered</em> collection of features. If no features match then <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned.</p></td>
+<td><p>Returns the first <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> that matches <em>feature_query</em>, in the order of this
+collection’s features (the order they were read or added). If no features match then
+<code class="docutils literal notranslate"><span class="pre">None</span></code> is returned.</p></td>
 </tr>
 <tr class="row-even"><td><p>all</p></td>
-<td><p>Returns a <code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">features</span></code></a> matching <em>feature_query</em>. If no features match then the returned list will be empty.</p></td>
+<td><p>Returns a <code class="docutils literal notranslate"><span class="pre">list</span></code> of <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">features</span></code></a> matching <em>feature_query</em>. If no
+features match then the returned list will be empty.</p></td>
 </tr>
 </tbody>
 </table>
@@ -336,7 +370,7 @@
 <dd class="field-odd"><p><strong>filename</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><em>iterable</em><em> of </em><em>str/os.PathLike</em>) – the name of the file (or files) to read</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection">FeatureCollection</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection">FeatureCollection</a></p>
+<dd class="field-even"><p><a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection">FeatureCollection</a>, or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="#pygplates.FeatureCollection" title="pygplates.FeatureCollection">FeatureCollection</a></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -357,11 +391,24 @@
     <span class="o">...</span>
 </pre></div>
 </div>
-<div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as <a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Features, or lines, that cannot be read are skipped without an error, so a file whose contents cannot be
+read at all can give an empty feature collection. There are two exceptions:</p>
+<ul class="simple">
+<li><p>A Shapefile, GeoJSON, GeoPackage or OGR GMT file that cannot be read as that format raises
+<em>OpenFileForReadingError</em>.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">.gpmlz</span></code> or <code class="docutils literal notranslate"><span class="pre">.gpml.gz</span></code> file that is not gzip-compressed raises <em>FileFormatNotSupportedError</em>.</p></li>
+</ul>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileFormatNotSupportedError</span></code></a> for a format that is write only (such as <code class="docutils literal notranslate"><span class="pre">.xy</span></code>), rather than returning an empty feature collection.</p>
+<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as
+<a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileFormatNotSupportedError</span></code></a> for a format that is write only (such as <code class="docutils literal notranslate"><span class="pre">.xy</span></code>), rather than returning an empty
+feature collection.
+Raises <a class="reference internal" href="pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">OpenFileForReadingError</span></code></a> for a <code class="docutils literal notranslate"><span class="pre">.grot</span></code> or <code class="docutils literal notranslate"><span class="pre">.gsml</span></code> file that cannot be opened, as for the other formats.</p>
 </div>
 </dd></dl>
 
@@ -371,13 +418,23 @@
 <dd><p>Removes features from this collection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>feature_query</strong> (<a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><em>FeatureType</em></a><em>, or </em><a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><em>FeatureId</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>callable</em><em> (</em><em>accepting single Feature argument</em><em>)</em><em>, or </em><em>an iterable</em><em> (</em><em>eg</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> or </em><em>generator</em><em>) of </em><em>any combination</em><em> of </em><em>them</em>) – one or more feature types, feature IDs, feature instances or predicate functions that determine which features to remove</p>
+<dd class="field-odd"><p><strong>feature_query</strong> (<a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><em>FeatureType</em></a><em>, or </em><a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><em>FeatureId</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>callable</em><em> (</em><em>accepting single Feature argument</em><em>)</em><em>, or </em><em>an iterable</em><em> (</em><em>eg</em><em>,
+</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> or </em><em>generator</em><em>) of </em><em>any combination</em><em> of </em><em>them</em>) – one or more feature types, feature IDs, feature instances or predicate functions that determine which
+features to remove</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if any specified <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> is not currently a feature in this collection</p>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if any specified <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> is not currently a feature in this collection</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – if <em>feature_query</em> (or anything in it) is not one of the above types</p></li>
+</ul>
 </dd>
 </dl>
-<p>All features matching any <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureType</span></code></a>, <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureId</span></code></a> or predicate callable (if any specified) will be removed. Any specified <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureType</span></code></a>, <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureId</span></code></a> or predicate callable that does not match a feature in this collection is ignored. However if any specified <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> is not currently a feature in this collection then the <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> exception is raised - note that the same <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> <em>instance</em> must have previously been added (in other words the feature <em>values</em> are not compared - it actually looks for the same feature <em>instance</em>). If <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> is raised then no features are removed. A <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> added to this collection more than once (see <a class="reference internal" href="#pygplates.FeatureCollection.add" title="pygplates.FeatureCollection.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>) has every copy removed.</p>
+<p>All features matching any <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureType</span></code></a>, <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureId</span></code></a> or predicate callable (if any specified) will be removed. Any
+specified <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureType</span></code></a>, <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureId</span></code></a> or predicate callable that does not match a feature in this collection is
+ignored. However if any specified <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> is not currently a feature in this collection then the <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>
+exception is raised - note that the same <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> <em>instance</em> must have previously been added (in other words the feature
+<em>values</em> are not compared - it actually looks for the same feature <em>instance</em>). If <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> is raised then no features are
+removed. A <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> added to this collection more than once (see <a class="reference internal" href="#pygplates.FeatureCollection.add" title="pygplates.FeatureCollection.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>) has every copy removed.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature_collection</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">feature_id</span><span class="p">)</span>
 <span class="n">feature_collection</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">)</span>
 <span class="n">feature_collection</span><span class="o">.</span><span class="n">remove</span><span class="p">([</span>
@@ -420,20 +477,29 @@
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><strong>OpenFileForWritingError</strong></a> – if the file is not writable</p></li>
+<li><p><a class="reference internal" href="pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><strong>OpenFileForWritingError</strong></a> – if the file is in a directory that does not exist, or (other than a Shapefile,
+GeoJSON, GeoPackage or OGR GMT file) can’t be opened for writing</p></li>
 <li><p><a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><strong>FileFormatNotSupportedError</strong></a> – if the file format (identified by the filename extension) does not support writing</p></li>
-<li><p><a class="reference internal" href="pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><strong>GPlatesError</strong></a> – if the file format can store none of the features’ geometries (for example, a Shapefile or GeoJSON file of only topological features, or of no features)</p></li>
+<li><p><a class="reference internal" href="pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><strong>GPlatesError</strong></a> – if the file is a Shapefile, GeoJSON, GeoPackage or OGR GMT file that can’t be written
+(eg, an existing file of that name is read-only), or its format can store none of the features’ geometries
+(for example, a Shapefile or GeoJSON file of only topological features, or of no features)</p></li>
 </ul>
 </dd>
 </dl>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature_collection</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
 </pre></div>
 </div>
+<p>Writing a Shapefile, GeoJSON, GeoPackage or OGR GMT file also writes a second file beside it, <em>filename</em> with <code class="docutils literal notranslate"><span class="pre">.gplates.xml</span></code>
+appended, that maps its attributes to feature properties: keep the two together. See <a class="reference internal" href="../primer/pygplates_primer_features.html#pygplates-primer-file-formats"><span class="std std-ref">File formats</span></a> in the
+<em>Primer</em> documentation for this, and for what each format stores.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as <a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as
+<a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileFormatNotSupportedError</span></code></a> for a format that is read only (such as <code class="docutils literal notranslate"><span class="pre">.vgp</span></code>), and <a class="reference internal" href="pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><code class="xref py py-class docutils literal notranslate"><span class="pre">GPlatesError</span></code></a> when there are no geometries to write to a Shapefile, GeoJSON, GeoPackage or OGR GMT file. Both used to write no file and raise nothing.</p>
+<p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileFormatNotSupportedError</span></code></a> for a format that is read only (such as <code class="docutils literal notranslate"><span class="pre">.vgp</span></code>), and <a class="reference internal" href="pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><code class="xref py py-class docutils literal notranslate"><span class="pre">GPlatesError</span></code></a> when
+there are no geometries to write to a Shapefile, GeoJSON, GeoPackage or OGR GMT file. Both used to write no file and raise
+nothing.</p>
 </div>
 </dd></dl>
 

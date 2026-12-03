@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlPropertyDelegate &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GpmlPropertyDelegate &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlPropertyDelegate.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Enumeration.html">pygplates.Enumeration</a></li>
@@ -97,8 +95,14 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -137,8 +141,19 @@
 <dt class="sig sig-object py" id="pygplates.GpmlPropertyDelegate">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">GpmlPropertyDelegate</span></span><a class="headerlink" href="#pygplates.GpmlPropertyDelegate" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a></p>
-<p>A property value that represents a reference, or delegation, to a property in another feature.</p>
+<p>A reference to a property of another feature, by feature ID and property name.</p>
+<p>Topologies use it to refer to the geometries that they are put together from, since a topology holds no coordinates of its
+own. Each <a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection" title="pygplates.GpmlTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">topological</span> <span class="pre">section</span></code></a> holds one, and each interior geometry of a
+<a class="reference internal" href="pygplates.GpmlTopologicalNetwork.html#pygplates.GpmlTopologicalNetwork" title="pygplates.GpmlTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalNetwork</span></code></a> is one. The feature is looked up by its feature ID when the topology is resolved, so that
+feature has to be loaded along with the topology.</p>
+<p>A delegate is normally created for you by <a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create()</span></code></a> or
+<a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create_network_interior" title="pygplates.GpmlTopologicalSection.create_network_interior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create_network_interior()</span></code></a>, which look at the feature to fill it in. It cannot be changed once it
+is created.</p>
 <p>A <em>GpmlPropertyDelegate</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.21.</span></p>
 </div>
@@ -148,16 +163,19 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlPropertyDelegate.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">feature_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">property_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">property_type</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlPropertyDelegate.__init__" title="Link to this definition"></a></dt>
-<dd><p>Create a reference, or delegation, to a property in another feature.</p>
+<dd><p>Create a reference to a property of another feature.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>feature_id</strong> (<a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><em>FeatureId</em></a>) – the referenced feature</p></li>
+<li><p><strong>feature_id</strong> (<a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><em>FeatureId</em></a>) – the feature ID of the referenced feature</p></li>
 <li><p><strong>property_name</strong> (<a class="reference internal" href="pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><em>PropertyName</em></a>) – the name of the referenced property</p></li>
-<li><p><strong>property_type</strong> (<em>a class object</em><em> of </em><em>a property type</em><em> (</em><em>derived from PropertyValue</em><em>) </em><em>except Enumeration and time-dependent wrappers GpmlConstantValue</em><em>, </em><em>GpmlIrregularSampling and GpmlPiecewiseAggregation.</em>) – the type of the referenced property</p></li>
+<li><p><strong>property_type</strong> (<em>a class object</em><em> of </em><em>a property type</em><em> (</em><em>derived from PropertyValue</em><em>) </em><em>except Enumeration and time-dependent
+wrappers GpmlConstantValue</em><em>, </em><em>GpmlIrregularSampling and GpmlPiecewiseAggregation.</em>) – the type of the referenced property, as a class (such as <code class="docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code> for a polyline)</p></li>
 </ul>
 </dd>
 </dl>
+<p>The feature itself is not looked at, so nothing checks that it has such a property. <a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create()</span></code></a> and
+<a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create_network_interior" title="pygplates.GpmlTopologicalSection.create_network_interior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create_network_interior()</span></code></a> do look at it, and are the usual way to reference a geometry.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">property_delegate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlPropertyDelegate</span><span class="p">(</span>
     <span class="n">referenced_feature</span><span class="o">.</span><span class="n">get_feature_id</span><span class="p">(),</span>
     <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_center_line_of</span><span class="p">,</span>
@@ -170,7 +188,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlPropertyDelegate.__init__" title="pygplates.GpmlPropertyDelegate.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(feature_id, property_name, ...)</p></td>
-<td><p>Create a reference, or delegation, to a property in another feature.</p></td>
+<td><p>Create a reference to a property of another feature.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.accept_visitor" title="pygplates.PropertyValue.accept_visitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">accept_visitor</span></code></a>(visitor)</p></td>
 <td><p>Accept a property value visitor so that it can visit this property value.</p></td>
@@ -179,16 +197,16 @@
 <td><p>Create a duplicate of this property value (derived) instance, including a recursive copy of any nested property values that this instance might contain.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlPropertyDelegate.get_feature_id" title="pygplates.GpmlPropertyDelegate.get_feature_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_feature_id</span></code></a>()</p></td>
-<td><p>Returns the feature ID of the feature containing the delegated property.</p></td>
+<td><p>Returns the feature ID of the referenced feature.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.get_geometry" title="pygplates.PropertyValue.get_geometry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_geometry</span></code></a>()</p></td>
 <td><p>Extracts the <a class="reference internal" href="pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">geometry</span></code></a> if this property value contains a geometry.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlPropertyDelegate.get_property_name" title="pygplates.GpmlPropertyDelegate.get_property_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_property_name</span></code></a>()</p></td>
-<td><p>Returns the property name of the delegated property.</p></td>
+<td><p>Returns the name of the referenced property.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlPropertyDelegate.get_property_type" title="pygplates.GpmlPropertyDelegate.get_property_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_property_type</span></code></a>()</p></td>
-<td><p>Returns the property type of the delegated property.</p></td>
+<td><p>Returns the type of the referenced property, as a class.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.get_value" title="pygplates.PropertyValue.get_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_value</span></code></a>([time=0])</p></td>
 <td><p>Extracts the value, of this possibly time-dependent property value, at the reconstruction <em>time</em>.</p></td>
@@ -198,7 +216,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlPropertyDelegate.get_feature_id">
 <span class="sig-name descname"><span class="pre">get_feature_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlPropertyDelegate.get_feature_id" title="Link to this definition"></a></dt>
-<dd><p>Returns the feature ID of the feature containing the delegated property.</p>
+<dd><p>Returns the feature ID of the referenced feature.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId">FeatureId</a></p>
@@ -209,7 +227,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlPropertyDelegate.get_property_name">
 <span class="sig-name descname"><span class="pre">get_property_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlPropertyDelegate.get_property_name" title="Link to this definition"></a></dt>
-<dd><p>Returns the property name of the delegated property.</p>
+<dd><p>Returns the name of the referenced property.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName">PropertyName</a></p>
@@ -220,13 +238,19 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlPropertyDelegate.get_property_type">
 <span class="sig-name descname"><span class="pre">get_property_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlPropertyDelegate.get_property_type" title="Link to this definition"></a></dt>
-<dd><p>Returns the property type of the delegated property.</p>
-<p>For example, it might return <code class="docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code> which is a <em>class</em> object (not an instance).</p>
+<dd><p>Returns the type of the referenced property, as a class.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>a class object of the property type (derived from PropertyValue)</p>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a property value <em>class</em> (not an instance), such as <code class="docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if the type has no class
+in pyGPlates</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>a class object of the property type (derived from PropertyValue), or None</p>
 </dd>
 </dl>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> is what a reference to a polygon returns if it was created by <a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create()</span></code></a>, by
+<a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create_network_interior" title="pygplates.GpmlTopologicalSection.create_network_interior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create_network_interior()</span></code></a> or by GPlates. They record the type as <code class="docutils literal notranslate"><span class="pre">gml:LinearRing</span></code>, which has no
+class in pyGPlates (<a class="reference internal" href="pygplates.GmlPolygon.html#pygplates.GmlPolygon" title="pygplates.GmlPolygon"><code class="xref py py-class docutils literal notranslate"><span class="pre">GmlPolygon</span></code></a> is <code class="docutils literal notranslate"><span class="pre">gml:Polygon</span></code>).</p>
 </dd></dl>
 
 </dd></dl>

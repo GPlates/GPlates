@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.FiniteRotation &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.FiniteRotation &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.FiniteRotation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,9 +48,15 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.RotationModel.html">pygplates.RotationModel</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">pygplates.FiniteRotation</a><ul>
@@ -66,13 +72,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -110,13 +114,15 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.FiniteRotation">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">FiniteRotation</span></span><a class="headerlink" href="#pygplates.FiniteRotation" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>Represents the motion of plates on the surface of the globe.</p>
+<dd><p>Represents the motion of plates on the surface of the globe.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>For general information on composing finite rotations in various plate tectonic scenarios see <a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-working-with-finite-rotations"><span class="std std-ref">Working with finite rotations</span></a>.</p>
+<p>For general information on composing finite rotations in various plate tectonic scenarios see
+<a class="reference internal" href="../primer/pygplates_primer_rotations.html#pygplates-primer-working-with-finite-rotations"><span class="std std-ref">Working with finite rotations</span></a>.</p>
 </div>
-<p>A finite rotation is a rotation about an <em>Euler pole</em> by an angular distance. An Euler pole is represented by a point on the surface of the globe where a rotation vector (radially extending from the centre of the globe) intersects the surface of the (unit radius) globe.</p>
+<p>A finite rotation is a rotation about an <em>Euler pole</em> by an angular distance. An Euler pole is represented by a point on the
+surface of the globe where a rotation vector (radially extending from the centre of the globe) intersects the surface of the
+(unit radius) globe.</p>
 <p>An Euler pole is specified by a point on the surface of the globe.</p>
 <p>A rotation angle is specified in radians, with the usual sense of rotation:</p>
 <ul class="simple">
@@ -174,13 +180,17 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">composed_finite_rotation</span> <span class="pre">=</span> <span class="pre">finite_rotation1</span> <span class="pre">*</span> <span class="pre">finite_rotation2</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">composed_finite_rotation</span> <span class="pre">=</span> <span class="pre">pygplates.FiniteRotation.compose(finite_rotation1,</span> <span class="pre">finite_rotation2)</span></code></p></li>
 </ul>
-<p>The latter technique uses <a class="reference internal" href="#pygplates.FiniteRotation.compose" title="pygplates.FiniteRotation.compose"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compose()</span></code></a>. Note that rotation composition is <em>not</em> commutative (<span class="math notranslate nohighlight">\(A \times B \neq B \times A\)</span>).</p>
+<p>The latter technique uses <a class="reference internal" href="#pygplates.FiniteRotation.compose" title="pygplates.FiniteRotation.compose"><code class="xref py py-meth docutils literal notranslate"><span class="pre">compose()</span></code></a>. Note that rotation composition is <em>not</em> commutative
+(<span class="math notranslate nohighlight">\(A \times B \neq B \times A\)</span>).</p>
 <p>The reverse, or inverse, of a finite rotation can be found using <a class="reference internal" href="#pygplates.FiniteRotation.get_inverse" title="pygplates.FiniteRotation.get_inverse"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_inverse()</span></code></a>.</p>
 <p>Two finite rotations can be interpolated using <a class="reference internal" href="#pygplates.FiniteRotation.interpolate" title="pygplates.FiniteRotation.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">interpolate()</span></code></a>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">interpolated_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">finite_rotation1</span><span class="p">,</span> <span class="n">finite_rotation2</span><span class="p">,</span> <span class="n">time1</span><span class="p">,</span> <span class="n">time2</span><span class="p">,</span> <span class="n">target_time</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Finite rotations are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). Finite rotations can also be compared using <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a> to detect equivalent rotations (that rotate a geometry to the same final position but might rotate in opposite directions around the globe). A finite rotation can be tested to see if it is an <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span></code></a> rotation (no rotation).</p>
+<p>Finite rotations are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). Finite
+rotations can also be compared using <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a> to detect equivalent rotations (that rotate a geometry to the same
+final position but might rotate in opposite directions around the globe). A finite rotation can be tested to see if it is an
+<a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span></code></a> rotation (no rotation).</p>
 <p>A <em>FiniteRotation</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.42: </span>Added pickle support.</p>
@@ -239,7 +249,8 @@
 </ul>
 </dd>
 </dl>
-<p>If <em>from_point</em> and <em>to_point</em> are the same or antipodal (opposite sides of globe) then an arbitrary rotation axis (among the infinite possible choices) is selected.</p>
+<p>If <em>from_point</em> and <em>to_point</em> are the same or antipodal (opposite sides of globe) then an arbitrary rotation axis (among the
+infinite possible choices) is selected.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">finite_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">from_point</span><span class="p">,</span> <span class="n">to_point</span><span class="p">)</span>
 <span class="c1"># assert(to_point == finite_rotation * from_point)</span>
 </pre></div>
@@ -326,13 +337,18 @@
 </dd>
 </dl>
 <p>If <em>threshold_degrees</em> is <em>not</em> specified then this function is the same as equality comparison (<code class="docutils literal notranslate"><span class="pre">==</span></code>).</p>
-<p>If <em>threshold_degrees</em> is specified then <em>finite_rotation1</em> and <em>finite_rotation2</em> compare equal if both pole latitudes and both pole longitudes and both angles are within <em>threshold_degrees</em> degrees of each other.</p>
-<p>Using a threshold in latitude/longitude coordinates is subject to longitude compression at the North and South poles. However these coordinates are useful when comparing finite rotations loaded from a text file that stores rotations using these coordinates (such as PLATES rotation format) and that typically stores values with limited precision.</p>
+<p>If <em>threshold_degrees</em> is specified then <em>finite_rotation1</em> and <em>finite_rotation2</em> compare equal if both pole latitudes and both
+pole longitudes and both angles are within <em>threshold_degrees</em> degrees of each other. An
+<a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> is compared as the North pole (latitude 90, longitude 0) and a zero
+angle: for example, it is not equal to a rotation of 0.001 degrees about the pole (0, 0) within a threshold of 0.01 degrees.</p>
+<p>Using a threshold in latitude/longitude coordinates is subject to longitude compression at the North and South poles. However
+these coordinates are useful when comparing finite rotations loaded from a text file that stores rotations using these
+coordinates (such as PLATES rotation format) and that typically stores values with limited precision.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Are two finite rotations equal to within 0.01 degrees.</span>
 <span class="c1"># This is useful when the rotations were loaded from a PLATES rotation file</span>
 <span class="c1"># that stored rotation lat/lon/angle to 2 decimal places accuracy.</span>
 <span class="k">if</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">are_equal</span><span class="p">(</span><span class="n">finite_rotation1</span><span class="p">,</span> <span class="n">finite_rotation2</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">):</span>
-    <span class="o">....</span>
+    <span class="o">...</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -352,16 +368,21 @@
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
 </dd>
 </dl>
-<p>Two rotations are equivalent if they rotate a geometry to the same final location. This includes rotating in opposite directions around the globe.</p>
+<p>Two rotations are equivalent if they rotate a geometry to the same final location. This includes rotating in opposite directions
+around the globe.</p>
 <p>Some examples of equivalent rotations:</p>
 <ol class="arabic simple">
 <li><p>Negating a finite rotation’s Euler pole (making it antipodal) and negating its angle.</p></li>
-<li><p>Negating a finite rotation’s Euler pole (making it antipodal) and setting its angle to ‘360 - angle’ degrees (making the rotation go the other way around the globe).</p></li>
+<li><p>Negating a finite rotation’s Euler pole (making it antipodal) and setting its angle to ‘360 - angle’ degrees (making the
+rotation go the other way around the globe).</p></li>
 <li><p>Setting a finite rotation’s angle to ‘angle - 360’ degrees (making the rotation go the other way around the globe).</p></li>
 </ol>
-<p>Note that in (1) the finite rotations also compare equal (<code class="docutils literal notranslate"><span class="pre">==</span></code>), even though they were created with a different pole/angle, whereas in (2) and (3) the finite rotations compare unequal (<code class="docutils literal notranslate"><span class="pre">!=</span></code>). This is because (1) generates the exact same rotation whereas (2) and (3) generate rotations that go the opposite direction around the globe. Note however that all three rotations are still <em>equivalent</em>.</p>
+<p>Note that in (1) the finite rotations also compare equal (<code class="docutils literal notranslate"><span class="pre">==</span></code>), even though they were created with a different pole/angle,
+whereas in (2) and (3) the finite rotations compare unequal (<code class="docutils literal notranslate"><span class="pre">!=</span></code>). This is because (1) generates the exact same rotation
+whereas (2) and (3) generate rotations that go the opposite direction around the globe. Note however that all three rotations
+are still <em>equivalent</em>.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">are_equivalent</span><span class="p">(</span><span class="n">finite_rotation1</span><span class="p">,</span> <span class="n">finite_rotation2</span><span class="p">):</span>
-    <span class="o">....</span>
+    <span class="o">...</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -411,7 +432,8 @@
 </ul>
 </dd>
 </dl>
-<p>If <em>from_point</em> and <em>to_point</em> are the same or antipodal (opposite sides of globe) then an arbitrary rotation axis (among the infinite possible choices) is selected.</p>
+<p>If <em>from_point</em> and <em>to_point</em> are the same or antipodal (opposite sides of globe) then an arbitrary rotation axis (among the
+infinite possible choices) is selected.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">finite_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">create_great_circle_point_rotation</span><span class="p">(</span><span class="n">from_point</span><span class="p">,</span> <span class="n">to_point</span><span class="p">)</span>
 <span class="c1"># assert(to_point == finite_rotation * from_point)</span>
 </pre></div>
@@ -467,7 +489,11 @@
 </ul>
 </dd>
 </dl>
-<p>This is useful if you have the same geometry but at two different positions/orientations on the globe and you want to determine the rotation that maps one onto the other. In this case you can choose two non-coincident points of the geometry (at two different positions/orientations) and pass those four points to this function. For example, you might have a geometry that’s been reconstructed to two different times but you don’t have those two reconstruction rotations (you only have the two reconstructed geometries) - you can then use this function to find the rotation from one reconstruction time to the other.</p>
+<p>This is useful if you have the same geometry but at two different positions/orientations on the globe and you want to determine
+the rotation that maps one onto the other. In this case you can choose two non-coincident points of the geometry (at two
+different positions/orientations) and pass those four points to this function. For example, you might have a geometry that’s
+been reconstructed to two different times but you don’t have those two reconstruction rotations (you only have the two
+reconstructed geometries) - you can then use this function to find the rotation from one reconstruction time to the other.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">finite_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">create_segment_rotation</span><span class="p">(</span>
     <span class="n">from_segment_start</span><span class="p">,</span> <span class="n">from_segment_end</span><span class="p">,</span>
     <span class="n">to_segment_start</span><span class="p">,</span> <span class="n">to_segment_end</span><span class="p">)</span>
@@ -475,15 +501,21 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The <em>from</em> and <em>to</em> segments do not actually have to be the same (arc) length. In this case, while <em>from_segment_start</em> is always rotated onto <em>to_segment_start</em>, <em>from_segment_end</em> is not rotated onto <em>to_segment_end</em>. Instead <em>from_segment_end</em> is rotated such that it is on the great circle containing the <em>to</em> segment. In this way the <em>from</em> segment is rotated such that its orientation matches the <em>to</em> segment (as well as having matching start points).</p>
+<p>The <em>from</em> and <em>to</em> segments do not actually have to be the same (arc) length. In this case, while
+<em>from_segment_start</em> is always rotated onto <em>to_segment_start</em>, <em>from_segment_end</em> is not rotated onto <em>to_segment_end</em>.
+Instead <em>from_segment_end</em> is rotated such that it is on the great circle containing the <em>to</em> segment. In this way the <em>from</em>
+segment is rotated such that its orientation matches the <em>to</em> segment (as well as having matching start points).</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If either segment is zero length then the returned rotation reduces to one that rotates <em>from_segment_start</em> to <em>to_segment_start</em> along the great circle arc between those two points. This is because one (or both) segments has no orientation (so all we can match are the start points).</p>
+<p>If either segment is zero length then the returned rotation reduces to one that rotates <em>from_segment_start</em> to
+<em>to_segment_start</em> along the great circle arc between those two points. This is because one (or both) segments has no
+orientation (so all we can match are the start points).</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>It’s fine for the start points of both <em>from</em> and <em>to</em> segments to coincide (and it’s also fine for the end points of both segments to coincide for that matter).</p>
+<p>It’s fine for the start points of both <em>from</em> and <em>to</em> segments to coincide (and it’s also fine for the end points of
+both segments to coincide for that matter).</p>
 </div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.29.</span></p>
@@ -514,7 +546,8 @@
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><em>from_point</em> doesn’t actually have to rotate onto <em>to_point</em>. Imagine <em>rotation_pole</em> is the North Pole, then the returned rotation will rotate such that the longitude matches but not necessarily the latitude.</p>
+<p><em>from_point</em> doesn’t actually have to rotate onto <em>to_point</em>. Imagine <em>rotation_pole</em> is the North Pole, then the
+returned rotation will rotate such that the longitude matches but not necessarily the latitude.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -538,7 +571,9 @@
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>use_north_pole_for_identity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – whether to return the north pole axis (and zero angle) for an <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> or raise IndeterminateResultError (default is to return north pole axis)</p>
+<dd class="field-odd"><p><strong>use_north_pole_for_identity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – whether to return the north pole axis (and zero angle) for an
+<a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> or raise IndeterminateResultError (default is to return north pole
+axis)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>the tuple of (pole, angle_radians)</p>
@@ -547,12 +582,19 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> (<a class="reference internal" href="pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere">PointOnSphere</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>)</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="pygplates.IndeterminateResultError.html#pygplates.IndeterminateResultError" title="pygplates.IndeterminateResultError"><strong>IndeterminateResultError</strong></a> – if <em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">False</span></code> and this finite rotation represents the identity rotation</p>
+<dd class="field-even"><p><a class="reference internal" href="pygplates.IndeterminateResultError.html#pygplates.IndeterminateResultError" title="pygplates.IndeterminateResultError"><strong>IndeterminateResultError</strong></a> – if <em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">False</span></code> and this finite rotation represents the identity
+rotation</p>
 </dd>
 </dl>
-<p>If <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">represents_identity_rotation()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> then this method will return the north pole axis (and zero angle) if <em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise <em>IndeterminateResultError</em> is raised.</p>
-<p>Alternatively <a class="reference internal" href="#pygplates.FiniteRotation.get_lat_lon_euler_pole_and_angle_degrees" title="pygplates.FiniteRotation.get_lat_lon_euler_pole_and_angle_degrees"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_lat_lon_euler_pole_and_angle_degrees()</span></code></a> can be used to return the euler pole as latitude/longitude and angle (all in degrees).</p>
-<p>Note that (pole, angle) and (-pole, -angle) represent equivalent rotations (see <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a>) and either could be returned. However, if this finite rotation was created with <em>__init__(pole, angle)</em> then the same pole and angle will be returned here.</p>
+<p>If <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">represents_identity_rotation()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> then this method will return the north pole axis (and zero angle) if
+<em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise <em>IndeterminateResultError</em> is raised.</p>
+<p>Alternatively <a class="reference internal" href="#pygplates.FiniteRotation.get_lat_lon_euler_pole_and_angle_degrees" title="pygplates.FiniteRotation.get_lat_lon_euler_pole_and_angle_degrees"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_lat_lon_euler_pole_and_angle_degrees()</span></code></a> can be used to return the euler pole as latitude/longitude and
+angle (all in degrees).</p>
+<p>Note that (pole, angle) and (-pole, -angle) represent equivalent rotations (see <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a>) and
+either could be returned. However, the same pole and angle are returned here if this finite rotation was created
+with <em>__init__(pole, angle)</em> and an angle strictly between -360 and 360 degrees (unless it is an
+<a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a>). A larger angle comes back as the same rotation with an
+angle in that range (eg, 450 degrees as -270).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">finite_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">pole</span><span class="p">,</span> <span class="n">angle_radians</span><span class="p">)</span>
 <span class="n">pole</span><span class="p">,</span> <span class="n">angle_radians</span> <span class="o">=</span> <span class="n">finite_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
 </pre></div>
@@ -585,7 +627,9 @@
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>use_north_pole_for_identity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – whether to return the north pole axis (and zero angle) for an <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> or raise IndeterminateResultError (default is to return north pole axis)</p>
+<dd class="field-odd"><p><strong>use_north_pole_for_identity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – whether to return the north pole axis (and zero angle) for an
+<a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a> or raise IndeterminateResultError (default is to return north pole
+axis)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>the tuple of (pole_latitude, pole_longitude, angle_degrees) all in <em>degrees</em></p>
@@ -594,11 +638,18 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>)</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="pygplates.IndeterminateResultError.html#pygplates.IndeterminateResultError" title="pygplates.IndeterminateResultError"><strong>IndeterminateResultError</strong></a> – if <em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">False</span></code> and this finite rotation represents the identity rotation</p>
+<dd class="field-even"><p><a class="reference internal" href="pygplates.IndeterminateResultError.html#pygplates.IndeterminateResultError" title="pygplates.IndeterminateResultError"><strong>IndeterminateResultError</strong></a> – if <em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">False</span></code> and this finite rotation represents the identity
+rotation</p>
 </dd>
 </dl>
-<p>If <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">represents_identity_rotation()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> then this method will return the north pole axis (and zero angle) if <em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise <em>IndeterminateResultError</em> is raised.</p>
-<p>Note that (latitude, longitude, angle) and (-latitude, longitude-180, -angle) represent equivalent rotations (see <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a>) and either could be returned. However, if this finite rotation was created with <em>__init__(pole, angle)</em> then the same pole and angle will be returned here.</p>
+<p>If <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">represents_identity_rotation()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> then this method will return the north pole axis (and zero angle) if
+<em>use_north_pole_for_identity</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, otherwise <em>IndeterminateResultError</em> is raised.</p>
+<p>Note that (latitude, longitude, angle) and (-latitude, longitude-180, -angle) represent equivalent rotations
+(see <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a>) and either could be returned. However, the same pole and angle are returned here if
+this finite rotation was created with <em>__init__(pole, angle)</em> and an angle strictly between -360 and 360 degrees
+(unless it is an <a class="reference internal" href="#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">identity</span> <span class="pre">rotation</span></code></a>), except that the pole’s longitude is
+in the range [-180, 180] (and is zero at the North or South pole). A larger angle comes back as the same rotation
+with an angle strictly between -360 and 360 degrees (eg, 450 degrees as -270).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">finite_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">pole</span><span class="p">,</span> <span class="n">angle_radians</span><span class="p">)</span>
 <span class="n">pole_latitude</span><span class="p">,</span> <span class="n">pole_longitude</span><span class="p">,</span> <span class="n">angle_degrees</span> <span class="o">=</span> <span class="n">finite_rotation</span><span class="o">.</span><span class="n">get_lat_lon_euler_pole_and_angle_degrees</span><span class="p">()</span>
 </pre></div>
@@ -617,7 +668,10 @@
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
-<p>Returns the distance along the (small circle) rotation arc from the start point <em>point</em> to the end point <code class="docutils literal notranslate"><span class="pre">finite_rotation</span> <span class="pre">*</span> <span class="pre">point</span></code>. Note that the returned distance is not the angle of rotation - it is the actual distance on the unit radius sphere (hence radians). To convert to distance on the Earth’s surface multiply by the Earth radius (see <a class="reference internal" href="pygplates.Earth.html#pygplates.Earth" title="pygplates.Earth"><code class="xref py py-class docutils literal notranslate"><span class="pre">Earth</span></code></a>).</p>
+<p>Returns the distance along the (small circle) rotation arc from the start point <em>point</em> to the end point
+<code class="docutils literal notranslate"><span class="pre">finite_rotation</span> <span class="pre">*</span> <span class="pre">point</span></code>. Note that the returned distance is not the angle of rotation - it is the actual distance on the
+unit radius sphere (hence radians). To convert to distance on the Earth’s surface multiply by the Earth radius (see
+<a class="reference internal" href="pygplates.Earth.html#pygplates.Earth" title="pygplates.Earth"><code class="xref py py-class docutils literal notranslate"><span class="pre">Earth</span></code></a>).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotated_distance_radians</span> <span class="o">=</span> <span class="n">finite_rotation</span><span class="o">.</span><span class="n">get_rotation_distance</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -632,19 +686,25 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>finite_rotation1</strong> (<a class="reference internal" href="#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><em>FiniteRotation</em></a>) – the left-hand-side finite rotation</p></li>
 <li><p><strong>finite_rotation2</strong> (<a class="reference internal" href="#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><em>FiniteRotation</em></a>) – the right-hand-side finite rotation</p></li>
-<li><p><strong>time1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time associated with the left-hand-side finite rotation</p></li>
-<li><p><strong>time2</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time associated with the right-hand-side finite rotation</p></li>
-<li><p><strong>target_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time associated with the result of the interpolation</p></li>
+<li><p><strong>time1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time associated with the left-hand-side finite rotation</p></li>
+<li><p><strong>time2</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time associated with the right-hand-side finite rotation</p></li>
+<li><p><strong>target_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time associated with the result of the interpolation</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#pygplates.FiniteRotation" title="pygplates.FiniteRotation">FiniteRotation</a></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="pygplates.InterpolationError.html#pygplates.InterpolationError" title="pygplates.InterpolationError"><strong>InterpolationError</strong></a> – if any time value is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.InterpolationError.html#pygplates.InterpolationError" title="pygplates.InterpolationError"><strong>InterpolationError</strong></a> – if any time value is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
 </dd>
 </dl>
-<p>The finite rotations <em>finite_rotation1</em> and <em>finite_rotation2</em> are associated with times <em>time1</em> and <em>time2</em>, respectively. The result of the interpolation is associated with <em>target_time</em>. The interpolated finite rotation is generated using Spherical Linear intERPolation (SLERP) with the interpolation factor <code class="docutils literal notranslate"><span class="pre">(target_time</span> <span class="pre">-</span> <span class="pre">time1)</span> <span class="pre">/</span> <span class="pre">(time2</span> <span class="pre">-</span> <span class="pre">time1)</span></code>.</p>
+<p>The finite rotations <em>finite_rotation1</em> and <em>finite_rotation2</em> are associated with times <em>time1</em> and <em>time2</em>, respectively. The
+result of the interpolation is associated with <em>target_time</em>. The interpolated finite rotation is generated using Spherical
+Linear intERPolation (SLERP) with the interpolation factor <code class="docutils literal notranslate"><span class="pre">(target_time</span> <span class="pre">-</span> <span class="pre">time1)</span> <span class="pre">/</span> <span class="pre">(time2</span> <span class="pre">-</span> <span class="pre">time1)</span></code>.</p>
+<p>The interpolation always takes the shorter path between the two rotations, whichever way around the globe each was created to go
+(see <a class="reference internal" href="#pygplates.FiniteRotation.are_equivalent" title="pygplates.FiniteRotation.are_equivalent"><code class="xref py py-meth docutils literal notranslate"><span class="pre">are_equivalent()</span></code></a>). For example, halfway between rotations of 10 and 350 degrees about the same pole is the identity
+rotation, not a rotation of 180 degrees.</p>
 <p><em>target_time</em> can be any time - it does not have to be between <em>time1</em> and <em>time2</em>.</p>
 <p>If <em>time1</em> and <em>time2</em> are equal then <em>finite_rotation1</em> is returned.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">interpolated_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">finite_rotation1</span><span class="p">,</span> <span class="n">finite_rotation2</span><span class="p">,</span> <span class="n">time1</span><span class="p">,</span> <span class="n">time2</span><span class="p">,</span> <span class="n">target_time</span><span class="p">)</span>
@@ -661,6 +721,7 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
 </dd>
 </dl>
+<p>This is also <code class="docutils literal notranslate"><span class="pre">True</span></code> for a rotation by a tiny angle, within about 2.8e-6 radians of zero (or of a whole number of turns).</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create an identity rotation using zero angle and any pole location.</span>
 <span class="n">identity_finite_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">any_pole</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="c1"># assert(identity_finite_rotation.represents_identity_rotation())</span>

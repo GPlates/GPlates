@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GeoTimeInstant &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GeoTimeInstant &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GeoTimeInstant.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,18 +47,22 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Earth.html">pygplates.Earth</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">pygplates.GeoTimeInstant</a><ul>
@@ -105,17 +109,26 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.GeoTimeInstant">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">GeoTimeInstant</span></span><a class="headerlink" href="#pygplates.GeoTimeInstant" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>Represents an instant in geological time. This class is able to represent:</p>
+<dd><p>Represents an instant in geological time. This class is able to represent:</p>
 <ul class="simple">
 <li><p>time-instants with a <em>specific</em> time-position relative to the present-day</p></li>
 <li><p>time-instants in the <em>distant past</em> (time-position of +infinity)</p></li>
 <li><p>time-instants in the <em>distant future</em> (time-position of -infinity)</p></li>
 </ul>
-<p>Note that <em>positive</em> values represent times in the <em>past</em> and <em>negative</em> values represent times in the <em>future</em>. This can be confusing at first, but the reason for this is geological times are represented by how far in the <em>past</em> to go back compared to present day.</p>
-<p>All comparison operators (==, !=, &lt;, &lt;=, &gt;, &gt;=) are supported (but GeoTimeInstant is not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). The comparisons are such that times further in the past are <em>greater than</em> more recent times. Note that this is the opposite how we normally think of time (where future time values are greater than past values).</p>
-<p>So far this is the same as the native <code class="docutils literal notranslate"><span class="pre">float</span></code> type which can represent <em>distant past</em> as <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> and <em>distant future</em> as <code class="docutils literal notranslate"><span class="pre">float('-inf')</span></code> (and support all comparisons with +/- infinity). The advantage with <a class="reference internal" href="#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code></a> is comparisons use a numerical tolerance such that they compare equal when close enough to each other, and there are explicit methods to create and test <em>distant past</em> and <em>distant future</em>. Note that due to the numerical tolerance in comparisons, a GeoTimeInstant is not hashable and hence cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code> - however the <code class="docutils literal notranslate"><span class="pre">float</span></code> returned by <a class="reference internal" href="#pygplates.GeoTimeInstant.get_value" title="pygplates.GeoTimeInstant.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> can be.</p>
-<p>Comparisons can also be made between a GeoTimeInstant and a <code class="docutils literal notranslate"><span class="pre">float</span></code> (or <code class="docutils literal notranslate"><span class="pre">int</span></code>, etc). As between two <code class="docutils literal notranslate"><span class="pre">float</span></code> values, a comparison with <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, except <code class="docutils literal notranslate"><span class="pre">!=</span></code>, which is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+<p>Note that <em>positive</em> values represent times in the <em>past</em> and <em>negative</em> values represent times in the <em>future</em>. This can be
+confusing at first, but the reason for this is geological times are represented by how far in the <em>past</em> to go back compared
+to present day.</p>
+<p>All comparison operators (==, !=, &lt;, &lt;=, &gt;, &gt;=) are supported (but GeoTimeInstant is not hashable - cannot be used as a key in
+a <code class="docutils literal notranslate"><span class="pre">dict</span></code>). The comparisons are such that times further in the past are <em>greater than</em> more recent times. Note that this is
+the opposite how we normally think of time (where future time values are greater than past values).</p>
+<p>So far this is the same as the native <code class="docutils literal notranslate"><span class="pre">float</span></code> type which can represent <em>distant past</em> as <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> and
+<em>distant future</em> as <code class="docutils literal notranslate"><span class="pre">float('-inf')</span></code> (and support all comparisons with +/- infinity). The advantage with
+<a class="reference internal" href="#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code></a> is comparisons use a numerical tolerance such that they compare equal when close enough to each other
+(within 1e-9 Myr), and there are explicit methods to create and test <em>distant past</em> and <em>distant future</em>. Note that due to the
+numerical tolerance in comparisons, a GeoTimeInstant is not hashable and hence cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code> - however
+the <code class="docutils literal notranslate"><span class="pre">float</span></code> returned by <a class="reference internal" href="#pygplates.GeoTimeInstant.get_value" title="pygplates.GeoTimeInstant.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> can be.</p>
+<p>Comparisons can also be made between a GeoTimeInstant and a <code class="docutils literal notranslate"><span class="pre">float</span></code> (or <code class="docutils literal notranslate"><span class="pre">int</span></code>, etc). As between two <code class="docutils literal notranslate"><span class="pre">float</span></code> values, a
+comparison with <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code>, except <code class="docutils literal notranslate"><span class="pre">!=</span></code>, which is <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'Time instant is distant past:'</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="n">float_time</span><span class="p">)</span><span class="o">.</span><span class="n">is_distant_past</span><span class="p">())</span>
 <span class="n">time10Ma</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 <span class="n">time20Ma</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
@@ -149,13 +162,14 @@
 <dd><p>Create a GeoTimeInstant instance from <em>time_value</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>time_value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time position - positive values represent times in the <em>past</em></p>
+<dd class="field-odd"><p><strong>time_value</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time position - positive values represent times in the <em>past</em></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>time_value</em> is NaN</p>
 </dd>
 </dl>
-<p>Note that if <em>time_value</em> is +infinity then <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_past()</span></code></a> will subsequently return true. And if <em>time_value</em> is -infinity then <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_future()</span></code></a> will subsequently return true.</p>
+<p>Note that if <em>time_value</em> is +infinity then <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_past()</span></code></a> will subsequently return true. And if <em>time_value</em> is
+-infinity then <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_future()</span></code></a> will subsequently return true.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_instant</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="n">time_value</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -230,7 +244,8 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
-<p>If <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_past()</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code> then <em>get_value</em> returns <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> and if <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_future()</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code> then <em>get_value</em> returns <code class="docutils literal notranslate"><span class="pre">float('-inf')</span></code>.</p>
+<p>If <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_past()</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code> then <em>get_value</em> returns <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> and if <a class="reference internal" href="#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_distant_future()</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code>
+then <em>get_value</em> returns <code class="docutils literal notranslate"><span class="pre">float('-inf')</span></code>.</p>
 <p>Note that positive values represent times in the past and negative values represent times in the future.</p>
 </dd></dl>
 

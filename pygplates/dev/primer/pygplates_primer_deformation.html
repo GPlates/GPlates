@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deformation &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Deformation &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_deformation.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -203,11 +204,14 @@ block does not deform: all of it moves with the plate ID of its own feature.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Any interior geometry of a network (see <a class="reference internal" href="../generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create_network_interior" title="pygplates.GpmlTopologicalSection.create_network_interior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection.create_network_interior()</span></code></a>)
-that is a <em>polygon</em> is considered a rigid block. And the <em>interior</em> rings (if any) of a rigid block polygon are
-ignored (ie, only the exterior ring applies).</p>
+that is a <em>polygon</em> is considered a rigid block. Avoid holes (interior rings) in such a polygon. A point inside a
+hole is not in the rigid block, and where it is found instead depends on what is asked: the point queries of a
+network, such as <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_point_location" title="pygplates.ResolvedTopologicalNetwork.get_point_location"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.get_point_location()</span></code></a>, find it in the deforming region,
+but a <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> finds it in neither the rigid block nor the network
+(<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_rigid_blocks" title="pygplates.ResolvedTopologicalNetwork.get_rigid_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rigid_blocks()</span></code></a> says why).</p>
 </div>
 <p>Each rigid block is represented by a <a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a>, and is obtained from a
-<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork</span></code></a> with <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_rigid_blocks" title="pygplates.ResolvedTopologicalNetwork.get_rigid_blocks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rigid_blocks()</span></code></a>:</p>
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork</span></code></a> with <code class="docutils literal notranslate"><span class="pre">get_rigid_blocks()</span></code>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rigid_blocks</span> <span class="o">=</span> <span class="n">resolved_topological_network</span><span class="o">.</span><span class="n">get_rigid_blocks</span><span class="p">()</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rigid_blocks</span><span class="p">))</span>    <span class="c1"># 1</span>
@@ -381,6 +385,18 @@ and with them it rises towards the rift axis:</p>
 <span class="c1"># ['8.36e-16', '1.05e-15', '1.35e-15']    with them</span>
 </pre></div>
 </div>
+<p>The points that the rift adds to the interior of the deforming triangulation (to give the exponential profile) are
+added only along some of the edges of the triangulation. Such an edge runs from a vertex that moves with the rift’s
+left or right plate (a vertex on an un-stretched side of the rift) to either:</p>
+<ul class="simple">
+<li><p>a vertex that moves with neither plate (a vertex towards the rift axis), or</p></li>
+<li><p>a vertex that moves with the other plate.</p></li>
+</ul>
+<p>A vertex moves with a plate if its stage rotation, over the 1 Myr before the reconstruction time, is that of the
+plate. So the sections along the un-stretched sides of the rift should be reconstructed with the rift’s left and right
+plate IDs (or with plates that move in the same way), as they are above. If no vertex moves with either plate then no
+points are added to the triangulation, and the strain rate stays constant across the rift, as it does without the rift
+plate IDs.</p>
 <p>There are also three other rift parameters, in addition to the rift left/right plate IDs. They are optional, and each
 can be set in either of two places:</p>
 <ul class="simple">

@@ -6,22 +6,22 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reference &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Reference &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/pygplates_reference.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=36180314"></script>
+      <script src="_static/documentation_options.js?v=a5980d67"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="pygplates.RotationModel" href="generated/pygplates.RotationModel.html" />
+    <link rel="next" title="pygplates.Feature" href="generated/pygplates.Feature.html" />
     <link rel="prev" title="Process times in parallel with multiprocessing" href="sample-code/pygplates_process_times_in_parallel_with_multiprocessing.html" /> 
 </head>
 
@@ -47,63 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Reference</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#rotations">Rotations</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.RotationModel.html">pygplates.RotationModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.FiniteRotation.html">pygplates.FiniteRotation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionTree.html">pygplates.ReconstructionTree</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionTreeEdge.html">pygplates.ReconstructionTreeEdge</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.find_crossovers.html">pygplates.find_crossovers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.synchronise_crossovers.html">pygplates.synchronise_crossovers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Crossover.html">pygplates.Crossover</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.CrossoverTypeFunction.html">pygplates.CrossoverTypeFunction</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#reconstruction">Reconstruction</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructModel.html">pygplates.ReconstructModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html">pygplates.ReconstructSnapshot</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.reconstruct.html">pygplates.reconstruct</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.reverse_reconstruct.html">pygplates.reverse_reconstruct</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html">pygplates.ReconstructedFeatureGeometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedFlowline.html">pygplates.ReconstructedFlowline</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedMotionPath.html">pygplates.ReconstructedMotionPath</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionGeometry.html">pygplates.ReconstructionGeometry</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#topology">Topology</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html">pygplates.ReconstructedGeometryTimeSpan</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.TopologyPointLocation.html">pygplates.TopologyPointLocation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolveTopologyParameters.html">pygplates.ResolveTopologyParameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.resolve_topologies.html">pygplates.resolve_topologies</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalLine.html">pygplates.ResolvedTopologicalLine</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalBoundary.html">pygplates.ResolvedTopologicalBoundary</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalNetwork.html">pygplates.ResolvedTopologicalNetwork</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionGeometry.html">pygplates.ReconstructionGeometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSubSegment.html">pygplates.ResolvedTopologicalSubSegment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSection.html">pygplates.ResolvedTopologicalSection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.calculate_velocities.html">pygplates.calculate_velocities</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.StrainRate.html">pygplates.StrainRate</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Strain.html">pygplates.Strain</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetRotationModel.html">pygplates.NetRotationModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetRotationSnapshot.html">pygplates.NetRotationSnapshot</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetRotation.html">pygplates.NetRotation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#plate-partitioning">Plate partitioning</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PlatePartitioner.html">pygplates.PlatePartitioner</a></li>
-<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.partition_into_plates.html">pygplates.partition_into_plates</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#features-and-properties">Features and properties</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Feature.html">pygplates.Feature</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.FeatureCollection.html">pygplates.FeatureCollection</a></li>
@@ -155,7 +104,7 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#geometry">Geometry</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#geometries-and-vectors">Geometries and vectors</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PointOnSphere.html">pygplates.PointOnSphere</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.MultiPointOnSphere.html">pygplates.MultiPointOnSphere</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PolylineOnSphere.html">pygplates.PolylineOnSphere</a></li>
@@ -164,11 +113,68 @@
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.GreatCircleArc.html">pygplates.GreatCircleArc</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.LatLonPoint.html">pygplates.LatLonPoint</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.DateLineWrapper.html">pygplates.DateLineWrapper</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#vector">Vector</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Vector3D.html">pygplates.Vector3D</a></li>
 <li class="toctree-l3"><a class="reference internal" href="generated/pygplates.LocalCartesian.html">pygplates.LocalCartesian</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#rotations">Rotations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.RotationModel.html">pygplates.RotationModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.FiniteRotation.html">pygplates.FiniteRotation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionTree.html">pygplates.ReconstructionTree</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionTreeEdge.html">pygplates.ReconstructionTreeEdge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.find_crossovers.html">pygplates.find_crossovers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.synchronise_crossovers.html">pygplates.synchronise_crossovers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Crossover.html">pygplates.Crossover</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.CrossoverTypeFunction.html">pygplates.CrossoverTypeFunction</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#reconstruction">Reconstruction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructModel.html">pygplates.ReconstructModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html">pygplates.ReconstructSnapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.reconstruct.html">pygplates.reconstruct</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.reverse_reconstruct.html">pygplates.reverse_reconstruct</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html">pygplates.ReconstructedFeatureGeometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedFlowline.html">pygplates.ReconstructedFlowline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedMotionPath.html">pygplates.ReconstructedMotionPath</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionGeometry.html">pygplates.ReconstructionGeometry</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#plate-partitioning">Plate partitioning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PlatePartitioner.html">pygplates.PlatePartitioner</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.partition_into_plates.html">pygplates.partition_into_plates</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#velocities">Velocities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.calculate_velocities.html">pygplates.calculate_velocities</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#topologies">Topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html">pygplates.ReconstructedGeometryTimeSpan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.TopologyPointLocation.html">pygplates.TopologyPointLocation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolveTopologyParameters.html">pygplates.ResolveTopologyParameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.resolve_topologies.html">pygplates.resolve_topologies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalLine.html">pygplates.ResolvedTopologicalLine</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalBoundary.html">pygplates.ResolvedTopologicalBoundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalNetwork.html">pygplates.ResolvedTopologicalNetwork</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ReconstructionGeometry.html">pygplates.ReconstructionGeometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSubSegment.html">pygplates.ResolvedTopologicalSubSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSection.html">pygplates.ResolvedTopologicalSection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#deformation-and-strain">Deformation and strain</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.StrainRate.html">pygplates.StrainRate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.Strain.html">pygplates.Strain</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#net-rotation">Net rotation</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetRotationModel.html">pygplates.NetRotationModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetRotationSnapshot.html">pygplates.NetRotationSnapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="generated/pygplates.NetRotation.html">pygplates.NetRotation</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#utility">Utility</a><ul>
@@ -262,15 +268,33 @@
              
   <section id="reference">
 <span id="pygplates-reference"></span><h1>Reference<a class="headerlink" href="#reference" title="Link to this heading"></a></h1>
-<p>This document lists the Python functions and classes that make up the GPlates Python <em>Application Programming Interface</em> (<em>API</em>) known as pyGPlates.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Please see the <a class="reference internal" href="pygplates_getting_started.html#pygplates-getting-started-installation"><span class="std std-ref">installation</span></a> section for information on how to install pyGPlates.</p>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Please see the <a class="reference internal" href="pygplates_getting_started.html#pygplates-getting-started-tutorial"><span class="std std-ref">tutorial</span></a> section to help get you started using pyGPlates.</p>
-</div>
+<p>This document lists the Python functions and classes that make up the GPlates Python <em>Application Programming Interface</em> (<em>API</em>) known as pyGPlates.
+<a class="reference internal" href="pygplates_getting_started.html#pygplates-getting-started"><span class="std std-ref">Getting started</span></a> says how to <a class="reference internal" href="pygplates_getting_started.html#pygplates-getting-started-installation"><span class="std std-ref">install pyGPlates</span></a> and has a
+<a class="reference internal" href="pygplates_getting_started.html#pygplates-getting-started-tutorial"><span class="std std-ref">tutorial</span></a>, the <a class="reference internal" href="pygplates_primer.html#pygplates-primer"><span class="std std-ref">Primer</span></a> explains the concepts behind the classes,
+the <a class="reference internal" href="pygplates_sample_code.html#pygplates-sample-code"><span class="std std-ref">Sample code</span></a> shows them solving common problems, and the table <a class="reference internal" href="pygplates_overview.html#pygplates-overview-how-do-i"><span class="std std-ref">How do I…?</span></a>
+names the entry to start from for each of many common tasks.</p>
+<p>The sections follow the order of the <em>Primer</em>: features and the geometries they hold first, then rotations and what is built on them.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#where-to-start" id="id1">Where to start</a></p></li>
+<li><p><a class="reference internal" href="#reading-an-entry" id="id2">Reading an entry</a></p></li>
+<li><p><a class="reference internal" href="#features-and-properties" id="id3">Features and properties</a></p></li>
+<li><p><a class="reference internal" href="#property-values" id="id4">Property values</a></p></li>
+<li><p><a class="reference internal" href="#geometries-and-vectors" id="id5">Geometries and vectors</a></p></li>
+<li><p><a class="reference internal" href="#rotations" id="id6">Rotations</a></p></li>
+<li><p><a class="reference internal" href="#reconstruction" id="id7">Reconstruction</a></p></li>
+<li><p><a class="reference internal" href="#plate-partitioning" id="id8">Plate partitioning</a></p></li>
+<li><p><a class="reference internal" href="#velocities" id="id9">Velocities</a></p></li>
+<li><p><a class="reference internal" href="#topologies" id="id10">Topologies</a></p></li>
+<li><p><a class="reference internal" href="#deformation-and-strain" id="id11">Deformation and strain</a></p></li>
+<li><p><a class="reference internal" href="#net-rotation" id="id12">Net rotation</a></p></li>
+<li><p><a class="reference internal" href="#utility" id="id13">Utility</a></p></li>
+<li><p><a class="reference internal" href="#enumerations" id="id14">Enumerations</a></p></li>
+<li><p><a class="reference internal" href="#exceptions" id="id15">Exceptions</a></p></li>
+</ul>
+</nav>
+<section id="where-to-start">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">Where to start</a><a class="headerlink" href="#where-to-start" title="Link to this heading"></a></h2>
 <p>Most scripts start from one of five <em>model</em> classes, each built from files (or features) and each able to produce a <em>snapshot</em> at a reconstruction time:</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> - the rotations that move the plates,</p></li>
@@ -279,25 +303,300 @@
 <li><p><a class="reference internal" href="generated/pygplates.NetRotationModel.html#pygplates.NetRotationModel" title="pygplates.NetRotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.NetRotationModel</span></code></a> - the net rotation of the plates,</p></li>
 <li><p><a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> - assign plate IDs (and other properties) to your own data.</p></li>
 </ul>
-<p>The <a class="reference internal" href="pygplates_primer.html#pygplates-primer"><span class="std std-ref">Primer</span></a> explains the concepts behind them, and the <a class="reference internal" href="pygplates_sample_code.html#pygplates-sample-code"><span class="std std-ref">Sample code</span></a> shows them solving common problems.</p>
-<nav class="contents local" id="contents">
-<ul class="simple">
-<li><p><a class="reference internal" href="#rotations" id="id1">Rotations</a></p></li>
-<li><p><a class="reference internal" href="#reconstruction" id="id2">Reconstruction</a></p></li>
-<li><p><a class="reference internal" href="#topology" id="id3">Topology</a></p></li>
-<li><p><a class="reference internal" href="#velocity-strain-and-net-rotation" id="id4">Velocity, strain and net rotation</a></p></li>
-<li><p><a class="reference internal" href="#plate-partitioning" id="id5">Plate partitioning</a></p></li>
-<li><p><a class="reference internal" href="#features-and-properties" id="id6">Features and properties</a></p></li>
-<li><p><a class="reference internal" href="#property-values" id="id7">Property values</a></p></li>
-<li><p><a class="reference internal" href="#geometry" id="id8">Geometry</a></p></li>
-<li><p><a class="reference internal" href="#vector" id="id9">Vector</a></p></li>
-<li><p><a class="reference internal" href="#utility" id="id10">Utility</a></p></li>
-<li><p><a class="reference internal" href="#enumerations" id="id11">Enumerations</a></p></li>
-<li><p><a class="reference internal" href="#exceptions" id="id12">Exceptions</a></p></li>
-</ul>
-</nav>
+</section>
+<section id="reading-an-entry">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">Reading an entry</a><a class="headerlink" href="#reading-an-entry" title="Link to this heading"></a></h2>
+<p>Each function and method starts with its signature. An argument in brackets is optional: <code class="docutils literal notranslate"><span class="pre">[name]</span></code>, or <code class="docutils literal notranslate"><span class="pre">[name=default]</span></code>, which
+also gives its default value. Its parameters, return value and exceptions follow, each parameter with its type.</p>
+<p>Where a parameter’s type is a <em>sequence</em> (eg, <code class="docutils literal notranslate"><span class="pre">sequence</span> <span class="pre">of</span> <span class="pre">float</span></code>), pass something like a <code class="docutils literal notranslate"><span class="pre">list</span></code> or a <code class="docutils literal notranslate"><span class="pre">tuple</span></code>, not an iterator or a generator: those can be read only once, and a function that needs a sequence raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for one.</p>
+<p>Where a parameter’s type is an <em>iterable</em> (eg, <code class="docutils literal notranslate"><span class="pre">iterable</span> <span class="pre">of</span> <span class="pre">float</span></code>), any iterable works, including a generator, so the data need not be built into a <code class="docutils literal notranslate"><span class="pre">list</span></code> first. For example, <code class="docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere(read_points(file))</span></code>, with <code class="docutils literal notranslate"><span class="pre">read_points</span></code> a generator that yields points as it parses them.</p>
+<p>The same types are in the type stub that is installed with pyGPlates, so an IDE or a type checker (such as mypy) can use them.</p>
+</section>
+<section id="features-and-properties">
+<span id="string"></span><span id="file-i-o"></span><span id="feature-property"></span><span id="feature"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">Features and properties</a><a class="headerlink" href="#features-and-properties" title="Link to this heading"></a></h2>
+<div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">Feature</span></code> is the main class to go to for querying/setting geological feature properties.</div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">FeatureCollection</span></code> groups features and reads/writes them from/to files.</div>
+</div>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a></p></td>
+<td><p>The feature is an abstract model of some geological or plate-tectonic object or concept of interest defined by the <a class="reference external" href="http://www.gplates.org/docs/gpgim">GPlates Geological Information Model</a> (GPGIM).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a></p></td>
+<td><p>A feature collection aggregates a set of features into a collection.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> is essentially a list of <a class="reference internal" href="generated/pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">properties</span></code></a>
+where each property has a <a class="reference internal" href="generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-class docutils literal notranslate"><span class="pre">name</span></code></a> and a <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">value</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">PropertyValueVisitor</span></code> is only needed for very advanced scenarios.</p>
+</div>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Property</span></code></a></p></td>
+<td><p>Associates a property name with a property value.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyName</span></code></a></p></td>
+<td><p>The namespace-qualified name of a property.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyValue</span></code></a></p></td>
+<td><p>The base class inherited by all derived property value classes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PropertyValueVisitor.html#pygplates.PropertyValueVisitor" title="pygplates.PropertyValueVisitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyValueVisitor</span></code></a></p></td>
+<td><p>The base class inherited by all derived property value <em>visitor</em> classes.</p></td>
+</tr>
+</tbody>
+</table>
+<p>String-like types that identify features, feature types, property names, scalar types and enumeration types:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureType</span></code></a></p></td>
+<td><p>The namespace-qualified type of a feature.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureId</span></code></a></p></td>
+<td><p>A feature ID acts as a persistent unique identifier for a feature.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.ScalarType</span></code></a></p></td>
+<td><p>The namespace-qualified type of scalar values.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.EnumerationType.html#pygplates.EnumerationType" title="pygplates.EnumerationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.EnumerationType</span></code></a></p></td>
+<td><p>The namespace-qualified type of an enumeration.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-features"><span class="std std-ref">Features</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a>, <a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-common-feature-types"><span class="std std-ref">Create common feature types</span></a>,
+<a class="reference internal" href="sample-code/pygplates_query_common_feature_types.html#pygplates-query-common-feature-types"><span class="std std-ref">Query common feature types</span></a> and <a class="reference internal" href="sample-code/pygplates_create_topological_features.html#pygplates-create-topological-features"><span class="std std-ref">Create topological features</span></a>.</p>
+</div>
+</section>
+<section id="property-values">
+<span id="feature-property-value"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Property values</a><a class="headerlink" href="#property-values" title="Link to this heading"></a></h2>
+<div class="line-block">
+<div class="line">These classes represent the various types of property values that a <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> can contain.</div>
+<div class="line">Property values contain things such as plate IDs, geometries, finite rotations, strings, numbers, etc.
+All these property values inherit from <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a>.</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Some of these property values can be obtained more easily using <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> directly.</p>
+</div>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Enumeration.html#pygplates.Enumeration" title="pygplates.Enumeration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Enumeration</span></code></a></p></td>
+<td><p>A property value that represents a finite set of accepted (string) values per enumeration type.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlDataBlock.html#pygplates.GmlDataBlock" title="pygplates.GmlDataBlock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlDataBlock</span></code></a></p></td>
+<td><p>A data block that associates each scalar type with a sequence of floating-point scalar values.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlLineString.html#pygplates.GmlLineString" title="pygplates.GmlLineString"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code></a></p></td>
+<td><p>A property value representing a polyline geometry.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlMultiPoint.html#pygplates.GmlMultiPoint" title="pygplates.GmlMultiPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlMultiPoint</span></code></a></p></td>
+<td><p>A property value representing a multi-point geometry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlOrientableCurve.html#pygplates.GmlOrientableCurve" title="pygplates.GmlOrientableCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlOrientableCurve</span></code></a></p></td>
+<td><p>A property value representing a polyline geometry with a positive or negative orientation.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlPoint.html#pygplates.GmlPoint" title="pygplates.GmlPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlPoint</span></code></a></p></td>
+<td><p>A property value representing a point geometry.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlPolygon.html#pygplates.GmlPolygon" title="pygplates.GmlPolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlPolygon</span></code></a></p></td>
+<td><p>A property value representing a polygon geometry.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlTimeInstant.html#pygplates.GmlTimeInstant" title="pygplates.GmlTimeInstant"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlTimeInstant</span></code></a></p></td>
+<td><p>A property value representing an instant in geological time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlTimePeriod.html#pygplates.GmlTimePeriod" title="pygplates.GmlTimePeriod"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlTimePeriod</span></code></a></p></td>
+<td><p>A property value representing a period in geological time (time of appearance to time of disappearance).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlArray.html#pygplates.GpmlArray" title="pygplates.GpmlArray"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlArray</span></code></a></p></td>
+<td><p>A sequence of property value elements.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlFiniteRotation</span></code></a></p></td>
+<td><p>A property value that represents a finite rotation.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlKeyValueDictionary</span></code></a></p></td>
+<td><p>A dictionary of key/value pairs that associates string keys with integer, float or string values.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlOldPlatesHeader.html#pygplates.GpmlOldPlatesHeader" title="pygplates.GpmlOldPlatesHeader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlOldPlatesHeader</span></code></a></p></td>
+<td><p>A property value containing metadata inherited from imported PLATES data files.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlPlateId.html#pygplates.GpmlPlateId" title="pygplates.GpmlPlateId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPlateId</span></code></a></p></td>
+<td><p>A property value that represents a plate id.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlPolarityChronId.html#pygplates.GpmlPolarityChronId" title="pygplates.GpmlPolarityChronId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPolarityChronId</span></code></a></p></td>
+<td><p>A property value that identifies an <a class="reference internal" href="generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">Isochron</span></code></a> or <a class="reference internal" href="generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">MagneticAnomalyIdentification</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.XsBoolean.html#pygplates.XsBoolean" title="pygplates.XsBoolean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsBoolean</span></code></a></p></td>
+<td><p>A property value that represents a boolean value.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.XsDouble.html#pygplates.XsDouble" title="pygplates.XsDouble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsDouble</span></code></a></p></td>
+<td><p>A property value that represents a <em>double</em>-precision floating-point number.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.XsInteger.html#pygplates.XsInteger" title="pygplates.XsInteger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsInteger</span></code></a></p></td>
+<td><p>A property value that represents an integer number.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.XsString.html#pygplates.XsString" title="pygplates.XsString"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsString</span></code></a></p></td>
+<td><p>A property value that represents a string.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The following subset of property value classes represent <em>topological</em> lines, polygons and networks.</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalLine.html#pygplates.GpmlTopologicalLine" title="pygplates.GpmlTopologicalLine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalLine</span></code></a></p></td>
+<td><p>A topological line: a line that is put together, at each reconstruction time, from parts of the geometries of other features.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalPolygon.html#pygplates.GpmlTopologicalPolygon" title="pygplates.GpmlTopologicalPolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalPolygon</span></code></a></p></td>
+<td><p>A topological polygon: a closed boundary, such as that of a rigid plate, put together at each reconstruction time from parts of the geometries of other features.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalNetwork.html#pygplates.GpmlTopologicalNetwork" title="pygplates.GpmlTopologicalNetwork"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalNetwork</span></code></a></p></td>
+<td><p>A topological network: a region that deforms, put together at each reconstruction time from the geometries of other features.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The following subset of property value classes represent the <em>topological</em> sections that topologies are created from.</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection" title="pygplates.GpmlTopologicalSection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection</span></code></a></p></td>
+<td><p>The base class of the two kinds of <em>topological section</em>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalSectionList.html#pygplates.GpmlTopologicalSectionList" title="pygplates.GpmlTopologicalSectionList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSectionList</span></code></a></p></td>
+<td><p>A list of <a class="reference internal" href="generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection" title="pygplates.GpmlTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalSection</span></code></a> instances.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalPoint.html#pygplates.GpmlTopologicalPoint" title="pygplates.GpmlTopologicalPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalPoint</span></code></a></p></td>
+<td><p>A topological section that references a point geometry of another feature.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalLineSection.html#pygplates.GpmlTopologicalLineSection" title="pygplates.GpmlTopologicalLineSection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalLineSection</span></code></a></p></td>
+<td><p>A topological section that references a line geometry of another feature: a polyline, a polygon (its exterior ring is used as a line) or, in a topological polygon or network, a topological line.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPropertyDelegate</span></code></a></p></td>
+<td><p>A reference to a property of another feature, by feature ID and property name.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlPropertyDelegateList.html#pygplates.GpmlPropertyDelegateList" title="pygplates.GpmlPropertyDelegateList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPropertyDelegateList</span></code></a></p></td>
+<td><p>A list of <a class="reference internal" href="generated/pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPropertyDelegate</span></code></a> instances.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The following subset of property value classes are time-dependent wrappers.
+These are what enable the above <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">property</span> <span class="pre">values</span></code></a> to vary over geological time.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>There is currently limited support for <em>time-dependent</em> properties
+(see <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-time-dependent-properties"><span class="std std-ref">Time-dependent properties</span></a> in the <em>Primer</em>).</p>
+</div>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlConstantValue</span></code></a></p></td>
+<td><p>The most basic case of a time-dependent property value is one that is constant for all time.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlIrregularSampling</span></code></a></p></td>
+<td><p>A time-dependent property consisting of a sequence of time samples irregularly spaced in time.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPiecewiseAggregation</span></code></a></p></td>
+<td><p>A time-dependent property consisting of a sequence of time windows each with a <em>constant</em> property value.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The following time sample and time window classes are used by the above time-dependent wrappers to
+contain <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">property</span> <span class="pre">values</span></code></a>.</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeSample</span></code></a></p></td>
+<td><p>A time sample associates an arbitrary property value with a specific time instant.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeSampleList.html#pygplates.GpmlTimeSampleList" title="pygplates.GpmlTimeSampleList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeSampleList</span></code></a></p></td>
+<td><p>A list of <a class="reference internal" href="generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeSample</span></code></a> instances.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeWindow.html#pygplates.GpmlTimeWindow" title="pygplates.GpmlTimeWindow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeWindow</span></code></a></p></td>
+<td><p>A time window associates an arbitrary property value with a specific time period.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeWindowList.html#pygplates.GpmlTimeWindowList" title="pygplates.GpmlTimeWindowList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeWindowList</span></code></a></p></td>
+<td><p>A list of <a class="reference internal" href="generated/pygplates.GpmlTimeWindow.html#pygplates.GpmlTimeWindow" title="pygplates.GpmlTimeWindow"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeWindow</span></code></a> instances.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="geometries-and-vectors">
+<span id="vector"></span><span id="geometry"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Geometries and vectors</a><a class="headerlink" href="#geometries-and-vectors" title="Link to this heading"></a></h2>
+<p>There are four types of geometry:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a></p></td>
+<td><p>Represents a point on the surface of the unit length sphere in 3D cartesian coordinates.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.MultiPointOnSphere</span></code></a></p></td>
+<td><p>Represents a multi-point (collection of points) on the surface of the unit length sphere.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere</span></code></a></p></td>
+<td><p>Represents a polyline on the surface of the unit length sphere.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a></p></td>
+<td><p>Represents a polygon on the surface of the unit length sphere.</p></td>
+</tr>
+</tbody>
+</table>
+<p>All four above geometry types inherit from:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere</span></code></a></p></td>
+<td><p>The base class inherited by all derived classes representing geometries on the sphere.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A <a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">polyline</span></code></a> or a <a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">polygon</span></code></a> is
+both a sequence of <a class="reference internal" href="generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">points</span></code></a> and a sequence of
+<a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">segments</span></code></a> (between adjacent points).
+Each <em>segment</em> is a great circle arc:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GreatCircleArc</span></code></a></p></td>
+<td><p>A great-circle arc on the surface of the unit globe.</p></td>
+</tr>
+</tbody>
+</table>
+<p>There is also a latitude/longitude version of a point:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.LatLonPoint.html#pygplates.LatLonPoint" title="pygplates.LatLonPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.LatLonPoint</span></code></a></p></td>
+<td><p>Represents a point in 2D geographic coordinates (latitude and longitude).</p></td>
+</tr>
+</tbody>
+</table>
+<p>The following class wraps geometries to the dateline (so they can be drawn in a 2D map projection without horizontal artefacts):</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper" title="pygplates.DateLineWrapper"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper</span></code></a></p></td>
+<td><p>Wraps geometries to the dateline.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A vector class, and conversions between global cartesian and local magnitude/azimuth/inclination:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a></p></td>
+<td><p>Represents a vector in 3D cartesian coordinates.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian" title="pygplates.LocalCartesian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.LocalCartesian</span></code></a></p></td>
+<td><p>A local cartesian coordinate system located at a point on the sphere.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-geometries"><span class="std std-ref">Geometries and vectors</span></a> and <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-vectors"><span class="std std-ref">Vectors</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_find_nearest_feature_to_a_point.html#pygplates-find-nearest-feature-to-a-point"><span class="std std-ref">Find nearest reconstructed feature to a point</span></a>, <a class="reference internal" href="sample-code/pygplates_find_features_overlapping_a_polygon.html#pygplates-find-features-overlapping-a-polygon"><span class="std std-ref">Find reconstructed features overlapping a polygon</span></a>,
+<a class="reference internal" href="sample-code/pygplates_find_overriding_plate_of_closest_subducting_line.html#pygplates-find-overriding-plate-of-closest-subducting-line"><span class="std std-ref">Find overriding plate of closest subducting line</span></a>, <a class="reference internal" href="sample-code/pygplates_create_conjugate_isochrons_from_ridge.html#pygplates-create-conjugate-isochrons-from-ridge"><span class="std std-ref">Create conjugate isochrons from a ridge</span></a> and
+<a class="reference internal" href="sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a>.</p>
+</div>
+</section>
 <section id="rotations">
-<span id="rotation"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Rotations</a><a class="headerlink" href="#rotations" title="Link to this heading"></a></h2>
+<span id="rotation"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Rotations</a><a class="headerlink" href="#rotations" title="Link to this heading"></a></h2>
 <div class="line-block">
 <div class="line"><code class="docutils literal notranslate"><span class="pre">RotationModel</span></code> is the main class for getting finite and stage rotations from rotation models/files.</div>
 <div class="line"><code class="docutils literal notranslate"><span class="pre">FiniteRotation</span></code> is a useful maths class for rotating geometries (and vectors).</div>
@@ -349,7 +648,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.CrossoverTypeFunction.html#pygplates.CrossoverTypeFunction" title="pygplates.CrossoverTypeFunction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CrossoverTypeFunction</span></code></a></p></td>
-<td><p>Functions that determine the <code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code> of a crossover from a tag in a rotation file comment.</p></td>
+<td><p>Functions that determine the <a class="reference internal" href="generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> of a crossover from a tag in a rotation file comment.</p></td>
 </tr>
 </tbody>
 </table>
@@ -361,7 +660,7 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </div>
 </section>
 <section id="reconstruction">
-<h2><a class="toc-backref" href="#id2" role="doc-backlink">Reconstruction</a><a class="headerlink" href="#reconstruction" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Reconstruction</a><a class="headerlink" href="#reconstruction" title="Link to this heading"></a></h2>
 <p>Classes to query the history of reconstructions:</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -414,8 +713,54 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 <a class="reference internal" href="sample-code/pygplates_reconstruct_flowline_features.html#pygplates-reconstruct-flowline-features"><span class="std std-ref">Reconstruct flowline features</span></a>.</p>
 </div>
 </section>
-<section id="topology">
-<h2><a class="toc-backref" href="#id3" role="doc-backlink">Topology</a><a class="headerlink" href="#topology" title="Link to this heading"></a></h2>
+<section id="plate-partitioning">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Plate partitioning</a><a class="headerlink" href="#plate-partitioning" title="Link to this heading"></a></h2>
+<p>Class to partition features and geometries into plates:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a></p></td>
+<td><p>Partition features or geometries into plates.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Function to partition into plates (the class above is preferred when partitioning more than once with the same plates):</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.partition_into_plates</span></code></a>(...)</p></td>
+<td><p>Partition features into plates.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-plate-partitioning"><span class="std std-ref">Plate partitioning</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a>.</p>
+</div>
+</section>
+<section id="velocities">
+<span id="velocity-and-strain"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Velocities</a><a class="headerlink" href="#velocities" title="Link to this heading"></a></h2>
+<p>Function to calculate velocities from a finite rotation:</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.calculate_velocities</span></code></a>(...)</p></td>
+<td><p>Calculate velocities at a sequence of points assuming movement due to a finite rotation over a time interval.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Velocities are also calculated by the classes in other sections, eg
+<a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_point_velocities" title="pygplates.ReconstructSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.get_point_velocities()</span></code></a>,
+<a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities" title="pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities()</span></code></a>,
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_velocities" title="pygplates.TopologicalSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_velocities()</span></code></a> and
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics" title="pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics()</span></code></a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-velocities"><span class="std std-ref">Velocities</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a>, <a class="reference internal" href="sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a> and
+<a class="reference internal" href="sample-code/pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges.html#pygplates-find-divergence-at-subduction-zones-and-convergence-at-ridges"><span class="std std-ref">Find divergence at subduction zones and convergence at ridges</span></a>.</p>
+</div>
+</section>
+<section id="topologies">
+<span id="topology"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Topologies</a><a class="headerlink" href="#topologies" title="Link to this heading"></a></h2>
 <p>Classes to query the history of a topological model, and reconstruct regular features using it:</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -426,7 +771,7 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 <td><p>A snapshot of resolved topological features (lines, boundaries and networks) at a specific geological time.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a></p></td>
-<td><p>A history of geometries <code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">using</span> <span class="pre">topologies</span></code> over geological time.</p></td>
+<td><p>A history of geometries <a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstructed</span> <span class="pre">using</span> <span class="pre">topologies</span></code></a> over geological time.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.TopologyPointLocation</span></code></a></p></td>
 <td><p>Locates a point in a specific resolved topological boundary or network (deforming region or interior rigid block).</p></td>
@@ -491,40 +836,30 @@ and the sample code <a class="reference internal" href="sample-code/pygplates_pl
 </tr>
 </tbody>
 </table>
-<p>The following class contains the triangulation of the deforming region of a resolved topological network.</p>
+<p>The following class contains statistics (like convergence velocity) at a point on a plate boundary.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation" title="pygplates.NetworkTriangulation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.NetworkTriangulation</span></code></a></p></td>
-<td><p>The Delaunay triangulation of a <code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">network</span></code>.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic</span></code></a></p></td>
+<td><p>Statistics at a point <em>on</em> a plate boundary.</p></td>
 </tr>
 </tbody>
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a> (including <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-resolved-topologies"><span class="std std-ref">Resolved topologies</span></a>,
-<a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a> and <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>),
-<a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a> and <a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a> in the <em>Primer</em>,
-and the sample code
+<a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a> and <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>) and
+<a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a> in the <em>Primer</em>, and the sample code
 <a class="reference internal" href="sample-code/pygplates_find_total_ridge_and_subduction_zone_lengths.html#pygplates-find-total-ridge-and-subduction-zone-lengths"><span class="std std-ref">Find the total length of ridges and subduction zones</span></a>, <a class="reference internal" href="sample-code/pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.html#pygplates-find-average-area-and-subducting-boundary-proportion-of-topologies"><span class="std std-ref">Find average area and subducting boundary proportion of topologies</span></a>,
-<a class="reference internal" href="sample-code/pygplates_detect_topology_gaps_and_overlaps.html#pygplates-detect-topology-gaps-and-overlaps"><span class="std std-ref">Find gaps and overlaps in global topological boundaries</span></a>, <a class="reference internal" href="sample-code/pygplates_reconstruct_strain_and_strain_rate.html#pygplates-reconstruct-strain-and-strain-rate"><span class="std std-ref">Reconstruct strain and strain rate</span></a> and
-<a class="reference internal" href="sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a>.</p>
+<a class="reference internal" href="sample-code/pygplates_detect_topology_gaps_and_overlaps.html#pygplates-detect-topology-gaps-and-overlaps"><span class="std std-ref">Find gaps and overlaps in global topological boundaries</span></a> and <a class="reference internal" href="sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a>.</p>
 </div>
 </section>
-<section id="velocity-strain-and-net-rotation">
-<span id="velocity-and-strain"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Velocity, strain and net rotation</a><a class="headerlink" href="#velocity-strain-and-net-rotation" title="Link to this heading"></a></h2>
-<p>Function to calculate velocities:</p>
+<section id="deformation-and-strain">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">Deformation and strain</a><a class="headerlink" href="#deformation-and-strain" title="Link to this heading"></a></h2>
+<p>The following class contains the triangulation of the deforming region of a resolved topological network.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.calculate_velocities</span></code></a>(...)</p></td>
-<td><p>Calculate velocities at a sequence of points assuming movement due to a finite rotation over a time interval.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The following class contains statistics (like convergence velocity) at a point on a plate boundary.</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic</span></code></a></p></td>
-<td><p>Statistics at a point <em>on</em> a plate boundary.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation" title="pygplates.NetworkTriangulation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.NetworkTriangulation</span></code></a></p></td>
+<td><p>The Delaunay triangulation of a <a class="reference internal" href="generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">network</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -539,6 +874,14 @@ and the sample code
 </tr>
 </tbody>
 </table>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a> and <a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> in the <em>Primer</em>, and the sample code
+<a class="reference internal" href="sample-code/pygplates_reconstruct_strain_and_strain_rate.html#pygplates-reconstruct-strain-and-strain-rate"><span class="std std-ref">Reconstruct strain and strain rate</span></a> and <a class="reference internal" href="sample-code/pygplates_sample_intra-plate_strain_rates_at_subduction_zones.html#pygplates-sample-intra-plate-strain-rates-at-subduction-zones"><span class="std std-ref">Sample strain rates inside the overriding plate at subduction zones</span></a>.</p>
+</div>
+</section>
+<section id="net-rotation">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">Net rotation</a><a class="headerlink" href="#net-rotation" title="Link to this heading"></a></h2>
 <p>Classes to calculate the net rotation of topological plates and deforming networks:</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -555,329 +898,11 @@ and the sample code
 </table>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-velocities"><span class="std std-ref">Velocities</span></a>, <a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a>, <a class="reference internal" href="primer/pygplates_primer_net_rotation.html#pygplates-primer-net-rotation"><span class="std std-ref">Net rotation</span></a>
-and <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a> in the <em>Primer</em>, and the sample code
-<a class="reference internal" href="sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a>, <a class="reference internal" href="sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a>,
-<a class="reference internal" href="sample-code/pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges.html#pygplates-find-divergence-at-subduction-zones-and-convergence-at-ridges"><span class="std std-ref">Find divergence at subduction zones and convergence at ridges</span></a>,
-<a class="reference internal" href="sample-code/pygplates_sample_intra-plate_strain_rates_at_subduction_zones.html#pygplates-sample-intra-plate-strain-rates-at-subduction-zones"><span class="std std-ref">Sample strain rates inside the overriding plate at subduction zones</span></a> and <a class="reference internal" href="sample-code/pygplates_calculate_net_rotation.html#pygplates-calculate-net-rotation"><span class="std std-ref">Calculate net rotation</span></a>.</p>
-</div>
-</section>
-<section id="plate-partitioning">
-<h2><a class="toc-backref" href="#id5" role="doc-backlink">Plate partitioning</a><a class="headerlink" href="#plate-partitioning" title="Link to this heading"></a></h2>
-<p>Class to partition features and geometries into plates:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a></p></td>
-<td><p>Partition features or geometries into plates.</p></td>
-</tr>
-</tbody>
-</table>
-<p>Function to partition into plates (the class above is preferred when partitioning more than once with the same plates):</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.partition_into_plates</span></code></a>(...)</p></td>
-<td><p>Partition features into plates.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-plate-partitioning"><span class="std std-ref">Plate partitioning</span></a> in the <em>Primer</em>, and the sample code
-<a class="reference internal" href="sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a>.</p>
-</div>
-</section>
-<section id="features-and-properties">
-<span id="string"></span><span id="file-i-o"></span><span id="feature-property"></span><span id="feature"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Features and properties</a><a class="headerlink" href="#features-and-properties" title="Link to this heading"></a></h2>
-<div class="line-block">
-<div class="line"><code class="docutils literal notranslate"><span class="pre">Feature</span></code> is the main class to go to for querying/setting geological feature properties.</div>
-<div class="line"><code class="docutils literal notranslate"><span class="pre">FeatureCollection</span></code> groups features and reads/writes them from/to files.</div>
-</div>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a></p></td>
-<td><p>The feature is an abstract model of some geological or plate-tectonic object or concept of interest defined by the <a class="reference external" href="http://www.gplates.org/docs/gpgim">GPlates Geological Information Model</a> (GPGIM).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a></p></td>
-<td><p>A feature collection aggregates a set of features into a collection.</p></td>
-</tr>
-</tbody>
-</table>
-<p>A <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> is essentially a list of <a class="reference internal" href="generated/pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">properties</span></code></a>
-where each property has a <a class="reference internal" href="generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-class docutils literal notranslate"><span class="pre">name</span></code></a> and a <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">value</span></code></a>.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">PropertyValueVisitor</span></code> is only needed for very advanced scenarios.</p>
-</div>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Property</span></code></a></p></td>
-<td><p>Associates a property name with a property value.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyName</span></code></a></p></td>
-<td><p>The namespace-qualified name of a property.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyValue</span></code></a></p></td>
-<td><p>The base class inherited by all derived property value classes.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PropertyValueVisitor.html#pygplates.PropertyValueVisitor" title="pygplates.PropertyValueVisitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyValueVisitor</span></code></a></p></td>
-<td><p>The base class inherited by all derived property value <em>visitor</em> classes.</p></td>
-</tr>
-</tbody>
-</table>
-<p>String-like types that identify features, feature types, property names, scalar types and enumeration types:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureType</span></code></a></p></td>
-<td><p>The namespace-qualified type of a feature.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FeatureId</span></code></a></p></td>
-<td><p>A feature ID acts as a persistent unique identifier for a feature.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.ScalarType</span></code></a></p></td>
-<td><p>The namespace-qualified type of scalar values.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.EnumerationType.html#pygplates.EnumerationType" title="pygplates.EnumerationType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.EnumerationType</span></code></a></p></td>
-<td><p>The namespace-qualified type of an enumeration.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-features"><span class="std std-ref">Features</span></a> in the <em>Primer</em>, and the sample code
-<a class="reference internal" href="sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a>, <a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-common-feature-types"><span class="std std-ref">Create common feature types</span></a>,
-<a class="reference internal" href="sample-code/pygplates_query_common_feature_types.html#pygplates-query-common-feature-types"><span class="std std-ref">Query common feature types</span></a> and <a class="reference internal" href="sample-code/pygplates_create_topological_features.html#pygplates-create-topological-features"><span class="std std-ref">Create topological features</span></a>.</p>
-</div>
-</section>
-<section id="property-values">
-<span id="feature-property-value"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Property values</a><a class="headerlink" href="#property-values" title="Link to this heading"></a></h2>
-<div class="line-block">
-<div class="line">These classes represent the various types of property values that a <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span></code></a> can contain.</div>
-<div class="line">Property values contain things such as plate IDs, geometries, finite rotations, strings, numbers, etc.
-All these property values inherit from <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a>.</div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Some of these property values can be obtained more easily using <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a> directly.</p>
-</div>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Enumeration.html#pygplates.Enumeration" title="pygplates.Enumeration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Enumeration</span></code></a></p></td>
-<td><p>A property value that represents a finite set of accepted (string) values per enumeration type.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlDataBlock.html#pygplates.GmlDataBlock" title="pygplates.GmlDataBlock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlDataBlock</span></code></a></p></td>
-<td><p>A data block that associates each scalar type with a sequence of floating-point scalar values.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlLineString.html#pygplates.GmlLineString" title="pygplates.GmlLineString"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code></a></p></td>
-<td><p>A property value representing a polyline geometry.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlMultiPoint.html#pygplates.GmlMultiPoint" title="pygplates.GmlMultiPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlMultiPoint</span></code></a></p></td>
-<td><p>A property value representing a multi-point geometry.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlOrientableCurve.html#pygplates.GmlOrientableCurve" title="pygplates.GmlOrientableCurve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlOrientableCurve</span></code></a></p></td>
-<td><p>A property value representing a polyline geometry with a positive or negative orientation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlPoint.html#pygplates.GmlPoint" title="pygplates.GmlPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlPoint</span></code></a></p></td>
-<td><p>A property value representing a point geometry.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlPolygon.html#pygplates.GmlPolygon" title="pygplates.GmlPolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlPolygon</span></code></a></p></td>
-<td><p>A property value representing a polygon geometry.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GmlTimeInstant.html#pygplates.GmlTimeInstant" title="pygplates.GmlTimeInstant"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlTimeInstant</span></code></a></p></td>
-<td><p>A property value representing an instant in geological time.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GmlTimePeriod.html#pygplates.GmlTimePeriod" title="pygplates.GmlTimePeriod"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GmlTimePeriod</span></code></a></p></td>
-<td><p>A property value representing a period in geological time (time of appearance to time of disappearance).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlArray.html#pygplates.GpmlArray" title="pygplates.GpmlArray"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlArray</span></code></a></p></td>
-<td><p>A sequence of property value elements.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlFiniteRotation</span></code></a></p></td>
-<td><p>A property value that represents a finite rotation.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlKeyValueDictionary</span></code></a></p></td>
-<td><p>A dictionary of key/value pairs that associates string keys with integer, float or string values.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlOldPlatesHeader.html#pygplates.GpmlOldPlatesHeader" title="pygplates.GpmlOldPlatesHeader"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlOldPlatesHeader</span></code></a></p></td>
-<td><p>A property value containing metadata inherited from imported PLATES data files.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlPlateId.html#pygplates.GpmlPlateId" title="pygplates.GpmlPlateId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPlateId</span></code></a></p></td>
-<td><p>A property value that represents a plate id.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlPolarityChronId.html#pygplates.GpmlPolarityChronId" title="pygplates.GpmlPolarityChronId"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPolarityChronId</span></code></a></p></td>
-<td><p>A property value that identifies an <code class="xref py py-class docutils literal notranslate"><span class="pre">Isochron</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">MagneticAnomalyIdentification</span></code>.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.XsBoolean.html#pygplates.XsBoolean" title="pygplates.XsBoolean"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsBoolean</span></code></a></p></td>
-<td><p>A property value that represents a boolean value.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.XsDouble.html#pygplates.XsDouble" title="pygplates.XsDouble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsDouble</span></code></a></p></td>
-<td><p>A property value that represents a <em>double</em>-precision floating-point number.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.XsInteger.html#pygplates.XsInteger" title="pygplates.XsInteger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsInteger</span></code></a></p></td>
-<td><p>A property value that represents an integer number.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.XsString.html#pygplates.XsString" title="pygplates.XsString"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.XsString</span></code></a></p></td>
-<td><p>A property value that represents a string.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The following subset of property value classes represent <em>topological</em> lines, polygons and networks.</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalLine.html#pygplates.GpmlTopologicalLine" title="pygplates.GpmlTopologicalLine"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalLine</span></code></a></p></td>
-<td><p>A topological line geometry that is resolved from topological sections.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalPolygon.html#pygplates.GpmlTopologicalPolygon" title="pygplates.GpmlTopologicalPolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalPolygon</span></code></a></p></td>
-<td><p>A topological polygon geometry that is resolved from topological sections.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalNetwork.html#pygplates.GpmlTopologicalNetwork" title="pygplates.GpmlTopologicalNetwork"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalNetwork</span></code></a></p></td>
-<td><p>A topological deforming network that is resolved from boundary topological sections and interior geometries.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The following subset of property value classes represent the <em>topological</em> sections that topologies are created from.</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection" title="pygplates.GpmlTopologicalSection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection</span></code></a></p></td>
-<td><p>The base class inherited by all derived <em>topological section</em> property value classes.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalSectionList.html#pygplates.GpmlTopologicalSectionList" title="pygplates.GpmlTopologicalSectionList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSectionList</span></code></a></p></td>
-<td><p>A list of <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalSection</span></code> instances.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalPoint.html#pygplates.GpmlTopologicalPoint" title="pygplates.GpmlTopologicalPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalPoint</span></code></a></p></td>
-<td><p>A topological section referencing a point geometry.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTopologicalLineSection.html#pygplates.GpmlTopologicalLineSection" title="pygplates.GpmlTopologicalLineSection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalLineSection</span></code></a></p></td>
-<td><p>A topological section referencing a line geometry.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPropertyDelegate</span></code></a></p></td>
-<td><p>A property value that represents a reference, or delegation, to a property in another feature.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlPropertyDelegateList.html#pygplates.GpmlPropertyDelegateList" title="pygplates.GpmlPropertyDelegateList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPropertyDelegateList</span></code></a></p></td>
-<td><p>A list of <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPropertyDelegate</span></code> instances.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The following subset of property value classes are time-dependent wrappers.
-These are what enable the above <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">property</span> <span class="pre">values</span></code></a> to vary over geological time.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>There is currently limited support for <em>time-dependent</em> properties
-(see <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-time-dependent-properties"><span class="std std-ref">Time-dependent properties</span></a> in the <em>Primer</em>).</p>
-</div>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlConstantValue</span></code></a></p></td>
-<td><p>The most basic case of a time-dependent property value is one that is constant for all time. The other two types are <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPiecewiseAggregation</span></code>. The GPlates Geological Information Model (GPGIM) defines those properties that are time-dependent (see <a class="reference external" href="http://www.gplates.org/gpml.html">http://www.gplates.org/gpml.html</a>) and those that are not. For example, a <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlPlateId</span></code> property value is used in <em>gpml:reconstructionPlateId</em> properties, of general <code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">types</span></code>, and also in <em>gpml:relativePlate</em> properties of motion path features. In the former case it is expected to be wrapped in a <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code> while in the latter case it is not.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlIrregularSampling</span></code></a></p></td>
-<td><p>A time-dependent property consisting of a sequence of time samples irregularly spaced in time.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlPiecewiseAggregation</span></code></a></p></td>
-<td><p>A time-dependent property consisting of a sequence of time windows each with a <em>constant</em> property value.</p></td>
-</tr>
-</tbody>
-</table>
-<p>The following time sample and time window classes are used by the above time-dependent wrappers to
-contain <a class="reference internal" href="generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">property</span> <span class="pre">values</span></code></a>.</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeSample</span></code></a></p></td>
-<td><p>A time sample associates an arbitrary property value with a specific time instant.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeSampleList.html#pygplates.GpmlTimeSampleList" title="pygplates.GpmlTimeSampleList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeSampleList</span></code></a></p></td>
-<td><p>A list of <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeSample</span></code> instances.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeWindow.html#pygplates.GpmlTimeWindow" title="pygplates.GpmlTimeWindow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeWindow</span></code></a></p></td>
-<td><p>A time window associates an arbitrary property value with a specific time period.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.GpmlTimeWindowList.html#pygplates.GpmlTimeWindowList" title="pygplates.GpmlTimeWindowList"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GpmlTimeWindowList</span></code></a></p></td>
-<td><p>A list of <code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeWindow</span></code> instances.</p></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="geometry">
-<h2><a class="toc-backref" href="#id8" role="doc-backlink">Geometry</a><a class="headerlink" href="#geometry" title="Link to this heading"></a></h2>
-<p>There are four types of geometry:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a></p></td>
-<td><p>Represents a point on the surface of the unit length sphere in 3D cartesian coordinates.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.MultiPointOnSphere</span></code></a></p></td>
-<td><p>Represents a multi-point (collection of points) on the surface of the unit length sphere.</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere</span></code></a></p></td>
-<td><p>Represents a polyline on the surface of the unit length sphere.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a></p></td>
-<td><p>Represents a polygon on the surface of the unit length sphere.</p></td>
-</tr>
-</tbody>
-</table>
-<p>All four above geometry types inherit from:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere</span></code></a></p></td>
-<td><p>The base class inherited by all derived classes representing geometries on the sphere.</p></td>
-</tr>
-</tbody>
-</table>
-<p>A <a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">polyline</span></code></a> or a <a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">polygon</span></code></a> is
-both a sequence of <a class="reference internal" href="generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">points</span></code></a> and a sequence of
-<a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">segments</span></code></a> (between adjacent points).
-Each <em>segment</em> is a great circle arc:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GreatCircleArc</span></code></a></p></td>
-<td><p>A great-circle arc on the surface of the unit globe.</p></td>
-</tr>
-</tbody>
-</table>
-<p>There is also a latitude/longitude version of a point:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.LatLonPoint.html#pygplates.LatLonPoint" title="pygplates.LatLonPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.LatLonPoint</span></code></a></p></td>
-<td><p>Represents a point in 2D geographic coordinates (latitude and longitude).</p></td>
-</tr>
-</tbody>
-</table>
-<p>The following class wraps geometries to the dateline (so they can be drawn in a 2D map projection without horizontal artefacts):</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper" title="pygplates.DateLineWrapper"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper</span></code></a></p></td>
-<td><p>Wraps geometries to the dateline.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-geometries"><span class="std std-ref">Geometries and vectors</span></a> in the <em>Primer</em>, and the sample code
-<a class="reference internal" href="sample-code/pygplates_find_nearest_feature_to_a_point.html#pygplates-find-nearest-feature-to-a-point"><span class="std std-ref">Find nearest reconstructed feature to a point</span></a>, <a class="reference internal" href="sample-code/pygplates_find_features_overlapping_a_polygon.html#pygplates-find-features-overlapping-a-polygon"><span class="std std-ref">Find reconstructed features overlapping a polygon</span></a>,
-<a class="reference internal" href="sample-code/pygplates_find_overriding_plate_of_closest_subducting_line.html#pygplates-find-overriding-plate-of-closest-subducting-line"><span class="std std-ref">Find overriding plate of closest subducting line</span></a>, <a class="reference internal" href="sample-code/pygplates_create_conjugate_isochrons_from_ridge.html#pygplates-create-conjugate-isochrons-from-ridge"><span class="std std-ref">Create conjugate isochrons from a ridge</span></a> and
-<a class="reference internal" href="sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a>.</p>
-</div>
-</section>
-<section id="vector">
-<h2><a class="toc-backref" href="#id9" role="doc-backlink">Vector</a><a class="headerlink" href="#vector" title="Link to this heading"></a></h2>
-<p>A vector class, and conversions between global cartesian and local magnitude/azimuth/inclination:</p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a></p></td>
-<td><p>Represents a vector in 3D cartesian coordinates.</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian" title="pygplates.LocalCartesian"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.LocalCartesian</span></code></a></p></td>
-<td><p>A local cartesian coordinate system located at a point on the sphere.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-vectors"><span class="std std-ref">Vectors</span></a> in the <em>Primer</em>.</p>
+<p><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#pygplates-primer-net-rotation"><span class="std std-ref">Net rotation</span></a> in the <em>Primer</em>, and the sample code <a class="reference internal" href="sample-code/pygplates_calculate_net_rotation.html#pygplates-calculate-net-rotation"><span class="std std-ref">Calculate net rotation</span></a>.</p>
 </div>
 </section>
 <section id="utility">
-<h2><a class="toc-backref" href="#id10" role="doc-backlink">Utility</a><a class="headerlink" href="#utility" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id13" role="doc-backlink">Utility</a><a class="headerlink" href="#utility" title="Link to this heading"></a></h2>
 <p>General utility classes:</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -897,7 +922,7 @@ Each <em>segment</em> is a great circle arc:</p>
 </table>
 </section>
 <section id="enumerations">
-<h2><a class="toc-backref" href="#id11" role="doc-backlink">Enumerations</a><a class="headerlink" href="#enumerations" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id14" role="doc-backlink">Enumerations</a><a class="headerlink" href="#enumerations" title="Link to this heading"></a></h2>
 <p>Enumerated values accepted by (or returned from) the functions and methods above. Each page lists the values and their meaning.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
@@ -905,7 +930,7 @@ Each <em>segment</em> is a great circle arc:</p>
 <td><p>Whether to return geometries only, or geometries together with their per-point scalar values (coverages).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.CrossoverResult.html#pygplates.CrossoverResult" title="pygplates.CrossoverResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CrossoverResult</span></code></a></p></td>
-<td><p>What <code class="xref py py-func docutils literal notranslate"><span class="pre">synchronise_crossovers()</span></code> did with a crossover.</p></td>
+<td><p>What <a class="reference internal" href="generated/pygplates.synchronise_crossovers.html#pygplates.synchronise_crossovers" title="pygplates.synchronise_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">synchronise_crossovers()</span></code></a> did with a crossover.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.CrossoverType</span></code></a></p></td>
 <td><p>How a crossover is synchronised: which of its two rotation sequences is changed to match the other.</p></td>
@@ -914,7 +939,7 @@ Each <em>segment</em> is a great circle arc:</p>
 <td><p>How many matching features a query on a feature collection returns.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.FlattenLongitudeOverlaps.html#pygplates.FlattenLongitudeOverlaps" title="pygplates.FlattenLongitudeOverlaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.FlattenLongitudeOverlaps</span></code></a></p></td>
-<td><p>Whether, and how, to remove longitude overlaps between the two polylines interpolated by <code class="xref py py-meth docutils literal notranslate"><span class="pre">PolylineOnSphere.rotation_interpolate()</span></code>.</p></td>
+<td><p>Whether, and how, to remove longitude overlaps between the two polylines interpolated by <a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.rotation_interpolate" title="pygplates.PolylineOnSphere.rotation_interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PolylineOnSphere.rotation_interpolate()</span></code></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PartitionMethod.html#pygplates.PartitionMethod" title="pygplates.PartitionMethod"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PartitionMethod</span></code></a></p></td>
 <td><p>How a feature is partitioned when it overlaps one or more partitioning plates.</p></td>
@@ -923,19 +948,19 @@ Each <em>segment</em> is a great circle arc:</p>
 <td><p>A property to copy from a partitioning plate's feature to each feature partitioned by it.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PartitionReturn.html#pygplates.PartitionReturn" title="pygplates.PartitionReturn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PartitionReturn</span></code></a></p></td>
-<td><p>How <code class="xref py py-meth docutils literal notranslate"><span class="pre">PlatePartitioner.partition_features()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">partition_into_plates()</span></code> return the partitioned and unpartitioned features.</p></td>
+<td><p>How <a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_features" title="pygplates.PlatePartitioner.partition_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PlatePartitioner.partition_features()</span></code></a> and <a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-func docutils literal notranslate"><span class="pre">partition_into_plates()</span></code></a> return the partitioned and unpartitioned features.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PolygonOnSphereOrientation.html#pygplates.PolygonOnSphereOrientation" title="pygplates.PolygonOnSphereOrientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphereOrientation</span></code></a></p></td>
 <td><p>The orientation of a polygon ring, as viewed from above the globe.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PolygonOnSpherePartitionResult.html#pygplates.PolygonOnSpherePartitionResult" title="pygplates.PolygonOnSpherePartitionResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolygonOnSpherePartitionResult</span></code></a></p></td>
-<td><p>The result of <code class="xref py py-meth docutils literal notranslate"><span class="pre">partitioning</span></code> a geometry with a polygon.</p></td>
+<td><p>The result of <a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.partition" title="pygplates.PolygonOnSphere.partition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">partitioning</span></code></a> a geometry with a polygon.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PolylineConversion.html#pygplates.PolylineConversion" title="pygplates.PolylineConversion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PolylineConversion</span></code></a></p></td>
-<td><p>What to do with a geometry that is not a <code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code> when a polyline is required.</p></td>
+<td><p>What to do with a geometry that is not a <a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> when a polyline is required.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PrincipalAngleType</span></code></a></p></td>
-<td><p>How the angle of the major principal axis returned by <code class="xref py py-meth docutils literal notranslate"><span class="pre">Strain.get_principal_strain()</span></code> is measured.</p></td>
+<td><p>How the angle of the major principal axis returned by <a class="reference internal" href="generated/pygplates.Strain.html#pygplates.Strain.get_principal_strain" title="pygplates.Strain.get_principal_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Strain.get_principal_strain()</span></code></a> is measured.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.PropertyReturn.html#pygplates.PropertyReturn" title="pygplates.PropertyReturn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.PropertyReturn</span></code></a></p></td>
 <td><p>How many matching properties (or property values, or geometries) a query returns.</p></td>
@@ -968,13 +993,13 @@ Each <em>segment</em> is a great circle arc:</p>
 </table>
 </section>
 <section id="exceptions">
-<h2><a class="toc-backref" href="#id12" role="doc-backlink">Exceptions</a><a class="headerlink" href="#exceptions" title="Link to this heading"></a></h2>
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">Exceptions</a><a class="headerlink" href="#exceptions" title="Link to this heading"></a></h2>
 <p>All pyGPlates exceptions inherit from <a class="reference internal" href="generated/pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GPlatesError</span></code></a>, which in turn inherits from Python’s <code class="docutils literal notranslate"><span class="pre">Exception</span></code>,
 except <a class="reference internal" href="generated/pygplates.ArgumentError.html#pygplates.ArgumentError" title="pygplates.ArgumentError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ArgumentError</span></code></a> (below).</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GPlatesError</span></code></a></p></td>
-<td><p>The base class of all pyGPlates exceptions, except <code class="xref py py-class docutils literal notranslate"><span class="pre">ArgumentError</span></code>.</p></td>
+<td><p>The base class of all pyGPlates exceptions, except <a class="reference internal" href="generated/pygplates.ArgumentError.html#pygplates.ArgumentError" title="pygplates.ArgumentError"><code class="xref py py-class docutils literal notranslate"><span class="pre">ArgumentError</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1011,7 +1036,7 @@ except <a class="reference internal" href="generated/pygplates.ArgumentError.htm
 <td><p>Two reconstruction trees do not have the same anchor plate.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.DifferentTimesInPartitioningPlatesError.html#pygplates.DifferentTimesInPartitioningPlatesError" title="pygplates.DifferentTimesInPartitioningPlatesError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.DifferentTimesInPartitioningPlatesError</span></code></a></p></td>
-<td><p>The partitioning plates given to a <code class="xref py py-class docutils literal notranslate"><span class="pre">PlatePartitioner</span></code> do not all have the same reconstruction time.</p></td>
+<td><p>The partitioning plates given to a <a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlatePartitioner</span></code></a> do not all have the same reconstruction time.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.GeometryTypeError.html#pygplates.GeometryTypeError" title="pygplates.GeometryTypeError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.GeometryTypeError</span></code></a></p></td>
 <td><p>A geometry is not of the required type.</p></td>
@@ -1020,19 +1045,19 @@ except <a class="reference internal" href="generated/pygplates.ArgumentError.htm
 <td><p>The begin time of a time period is later (more recent) than its end time.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.IndeterminateArcRotationAxisError.html#pygplates.IndeterminateArcRotationAxisError" title="pygplates.IndeterminateArcRotationAxisError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.IndeterminateArcRotationAxisError</span></code></a></p></td>
-<td><p>The rotation axis of a <code class="xref py py-class docutils literal notranslate"><span class="pre">GreatCircleArc</span></code> cannot be determined because the arc has zero length.</p></td>
+<td><p>The rotation axis of a <a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">GreatCircleArc</span></code></a> cannot be determined because the arc has zero length.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.IndeterminateGreatCircleArcDirectionError.html#pygplates.IndeterminateGreatCircleArcDirectionError" title="pygplates.IndeterminateGreatCircleArcDirectionError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.IndeterminateGreatCircleArcDirectionError</span></code></a></p></td>
-<td><p>The direction of a <code class="xref py py-class docutils literal notranslate"><span class="pre">GreatCircleArc</span></code> cannot be determined because the arc has zero length.</p></td>
+<td><p>The direction of a <a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">GreatCircleArc</span></code></a> cannot be determined because the arc has zero length.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.IndeterminateGreatCircleArcNormalError.html#pygplates.IndeterminateGreatCircleArcNormalError" title="pygplates.IndeterminateGreatCircleArcNormalError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.IndeterminateGreatCircleArcNormalError</span></code></a></p></td>
-<td><p>The normal of a <code class="xref py py-class docutils literal notranslate"><span class="pre">GreatCircleArc</span></code> cannot be determined because the arc has zero length.</p></td>
+<td><p>The normal of a <a class="reference internal" href="generated/pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">GreatCircleArc</span></code></a> cannot be determined because the arc has zero length.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a></p></td>
 <td><p>A feature type, property name or property value does not conform to the GPlates Geological Information Model (GPGIM).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.InsufficientPointsForMultiPointConstructionError.html#pygplates.InsufficientPointsForMultiPointConstructionError" title="pygplates.InsufficientPointsForMultiPointConstructionError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.InsufficientPointsForMultiPointConstructionError</span></code></a></p></td>
-<td><p>A <code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code> could not be constructed because the sequence of points is empty.</p></td>
+<td><p>A <a class="reference internal" href="generated/pygplates.MultiPointOnSphere.html#pygplates.MultiPointOnSphere" title="pygplates.MultiPointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultiPointOnSphere</span></code></a> could not be constructed because the sequence of points is empty.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.InterpolationError.html#pygplates.InterpolationError" title="pygplates.InterpolationError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.InterpolationError</span></code></a></p></td>
 <td><p>A rotation or a time-dependent property value could not be interpolated.</p></td>
@@ -1041,10 +1066,10 @@ except <a class="reference internal" href="generated/pygplates.ArgumentError.htm
 <td><p>A latitude is outside the range [-90, 90] or a longitude is outside the range [-360, 360].</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/pygplates.InvalidPointsForPolygonConstructionError.html#pygplates.InvalidPointsForPolygonConstructionError" title="pygplates.InvalidPointsForPolygonConstructionError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.InvalidPointsForPolygonConstructionError</span></code></a></p></td>
-<td><p>A <code class="xref py py-class docutils literal notranslate"><span class="pre">PolygonOnSphere</span></code> could not be constructed from a sequence of points.</p></td>
+<td><p>A <a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolygonOnSphere</span></code></a> could not be constructed from a sequence of points.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/pygplates.InvalidPointsForPolylineConstructionError.html#pygplates.InvalidPointsForPolylineConstructionError" title="pygplates.InvalidPointsForPolylineConstructionError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pygplates.InvalidPointsForPolylineConstructionError</span></code></a></p></td>
-<td><p>A <code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code> could not be constructed from a sequence of points.</p></td>
+<td><p>A <a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a> could not be constructed from a sequence of points.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1085,7 +1110,7 @@ not from <code class="docutils literal notranslate"><span class="pre">GPlatesErr
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="sample-code/pygplates_process_times_in_parallel_with_multiprocessing.html" class="btn btn-neutral float-left" title="Process times in parallel with multiprocessing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="generated/pygplates.RotationModel.html" class="btn btn-neutral float-right" title="pygplates.RotationModel" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="generated/pygplates.Feature.html" class="btn btn-neutral float-right" title="pygplates.Feature" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

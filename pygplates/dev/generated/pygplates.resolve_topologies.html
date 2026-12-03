@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.resolve_topologies &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.resolve_topologies &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.resolve_topologies.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,12 +47,20 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructedGeometryTimeSpan.html">pygplates.ReconstructedGeometryTimeSpan</a></li>
@@ -69,15 +77,11 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html">pygplates.ResolvedTopologicalSubSegment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSection.html">pygplates.ResolvedTopologicalSection</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -119,164 +123,84 @@
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>topological_features</strong> (<a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><em>any combination</em><em> of </em><em>those four types</em>) – The topological boundary and network features and the topological section features they reference (regular and topological lines) as a feature collection, or filename, or feature, or sequence of features, or a sequence (eg, <code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">tuple</span></code>) of any combination of those four types. <strong>Note</strong>: Each entry can optionally be a 2-tuple (entry, <a class="reference internal" href="pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolveTopologyParameters</span></code></a>) to override <em>default_resolve_topology_parameters</em> for that entry.</p></li>
-<li><p><strong>rotation_model</strong> (<a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><em>any combination</em><em> of </em><em>those four types</em><em>, or </em><a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><em>RotationModel</em></a>) – A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a sequence of rotation features, or a sequence of any combination of those four types.</p></li>
-<li><p><strong>resolved_topologies</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – the <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">lines</span></code></a>, <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">boundaries</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">networks</span></code></a> (depending on the optional keyword argument <em>resolve_topology_types</em> - see <em>output_parameters</em> table) are either exported to a file (with specified filename) or <em>appended</em> to a python <code class="docutils literal notranslate"><span class="pre">list</span></code> (note that the list is <em>not</em> cleared first)</p></li>
+<li><p><strong>topological_features</strong> (<a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><em>any
+combination</em><em> of </em><em>those four types</em>) – The topological features (lines, boundaries and networks) and the features of the topological sections
+that they reference (regular features and topological lines), as a feature collection, or filename, or feature, or sequence of
+features, or a sequence (eg, <code class="docutils literal notranslate"><span class="pre">list</span></code> or <code class="docutils literal notranslate"><span class="pre">tuple</span></code>) of any combination of those four types. The topological features and their
+sections can be together in one feature collection or file, or spread over several. Each entry can optionally be a 2-tuple (entry,
+<a class="reference internal" href="pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolveTopologyParameters</span></code></a>) to override <em>default_resolve_topology_parameters</em> for that entry.</p></li>
+<li><p><strong>rotation_model</strong> (<a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><em>FeatureCollection</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><em>Feature</em></a><em>, or </em><em>sequence</em><em> of </em><em>any combination</em><em>
+of </em><em>those four types</em><em>, or </em><a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><em>RotationModel</em></a>) – A rotation model. Or a rotation feature collection, or a rotation filename, or a rotation feature, or a
+sequence of rotation features, or a sequence of any combination of those four types.</p></li>
+<li><p><strong>resolved_topologies</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – A filename to export the resolved topologies to, or a <code class="docutils literal notranslate"><span class="pre">list</span></code> to append them to (the list is not
+cleared first). The resolved topologies are the <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">lines</span></code></a>,
+<a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">boundaries</span></code></a> and
+<a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">networks</span></code></a> selected by the keyword argument <em>resolve_topology_types</em> (by
+default, the boundaries and networks).</p></li>
 <li><p><strong>reconstruction_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the specific geological time to resolve to</p></li>
-<li><p><strong>resolved_topological_sections</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – The <a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">sections</span></code></a>  are either exported to a file (with specified filename) or <em>appended</em> to a python <code class="docutils literal notranslate"><span class="pre">list</span></code> (note that the list is <em>not</em> cleared first). Default is to do neither.</p></li>
-<li><p><strong>anchor_plate_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The anchored plate id used during reconstruction. Defaults to the default anchor plate of <em>rotation_model</em>.</p></li>
-<li><p><strong>default_resolve_topology_parameters</strong> (<a class="reference internal" href="pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><em>ResolveTopologyParameters</em></a>) – Default parameters used to resolve topologies. Note that these can optionally be overridden in <em>topological_features</em>. Defaults to <a class="reference internal" href="pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters.__init__" title="pygplates.ResolveTopologyParameters.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">default-constructed</span> <span class="pre">ResolveTopologyParameters</span></code></a>).</p></li>
-<li><p><strong>output_parameters</strong> – Variable number of keyword arguments specifying output parameters (see table below). Default is no keyword arguments.</p></li>
+<li><p><strong>resolved_topological_sections</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, or </em><em>None</em>) – A filename to export the <a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">sections</span></code></a>
+to, or a <code class="docutils literal notranslate"><span class="pre">list</span></code> to append them to (the list is not cleared first). Their shared sub-segments cover each part of the boundaries
+of the resolved topologies once, whereas the boundary sub-segments of neighbouring resolved topologies overlap (see
+<a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a> in the <em>Primer</em> documentation). By default they are neither exported nor appended.</p></li>
+<li><p><strong>anchor_plate_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – The anchored plate id used during reconstruction. Defaults to the default anchor plate of <em>rotation_model</em>
+(or zero if <em>rotation_model</em> is not a <a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a>).</p></li>
+<li><p><strong>default_resolve_topology_parameters</strong> (<a class="reference internal" href="pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><em>ResolveTopologyParameters</em></a><em>, or </em><em>None</em>) – Default parameters used to resolve topologies. Note that these can optionally be
+overridden in <em>topological_features</em>. Defaults to
+<a class="reference internal" href="pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters.__init__" title="pygplates.ResolveTopologyParameters.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">default-constructed</span> <span class="pre">ResolveTopologyParameters</span></code></a>.</p></li>
+<li><p><strong>output_parameters</strong> – optional keyword arguments that select what is output and how it is exported (see the list below)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><strong>OpenFileForReadingError</strong></a> – if any input file is not readable (when filenames specified)</p></li>
-<li><p><a class="reference internal" href="pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><strong>OpenFileForWritingError</strong></a> – if <em>resolved_topologies</em> is a filename and it is not writeable</p></li>
-<li><p><a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><strong>FileFormatNotSupportedError</strong></a> – if any input file format (identified by any topological and rotation filename extensions) does not support reading (when filenames specified), or if <em>resolved_topologies</em> or <em>resolved_topological_sections</em> is a filename and it is not supported for writing</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>resolve_topology_types</em> (if specified) contains a flag that is not one of <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span></code>, <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span></code> or <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.network</span></code></p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>resolve_topological_section_types</em> (if specified) contains a flag that is not one of <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span></code> or <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.network</span></code></p></li>
+<li><p><a class="reference internal" href="pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><strong>OpenFileForWritingError</strong></a> – if <em>resolved_topologies</em> or <em>resolved_topological_sections</em> is a filename in a directory
+that does not exist, or a GMT xy file that can’t be opened for writing</p></li>
+<li><p><a class="reference internal" href="pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><strong>GPlatesError</strong></a> – if <em>resolved_topologies</em> or <em>resolved_topological_sections</em> is a Shapefile, GeoJSON or OGR GMT
+filename that can’t be written (eg, an existing file of that name is read-only)</p></li>
+<li><p><a class="reference internal" href="pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><strong>FileFormatNotSupportedError</strong></a> – if any input file format (identified by any topological and rotation filename extensions) does
+not support reading (when filenames specified), or if <em>resolved_topologies</em> or <em>resolved_topological_sections</em> is a filename and
+it is not supported for writing</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>reconstruction_time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a>, or NaN</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>resolve_topology_types</em> (if specified) contains a flag that is not one of
+<code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span></code>, <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span></code> or <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.network</span></code></p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>resolve_topological_section_types</em> (if specified) contains a flag that is not one of
+<code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span></code> or <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.network</span></code></p></li>
 </ul>
 </dd>
 </dl>
 <p>The following optional keyword arguments are supported by <em>output_parameters</em>:</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Name</p></th>
-<th class="head"><p>Type</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Description</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>resolve_topology_types</p></td>
-<td><p>int</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.boundary</span> <span class="pre">|</span> <span class="pre">ResolveTopologyType.network</span></code></p></td>
-<td><p>A bitwise combination of any of the following:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.line</span></code>:</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.boundary</span></code>:</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.network</span></code>:</p></li>
-</ul>
-<p>Determines whether to output <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a>,
-<a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a>.</p>
-</td>
-</tr>
-<tr class="row-odd"><td><p>resolve_topological_section_types</p></td>
-<td><p>int</p></td>
-<td><p>Same value as <em>resolve_topology_types</em> (if specified),
-otherwise its default value
-<code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.boundary</span> <span class="pre">|</span> <span class="pre">ResolveTopologyType.network</span></code></p></td>
-<td><p>A bitwise combination of any of the following:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.boundary</span></code>:</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.network</span></code>:</p></li>
-</ul>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">ResolveTopologyType.line</span></code> is excluded since only
-topologies with boundaries are considered.</p>
-</div>
-<p>Determines whether <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> or
-<a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a> (or both types) are referenced in the
-<a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">sections</span></code></a>
-of <em>resolved_topological_sections</em>.</p>
-</td>
-</tr>
-<tr class="row-even"><td><p>export_topological_line_sub_segments</p></td>
-<td><p>bool</p></td>
-<td><p>True</p></td>
-<td><div class="line-block">
-<div class="line">Export the individual sub-segments of each boundary segment that came from a
-resolved topological line (instead of exporting a single geometry per
-boundary segment).</div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Only applies when exporting to a file specified with
-<em>resolved_topological_sections</em>.</p>
-</div>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topological_sections" title="pygplates.TopologicalSnapshot.export_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.export_resolved_topological_sections()</span></code></a></p>
-</div>
-</td>
-</tr>
-<tr class="row-odd"><td><p>export_wrap_to_dateline</p></td>
-<td><p>bool</p></td>
-<td><p>True</p></td>
-<td><div class="line-block">
-<div class="line">Wrap/clip resolved topologies to the dateline (currently
-ignored unless exporting to an ESRI Shapefile format <em>file</em>).</div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Only applies when exporting to a file (ESRI Shapefile).</p>
-</div>
-</td>
-</tr>
-<tr class="row-even"><td><p>export_force_boundary_orientation</p></td>
-<td><p>PolygonOnSphereOrientation</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code> (don’t force)</p></td>
-<td><p>Optionally force boundary orientation (clockwise or counter-clockwise):</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">PolygonOnSphere.Orientation.clockwise</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">PolygonOnSphere.Orientation.counter_clockwise</span></code></p></li>
-</ul>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Only applies to resolved topological <em>boundaries</em> and <em>networks</em>.</p>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>ESRI Shapefiles always use <em>clockwise</em> orientation.</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Only applies when exporting to a <strong>file</strong> (except ESRI Shapefile).</p>
-</div>
-</td>
-</tr>
-</tbody>
-</table>
-<div class="line-block">
-<div class="line">The argument <em>topological_features</em> consists of the <em>topological</em> <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">features</span></code></a> as well as the topological sections (also <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">features</span></code></a>) that are referenced by the <em>topological</em> features.</div>
-<div class="line">They can all be mixed in a single <a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">collection</span></code></a> or file, or they can be distributed across multiple <a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">collections</span></code></a> or files.</div>
-<div class="line">For example the dynamic polygons in the <a class="reference external" href="http://www.gplates.org/download.html#download-gplates-compatible-data">GPlates geodata</a> have everything in a single file.</div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Topological <em>sections</em> can be regular features or topological <em>line</em> features. The latter are typically used for sections of a plate polygon (or network) boundary that are deforming.</p>
-</div>
-<div class="line-block">
-<div class="line">The argument <em>resolved_topologies</em> can be either an export filename or a python <code class="docutils literal notranslate"><span class="pre">list</span></code>.</div>
-<div class="line">In the latter case the resolved topologies generated by the reconstruction are appended to the python <code class="docutils literal notranslate"><span class="pre">list</span></code> (instead of exported to a file).</div>
-</div>
-<div class="line-block">
-<div class="line">A similar argument <em>resolved_topological_sections</em> can also be either an export filename or a python <code class="docutils literal notranslate"><span class="pre">list</span></code>.</div>
-<div class="line">In the latter case the <a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">sections</span></code></a> generated by the reconstruction are appended to the python <code class="docutils literal notranslate"><span class="pre">list</span></code> (instead of exported to a file).</div>
-</div>
-<div class="line-block">
-<div class="line">Both <em>resolved_topologies</em> and <em>resolved_topological_sections</em> are output in the same order as that of their respective features in <em>topological_features</em> (the order across feature collections is also retained). This happens regardless of whether <em>topological_features</em>, and <em>resolved_topologies</em> and <em>resolved_topological_sections</em>, include files or not.</div>
-</div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<div class="line-block">
-<div class="line"><a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">Resolved</span> <span class="pre">topological</span> <span class="pre">sections</span></code></a> can be used to find the unique (non-overlapping) set of boundary sub-segments that are shared by the resolved topologies.</div>
-<div class="line">Each resolved topology also has a list of its boundary sub-segments but they overlap with the boundary sub-segments of neighbouring topologies.</div>
-</div>
-</div>
-<div class="line-block">
-<div class="line">The optional keyword argument <em>resolve_topology_types</em> (see <em>output_parameters</em> table) determines the type of resolved topologies output to <em>resolved_topologies</em>.</div>
-<div class="line">This can consist of <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">lines</span></code></a>, <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">boundaries</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">networks</span></code></a> (and any combination of them).</div>
-<div class="line">By default only <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">boundaries</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">networks</span></code></a> are output since <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">lines</span></code></a> are typically only used as topological sections for resolved topological boundaries and networks.</div>
-</div>
-<div class="line-block">
-<div class="line">A similar optional keyword argument is <em>resolve_topological_section_types</em> (see <em>output_parameters</em> table).</div>
-<div class="line">This determines which resolved topology types are referenced in the <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segments</span></code></a> of the <em>resolved_topological_sections</em>.</div>
-</div>
-<p>The following <em>export</em> file formats are currently supported:</p>
+<dl class="simple">
+<dt><em>resolve_topology_types</em></dt><dd><p>The types of resolved topology to output to <em>resolved_topologies</em>: a <a class="reference internal" href="pygplates.ResolveTopologyType.html#pygplates.ResolveTopologyType" title="pygplates.ResolveTopologyType"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolveTopologyType</span></code></a> value, or several combined with
+<code class="docutils literal notranslate"><span class="pre">|</span></code>. Defaults to <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span> <span class="pre">|</span> <span class="pre">pygplates.ResolveTopologyType.network</span></code>. Resolved topological lines
+are left out by default since they are typically only used as topological sections of boundaries and networks.</p>
+</dd>
+<dt><em>resolve_topological_section_types</em></dt><dd><p>The types of resolved topology that the resolved topological sections are found from: <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.boundary</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.network</span></code> or both (combined with <code class="docutils literal notranslate"><span class="pre">|</span></code>). <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span></code> cannot be
+specified since only topologies with boundaries are considered. A resolved topological section is output only if a resolved
+topology of one of these types uses it in its boundary, and only those resolved topologies are listed as sharing its sub-segments
+(see <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies()</span></code></a>). Defaults to the value of
+<em>resolve_topology_types</em> without <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span></code> (if that leaves no type, no sections are output).</p>
+</dd>
+<dt><em>export_topological_line_sub_segments</em></dt><dd><p>Whether each shared sub-segment that came from a resolved topological line is exported as its individual sub-segments (see
+<a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sub_segments" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment.get_sub_segments()</span></code></a>), each with the properties of its own feature (such as plate ID and
+feature type), or as a single geometry with the properties of the topological line feature. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code> (the individual
+sub-segments). Only applies when <em>resolved_topological_sections</em> is a filename (see
+<a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topological_sections" title="pygplates.TopologicalSnapshot.export_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.export_resolved_topological_sections()</span></code></a>).</p>
+</dd>
+<dt><em>export_wrap_to_dateline</em></dt><dd><p>Whether to wrap the exported geometries to the dateline (a geometry that crosses it is split there). Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>. Only
+applies when exporting to an ESRI Shapefile: it is ignored for the other file formats, and when appending to a <code class="docutils literal notranslate"><span class="pre">list</span></code>.</p>
+</dd>
+<dt><em>export_force_boundary_orientation</em></dt><dd><p>The orientation to give the polygons of the exported resolved boundaries and networks:
+<code class="docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.Orientation.clockwise</span></code> or <code class="docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.Orientation.counter_clockwise</span></code>. Defaults to
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, which leaves each polygon with the orientation it was resolved with. Only applies when <em>resolved_topologies</em> is a
+filename, and not to an ESRI Shapefile, which always stores its polygons clockwise.</p>
+</dd>
+</dl>
+<p>The resolved topologies, and the resolved topological sections, are output in the same order as that of their respective features in
+<em>topological_features</em> (the order across feature collections is also retained), whether they are exported to a file or appended to a
+<code class="docutils literal notranslate"><span class="pre">list</span></code>.</p>
+<p>The filename extension of an export file determines its format. The following <em>export</em> file formats are currently supported:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Export File Format</p></th>
@@ -298,63 +222,66 @@ ignored unless exporting to an ESRI Shapefile format <em>file</em>).</div>
 </tr>
 </tbody>
 </table>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<div class="line-block">
-<div class="line">Currently, resolved topological <strong>networks</strong> exported to <em>OGR GMT</em> or <em>ESRI Shapefile</em> will not be loaded if the exported file is subsequently loaded into <a class="reference external" href="http://www.gplates.org">GPlates</a>.</div>
-<div class="line">The resolved topological networks will still be in the exported file though.</div>
-</div>
-</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>When exporting to a file, the filename extension of <em>resolved_topologies</em> determines the export file format.</p>
+<p>A Shapefile, GeoJSON or OGR GMT file holds one type of geometry, so an export to one of these formats
+does not always write the export file:</p>
+<ul class="simple">
+<li><p>If resolved lines are exported to <em>resolved_topologies</em> together with resolved boundaries or networks (polygons),
+it writes one file for each type, in a directory named after the export file (eg, <code class="docutils literal notranslate"><span class="pre">export/export_polyline.shp</span></code>
+and <code class="docutils literal notranslate"><span class="pre">export/export_polygon.shp</span></code> for <code class="docutils literal notranslate"><span class="pre">export.shp</span></code>), and no <code class="docutils literal notranslate"><span class="pre">export.shp</span></code>.</p></li>
+<li><p>If there is nothing to write (eg, at a time before the topologies exist), it writes no file, and removes an
+existing file of the same name.</p></li>
+</ul>
+<p>A GMT xy export always writes one file, with only its header if there is nothing to write.</p>
 </div>
+<p>This function is the older way to resolve topologies. A <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> resolves the same topologies, and can then be
+asked for more than this function outputs (see <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-snapshot"><span class="std std-ref">Topological snapshot</span></a> in the <em>Primer</em> documentation).
+<a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topologies" title="pygplates.TopologicalSnapshot.export_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.export_resolved_topologies()</span></code></a> and <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topological_sections" title="pygplates.TopologicalSnapshot.export_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.export_resolved_topological_sections()</span></code></a> export
+what this function exports, and <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topologies" title="pygplates.TopologicalSnapshot.get_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.get_resolved_topologies()</span></code></a> and
+<a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topological_sections" title="pygplates.TopologicalSnapshot.get_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.get_resolved_topological_sections()</span></code></a> return what this function appends to a <code class="docutils literal notranslate"><span class="pre">list</span></code> (when their
+<em>same_order_as_topological_features</em> is <code class="docutils literal notranslate"><span class="pre">True</span></code>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If <em>rotation_model</em> is not a <a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a> then a temporary one is created internally. And any filenames are read (using <a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureCollection</span></code></a>) each time this function is called. So this function is less efficient than <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a> when resolving at more than one time.</p>
+<p>If <em>rotation_model</em> is not a <a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a> then a temporary one is created internally. And any filenames are read
+(using <a class="reference internal" href="pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureCollection</span></code></a>) each time this function is called. So this function is less efficient than
+<a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a> when resolving at more than one time.</p>
 </div>
-<p>Resolving a file containing dynamic plate polygons to a shapefile at 10Ma:</p>
+<p>Resolve the topologies in a file at 10 Ma, exporting the resolved boundaries and networks to one Shapefile and their resolved
+topological sections to another:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
-    <span class="s1">'dynamic_plate_polygons.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'resolved_plate_polygons_10Ma.shp'</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+    <span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'resolved_topologies_10Ma.shp'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s1">'resolved_sections_10Ma.shp'</span><span class="p">)</span>
 </pre></div>
 </div>
-<div class="line-block">
-<div class="line">Resolving the same file but also exporting resolved topological sections.</div>
-<div class="line">These are the unique (non-duplicated) segments (shared by neighbouring topology boundaries).</div>
-</div>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
-   <span class="s1">'dynamic_plate_polygons.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'resolved_plate_polygons_10Ma.shp'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
-   <span class="s1">'resolved_plate_segments_10Ma.shp'</span><span class="p">)</span>
+<p>Append them to lists instead:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">resolved_topologies</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">resolved_topological_sections</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
+    <span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="n">resolved_topologies</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="n">resolved_topological_sections</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">resolved_topologies</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
 </pre></div>
 </div>
-<p>Resolving only topological networks in a file containing both dynamic plate polygons and deforming networks:</p>
+<p>Export only the resolved networks, but the resolved topological sections of both the boundaries and the networks (by default the
+sections would follow <em>resolve_topology_types</em>, and be those of the networks only):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
-    <span class="s1">'plate_polygons_and_networks.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'resolved_networks_10Ma.shp'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
-    <span class="n">resolve_topology_types</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyType</span><span class="o">.</span><span class="n">network</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Writing only resolved networks to <code class="docutils literal notranslate"><span class="pre">resolved_networks_10Ma.shp</span></code> but writing shared boundary segments between resolved plate polygons <em>and</em> networks to <code class="docutils literal notranslate"><span class="pre">resolved_boundary_segments_10Ma.shp</span></code>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
-    <span class="s1">'plate_polygons_and_networks.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'resolved_networks_10Ma.shp'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
-    <span class="s1">'resolved_boundary_segments_10Ma.shp'</span><span class="p">,</span>
+    <span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'resolved_networks_10Ma.shp'</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s1">'resolved_sections_10Ma.shp'</span><span class="p">,</span>
     <span class="n">resolve_topology_types</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyType</span><span class="o">.</span><span class="n">network</span><span class="p">,</span>
     <span class="n">resolve_topological_section_types</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyType</span><span class="o">.</span><span class="n">boundary</span> <span class="o">|</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyType</span><span class="o">.</span><span class="n">network</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Resolving to a list of topologies and a list of topological sections:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">resolved_topologies</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">resolved_topological_sections</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
-    <span class="s1">'plate_polygons_and_networks.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="n">resolved_topologies</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span>
-     <span class="n">resolved_topological_sections</span><span class="p">)</span>
-</pre></div>
-</div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a> and <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a>, and <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-resolve-topologies-function"><span class="std std-ref">The resolve_topologies function</span></a> in the <em>Primer</em> documentation.</p>
+<p><a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a> and <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a>, and <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-resolve-topologies-function"><span class="std std-ref">The resolve_topologies function</span></a> and
+<a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-exporting-resolved-topologies"><span class="std std-ref">Exporting resolved topologies</span></a> in the <em>Primer</em> documentation.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.29: </span>The output order of <em>resolved_topological_sections</em> is now same as that of their respective features in <em>topological_features</em> (the order across feature collections is also retained). Previously the order was only retained for <em>resolved_topologies</em>.</p>
+<p><span class="versionmodified changed">Changed in version 0.29: </span>The <em>resolved_topological_sections</em> are output in the same order as that of their respective features in <em>topological_features</em>
+(the order across feature collections is also retained). Previously only the <em>resolved_topologies</em> were.</p>
 </div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 0.31: </span>Added <em>default_resolve_topology_parameters</em> argument.</p>
@@ -363,7 +290,8 @@ ignored unless exporting to an ESRI Shapefile format <em>file</em>).</div>
 <p><span class="versionmodified changed">Changed in version 0.33: </span>Added <em>export_topological_line_sub_segments</em> argument.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as <a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
+<p><span class="versionmodified changed">Changed in version 0.44: </span>Filenames can be <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike">os.PathLike</a> (such as
+<a class="reference external" href="https://docs.python.org/3/library/pathlib.html">pathlib.Path</a>) in addition to strings.</p>
 </div>
 </dd></dl>
 

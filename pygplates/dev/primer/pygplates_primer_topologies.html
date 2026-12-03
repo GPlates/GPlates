@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Topologies &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>Topologies &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_topologies.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,6 +48,7 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
@@ -375,7 +376,10 @@ usually only a section of the others. The <em>resolve_topology_types</em> argume
 <code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span> <span class="pre">|</span> <span class="pre">pygplates.ResolveTopologyType.boundary</span></code>.</p></li>
 <li><p><strong>Which order.</strong> By default the list is grouped by type (lines, then plates, then networks), and each group is in
 the order of its topological features (across all the files). Pass <code class="docutils literal notranslate"><span class="pre">same_order_as_topological_features=True</span></code> to
-get the order of the topological features, whatever their types.</p></li>
+get the order of the topological features, whatever their types. The default order has one exception: in a snapshot
+from a <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> whose topological features use different
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyParameters</span></code></a>, the networks are grouped by those parameters (the groups in no
+defined order), and are in the order of their topological features only within each group.</p></li>
 <li><p><strong>Which objects are equal.</strong> This only matters if you compare resolved topologies, or use them as keys of a
 <code class="docutils literal notranslate"><span class="pre">dict</span></code>:</p>
 <ul class="simple">
@@ -846,13 +850,15 @@ obliquity, which is the rate of closing across the boundary (negative when openi
 the rate of slip along it.</p></li>
 <li><p>Convergence does not depend on the direction of the line. Swapping the two plates negates the convergence velocity,
 and the normal turns around with it, so the angle between them does not change.</p></li>
-<li><p>The velocity of one plate is a different matter.
-<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a> within 90 degrees of zero means that the
-left plate is moving away from the boundary. For
-<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_velocity_obliquity</span></code></a> it means that the right plate is moving
-towards the boundary.</p></li>
-<li><p><a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a> is the velocity of the boundary line itself, from the
-feature of the section at that point. It is how fast a trench advances or retreats.</p></li>
+<li><p>The velocity of one plate is a different matter. When
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a> is within 90 degrees of zero, the left
+plate’s velocity points into the left plate. When
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_velocity_obliquity</span></code></a> is within 90 degrees of zero, the right
+plate’s velocity points towards the left plate. Neither says whether a plate moves towards the boundary or away from
+it: both velocities are relative to the anchor plate, and the boundary can move too. For a plate’s motion relative
+to the boundary, subtract <a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a> from the plate’s velocity.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">boundary_velocity</span></code> is the velocity of the boundary line itself, from the feature of the section at that point. It
+is how fast a trench advances or retreats.</p></li>
 <li><p>An obliquity is zero when its velocity is zero.</p></li>
 </ul>
 <p>At the fourth point above, the south plate moves at 62.3 km/Myr, 26 degrees clockwise of the normal, and the north

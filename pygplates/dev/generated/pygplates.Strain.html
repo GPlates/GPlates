@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.Strain &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.Strain &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.Strain.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -48,30 +48,30 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a><ul class="current">
-<li class="toctree-l3"><a class="reference internal" href="pygplates.calculate_velocities.html">pygplates.calculate_velocities</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.StrainRate.html">pygplates.StrainRate</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">pygplates.Strain</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#pygplates.Strain"><code class="docutils literal notranslate"><span class="pre">Strain</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetRotationModel.html">pygplates.NetRotationModel</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetRotationSnapshot.html">pygplates.NetRotationSnapshot</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetRotation.html">pygplates.NetRotation</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -109,13 +109,18 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.Strain">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">Strain</span></span><a class="headerlink" href="#pygplates.Strain" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>The strain at a particular location (parcel of crust) is tracked over time and represents the accumulated deformation undergone by that parcel of crust.</p>
-<p>The strain is stored as the deformation gradient tensor <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>, in spherical polar coordinates with the radial dimension ignored. It transforms a direction in the <em>initial</em> configuration (at a time before deformation began) to a direction in the <em>current</em> configuration, and stretches it. The initial direction is in the local South-East coordinate system at the location that the parcel of crust occupied initially, and the current direction is in the local South-East coordinate system at the location that it occupies currently.</p>
+<dd><p>The strain at a particular location (parcel of crust) is tracked over time and represents the accumulated deformation
+undergone by that parcel of crust.</p>
+<p>The strain is stored as the deformation gradient tensor <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>, in spherical polar coordinates with the radial
+dimension ignored. It transforms a direction in the <em>initial</em> configuration (at a time before deformation began) to a
+direction in the <em>current</em> configuration, and stretches it. The initial direction is in the local South-East coordinate system
+at the location that the parcel of crust occupied initially, and the current direction is in the local South-East coordinate
+system at the location that it occupies currently.</p>
 <p>The strain is the identity strain where there has been no deformation.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> in the <em>Primer</em> documentation, which includes <a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-mathematics"><span class="std std-ref">the mathematics of strain</span></a>.</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> in the <em>Primer</em> documentation, which includes
+<a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-mathematics"><span class="std std-ref">the mathematics of strain</span></a>.</p>
 </div>
 <p>Strains are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
 <p>The identity strain is available as a class attribute, <a class="reference internal" href="#pygplates.Strain.identity" title="pygplates.Strain.identity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">identity</span></code></a>.</p>
@@ -156,7 +161,8 @@
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is not positive (it is the ratio of deformed to original area, so it is always positive physically)</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is not positive (it is the ratio of deformed to original area, so it is
+always positive physically)</p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -165,7 +171,9 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Typically you wouldn’t need this since you can start with no deformation (<code class="docutils literal notranslate"><span class="pre">pygplates.Strain.identity</span></code>) at the initial time and use <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulate()</span></code></a> to incrementally update strain over time using your own calculations of <a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate"><code class="xref py py-class docutils literal notranslate"><span class="pre">strain</span> <span class="pre">rate</span></code></a>.</p>
+<p>Typically you wouldn’t need this since you can start with no deformation (<code class="docutils literal notranslate"><span class="pre">pygplates.Strain.identity</span></code>) at the
+initial time and use <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulate()</span></code></a> to incrementally update strain over time using your own calculations of
+<a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate"><code class="xref py py-class docutils literal notranslate"><span class="pre">strain</span> <span class="pre">rate</span></code></a>.</p>
 </div>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.1: </span>Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is not positive.</p>
@@ -211,7 +219,8 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.Strain.accumulate">
 <span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">accumulate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">previous_strain</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">previous_strain_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current_strain_rate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_increment</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.Strain.accumulate" title="Link to this definition"></a></dt>
-<dd><p>Accumulate previous strain using both previous and current strain rates (in units of <span class="math notranslate nohighlight">\(second^{-1}\)</span>) over a time increment (in units of <span class="math notranslate nohighlight">\(second\)</span>).</p>
+<dd><p>Accumulate previous strain using both previous and current strain rates (in units of <span class="math notranslate nohighlight">\(second^{-1}\)</span>) over a time increment
+(in units of <span class="math notranslate nohighlight">\(second\)</span>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -230,11 +239,11 @@
 </dl>
 <p>To accumulate strain from an initial undeformed state at 100Ma to its final deformed strain at present day:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_increment_1myr_in_seconds</span> <span class="o">=</span> <span class="mf">1e6</span> <span class="o">*</span> <span class="mf">365.25</span> <span class="o">*</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">60</span>
-<span class="n">previous_strain</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">identity</span>
-<span class="n">previous_strain_rate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRate</span><span class="o">.</span><span class="n">zero</span>
+<span class="n">previous_strain</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">identity</span>  <span class="c1"># undeformed at 100Ma</span>
+<span class="n">previous_strain_rate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRate</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>  <span class="c1"># the strain rate at 100Ma</span>
 
-<span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
-    <span class="n">current_strain_rate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRate</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">99</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">current_strain_rate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRate</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>  <span class="c1"># the strain rate at 'time'</span>
     <span class="n">current_strain</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">accumulate</span><span class="p">(</span><span class="n">previous_strain</span><span class="p">,</span>
         <span class="n">previous_strain_rate</span><span class="p">,</span> <span class="n">current_strain_rate</span><span class="p">,</span> <span class="n">time_increment_1myr_in_seconds</span><span class="p">)</span>
 
@@ -242,10 +251,14 @@
     <span class="n">previous_strain_rate</span> <span class="o">=</span> <span class="n">current_strain_rate</span>
 </pre></div>
 </div>
-<p>Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time increment. <em>time_increment</em> is positive going forward in time, from the previous strain to the current strain.</p>
+<p>Strain is accumulated with a central differencing scheme, which is why the strain rate is needed at both ends of the time
+increment. <em>time_increment</em> is positive going forward in time, from the previous strain to the current strain.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The strain rates multiplied by <em>time_increment</em> must stay small (well below one). Once a strain rate times half of <em>time_increment</em> passes about one, the scheme gives a non-physical strain (with <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> not positive).</p>
+<p>The strain rates multiplied by <em>time_increment</em> must stay small (well below one). Once a strain rate times half of
+<em>time_increment</em> passes about one, the scheme gives a non-physical strain: usually <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is then not
+positive, but where both principal strain rates pass that limit together (as an isotropic strain rate does),
+<span class="math notranslate nohighlight">\(\boldsymbol F\)</span> is turned through 180 degrees and its determinant stays positive.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -269,7 +282,8 @@
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><span class="math notranslate nohighlight">\(\theta\)</span> is <strong>co</strong>-latitude and hence increases from North to South (and <span class="math notranslate nohighlight">\(\phi\)</span> increases from West to East, as expected).</p>
+<p><span class="math notranslate nohighlight">\(\theta\)</span> is <strong>co</strong>-latitude and hence increases from North to South (and <span class="math notranslate nohighlight">\(\phi\)</span> increases from West to
+East, as expected).</p>
 </div>
 </dd></dl>
 
@@ -282,13 +296,17 @@
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
 </dd>
 </dl>
-<p>The dilatation is the increase (if positive) or decrease (if negative) of crustal area with respect to the original area in the initial configuration (eg, at a time before deformation began).</p>
-<p>The dilatation is the absolute value of the determinant of the <a class="reference internal" href="#pygplates.Strain.get_deformation_gradient" title="pygplates.Strain.get_deformation_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deformation</span> <span class="pre">gradient</span> <span class="pre">tensor</span></code></a> <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> minus one. If <span class="math notranslate nohighlight">\(A\)</span> is the original area of a parcel of crust in the initial configuration then:</p>
+<p>The dilatation is the increase (if positive) or decrease (if negative) of crustal area with respect to the original area in the
+initial configuration (eg, at a time before deformation began).</p>
+<p>The dilatation is the absolute value of the determinant of the <a class="reference internal" href="#pygplates.Strain.get_deformation_gradient" title="pygplates.Strain.get_deformation_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deformation</span> <span class="pre">gradient</span> <span class="pre">tensor</span></code></a>
+<span class="math notranslate nohighlight">\(\boldsymbol F\)</span> minus one. If <span class="math notranslate nohighlight">\(A\)</span> is the original area of a parcel of crust in the initial configuration then:</p>
 <div class="math notranslate nohighlight">
 \[\frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1\]</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The absolute value makes no difference in practice, since <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is positive physically (and always is for a strain <a class="reference internal" href="#pygplates.Strain.__init__" title="pygplates.Strain.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">created</span></code></a>, or <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a> with a small enough strain rate and time increment).</p>
+<p>The absolute value makes no difference in practice, since <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is positive physically (and
+always is for a strain <a class="reference internal" href="#pygplates.Strain.__init__" title="pygplates.Strain.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">created</span></code></a>, or <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a> with a small enough strain rate and
+time increment).</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -298,11 +316,12 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.Strain.get_principal_strain">
-<span class="sig-name descname"><span class="pre">get_principal_strain</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">principal_angle_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PrincipalAngleType.major_south</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.Strain.get_principal_strain" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_principal_strain</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">principal_angle_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">pygplates.PrincipalAngleType.major_south</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.Strain.get_principal_strain" title="Link to this definition"></a></dt>
 <dd><p>Return the maximum and minimum strains (along principal axes), and the angle of the major principal axis.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>principal_angle_type</strong> (<a class="reference internal" href="pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><em>PrincipalAngleType</em></a>) – how the angle of the major principal axis is defined relative to the local coordinate system (defaults to <em>PrincipalAngleType.major_south</em>)</p>
+<dd class="field-odd"><p><strong>principal_angle_type</strong> (<a class="reference internal" href="pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><em>PrincipalAngleType</em></a>) – how the angle of the major principal axis is defined relative to the local coordinate system
+(defaults to <em>PrincipalAngleType.major_south</em>)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>the tuple of maximum strain, minimum strain and major axis angle <span class="math notranslate nohighlight">\((e_{(1)}, e_{(2)}, \alpha)\)</span></p>
@@ -312,12 +331,17 @@
 </dd>
 </dl>
 <p>See <a class="reference internal" href="pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrincipalAngleType</span></code></a> for how each value defines the angle (and the direction of the <em>minimum</em> principal axis).</p>
-<p>The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear strain is zero). The principal axes are directions in the local South-East coordinate system at the <em>current</em> location. A principal <em>stretch</em> is a principal strain plus one.</p>
+<p>The principal strains are the maximum and minimum strains, and they occur along the principal axes (between which the shear
+strain is zero). The principal axes are directions in the local South-East coordinate system at the <em>current</em> location. A
+principal <em>stretch</em> is a principal strain plus one.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>If <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is not positive (which can only happen if strain was <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a> with too large a strain rate and time increment) then <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> is returned.</p>
+<p>If <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is not positive (which can only happen if strain was <a class="reference internal" href="#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulated</span></code></a>
+with too large a strain rate and time increment) then both principal strains are zero, and the angle is that of an axis
+pointing South (so <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> is returned with the default <em>principal_angle_type</em>).</p>
 </div>
-<p>To get the principal <em>stretches</em> (ie, <em>strains</em> plus one) with the angle (in degrees) of the major principal axis clockwise relative to North (ie, azimuth):</p>
+<p>To get the principal <em>stretches</em> (ie, <em>strains</em> plus one) with the angle (in degrees) of the major principal axis clockwise
+relative to North (ie, azimuth):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="o">...</span>
 <span class="n">max_strain</span><span class="p">,</span> <span class="n">min_strain</span><span class="p">,</span> <span class="n">major_azimuth_radians</span> <span class="o">=</span> <span class="n">strain</span><span class="o">.</span><span class="n">get_principal_strain</span><span class="p">(</span>

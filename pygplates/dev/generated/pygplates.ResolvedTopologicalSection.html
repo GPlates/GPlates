@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ResolvedTopologicalSection &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.ResolvedTopologicalSection &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ResolvedTopologicalSection.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,12 +47,20 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructedGeometryTimeSpan.html">pygplates.ReconstructedGeometryTimeSpan</a></li>
@@ -69,15 +77,11 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -115,16 +119,19 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="pygplates.ResolvedTopologicalSection">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">ResolvedTopologicalSection</span></span><a class="headerlink" href="#pygplates.ResolvedTopologicalSection" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">instance</span></code></p>
-<p>The sequence of shared sub-segments of a reconstructed topological section that uniquely contribute to the <em>boundaries</em> of one or more resolved topologies.</p>
+<dd><p>The sequence of shared sub-segments of a reconstructed topological section that uniquely contribute to the <em>boundaries</em> of one
+or more resolved topologies.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <div class="line-block">
-<div class="line">Only <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a> have <em>boundaries</em> and hence will share sub-segments.</div>
+<div class="line">Only <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a> have <em>boundaries</em> and hence will
+share sub-segments.</div>
 <div class="line"><a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a> is excluded since it does not have a <em>boundary</em>.</div>
 </div>
 </div>
-<p><a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a> can be used to generate resolved topology <em>boundaries</em> (<a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a>) and <em>ResolvedTopologicalSection</em> instances.</p>
+<p><a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a> can be used to generate resolved
+topology <em>boundaries</em> (<a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a>) and
+<em>ResolvedTopologicalSection</em> instances.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a> in the <em>Primer</em> documentation.</p>
@@ -167,7 +174,8 @@ This class cannot be instantiated from Python</p>
 <p class="admonition-title">Warning</p>
 <div class="line-block">
 <div class="line">The geometry in the feature is <strong>present day</strong> geometry - it is NOT reconstructed.</div>
-<div class="line">See <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature" title="pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment.get_resolved_feature()</span></code></a> (via <a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_shared_sub_segments" title="pygplates.ResolvedTopologicalSection.get_shared_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_shared_sub_segments()</span></code></a>) for a <strong>resolved</strong> feature containing reconstructed geometry.</div>
+<div class="line">See <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature" title="pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment.get_resolved_feature()</span></code></a> (via <a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_shared_sub_segments" title="pygplates.ResolvedTopologicalSection.get_shared_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_shared_sub_segments()</span></code></a>) for a
+<strong>resolved</strong> feature containing reconstructed geometry.</div>
 </div>
 </div>
 </dd></dl>
@@ -183,7 +191,10 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The order of returned sub-segments is from the <em>start</em> to the <em>end</em> of this <a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSection.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">topological</span> <span class="pre">section</span> <span class="pre">geometry</span></code></a>. In other words, the <em>first</em> sub-segment will be at (or near) the <em>start</em> of the section geometry and the <em>last</em> sub-segment will be at (or near) the <em>end</em> of the section geometry.</p>
+<p>The order of returned sub-segments is from the <em>start</em> to the <em>end</em> of this
+<a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSection.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">topological</span> <span class="pre">section</span> <span class="pre">geometry</span></code></a>. In other words, the <em>first</em> sub-segment will be at
+(or near) the <em>start</em> of the section geometry and the <em>last</em> sub-segment will be at (or near) the <em>end</em> of the section
+geometry.</p>
 </div>
 <p>Get the length of the shared sub-segments of a resolved topological section:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">length</span> <span class="o">=</span> <span class="mi">0</span>
@@ -196,8 +207,10 @@ This class cannot be instantiated from Python</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <div class="line-block">
-<div class="line">The returned objects are <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment</span></code></a> instances, <strong>not</strong> <a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment" title="pygplates.ResolvedTopologicalSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSubSegment</span></code></a> instances.</div>
-<div class="line"><a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment" title="pygplates.ResolvedTopologicalSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSubSegment</span></code></a> instances are <em>not</em> shared by  one or more resolved topologies - each instance is associated with a <em>single</em> resolved topology.</div>
+<div class="line">The returned objects are <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment</span></code></a> instances, <strong>not</strong>
+<a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment" title="pygplates.ResolvedTopologicalSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSubSegment</span></code></a> instances.</div>
+<div class="line"><a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment" title="pygplates.ResolvedTopologicalSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSubSegment</span></code></a> instances are <em>not</em> shared by  one or more resolved topologies - each
+instance is associated with a <em>single</em> resolved topology.</div>
 </div>
 </div>
 </dd></dl>
@@ -213,13 +226,16 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This represents the <strong>entire</strong> geometry of the topological section, not just the parts that contribute to resolved topological boundaries.</p>
+<p>This represents the <strong>entire</strong> geometry of the topological section, not just the parts that contribute to resolved
+topological boundaries.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <div class="line-block">
-<div class="line">This topological section can be either a <a class="reference internal" href="pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedFeatureGeometry</span></code></a> or a <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a>.</div>
-<div class="line">The resolved topologies that share the topological section can be <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and <a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a>.</div>
+<div class="line">This topological section can be either a <a class="reference internal" href="pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedFeatureGeometry</span></code></a> or a
+<a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a>.</div>
+<div class="line">The resolved topologies that share the topological section can be <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalBoundary</span></code></a> and
+<a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a>.</div>
 </div>
 </div>
 <div class="admonition seealso">
@@ -239,13 +255,16 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The geometry in the returned feature represents the <strong>entire</strong> geometry of the topological section, not just the parts that contribute to resolved topological boundaries.</p>
+<p>The geometry in the returned feature represents the <strong>entire</strong> geometry of the topological section, not just the parts
+that contribute to resolved topological boundaries.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <div class="line-block">
-<div class="line">The geometry in the feature is <strong>present day</strong> geometry - it is NOT reconstructed like <a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSection.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_topological_section_geometry()</span></code></a> is.</div>
-<div class="line">See <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature" title="pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment.get_resolved_feature()</span></code></a> (via <a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_shared_sub_segments" title="pygplates.ResolvedTopologicalSection.get_shared_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_shared_sub_segments()</span></code></a>) for a <strong>resolved</strong> feature containing reconstructed geometry.</div>
+<div class="line">The geometry in the feature is <strong>present day</strong> geometry - it is NOT reconstructed like
+<a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSection.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_topological_section_geometry()</span></code></a> is.</div>
+<div class="line">See <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature" title="pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment.get_resolved_feature()</span></code></a> (via <a class="reference internal" href="#pygplates.ResolvedTopologicalSection.get_shared_sub_segments" title="pygplates.ResolvedTopologicalSection.get_shared_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_shared_sub_segments()</span></code></a>) for a
+<strong>resolved</strong> feature containing reconstructed geometry.</div>
 </div>
 </div>
 </dd></dl>
@@ -261,7 +280,8 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This is the <strong>entire</strong> geometry of the topological section, not just the parts that contribute to resolved topological boundaries.</p>
+<p>This is the <strong>entire</strong> geometry of the topological section, not just the parts that contribute to resolved topological
+boundaries.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>

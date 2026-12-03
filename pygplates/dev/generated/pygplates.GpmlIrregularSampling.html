@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlIrregularSampling &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GpmlIrregularSampling &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlIrregularSampling.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Enumeration.html">pygplates.Enumeration</a></li>
@@ -97,8 +95,14 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -138,8 +142,12 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">GpmlIrregularSampling</span></span><a class="headerlink" href="#pygplates.GpmlIrregularSampling" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">PropertyValue</span></code></a></p>
 <p>A time-dependent property consisting of a sequence of time samples irregularly spaced in time.</p>
-<p>The time samples are kept in order of time, from most recent (closest to present day) to least recent (furthest in the geological past). The <a class="reference internal" href="#pygplates.GpmlIrregularSampling.__init__" title="pygplates.GpmlIrregularSampling.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">constructor</span></code></a> sorts them into that order (keeping time samples with equal times in the order given). Everything that uses the time samples relies on that order (eg, <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_value" title="pygplates.GpmlIrregularSampling.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> and <a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a>).</p>
-<p><strong>Keep the time samples in that order when changing them directly</strong> (eg, inserting a time sample, or changing a time sample’s time with <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample.set_time" title="pygplates.GpmlTimeSample.set_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTimeSample.set_time()</span></code></a>). Otherwise interpolation finds the wrong time samples, or none. For example, <a class="reference internal" href="#pygplates.GpmlIrregularSampling.sort" title="pygplates.GpmlIrregularSampling.sort"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sort()</span></code></a> them afterwards, or use <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set_value" title="pygplates.GpmlIrregularSampling.set_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_value()</span></code></a>, which keeps them in order.</p>
+<p>The time samples are kept in order of time, from most recent (closest to present day) to least recent (furthest in the geological
+past). The <a class="reference internal" href="#pygplates.GpmlIrregularSampling.__init__" title="pygplates.GpmlIrregularSampling.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">constructor</span></code></a> sorts them into that order (keeping time samples with equal times in the order given).
+Everything that uses the time samples relies on that order (eg, <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_value" title="pygplates.GpmlIrregularSampling.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> and <a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a>).</p>
+<p><strong>Keep the time samples in that order when changing them directly</strong> (eg, inserting a time sample, or changing a time sample’s time
+with <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample.set_time" title="pygplates.GpmlTimeSample.set_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTimeSample.set_time()</span></code></a>). Otherwise interpolation finds the wrong time samples, or none. For example, <a class="reference internal" href="#pygplates.GpmlIrregularSampling.sort" title="pygplates.GpmlIrregularSampling.sort"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sort()</span></code></a> them
+afterwards, or use <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set_value" title="pygplates.GpmlIrregularSampling.set_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_value()</span></code></a>, which keeps them in order.</p>
 <p>GpmlIrregularSampling behaves like a regular python <code class="docutils literal notranslate"><span class="pre">list</span></code> (of <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeSample</span></code></a> elements) in that the following operations are supported:</p>
 <table class="docutils align-default">
 <thead>
@@ -158,67 +166,76 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code> if <em>x</em> is an item of <em>s</em></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">+=</span> <span class="pre">t</span></code></p></td>
-<td><p>the <em>GpmlIrregularSampling</em> instance <em>s</em> is extended by sequence <em>t</em></p></td>
+<td><p>the <em>GpmlIrregularSampling</em> instance <em>s</em> is extended by iterable <em>t</em></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">+</span> <span class="pre">t</span></code></p></td>
-<td><p>the concatenation of sequences <em>s</em> and <em>t</em> where either, or both, is a <em>GpmlIrregularSampling</em></p></td>
+<td><p>a new <em>GpmlIrregularSampling</em> that is the concatenation of iterables <em>s</em> and <em>t</em>, where either, or both, is a <em>GpmlIrregularSampling</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">==</span> <span class="pre">t</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if <em>t</em> is also a <em>GpmlIrregularSampling</em> and their elements are equal, in the same order</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span></code></p></td>
 <td><p>the item of <em>s</em> at index <em>i</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span> <span class="pre">=</span> <span class="pre">x</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i]</span> <span class="pre">=</span> <span class="pre">x</span></code></p></td>
 <td><p>replace the item of <em>s</em> at index <em>i</em> with <em>x</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i]</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i]</span></code></p></td>
 <td><p>remove the item at index <em>i</em> from <em>s</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span></code></p></td>
-<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span></code></p></td>
+<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> (a <code class="docutils literal notranslate"><span class="pre">list</span></code>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
-<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> is replaced by the contents of the sequence <em>t</em> (the slice and <em>t</em> can be different lengths)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
+<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> is replaced by the contents of the iterable <em>t</em> (the slice and <em>t</em> can be
+different lengths)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j]</span></code></p></td>
 <td><p>same as <code class="docutils literal notranslate"><span class="pre">s[i:j]</span> <span class="pre">=</span> <span class="pre">[]</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code></p></td>
-<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> with step <em>k</em></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code></p></td>
+<td><p>slice of <em>s</em> from <em>i</em> to <em>j</em> with step <em>k</em> (a <code class="docutils literal notranslate"><span class="pre">list</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j:k]</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">del</span> <span class="pre">s[i:j:k]</span></code></p></td>
 <td><p>removes the elements of <code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code> from the list</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
-<td><p>the elements of <code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code> are replaced by those of <em>t</em> (the slice and <em>t</em> <strong>must</strong> be the same length if <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">!=</span> <span class="pre">1</span></code>)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span> <span class="pre">=</span> <span class="pre">t</span></code></p></td>
+<td><p>the elements of <code class="docutils literal notranslate"><span class="pre">s[i:j:k]</span></code> are replaced by those of <em>t</em> (the slice and <em>t</em> <strong>must</strong> be the same
+length if <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">!=</span> <span class="pre">1</span></code>)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">len(s)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">len(s)</span></code></p></td>
 <td><p>length of <em>s</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.append(x)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.append(x)</span></code></p></td>
 <td><p>add element <em>x</em> to the end of <em>s</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.extend(t)</span></code></p></td>
-<td><p>add the elements in sequence <em>t</em> to the end of <em>s</em></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.extend(t)</span></code></p></td>
+<td><p>add the elements in iterable <em>t</em> to the end of <em>s</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.insert(i,x)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.insert(i,x)</span></code></p></td>
 <td><p>insert element <em>x</em> at index <em>i</em> in <em>s</em></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.pop([i])</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.pop([i])</span></code></p></td>
 <td><p>removes the element at index <em>i</em> in <em>s</em> and returns it (defaults to last element)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.remove(x)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.remove(x)</span></code></p></td>
 <td><p>removes the first element in <em>s</em> that equals <em>x</em> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.count(x)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.count(x)</span></code></p></td>
 <td><p>number of occurrences of <em>x</em> in <em>s</em></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.index(x[,i[,j]])</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.index(x[,i[,j]])</span></code></p></td>
 <td><p>smallest <em>k</em> such that <code class="docutils literal notranslate"><span class="pre">s[k]</span> <span class="pre">==</span> <span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;=</span> <span class="pre">k</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s.reverse()</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.reverse()</span></code></p></td>
 <td><p>reverses the items of <em>s</em> in place</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reversed(s)</span></code></p></td>
+<td><p>iterates over the elements of <em>s</em> in reverse order</p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s.sort(key[,reverse])</span></code></p></td>
-<td><p>sort the items of <em>s</em> in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed <em>cmp</em>)</p></td>
+<td><p>sort the items of <em>s</em> in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed
+<em>cmp</em>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -237,18 +254,20 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlIrregularSampling.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">time_samples</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.__init__" title="Link to this definition"></a></dt>
-<dd><p>Create an irregularly sampled time-dependent property from a sequence of time samples.</p>
+<dd><p>Create an irregularly sampled time-dependent property from an iterable of time samples.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>time_samples</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><em>GpmlTimeSample</em></a>) – A sequence of <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeSample</span></code></a> elements, in any order (they are sorted by time, from most recent to least recent).</p>
+<dd class="field-odd"><p><strong>time_samples</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><em>GpmlTimeSample</em></a>) – An iterable of <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeSample</span></code></a> elements, in any order (they are sorted by time, from most recent to
+least recent).</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – if time sample sequence is empty</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – if <em>time_samples</em> is empty</p>
 </dd>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The sequence of time samples must <strong>not</strong> be empty (for technical implementation reasons), otherwise a <em>RuntimeError</em> exception will be thrown.</p>
+<p><em>time_samples</em> must <strong>not</strong> be empty (for technical implementation reasons), otherwise a <em>RuntimeError</em> exception will
+be thrown.</p>
 </div>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">irregular_sampling</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlIrregularSampling</span><span class="p">(</span><span class="n">time_samples</span><span class="p">)</span>
 </pre></div>
@@ -262,7 +281,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.__init__" title="pygplates.GpmlIrregularSampling.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(time_samples)</p></td>
-<td><p>Create an irregularly sampled time-dependent property from a sequence of time samples.</p></td>
+<td><p>Create an irregularly sampled time-dependent property from an iterable of time samples.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.accept_visitor" title="pygplates.PropertyValue.accept_visitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">accept_visitor</span></code></a>(visitor)</p></td>
 <td><p>Accept a property value visitor so that it can visit this property value.</p></td>
@@ -277,7 +296,7 @@
 <td><p>Number of occurrences of <em>x</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.extend" title="pygplates.GpmlIrregularSampling.extend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extend</span></code></a>(t)</p></td>
-<td><p>Add the elements in sequence <em>t</em> to the end.</p></td>
+<td><p>Add the elements in iterable <em>t</em> to the end.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_enabled_time_samples" title="pygplates.GpmlIrregularSampling.get_enabled_time_samples"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_enabled_time_samples</span></code></a>()</p></td>
 <td><p>Filter out the disabled <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a> and return a list of enabled time samples.</p></td>
@@ -288,7 +307,7 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_time_samples</span></code></a>()</p></td>
 <td><p>Returns the <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a> in a sequence that behaves as a python <code class="docutils literal notranslate"><span class="pre">list</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples_bounding_time" title="pygplates.GpmlIrregularSampling.get_time_samples_bounding_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_time_samples_bounding_time</span></code></a>(time[[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples_bounding_time" title="pygplates.GpmlIrregularSampling.get_time_samples_bounding_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_time_samples_bounding_time</span></code></a>(time, ...)</p></td>
 <td><p>Return the two adjacent <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a> that surround <em>time</em>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_value" title="pygplates.GpmlIrregularSampling.get_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_value</span></code></a>([time=0])</p></td>
@@ -297,7 +316,7 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_value_type" title="pygplates.GpmlIrregularSampling.get_value_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_value_type</span></code></a>()</p></td>
 <td><p>Returns the type of property value returned by <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_value" title="pygplates.GpmlIrregularSampling.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.index" title="pygplates.GpmlIrregularSampling.index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">index</span></code></a>(x[,i[,j]])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.index" title="pygplates.GpmlIrregularSampling.index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">index</span></code></a>(x, [i], [j])</p></td>
 <td><p>Smallest <em>k</em> such that the <em>k</em> th element equals <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;=</span> <span class="pre">k</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.insert" title="pygplates.GpmlIrregularSampling.insert"><code class="xref py py-obj docutils literal notranslate"><span class="pre">insert</span></code></a>(i, x)</p></td>
@@ -315,7 +334,7 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.set_value" title="pygplates.GpmlIrregularSampling.set_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_value</span></code></a>(property_value, time, ...)</p></td>
 <td><p>Sets the value at the reconstruction <em>time</em>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.sort" title="pygplates.GpmlIrregularSampling.sort"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort</span></code></a>(key[,reverse])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlIrregularSampling.sort" title="pygplates.GpmlIrregularSampling.sort"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sort</span></code></a>(key, [reverse=False])</p></td>
 <td><p>Sort the items in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed <em>cmp</em>).</p></td>
 </tr>
 </tbody>
@@ -348,7 +367,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlIrregularSampling.extend">
 <span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.extend" title="Link to this definition"></a></dt>
-<dd><p>Add the elements in sequence <em>t</em> to the end.</p>
+<dd><p>Add the elements in iterable <em>t</em> to the end.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>t</strong> (iterable of <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTimeSample</span></code></a>) – the elements to add</p>
@@ -370,7 +389,7 @@
 </dl>
 <p>Returns an empty list if all time samples are disabled.</p>
 <p>This method essentially does the following:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">return</span> <span class="nb">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">ts</span><span class="p">:</span> <span class="n">ts</span><span class="o">.</span><span class="n">is_enabled</span><span class="p">(),</span> <span class="n">get_time_samples</span><span class="p">())</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">return</span> <span class="p">[</span><span class="n">ts</span> <span class="k">for</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">get_time_samples</span><span class="p">()</span> <span class="k">if</span> <span class="n">ts</span><span class="o">.</span><span class="n">is_enabled</span><span class="p">()]</span>
 </pre></div>
 </div>
 <p><strong>NOTE:</strong> Unlike <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_time_samples()</span></code></a>, the returned sequence is a new <code class="docutils literal notranslate"><span class="pre">list</span></code> object and
@@ -409,7 +428,7 @@ hence modifications to the <code class="docutils literal notranslate"><span clas
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time</p></li>
+<li><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time</p></li>
 <li><p><strong>include_disabled_samples</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – if True then disabled time samples are included in the search</p></li>
 </ul>
 </dd>
@@ -434,17 +453,19 @@ back in time) but is similar to <a class="reference internal" href="pygplates.Gp
 <dd><p>Extracts the value at the reconstruction <em>time</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time to extract value (defaults to present day)</p>
+<dd class="field-odd"><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time to extract value (defaults to present day)</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue">PropertyValue</a> or None</p>
+<dd class="field-even"><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue">PropertyValue</a>, or None</p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="pygplates.InterpolationError.html#pygplates.InterpolationError" title="pygplates.InterpolationError"><strong>InterpolationError</strong></a> – if a <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">sample</span></code></a> bounding <em>time</em> has a time that is     <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.InterpolationError.html#pygplates.InterpolationError" title="pygplates.InterpolationError"><strong>InterpolationError</strong></a> – if a <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">sample</span></code></a> bounding <em>time</em> has a time that is
+<a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
 </dd>
 </dl>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if <em>time</em> is outside the time range of the <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a>
-(including a <em>time</em> that is itself distant past or distant future).</p>
+(including a <em>time</em> that is itself distant past or distant future). Only the enabled time samples count
+(see <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_enabled_time_samples" title="pygplates.GpmlIrregularSampling.get_enabled_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_enabled_time_samples()</span></code></a>), and a sampling with one of them covers just the time of that sample.</p>
 <p>Note that the extracted property value is interpolated (at reconstruction <em>time</em>) if property
 value can be interpolated (currently only <a class="reference internal" href="pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlFiniteRotation</span></code></a> and <a class="reference internal" href="pygplates.XsDouble.html#pygplates.XsDouble" title="pygplates.XsDouble"><code class="xref py py-class docutils literal notranslate"><span class="pre">XsDouble</span></code></a>),
 otherwise <code class="docutils literal notranslate"><span class="pre">None</span></code> is returned. The function <a class="reference internal" href="pygplates.FiniteRotation.html#pygplates.FiniteRotation.interpolate" title="pygplates.FiniteRotation.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FiniteRotation.interpolate()</span></code></a> is used
@@ -463,9 +484,11 @@ Instead <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set
 <p>For example, it might return <code class="docutils literal notranslate"><span class="pre">pygplates.GmlLineString</span></code> which is a <em>class</em> object (not an instance).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>a class object of the property type (derived from PropertyValue)</p>
+<dd class="field-odd"><p>a class object of the property type (derived from PropertyValue), or None</p>
 </dd>
 </dl>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if the type has no pyGPlates class (eg, an <a class="reference internal" href="pygplates.Enumeration.html#pygplates.Enumeration" title="pygplates.Enumeration"><code class="xref py py-class docutils literal notranslate"><span class="pre">Enumeration</span></code></a> type), or is a time-dependent wrapper (eg, a
+<a class="reference internal" href="pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code></a>). The type is that of its time samples (see <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample.get_value_type" title="pygplates.GpmlTimeSample.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTimeSample.get_value_type()</span></code></a>).</p>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.21.</span></p>
 </div>
@@ -473,7 +496,7 @@ Instead <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlIrregularSampling.index">
-<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.index" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">i</span></span></em><span class="optional">]</span><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">j</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.index" title="Link to this definition"></a></dt>
 <dd><p>Smallest <em>k</em> such that the <em>k</em> th element equals <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">&lt;=</span> <span class="pre">k</span> <span class="pre">&lt;</span> <span class="pre">j</span></code> (raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if not found).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -493,7 +516,8 @@ Instead <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set
 <dt class="sig sig-object py" id="pygplates.GpmlIrregularSampling.insert">
 <span class="sig-name descname"><span class="pre">insert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">i</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.insert" title="Link to this definition"></a></dt>
 <dd><p>Insert element <em>x</em> at index <em>i</em>.</p>
-<p>Like <code class="docutils literal notranslate"><span class="pre">list.insert()</span></code>, an index <em>i</em> past either end of the sequence inserts at that end (rather than raising <code class="docutils literal notranslate"><span class="pre">IndexError</span></code>).</p>
+<p>Like <code class="docutils literal notranslate"><span class="pre">list.insert()</span></code>, an index <em>i</em> past either end of the sequence inserts at that end (rather than raising
+<code class="docutils literal notranslate"><span class="pre">IndexError</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -543,9 +567,9 @@ Instead <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>property_value</strong> (<a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a>) – the property value to set</p></li>
-<li><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time to set the value</p></li>
-<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>None</em>) – description of the time sample</p></li>
-<li><p><strong>is_enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em> or </em><em>None</em>) – whether time sample is enabled (defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>, as does <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
+<li><p><strong>time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a>) – the time to set the value</p></li>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – description of the time sample</p></li>
+<li><p><strong>is_enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, or </em><em>None</em>) – whether time sample is enabled (defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>, as does <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -555,12 +579,15 @@ Instead <a class="reference internal" href="#pygplates.GpmlIrregularSampling.set
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample">GpmlTimeSample</a></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a> or     <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a></p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>time</em> is <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_past" title="pygplates.GeoTimeInstant.is_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">past</span></code></a>, <a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.is_distant_future" title="pygplates.GeoTimeInstant.is_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distant</span> <span class="pre">future</span></code></a> or
+NaN, or if <em>property_value</em> is not of the same type as the existing time samples</p>
 </dd>
 </dl>
 <p>If an existing <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">sample</span></code></a> matches <em>time</em> then it will be modified,
 otherwise a new <a class="reference internal" href="pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">sample</span></code></a> will be inserted into the sequence
-such that the <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a> remain ordered by time.</p>
+such that the <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a> remain ordered by time. Either way,
+<em>property_value</em> must be of the type of the existing time samples (see <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_value_type" title="pygplates.GpmlIrregularSampling.get_value_type"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value_type()</span></code></a>),
+since a sampling of mixed types is written to a file wrongly.</p>
 <p>This method assumes the precondition that the <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a> are
 ordered by time from most recent to least recent.</p>
 <p>Note that <em>time</em> can be outside the time range of existing <a class="reference internal" href="#pygplates.GpmlIrregularSampling.get_time_samples" title="pygplates.GpmlIrregularSampling.get_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a>.</p>
@@ -571,13 +598,14 @@ A disabled time sample is ignored when interpolating (eg, a disabled sample of a
 is ignored when calculating rotations).</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 1.1: </span><em>is_enabled</em> set to <code class="docutils literal notranslate"><span class="pre">None</span></code> means enabled (previously it disabled the time sample).</p>
+<p><span class="versionmodified changed">Changed in version 1.1: </span><em>is_enabled</em> set to <code class="docutils literal notranslate"><span class="pre">None</span></code> means enabled (previously it disabled the time sample).
+Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a property value of a different type from the time samples.</p>
 </div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlIrregularSampling.sort">
-<span class="sig-name descname"><span class="pre">sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">reverse</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.sort" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">sort</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">reverse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlIrregularSampling.sort" title="Link to this definition"></a></dt>
 <dd><p>Sort the items in place (note that <em>key</em> is <strong>not</strong> optional and, like python 3.0, we removed <em>cmp</em>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

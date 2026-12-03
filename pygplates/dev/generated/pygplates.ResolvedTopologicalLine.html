@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.ResolvedTopologicalLine &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.ResolvedTopologicalLine &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.ResolvedTopologicalLine.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,12 +47,20 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructedGeometryTimeSpan.html">pygplates.ReconstructedGeometryTimeSpan</a></li>
@@ -69,15 +77,11 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html">pygplates.ResolvedTopologicalSubSegment</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSection.html">pygplates.ResolvedTopologicalSection</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
-<li class="toctree-l3"><a class="reference internal" href="pygplates.NetworkTriangulation.html">pygplates.NetworkTriangulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.PlateBoundaryStatistic.html">pygplates.PlateBoundaryStatistic</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -117,10 +121,12 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">ResolvedTopologicalLine</span></span><a class="headerlink" href="#pygplates.ResolvedTopologicalLine" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="pygplates.ReconstructionGeometry.html#pygplates.ReconstructionGeometry" title="pygplates.ReconstructionGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructionGeometry</span></code></a></p>
 <p>The geometry of a topological <em>line</em> feature resolved to a geological time.</p>
-<p><a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a> can be used to generate <em>ResolvedTopologicalLine</em> instances.</p>
+<p><a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a> can be used to generate
+<em>ResolvedTopologicalLine</em> instances.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-resolved-topologies"><span class="std std-ref">Resolved topologies</span></a> and <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-line-sections"><span class="std std-ref">Topological lines as sections</span></a> in the <em>Primer</em> documentation.</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-resolved-topologies"><span class="std std-ref">Resolved topologies</span></a> and <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-line-sections"><span class="std std-ref">Topological lines as sections</span></a> in the <em>Primer</em>
+documentation.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.ResolvedTopologicalLine.__init__">
@@ -181,7 +187,8 @@ This class cannot be instantiated from Python</p>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The returned feature is what was used to generate this <a class="reference internal" href="#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a> via <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a>.</p>
+<p>The returned feature is what was used to generate this <a class="reference internal" href="#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a> via <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>,
+<a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a>.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -220,7 +227,8 @@ This class cannot be instantiated from Python</p>
     <span class="n">sub_segment_geometries</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sub_segment_geometry</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The following is essentially equivalent to <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_line" title="pygplates.ResolvedTopologicalLine.get_resolved_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_line()</span></code></a> (except rubber banding points, if any, between adjacent sub-segments are included below but not in <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_line" title="pygplates.ResolvedTopologicalLine.get_resolved_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_line()</span></code></a>):</p>
+<p>The following is essentially equivalent to <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_line" title="pygplates.ResolvedTopologicalLine.get_resolved_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_line()</span></code></a> (except rubber banding points, if any, between adjacent
+sub-segments are included below but not in <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_line" title="pygplates.ResolvedTopologicalLine.get_resolved_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_line()</span></code></a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">get_resolved_line</span><span class="p">(</span><span class="n">resolved_topological_line</span><span class="p">):</span>
 
     <span class="n">resolved_line_points</span> <span class="o">=</span> <span class="p">[]</span>
@@ -257,7 +265,9 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature">Feature</a></p>
 </dd>
 </dl>
-<p>The returned feature contains the static <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_geometry" title="pygplates.ResolvedTopologicalLine.get_resolved_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">geometry</span></code></a>. Unlike <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_feature" title="pygplates.ResolvedTopologicalLine.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_feature()</span></code></a> it cannot be used to generate a <a class="reference internal" href="#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a> via <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or <a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a>.</p>
+<p>The returned feature contains the static <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_geometry" title="pygplates.ResolvedTopologicalLine.get_resolved_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">geometry</span></code></a>. Unlike <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_feature" title="pygplates.ResolvedTopologicalLine.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_feature()</span></code></a> it cannot
+be used to generate a <a class="reference internal" href="#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a> via <a class="reference internal" href="pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a>, <a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a> or
+<a class="reference internal" href="pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_topologies()</span></code></a>. It is a clone of <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_feature" title="pygplates.ResolvedTopologicalLine.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_feature()</span></code></a>, so it has a new feature ID (see <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature.clone" title="pygplates.Feature.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature.clone()</span></code></a>).</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <div class="line-block">
@@ -267,7 +277,8 @@ This class cannot be instantiated from Python</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The returned feature should not be <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">reconstructed</span></code></a> to present day because topologies are resolved (not reconstructed).</p>
+<p>The returned feature should not be <a class="reference internal" href="pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse</span> <span class="pre">reconstructed</span></code></a> to present day because
+topologies are resolved (not reconstructed).</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -290,7 +301,8 @@ This class cannot be instantiated from Python</p>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature">Feature</a></p>
 </dd>
 </dl>
-<p>The motion of each point in the resolved geometry is determined by its source feature. And the source features are the building blocks from which topologies are assembled and resolved.</p>
+<p>The motion of each point in the resolved geometry is determined by its source feature. And the source features are the building
+blocks from which topologies are assembled and resolved.</p>
 <p>To associate each source feature with its point (in a resolved topological line):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="n">resolved_topological_line</span><span class="o">.</span><span class="n">get_resolved_geometry_points</span><span class="p">()</span>
 <span class="n">point_features</span> <span class="o">=</span> <span class="n">resolved_topological_line</span><span class="o">.</span><span class="n">get_resolved_geometry_point_features</span><span class="p">()</span>
@@ -318,8 +330,10 @@ This class cannot be instantiated from Python</p>
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>velocity_delta_time</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The time delta used to calculate velocities (defaults to 1 Myr).</p></li>
-<li><p><strong>velocity_delta_time_type</strong> (<a class="reference internal" href="pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><em>VelocityDeltaTimeType</em></a>) – How the two velocity times are calculated relative to the reconstruction time. This includes [t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].</p></li>
-<li><p><strong>velocity_units</strong> (<a class="reference internal" href="pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><em>VelocityUnits</em></a>) – whether to return velocities as <em>kilometres per million years</em> or <em>centimetres per year</em> (defaults to <em>kilometres per million years</em>)</p></li>
+<li><p><strong>velocity_delta_time_type</strong> (<a class="reference internal" href="pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><em>VelocityDeltaTimeType</em></a>) – How the two velocity times are calculated relative to the reconstruction time. This includes
+[t+dt, t], [t, t-dt] and [t+dt/2, t-dt/2]. Defaults to [t+dt, t].</p></li>
+<li><p><strong>velocity_units</strong> (<a class="reference internal" href="pygplates.VelocityUnits.html#pygplates.VelocityUnits" title="pygplates.VelocityUnits"><em>VelocityUnits</em></a>) – whether to return velocities as <em>kilometres per million years</em> or <em>centimetres per year</em> (defaults to
+<em>kilometres per million years</em>)</p></li>
 <li><p><strong>earth_radius_in_kms</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – the radius of the Earth in <em>kilometres</em> (defaults to <code class="docutils literal notranslate"><span class="pre">pygplates.Earth.mean_radius_in_kms</span></code>)</p></li>
 </ul>
 </dd>
@@ -327,10 +341,11 @@ This class cannot be instantiated from Python</p>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a> of <a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <em>velocity_delta_time</em> is negative or zero, or NaN.</p>
 </dd>
 </dl>
-<p>Each velocity is that of the source feature that contributed the point (see <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_geometry_point_features" title="pygplates.ResolvedTopologicalLine.get_resolved_geometry_point_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_point_features()</span></code></a>), which moves independently of the topology.</p>
+<p>Each velocity is that of the source feature that contributed the point (see <a class="reference internal" href="#pygplates.ResolvedTopologicalLine.get_resolved_geometry_point_features" title="pygplates.ResolvedTopologicalLine.get_resolved_geometry_point_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_point_features()</span></code></a>), which
+moves independently of the topology.</p>
 <p>To associate each velocity with its point (in a resolved topological line):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="n">resolved_topological_line</span><span class="o">.</span><span class="n">get_resolved_geometry_points</span><span class="p">()</span>
 <span class="n">point_velocities</span> <span class="o">=</span> <span class="n">resolved_topological_line</span><span class="o">.</span><span class="n">get_resolved_geometry_point_velocities</span><span class="p">()</span>

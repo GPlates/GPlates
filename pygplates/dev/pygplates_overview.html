@@ -1,0 +1,841 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What can pyGPlates do? &mdash; pygplates 1.2.0.dev13 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/pygplates_overview.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=a5980d67"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Primer" href="pygplates_primer.html" />
+    <link rel="prev" title="Getting started" href="pygplates_getting_started.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">What can pyGPlates do?</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#reconstruct-features-to-a-past-time-and-export-them">Reconstruct features to a past time and export them</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#load-features-select-some-and-save-them">Load features, select some and save them</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#create-a-feature-from-scratch">Create a feature from scratch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#assign-plate-ids-to-your-own-data">Assign plate IDs to your own data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#measure-how-far-each-feature-has-moved">Measure how far each feature has moved</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#find-the-stage-pole-between-two-plates">Find the stage pole between two plates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calculate-plate-velocities-at-a-grid-of-points">Calculate plate velocities at a grid of points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#sample-every-subduction-zone-at-evenly-spaced-points">Sample every subduction zone at evenly spaced points</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#track-points-through-deforming-regions">Track points through deforming regions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#calculate-the-net-rotation-of-the-plates">Calculate the net rotation of the plates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-do-i">How do I…?</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_primer.html">Primer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">What can pyGPlates do?</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/pygplates_overview.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="what-can-pygplates-do">
+<span id="pygplates-overview"></span><h1>What can pyGPlates do?<a class="headerlink" href="#what-can-pygplates-do" title="Link to this heading"></a></h1>
+<p>This document shows what pyGPlates is used for, as a series of common tasks, each with a few lines of code. It ends
+with a table, <a class="reference internal" href="#pygplates-overview-how-do-i"><span class="std std-ref">How do I…?</span></a>, that says where to look for many more tasks.</p>
+<p>To use it:</p>
+<ol class="arabic simple">
+<li><p>Find the task that is closest to your own, in the list below or in the table.</p></li>
+<li><p>Read about the concept in the <a class="reference internal" href="pygplates_primer.html#pygplates-primer"><span class="std std-ref">Primer</span></a>. The <em>Read more</em> link of a task goes to the section that
+explains it, and so does the <em>Primer</em> column of the table.</p></li>
+<li><p>Copy the sample. The <em>Example</em> link of a task goes to the sample that its code comes from, and the <em>Sample code</em>
+column of the table names a sample for each row that has one. A sample is a complete script, with a list of the
+data files that it needs (and where to get them) and an explanation of each step.</p></li>
+</ol>
+<p>The code under each task is part of its sample, so it is not a complete script. It leaves out the <code class="docutils literal notranslate"><span class="pre">import</span></code> lines
+(<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pygplates</span></code>, and <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">math</span></code> where it uses <code class="docutils literal notranslate"><span class="pre">math</span></code>), and where it uses any other name that it does
+not define, the text says what the name is.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#reconstruct-features-to-a-past-time-and-export-them" id="id1">Reconstruct features to a past time and export them</a></p></li>
+<li><p><a class="reference internal" href="#load-features-select-some-and-save-them" id="id2">Load features, select some and save them</a></p></li>
+<li><p><a class="reference internal" href="#create-a-feature-from-scratch" id="id3">Create a feature from scratch</a></p></li>
+<li><p><a class="reference internal" href="#assign-plate-ids-to-your-own-data" id="id4">Assign plate IDs to your own data</a></p></li>
+<li><p><a class="reference internal" href="#measure-how-far-each-feature-has-moved" id="id5">Measure how far each feature has moved</a></p></li>
+<li><p><a class="reference internal" href="#find-the-stage-pole-between-two-plates" id="id6">Find the stage pole between two plates</a></p></li>
+<li><p><a class="reference internal" href="#calculate-plate-velocities-at-a-grid-of-points" id="id7">Calculate plate velocities at a grid of points</a></p></li>
+<li><p><a class="reference internal" href="#sample-every-subduction-zone-at-evenly-spaced-points" id="id8">Sample every subduction zone at evenly spaced points</a></p></li>
+<li><p><a class="reference internal" href="#track-points-through-deforming-regions" id="id9">Track points through deforming regions</a></p></li>
+<li><p><a class="reference internal" href="#calculate-the-net-rotation-of-the-plates" id="id10">Calculate the net rotation of the plates</a></p></li>
+<li><p><a class="reference internal" href="#how-do-i" id="id11">How do I…?</a></p></li>
+</ul>
+</nav>
+<section id="reconstruct-features-to-a-past-time-and-export-them">
+<span id="pygplates-overview-reconstruct-and-export"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Reconstruct features to a past time and export them</a><a class="headerlink" href="#reconstruct-features-to-a-past-time-and-export-them" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructModel</span></code></a> holds features and the rotations that move their plates, and reconstructs the
+features to any time. Here the features in <code class="docutils literal notranslate"><span class="pre">features.gpml</span></code> are moved to where they were at 50 Ma, and
+<a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.export_reconstructed_geometries" title="pygplates.ReconstructSnapshot.export_reconstructed_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.export_reconstructed_geometries()</span></code></a> writes them to a Shapefile. A feature that does
+not exist at 50 Ma is left out. The exported file holds reconstructed positions, so it is for plotting, or for other
+software, and not for loading back into pyGPlates as features.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Load one or more rotation files into a rotation model.</span>
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># Create a reconstruct model from some reconstructable features and the rotation model.</span>
+<span class="n">reconstruct_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructModel</span><span class="p">(</span><span class="s1">'features.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+
+<span class="c1"># Reconstruct features to this geological time.</span>
+<span class="n">reconstruction_time</span> <span class="o">=</span> <span class="mi">50</span>
+
+<span class="c1"># The filename of the exported reconstructed geometries.</span>
+<span class="c1"># It's a shapefile called 'reconstructed_50Ma.shp'.</span>
+<span class="n">export_filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'reconstructed_</span><span class="si">{</span><span class="n">reconstruction_time</span><span class="si">}</span><span class="s1">Ma.shp'</span>
+
+<span class="c1"># Reconstruct the features to the reconstruction time and export them to a shapefile.</span>
+<span class="n">reconstruct_snapshot</span> <span class="o">=</span> <span class="n">reconstruct_model</span><span class="o">.</span><span class="n">reconstruct_snapshot</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">)</span>
+<span class="n">reconstruct_snapshot</span><span class="o">.</span><span class="n">export_reconstructed_geometries</span><span class="p">(</span><span class="n">export_filename</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruct-model"><span class="std std-ref">Reconstruct models and snapshots</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_reconstruct_regular_features.html#pygplates-export-reconstructed-features-to-a-file"><span class="std std-ref">Exported reconstructed features to a file</span></a></p></li>
+</ul>
+</section>
+<section id="load-features-select-some-and-save-them">
+<span id="pygplates-overview-load-select-and-save"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Load features, select some and save them</a><a class="headerlink" href="#load-features-select-some-and-save-them" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> loads the features in a file, and saves features to a file. Here the coastlines
+on plate 801 are found by their reconstruction plate ID (<a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_reconstruction_plate_id()</span></code></a>) and
+written to a new file. The filename extension selects the file format, for reading and for writing, so the same two
+steps convert a file from one format to another. Only GPML stores every property of every feature.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Load the global coastline features.</span>
+<span class="n">input_feature_collection</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'coastlines.gpml'</span><span class="p">)</span>
+
+<span class="c1"># Start with an empty list of coastline features on plate 801.</span>
+<span class="n">features_in_plate_801</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="c1"># Iterate over all coastline features and add those on plate 801 to 'features_in_plate_801'.</span>
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">input_feature_collection</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span> <span class="o">==</span> <span class="mi">801</span><span class="p">:</span>
+        <span class="n">features_in_plate_801</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">feature</span><span class="p">)</span>
+
+<span class="c1"># Write the coastline features for plate 801 to a new file.</span>
+<span class="n">output_feature_collection</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">features_in_plate_801</span><span class="p">)</span>
+<span class="n">output_feature_collection</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'coastlines_801.gpml'</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-feature-collections"><span class="std std-ref">Feature collections</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a></p></li>
+</ul>
+</section>
+<section id="create-a-feature-from-scratch">
+<span id="pygplates-overview-create-a-feature"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">Create a feature from scratch</a><a class="headerlink" href="#create-a-feature-from-scratch" title="Link to this heading"></a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">create_...()</span></code> functions of <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> each build a feature in one call. Here
+<a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a> makes a subduction zone from a line of present day positions
+(<code class="docutils literal notranslate"><span class="pre">present_day_geometry</span></code>, a <a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere</span></code></a>), a name, the period that it exists for and the ID of
+the plate that carries it. <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.set_enumeration" title="pygplates.Feature.set_enumeration"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_enumeration()</span></code></a> then sets a property that the function has no
+argument for. Each property is checked against the GPlates information model as it is set, so a property that a
+subduction zone cannot have raises <a class="reference internal" href="generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">subduction_zone_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span>
+    <span class="n">present_day_geometry</span><span class="p">,</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'South America trench'</span><span class="p">,</span>
+    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">()),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+
+<span class="n">subduction_zone_feature</span><span class="o">.</span><span class="n">set_enumeration</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">,</span>
+    <span class="s1">'Left'</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-creating-features"><span class="std std-ref">Creating features</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-subduction-zone-feature"><span class="std std-ref">Create a subduction zone feature from present-day geometry</span></a></p></li>
+</ul>
+</section>
+<section id="assign-plate-ids-to-your-own-data">
+<span id="pygplates-overview-assign-plate-ids"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Assign plate IDs to your own data</a><a class="headerlink" href="#assign-plate-ids-to-your-own-data" title="Link to this heading"></a></h2>
+<p>Data from outside a plate model, such as sample sites or digitised lines, has no plate IDs, so it does not move with
+any plate. <a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.partition_into_plates()</span></code></a> finds the plate polygon that contains each geometry, and copies
+properties from that polygon’s feature: here its plate ID and its valid time. It returns new features, and leaves the
+ones that it was given as they were. Here the points come from a GMT file, <code class="docutils literal notranslate"><span class="pre">rotation_model</span></code> is a
+<a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>, <code class="docutils literal notranslate"><span class="pre">static_polygons_filename</span></code> names a file of static polygons, and
+<code class="docutils literal notranslate"><span class="pre">output_points_filename</span></code> names the file to write.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Load a GMT file (instead of manually reading a '.txt' file line-by-line).</span>
+<span class="n">point_features</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'input_points.gmt'</span><span class="p">)</span>
+
+<span class="c1"># Use the static polygons to assign plate IDs and valid time periods.</span>
+<span class="c1"># Each point feature is partitioned into one of the static polygons and assigned its</span>
+<span class="c1"># reconstruction plate ID and valid time period.</span>
+<span class="n">assigned_point_features</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">partition_into_plates</span><span class="p">(</span>
+    <span class="n">static_polygons_filename</span><span class="p">,</span>
+    <span class="n">rotation_model</span><span class="p">,</span>
+    <span class="n">point_features</span><span class="p">,</span>
+    <span class="n">properties_to_copy</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionProperty</span><span class="o">.</span><span class="n">reconstruction_plate_id</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionProperty</span><span class="o">.</span><span class="n">valid_time_period</span><span class="p">])</span>
+
+<span class="c1"># Write the assigned point features to the output GPML file (ready for use in GPlates).</span>
+<span class="n">assigned_point_feature_collection</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">assigned_point_features</span><span class="p">)</span>
+<span class="n">assigned_point_feature_collection</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">output_points_filename</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-why-partition"><span class="std std-ref">Why partition into plates</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-points-from-a-gmt-file-and-assign-plate-ids"><span class="std std-ref">Load points from a GMT file and assign plate IDs</span></a></p></li>
+</ul>
+</section>
+<section id="measure-how-far-each-feature-has-moved">
+<span id="pygplates-overview-distance-moved"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Measure how far each feature has moved</a><a class="headerlink" href="#measure-how-far-each-feature-has-moved" title="Link to this heading"></a></h2>
+<p>Any geometry can measure its distance to any other with <a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.distance()</span></code></a>. Here
+<code class="docutils literal notranslate"><span class="pre">reconstruct_model</span></code> is a <a class="reference internal" href="generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructModel</span></code></a> and <code class="docutils literal notranslate"><span class="pre">reconstruction_time</span></code> is a past time. Each
+<a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a> that the snapshot returns has both the present day geometry of a
+feature and its reconstructed geometry, and the distance is taken between their centroids. PyGPlates works on a
+sphere of radius one, so a distance is in radians: multiply it by a radius of the Earth, such as
+<a class="reference internal" href="generated/pygplates.Earth.html#pygplates.Earth.mean_radius_in_kms" title="pygplates.Earth.mean_radius_in_kms"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.Earth.mean_radius_in_kms</span></code></a>, for kilometres.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Reconstruct the features to the reconstruction time.</span>
+<span class="n">reconstruct_snapshot</span> <span class="o">=</span> <span class="n">reconstruct_model</span><span class="o">.</span><span class="n">reconstruct_snapshot</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">)</span>
+<span class="n">reconstructed_feature_geometries</span> <span class="o">=</span> <span class="n">reconstruct_snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()</span>
+
+<span class="c1"># Iterate over all reconstructed feature geometries.</span>
+<span class="k">for</span> <span class="n">reconstructed_feature_geometry</span> <span class="ow">in</span> <span class="n">reconstructed_feature_geometries</span><span class="p">:</span>
+
+    <span class="c1"># Calculate distance between:</span>
+    <span class="c1">#  - the centroid of the present-day geometry, and</span>
+    <span class="c1">#  - the centroid of the reconstructed geometry.</span>
+    <span class="n">present_day_centroid</span> <span class="o">=</span> <span class="n">reconstructed_feature_geometry</span><span class="o">.</span><span class="n">get_present_day_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">get_centroid</span><span class="p">()</span>
+    <span class="n">reconstructed_centroid</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">reconstructed_feature_geometry</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">get_centroid</span><span class="p">())</span>
+    <span class="n">distance_reconstructed</span> <span class="o">=</span> <span class="n">present_day_centroid</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">reconstructed_centroid</span><span class="p">)</span>
+
+    <span class="c1"># Convert distance from radians to Kms.</span>
+    <span class="n">distance_reconstructed_in_kms</span> <span class="o">=</span> <span class="n">distance_reconstructed</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_reconstruct_regular_features.html#pygplates-calculate-distance-a-feature-is-reconstructed"><span class="std std-ref">Calculate distance a feature is reconstructed</span></a></p></li>
+</ul>
+</section>
+<section id="find-the-stage-pole-between-two-plates">
+<span id="pygplates-overview-stage-pole"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Find the stage pole between two plates</a><a class="headerlink" href="#find-the-stage-pole-between-two-plates" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> says how a plate moved: relative to the anchor plate or to another plate, and from
+present day or between two times. Here <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation()</span></code></a> returns the rotation of an
+isochron’s plate relative to its conjugate plate, from the time that the isochron formed (<code class="docutils literal notranslate"><span class="pre">begin_time</span></code>) to a million
+years before. <a class="reference internal" href="generated/pygplates.FiniteRotation.html#pygplates.FiniteRotation.get_euler_pole_and_angle" title="pygplates.FiniteRotation.get_euler_pole_and_angle"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FiniteRotation.get_euler_pole_and_angle()</span></code></a> then gives its pole and angle.
+<code class="docutils literal notranslate"><span class="pre">isochron_feature</span></code> is one feature from a file of isochrons, and <code class="docutils literal notranslate"><span class="pre">rotation_model</span></code> was created from a rotation file.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span> <span class="o">=</span> <span class="n">isochron_feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()</span>
+<span class="n">plate_id</span> <span class="o">=</span> <span class="n">isochron_feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span>
+<span class="n">conjugate_plate_id</span> <span class="o">=</span> <span class="n">isochron_feature</span><span class="o">.</span><span class="n">get_conjugate_plate_id</span><span class="p">()</span>
+
+<span class="c1"># Calculate the stage rotation at the isochron birth time of the isochron's plate relative</span>
+<span class="c1"># to its conjugate plate.</span>
+<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+        <span class="n">begin_time</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">begin_time</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">,</span> <span class="n">conjugate_plate_id</span><span class="p">)</span>
+<span class="n">stage_pole</span><span class="p">,</span> <span class="n">stage_angle_radians</span> <span class="o">=</span> <span class="n">stage_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-relative-stage-rotation"><span class="std std-ref">Relative stage rotation</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a></p></li>
+</ul>
+</section>
+<section id="calculate-plate-velocities-at-a-grid-of-points">
+<span id="pygplates-overview-velocities-at-points"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Calculate plate velocities at a grid of points</a><a class="headerlink" href="#calculate-plate-velocities-at-a-grid-of-points" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a> is a set of topological plates and deforming networks, resolved at one time.
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_velocities" title="pygplates.TopologicalSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_velocities()</span></code></a> finds the plate or network that contains each point, and
+returns the velocity of each point as a <a class="reference internal" href="generated/pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Vector3D</span></code></a>, in kilometres per million years by default. A
+point outside them all has no velocity (<code class="docutils literal notranslate"><span class="pre">None</span></code>). Here <code class="docutils literal notranslate"><span class="pre">topological_model</span></code> is a
+<a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a>, <code class="docutils literal notranslate"><span class="pre">domain_points</span></code> is a grid of points that do not move, <code class="docutils literal notranslate"><span class="pre">delta_time</span></code> is the
+interval that a velocity is measured over (1 Myr), and the code runs once for each <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Get a snapshot of our resolved topologies at the current 'time'.</span>
+<span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+
+<span class="c1"># Calculate a velocity at each domain point, from 'time + delta_time' to 'time'.</span>
+<span class="c1"># The velocities are in the same order as the domain points.</span>
+<span class="c1"># A velocity is None if its point is outside all the resolved plates (and deforming networks).</span>
+<span class="n">domain_velocity_vectors</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_point_velocities</span><span class="p">(</span>
+        <span class="n">domain_points</span><span class="p">,</span>
+        <span class="n">velocity_delta_time</span><span class="o">=</span><span class="n">delta_time</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-point-velocities-topologies"><span class="std std-ref">Velocities at arbitrary points, with topologies</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a></p></li>
+</ul>
+</section>
+<section id="sample-every-subduction-zone-at-evenly-spaced-points">
+<span id="pygplates-overview-plate-boundary-statistics"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Sample every subduction zone at evenly spaced points</a><a class="headerlink" href="#sample-every-subduction-zone-at-evenly-spaced-points" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> resolves topological plate boundaries at any time, here 10 Ma.
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics" title="pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics()</span></code></a> then places points at an even spacing along
+the boundaries between the resolved plates, here along the subduction zones only, and returns a
+<a class="reference internal" href="generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic</span></code></a> for each point. It has the position of the point, the velocity and the
+strain rate of the plate on each side, how fast the two plates converge there, and the distance along the subduction
+zone to each of its ends.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create a topological model from the topological plate polygon features (can also include deforming networks)</span>
+<span class="c1"># and rotation file(s).</span>
+<span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># Get a snapshot of our resolved topologies at 10Ma.</span>
+<span class="n">time</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+
+<span class="c1"># Calculate statistics at points spaced 1 degree apart along the plate boundaries that are subduction zones.</span>
+<span class="n">plate_boundary_statistics</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">calculate_plate_boundary_statistics</span><span class="p">(</span>
+        <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>  <span class="c1"># 1 degree spacing between points</span>
+        <span class="n">boundary_section_filter</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_find_distance_and_strain_rate_along_subduction_zones.html#pygplates-find-distance-and-strain-rate-along-subduction-zones"><span class="std std-ref">Find the distance and strain rate along subduction zones</span></a></p></li>
+</ul>
+</section>
+<section id="track-points-through-deforming-regions">
+<span id="pygplates-overview-track-points"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Track points through deforming regions</a><a class="headerlink" href="#track-points-through-deforming-regions" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a> moves points through time with the topologies themselves, in
+place of a plate ID: over each time step, each point moves with the plate or deforming network that contains it. The
+result is a <a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a>, a history that returns the positions of the points at
+any time, as here, and also their velocities, strain rates, strains, crustal thicknesses and tectonic subsidence.
+Here <code class="docutils literal notranslate"><span class="pre">topological_model</span></code> is a <a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a>, <code class="docutils literal notranslate"><span class="pre">initial_points</span></code> are the positions of the
+points at <code class="docutils literal notranslate"><span class="pre">initial_time</span></code> (30 Ma), and <code class="docutils literal notranslate"><span class="pre">time_increment</span></code> is the time step (1 Myr).</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Reconstruct the initial points through the topological model from initial time to present day.</span>
+<span class="n">reconstructed_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+        <span class="n">initial_points</span><span class="p">,</span>
+        <span class="n">initial_time</span><span class="p">,</span>
+        <span class="n">time_increment</span><span class="o">=</span><span class="n">time_increment</span><span class="p">)</span>
+
+<span class="c1"># Get the history of reconstructed positions, crustal thickness, crustal stretching and tectonic subsidence</span>
+<span class="c1"># of the initial points from initial time to present day.</span>
+<span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">initial_time</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">time_increment</span><span class="p">):</span>  <span class="c1"># initial_time, initial_time - time_increment, ..., 0</span>
+    <span class="c1"># Reconstructed positions at the current 'time'.</span>
+    <span class="n">reconstructed_points</span> <span class="o">=</span> <span class="n">reconstructed_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction"><span class="std std-ref">Using topological reconstruction</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a></p></li>
+</ul>
+</section>
+<section id="calculate-the-net-rotation-of-the-plates">
+<span id="pygplates-overview-net-rotation"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Calculate the net rotation of the plates</a><a class="headerlink" href="#calculate-the-net-rotation-of-the-plates" title="Link to this heading"></a></h2>
+<p>The net rotation is the single rotation that is left over when the motion of the whole surface is added up. A
+<a class="reference internal" href="generated/pygplates.NetRotationModel.html#pygplates.NetRotationModel" title="pygplates.NetRotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.NetRotationModel</span></code></a> calculates it from topologies, and returns a
+<a class="reference internal" href="generated/pygplates.NetRotationSnapshot.html#pygplates.NetRotationSnapshot" title="pygplates.NetRotationSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.NetRotationSnapshot</span></code></a> for any time. <a class="reference internal" href="generated/pygplates.NetRotationSnapshot.html#pygplates.NetRotationSnapshot.get_total_net_rotation" title="pygplates.NetRotationSnapshot.get_total_net_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_total_net_rotation()</span></code></a> is
+the <a class="reference internal" href="generated/pygplates.NetRotation.html#pygplates.NetRotation" title="pygplates.NetRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">net</span> <span class="pre">rotation</span></code></a> of all the resolved topologies together. Its rotation rate vector
+lies along the pole, and has the rate, in radians per million years, as its length. Here <code class="docutils literal notranslate"><span class="pre">net_rotation_model</span></code> was
+created from a <a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a>, and the code runs once for each <code class="docutils literal notranslate"><span class="pre">time</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Net rotation snapshot at the current 'time'.</span>
+<span class="n">net_rotation_snapshot</span> <span class="o">=</span> <span class="n">net_rotation_model</span><span class="o">.</span><span class="n">net_rotation_snapshot</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+
+<span class="c1"># The total net rotation over the entire globe (over all topologies) at the current 'time'.</span>
+<span class="n">total_net_rotation</span> <span class="o">=</span> <span class="n">net_rotation_snapshot</span><span class="o">.</span><span class="n">get_total_net_rotation</span><span class="p">()</span>
+
+<span class="c1"># The magnitude of the rotation rate vector is the rotation rate in radians per million years.</span>
+<span class="n">total_rotation_rate_in_radians_per_myr</span> <span class="o">=</span> <span class="n">total_net_rotation</span><span class="o">.</span><span class="n">get_rotation_rate_vector</span><span class="p">()</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">()</span>
+
+<span class="c1"># Print the total net rotation.</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  Total net rotation: </span><span class="si">{</span><span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">total_rotation_rate_in_radians_per_myr</span><span class="p">)</span><span class="si">}</span><span class="s1"> degrees/myr'</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_net_rotation.html#pygplates-primer-calculating-net-rotation"><span class="std std-ref">Calculating net rotation</span></a></p></li>
+<li><p><em>Example:</em> <a class="reference internal" href="sample-code/pygplates_calculate_net_rotation.html#pygplates-calculate-net-rotation"><span class="std std-ref">Calculate net rotation</span></a></p></li>
+</ul>
+</section>
+<section id="how-do-i">
+<span id="pygplates-overview-how-do-i"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">How do I…?</a><a class="headerlink" href="#how-do-i" title="Link to this heading"></a></h2>
+<p>Each row is a task, with the section of the <a class="reference internal" href="pygplates_primer.html#pygplates-primer"><span class="std std-ref">Primer</span></a> that explains it, its entry in the
+<a class="reference internal" href="pygplates_reference.html#pygplates-reference"><span class="std std-ref">Reference</span></a>, and a sample that does it (where there is one).</p>
+<table class="pygplates-how-do-i docutils align-default">
+<colgroup>
+<col style="width: 31.0%" />
+<col style="width: 22.0%" />
+<col style="width: 25.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>How do I…</p></th>
+<th class="head"><p>Primer</p></th>
+<th class="head"><p>Reference</p></th>
+<th class="head"><p>Sample code</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Features and files</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>load features from a file, save them, or convert them to another file format</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-feature-collections"><span class="std std-ref">Feature collections</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureCollection</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>read the name, plate ID, valid time or geometry of a feature</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-feature-convenience-methods"><span class="std std-ref">Convenience methods</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_query_common_feature_types.html#pygplates-query-common-feature-types"><span class="std std-ref">Query common feature types</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>create a feature</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-creating-features"><span class="std std-ref">Creating features</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-common-feature-types"><span class="std std-ref">Create common feature types</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>create a feature from a geometry at a past time</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">reverse_reconstruct()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_create_common_feature_types.html#pygplates-create-isochron-feature"><span class="std std-ref">Create an isochron feature from geometry at a past geological time</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>import points or lines from a text file, and give them plate IDs</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-why-partition"><span class="std std-ref">Why partition into plates</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-func docutils literal notranslate"><span class="pre">partition_into_plates()</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Geometries and vectors</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>measure the distance between two geometries</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeometryOnSphere</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distance()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_nearest_feature_to_a_point.html#pygplates-find-nearest-feature-to-a-point"><span class="std std-ref">Find nearest reconstructed feature to a point</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>find the features that overlap a region</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeometryOnSphere</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">distance()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_features_overlapping_a_polygon.html#pygplates-find-features-overlapping-a-polygon"><span class="std std-ref">Find reconstructed features overlapping a polygon</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>measure the length of a line, or the area of a polygon</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere" title="pygplates.PolylineOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolylineOnSphere</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.PolylineOnSphere.html#pygplates.PolylineOnSphere.get_arc_length" title="pygplates.PolylineOnSphere.get_arc_length"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_arc_length()</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolygonOnSphere</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.get_area" title="pygplates.PolygonOnSphere.get_area"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_area()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.html#pygplates-find-average-area-and-subducting-boundary-proportion-of-topologies"><span class="std std-ref">Find average area and subducting boundary proportion of topologies</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>find the overlap, union or difference of two polygons</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-polygon-set-operations"><span class="std std-ref">Intersection, union and difference</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">PolygonOnSphere</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.intersection" title="pygplates.PolygonOnSphere.intersection"><code class="xref py py-meth docutils literal notranslate"><span class="pre">intersection()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_overlap_union_and_difference_of_polygons.html#pygplates-find-overlap-union-and-difference-of-polygons"><span class="std std-ref">Find the overlap, union and difference of polygons</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>plot a geometry that crosses the date line</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-date-line-wrapping"><span class="std std-ref">Date line wrapping</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper" title="pygplates.DateLineWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">DateLineWrapper</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>turn a velocity vector into North and East, or into a speed and a direction</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-local-cartesian"><span class="std std-ref">Geocentric and local coordinates</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian" title="pygplates.LocalCartesian"><code class="xref py py-class docutils literal notranslate"><span class="pre">LocalCartesian</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Rotations</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>get the rotation of a plate at a past time</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-equivalent-total-rotation"><span class="std std-ref">Equivalent total rotation</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation()</span></code></a></div>
+</div>
+</td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>follow the plate circuit from a plate to the anchor plate</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructionTreeEdge.html#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructionTreeEdge</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructionTreeEdge.html#pygplates.ReconstructionTreeEdge.get_parent_edge" title="pygplates.ReconstructionTreeEdge.get_parent_edge"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_parent_edge()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_plate_circuits_to_anchored_plate.html#pygplates-plate-circuits-to-anchored-plate"><span class="std std-ref">Plate circuits to anchored plate</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>find how one plate moved relative to another</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-relative-stage-rotation"><span class="std std-ref">Relative stage rotation</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">RotationModel</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>see which plate each plate moves relative to</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree" title="pygplates.ReconstructionTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructionTree</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_plate_rotation_hierarchy.html#pygplates-plate-rotation-hierarchy"><span class="std std-ref">Hierarchy of plate rotations</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>change a pole in a rotation file</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-adjusting-a-pole"><span class="std std-ref">Adjusting a pole</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling.set_value" title="pygplates.GpmlIrregularSampling.set_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_value()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>find crossovers</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-finding-crossovers"><span class="std std-ref">Finding crossovers</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.find_crossovers.html#pygplates.find_crossovers" title="pygplates.find_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_crossovers()</span></code></a></p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>fix crossovers after changing a pole</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-synchronising-crossovers"><span class="std std-ref">Synchronising crossovers</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.synchronise_crossovers.html#pygplates.synchronise_crossovers" title="pygplates.synchronise_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">synchronise_crossovers()</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Reconstruction</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>reconstruct features to a past time</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruct-model"><span class="std std-ref">Reconstruct models and snapshots</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructModel</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel.reconstruct_snapshot" title="pygplates.ReconstructModel.reconstruct_snapshot"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruct_snapshot()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_regular_features.html#pygplates-reconstruct-regular-features"><span class="std std-ref">Reconstruct regular features</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>export reconstructed geometries to a file</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-exporting-reconstructed-geometries"><span class="std std-ref">Exporting reconstructed geometries</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot" title="pygplates.ReconstructSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.export_reconstructed_geometries" title="pygplates.ReconstructSnapshot.export_reconstructed_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_reconstructed_geometries()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_regular_features.html#pygplates-export-reconstructed-features-to-a-file"><span class="std std-ref">Exported reconstructed features to a file</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>trace where a point on a plate has been (a motion path)</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-motion-paths"><span class="std std-ref">Motion paths</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_motion_path" title="pygplates.Feature.create_motion_path"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_motion_path()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_motion_path_features.html#pygplates-reconstruct-motion-path-features"><span class="std std-ref">Reconstruct motion path features</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>trace the ocean floor that has spread from a ridge (a flowline)</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-flowlines"><span class="std std-ref">Flowlines</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_flowline" title="pygplates.Feature.create_flowline"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_flowline()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_flowline_features.html#pygplates-reconstruct-flowline-features"><span class="std std-ref">Reconstruct flowline features</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Plate partitioning</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>assign plate IDs to features</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-features"><span class="std std-ref">Partitioning features</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlatePartitioner</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_features" title="pygplates.PlatePartitioner.partition_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">partition_features()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_partition_features_into_plates.html#pygplates-partition-features-into-plates"><span class="std std-ref">Partition features into plates</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>find which plate each of many points is in</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-many-points"><span class="std std-ref">Locating many points</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_locations" title="pygplates.TopologicalSnapshot.get_point_locations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_locations()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_plates_and_strain_rates_at_static_points.html#pygplates-find-plates-and-strain-rates-at-static-points"><span class="std std-ref">Find plates and strain rates at static points</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Velocities</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>calculate the velocity of each point of a feature</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-reconstructed-feature-velocities"><span class="std std-ref">The velocity of a reconstructed feature</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedFeatureGeometry</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities" title="pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_reconstructed_geometry_point_velocities()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_calculate_velocities_by_plate_id.html#pygplates-calculate-velocities-by-plate-id"><span class="std std-ref">Calculate velocities by plate ID</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>calculate velocities at a grid of points</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-point-velocities"><span class="std std-ref">Velocities at arbitrary points</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_velocities" title="pygplates.TopologicalSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_velocities()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>calculate velocities at points, using static polygons</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-point-velocities-static-polygons"><span class="std std-ref">Velocities at arbitrary points, with static polygons</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot" title="pygplates.ReconstructSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_point_velocities" title="pygplates.ReconstructSnapshot.get_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_velocities()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_calculate_velocities_in_static_polygons.html#pygplates-calculate-velocities-in-static-polygons"><span class="std std-ref">Calculate velocities in static polygons</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Topologies</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>resolve topological plates and networks at a past time</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topological-snapshot"><span class="std std-ref">Topological snapshot</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.topological_snapshot" title="pygplates.TopologicalModel.topological_snapshot"><code class="xref py py-meth docutils literal notranslate"><span class="pre">topological_snapshot()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.html#pygplates-find-average-area-and-subducting-boundary-proportion-of-topologies"><span class="std std-ref">Find average area and subducting boundary proportion of topologies</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>export resolved plates and networks to a file</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-exporting-resolved-topologies"><span class="std std-ref">Exporting resolved topologies</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topologies" title="pygplates.TopologicalSnapshot.export_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_resolved_topologies()</span></code></a></div>
+</div>
+</td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>measure the total length of ridges and subduction zones</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topological_sections" title="pygplates.TopologicalSnapshot.get_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_topological_sections()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_total_ridge_and_subduction_zone_lengths.html#pygplates-find-total-ridge-and-subduction-zone-lengths"><span class="std std-ref">Find the total length of ridges and subduction zones</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>find how fast plates converge along a subduction zone</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-obliquity"><span class="std std-ref">Convergence and obliquity</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges.html#pygplates-find-divergence-at-subduction-zones-and-convergence-at-ridges"><span class="std std-ref">Find divergence at subduction zones and convergence at ridges</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>find the overriding plate of a subduction zone</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_plate" title="pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_overriding_plate()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_overriding_plate_of_closest_subducting_line.html#pygplates-find-overriding-plate-of-closest-subducting-line"><span class="std std-ref">Find overriding plate of closest subducting line</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>find gaps and overlaps between plates</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topology-gaps-and-overlaps"><span class="std std-ref">Gaps and overlaps</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalSharedSubSegment</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_sharing_resolved_topologies()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_detect_topology_gaps_and_overlaps.html#pygplates-detect-topology-gaps-and-overlaps"><span class="std std-ref">Find gaps and overlaps in global topological boundaries</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>create topological plate boundaries and networks</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">Feature</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_topological_feature" title="pygplates.Feature.create_topological_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_topological_feature()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_create_topological_features.html#pygplates-create-topological-features"><span class="std std-ref">Create topological features</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Reconstruction using topologies, and deformation</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p>reconstruct points through plates and deforming networks</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction"><span class="std std-ref">Using topological reconstruction</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalModel</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruct_geometry()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>reconstruct points one time step at a time</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction"><span class="std std-ref">Using topological reconstruction</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.reconstruct_points" title="pygplates.TopologicalSnapshot.reconstruct_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruct_points()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_points_step_by_step_through_topologies.html#pygplates-reconstruct-points-step-by-step-through-topologies"><span class="std std-ref">Reconstruct points step by step through topologies</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>track crustal thickness and tectonic subsidence</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-scalar-values"><span class="std std-ref">Scalar values</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedGeometryTimeSpan</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_crustal_thicknesses" title="pygplates.ReconstructedGeometryTimeSpan.get_crustal_thicknesses"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_crustal_thicknesses()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>look at the triangles and rigid blocks of a deforming network</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_deformation.html#pygplates-primer-network-triangulation"><span class="std std-ref">Network triangulation</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalNetwork</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_network_triangulation" title="pygplates.ResolvedTopologicalNetwork.get_network_triangulation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_network_triangulation()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_query_network_triangulation_and_rigid_blocks.html#pygplates-query-network-triangulation-and-rigid-blocks"><span class="std std-ref">Query the triangulation and rigid blocks of deforming networks</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Strain and strain rate</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>find the strain rate at a point</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain-rate-methods"><span class="std std-ref">Getting a strain rate</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">TopologicalSnapshot</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_strain_rates" title="pygplates.TopologicalSnapshot.get_point_strain_rates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_strain_rates()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_find_plates_and_strain_rates_at_static_points.html#pygplates-find-plates-and-strain-rates-at-static-points"><span class="std std-ref">Find plates and strain rates at static points</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>find the strain that a point has accumulated</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain-methods"><span class="std std-ref">Getting a strain</span></a></p></td>
+<td><div class="line-block">
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedGeometryTimeSpan</span></code></a></div>
+<div class="line"><a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_strains" title="pygplates.ReconstructedGeometryTimeSpan.get_strains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_strains()</span></code></a></div>
+</div>
+</td>
+<td><p><a class="reference internal" href="sample-code/pygplates_reconstruct_strain_and_strain_rate.html#pygplates-reconstruct-strain-and-strain-rate"><span class="std std-ref">Reconstruct strain and strain rate</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>clamp or smooth strain rates</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_strain.html#pygplates-primer-strain-rates-in-triangulation"><span class="std std-ref">Strain rates in triangulation</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolveTopologyParameters</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters.html#pygplates-clamp-and-smooth-strain-rates-and-set-rift-parameters"><span class="std std-ref">Clamp and smooth strain rates, and set rift parameters</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Net rotation</strong></p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p>calculate the net rotation of the plates</p></td>
+<td><p><a class="reference internal" href="primer/pygplates_primer_net_rotation.html#pygplates-primer-calculating-net-rotation"><span class="std std-ref">Calculating net rotation</span></a></p></td>
+<td><p><a class="reference internal" href="generated/pygplates.NetRotationModel.html#pygplates.NetRotationModel" title="pygplates.NetRotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">NetRotationModel</span></code></a></p></td>
+<td><p><a class="reference internal" href="sample-code/pygplates_calculate_net_rotation.html#pygplates-calculate-net-rotation"><span class="std std-ref">Calculate net rotation</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_getting_started.html" class="btn btn-neutral float-left" title="Getting started" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer.html" class="btn btn-neutral float-right" title="Primer" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

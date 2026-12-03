@@ -580,3 +580,6 @@ It has three companion files with the same name but with the extensions ``.dbf``
 
 This Shapefile can be loaded into the `GPlates desktop application <https://www.gplates.org/download/>`_
 to see these locations on the globe.
+
+To see what else pyGPlates can do, go on to :ref:`pygplates_overview`. It shows common tasks, each with a few lines
+of code, and says where each is explained.

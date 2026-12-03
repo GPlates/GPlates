@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.GpmlTopologicalPoint &mdash; pygplates 1.2.0.dev11 documentation</title>
+  <title>pygplates.GpmlTopologicalPoint &mdash; pygplates 1.2.0.dev13 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=18a0d069" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
 
   
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.GpmlTopologicalPoint.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=36180314"></script>
+      <script src="../_static/documentation_options.js?v=a5980d67"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,14 +47,12 @@
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
 <li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topology">Topology</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocity-strain-and-net-rotation">Velocity, strain and net rotation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
 <li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="pygplates.Enumeration.html">pygplates.Enumeration</a></li>
@@ -97,8 +95,14 @@
 <li class="toctree-l3"><a class="reference internal" href="pygplates.GpmlTimeWindowList.html">pygplates.GpmlTimeWindowList</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometry">Geometry</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#vector">Vector</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
@@ -137,8 +141,15 @@
 <dt class="sig sig-object py" id="pygplates.GpmlTopologicalPoint">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">GpmlTopologicalPoint</span></span><a class="headerlink" href="#pygplates.GpmlTopologicalPoint" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection" title="pygplates.GpmlTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalSection</span></code></a></p>
-<p>A topological section referencing a point geometry.</p>
+<p>A topological section that references a point geometry of another feature.</p>
+<p>A point is not intersected with the sections before and after it. When the topology that holds the section is resolved, the point is
+joined to them by straight lines.</p>
+<p><a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlTopologicalSection.create()</span></code></a> is the usual way to create a section.</p>
 <p>A <em>GpmlTopologicalPoint</em> can also be <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickled</a>.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a> in the <em>Primer</em> documentation.</p>
+</div>
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 0.21.</span></p>
 </div>
@@ -148,13 +159,17 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlTopologicalPoint.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gpml_property_delegate</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlTopologicalPoint.__init__" title="Link to this definition"></a></dt>
-<dd><p>Create a topological point section property value that references a feature property containing a point geometry.</p>
+<dd><p>Create a topological point section that references a feature property containing a point geometry.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>gpml_property_delegate</strong> (<a class="reference internal" href="pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><em>GpmlPropertyDelegate</em></a>) – the point geometry property value</p>
+<dd class="field-odd"><p><strong>gpml_property_delegate</strong> (<a class="reference internal" href="pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><em>GpmlPropertyDelegate</em></a>) – the reference to the property that contains the point geometry</p>
 </dd>
 </dl>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_point_section</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPoint</span><span class="p">(</span><span class="n">point_property_delegate</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">point_property_delegate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlPropertyDelegate</span><span class="p">(</span>
+    <span class="n">point_feature</span><span class="o">.</span><span class="n">get_feature_id</span><span class="p">(),</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_position</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GmlPoint</span><span class="p">)</span>
+<span class="n">topological_point_section</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPoint</span><span class="p">(</span><span class="n">point_property_delegate</span><span class="p">)</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -163,7 +178,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlTopologicalPoint.__init__" title="pygplates.GpmlTopologicalPoint.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a>(gpml_property_delegate)</p></td>
-<td><p>Create a topological point section property value that references a feature property containing a point geometry.</p></td>
+<td><p>Create a topological point section that references a feature property containing a point geometry.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.accept_visitor" title="pygplates.PropertyValue.accept_visitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">accept_visitor</span></code></a>(visitor)</p></td>
 <td><p>Accept a property value visitor so that it can visit this property value.</p></td>
@@ -172,32 +187,32 @@
 <td><p>Create a duplicate of this property value (derived) instance, including a recursive copy of any nested property values that this instance might contain.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create</span></code></a>(feature, [geometry_property_name], ...)</p></td>
-<td><p>Create a topological section referencing a feature geometry.</p></td>
+<td><p>Create a topological section that references a geometry of a feature.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create_network_interior" title="pygplates.GpmlTopologicalSection.create_network_interior"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_network_interior</span></code></a>(feature, ...)</p></td>
-<td><p>Create a topological network interior referencing a feature geometry.</p></td>
+<td><p>Create an interior geometry of a topological network: a reference to a geometry of a feature.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.get_geometry" title="pygplates.PropertyValue.get_geometry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_geometry</span></code></a>()</p></td>
 <td><p>Extracts the <a class="reference internal" href="pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere" title="pygplates.GeometryOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">geometry</span></code></a> if this property value contains a geometry.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.GpmlTopologicalPoint.get_property_delegate" title="pygplates.GpmlTopologicalPoint.get_property_delegate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_property_delegate</span></code></a>()</p></td>
-<td><p>Returns the property value that references/delegates the source point geometry.</p></td>
+<td><p>Returns the reference to the feature property that contains the point geometry.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.get_reverse_orientation" title="pygplates.GpmlTopologicalSection.get_reverse_orientation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_reverse_orientation</span></code></a>()</p></td>
-<td><p>Returns <code class="docutils literal notranslate"><span class="pre">True</span></code> if this topological section is a <a class="reference internal" href="pygplates.GpmlTopologicalLineSection.html#pygplates.GpmlTopologicalLineSection" title="pygplates.GpmlTopologicalLineSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">line</span></code></a> and it was reversed when contributing to the parent topology.</p></td>
+<td><p>Returns the <em>reverse orientation</em> flag of this section: whether the topology follows it from its last point to its first.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue.get_value" title="pygplates.PropertyValue.get_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_value</span></code></a>([time=0])</p></td>
 <td><p>Extracts the value, of this possibly time-dependent property value, at the reconstruction <em>time</em>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#pygplates.GpmlTopologicalPoint.set_property_delegate" title="pygplates.GpmlTopologicalPoint.set_property_delegate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_property_delegate</span></code></a>(gpml_property_delegate)</p></td>
-<td><p>Sets the property value that references/delegates the source point geometry.</p></td>
+<td><p>Sets the reference to the feature property that contains the point geometry.</p></td>
 </tr>
 </tbody>
 </table>
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlTopologicalPoint.get_property_delegate">
 <span class="sig-name descname"><span class="pre">get_property_delegate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlTopologicalPoint.get_property_delegate" title="Link to this definition"></a></dt>
-<dd><p>Returns the property value that references/delegates the source point geometry.</p>
+<dd><p>Returns the reference to the feature property that contains the point geometry.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate">GpmlPropertyDelegate</a></p>
@@ -208,10 +223,10 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pygplates.GpmlTopologicalPoint.set_property_delegate">
 <span class="sig-name descname"><span class="pre">set_property_delegate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gpml_property_delegate</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.GpmlTopologicalPoint.set_property_delegate" title="Link to this definition"></a></dt>
-<dd><p>Sets the property value that references/delegates the source point geometry.</p>
+<dd><p>Sets the reference to the feature property that contains the point geometry.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>gpml_property_delegate</strong> (<a class="reference internal" href="pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><em>GpmlPropertyDelegate</em></a>) – the point geometry property value</p>
+<dd class="field-odd"><p><strong>gpml_property_delegate</strong> (<a class="reference internal" href="pygplates.GpmlPropertyDelegate.html#pygplates.GpmlPropertyDelegate" title="pygplates.GpmlPropertyDelegate"><em>GpmlPropertyDelegate</em></a>) – the reference to the property that contains the point geometry</p>
 </dd>
 </dl>
 </dd></dl>
