@@ -40,7 +40,7 @@ for domain_feature in domain_features:
     # [fragment: equivalent-stage-rotation]
     # Get the rotation of plate 'domain_plate_id' from 'reconstruction_time + delta_time' to 'reconstruction_time'.
     equivalent_stage_rotation = rotation_model.get_rotation(
-            reconstruction_time, domain_plate_id, reconstruction_time + delta_time)
+            reconstruction_time, domain_plate_id, from_time=reconstruction_time + delta_time)
     # [end: equivalent-stage-rotation]
 
     # [fragment: iterate-geometries]

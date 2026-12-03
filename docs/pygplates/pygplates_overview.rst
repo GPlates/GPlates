@@ -19,6 +19,8 @@ The code under each task is part of its sample, so it is not a complete script. 
 (``import pygplates``, and ``import math`` where it uses ``math``), and where it uses any other name that it does
 not define, the text says what the name is.
 
+When code of your own runs but gives a result that you did not expect, see :ref:`pygplates_gotchas`.
+
 .. contents::
    :local:
    :depth: 1

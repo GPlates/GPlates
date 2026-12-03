@@ -29,7 +29,11 @@ for isochron_feature in isochron_features:
     # Calculate the stage rotation at the isochron birth time of the isochron's plate relative
     # to its conjugate plate.
     stage_rotation = rotation_model.get_rotation(
-            begin_time + 1, plate_id, begin_time, conjugate_plate_id, conjugate_plate_id)
+            begin_time + 1,
+            plate_id,
+            from_time=begin_time,
+            fixed_plate_id=conjugate_plate_id,
+            anchor_plate_id=conjugate_plate_id)
     # [end: stage-rotation]
     # [fragment: stage-pole]
     stage_pole, stage_angle_radians = stage_rotation.get_euler_pole_and_angle()
@@ -42,7 +46,11 @@ for isochron_feature in isochron_features:
     # the stage rotation. To avoid having to rotate the present day geometries into this stage pole
     # reference frame we can instead apply the inverse rotation to the stage pole itself.
     stage_pole_reference_frame = rotation_model.get_rotation(
-            begin_time, plate_id, 0, conjugate_plate_id, conjugate_plate_id)
+            begin_time,
+            plate_id,
+            from_time=0,
+            fixed_plate_id=conjugate_plate_id,
+            anchor_plate_id=conjugate_plate_id)
     stage_pole = stage_pole_reference_frame.get_inverse() * stage_pole
     # [end: stage-pole-reference-frame]
 

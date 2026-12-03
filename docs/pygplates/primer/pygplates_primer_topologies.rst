@@ -59,12 +59,14 @@ Some things follow from this that are easy to get wrong:
   The plate ID of the topology says how the *interior* moves. It is the plate ID behind the velocity of a point inside
   the plate (see :ref:`pygplates_primer_point_velocities_topologies`), and the one assigned to features partitioned by
   the plate (see :ref:`pygplates_primer_static_polygons_vs_topologies`).
-* **Resolving does not report problems.** A topology outside its valid time is not resolved. A section that cannot be
-  found, or is outside its own valid time, is left out, and the boundary is closed with the sections that remain. So
-  is a section whose feature ID belongs to more than one loaded feature, as happens when the same file is given
-  twice. If
-  they cannot make a polygon then there is no resolved topology at all. None of this raises an error, or prints a
-  warning (see :ref:`pygplates_primer_topology_gaps_and_overlaps` for how to look for it).
+* **A topology is resolved only within its valid time.** And a section outside its *own* valid time is left out, with
+  the boundary closed by the sections that remain. Both are intended. It is what a valid time is for: a feature has no
+  result at a time when it does not exist.
+* **Resolving does not report problems.** A section that cannot be found is left out too, and the boundary is closed
+  with the sections that remain. So is a section whose feature ID belongs to more than one loaded feature, as happens
+  when the same file is given twice. If the sections that remain cannot make a polygon then there is no resolved
+  topology at all. None of this raises an error, or prints a warning (see
+  :ref:`pygplates_primer_topology_gaps_and_overlaps` for how to look for it).
 
 The topologies in the :ref:`example files <pygplates_primer_example_files>` do not move, so most of the examples in
 this section use two small plates that do. They meet along a trench. The north plate and the trench do not move (plate

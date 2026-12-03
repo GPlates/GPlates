@@ -63,7 +63,7 @@ the isochron (its time of appearance).
 ``plate_id`` relative to its conjugate plate ``conjugate_plate_id``, at the isochron's birth time.
 It is the rotation from ``begin_time`` to ``begin_time + 1``, which is 1My earlier.
 
-The anchor plate (the last argument) is also set to ``conjugate_plate_id``. Leaving it as zero
+The anchor plate (*anchor_plate_id*) is also set to ``conjugate_plate_id``. Leaving it as zero
 should give the same result. It is set to the conjugate plate in case there is no plate circuit
 path from plate zero to plate ``conjugate_plate_id``.
 
