@@ -21,6 +21,6 @@ subduction_zone_feature = pygplates.Feature.create_reconstructable_feature(
 
 subduction_zone_feature.set_enumeration(
     pygplates.PropertyName.gpml_subduction_polarity,
-    'Right')
+    'Left')
 # [end: overview]
 # [end: create-subduction-zone-feature]

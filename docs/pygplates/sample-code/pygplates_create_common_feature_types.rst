@@ -319,11 +319,12 @@ Details
 The `subduction zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_ feature is created
 as in :ref:`pygplates_create_coastline_feature`. :meth:`pygplates.Feature.set_enumeration` then
 sets its `subduction polarity <http://www.gplates.org/docs/gpgim/#gpml:subductionPolarity>`_ to
-``'Right'``.
+``'Left'``.
 
 An enumeration property holds one of a fixed set of values. The subduction polarity is ``'Left'``,
 ``'Right'`` or ``'Unknown'``: the side of the subduction zone that the overriding plate is on, when
-following the points of its geometry in order.
+following the points of its geometry in order. Here the points run from north to south, so the
+overriding plate (South America, to the east) is on their left.
 
 .. sample-code:: pygplates_create_common_feature_types_subduction_zone.py
    :fragment: create-subduction-zone-feature
@@ -344,7 +345,7 @@ following the points of its geometry in order.
                (pygplates.PropertyName.gpml_subduction_polarity,
                 pygplates.Enumeration(
                     pygplates.EnumerationType.create_gpml('SubductionPolarityEnumeration'),
-                    'Right'))])
+                    'Left'))])
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_reconstructable_feature`. It
 first creates an empty
