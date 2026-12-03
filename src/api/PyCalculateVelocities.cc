@@ -205,7 +205,7 @@ export_calculate_velocities()
 			"    \n"
 			"    # Get the rotation from 11Ma to 10Ma, and the feature's reconstruction plate ID.\n"
 			"    equivalent_stage_rotation = rotation_model.get_rotation(\n"
-			"        10, reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id(), 11)\n"
+			"        10, reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id(), from_time=11)\n"
 			"    \n"
 			"    # Get the reconstructed geometry points.\n"
 			"    reconstructed_points = reconstructed_feature_geometry.get_reconstructed_geometry().get_points()\n"

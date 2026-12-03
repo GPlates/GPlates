@@ -760,7 +760,7 @@ export_reconstructed_feature_geometry()
 				"        velocity_stage_rotation = rotation_model.get_rotation(\n"
 				"            reconstructed_feature_geometry.get_reconstruction_time(),\n"
 				"            reconstructed_feature_geometry.get_feature().get_reconstruction_plate_id(),\n"
-				"            reconstructed_feature_geometry.get_reconstruction_time() + 1.0)\n"
+				"            from_time=reconstructed_feature_geometry.get_reconstruction_time() + 1.0)\n"
 				"        velocities = pygplates.calculate_velocities(\n"
 				"            reconstructed_feature_geometry.get_reconstructed_geometry_points(),\n"
 				"            velocity_stage_rotation,\n"

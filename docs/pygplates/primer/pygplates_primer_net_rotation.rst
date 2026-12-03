@@ -208,7 +208,7 @@ The net rotation of one plate is not the rotation of the plate
 Plate 801 rotates at 0.588 degrees per million years about a pole at (26.5, 30.7):
 ::
 
-   stage_rotation = rotation_model.get_rotation(10, 801, 11)
+   stage_rotation = rotation_model.get_rotation(10, 801, from_time=11)
    print(stage_rotation.get_lat_lon_euler_pole_and_angle_degrees())    # (26.48, 30.71, 0.5883)
 
 ...but the net rotation of 'Plate', which moves rigidly with plate 801, was 0.804 degrees per million years about a
@@ -373,7 +373,7 @@ To decide for yourself which rotation each sample point gets, create the contrib
 ::
 
    # The rotation of plate 801 from 11 Ma to 10 Ma, which is the default time interval at 10 Ma.
-   stage_rotation = rotation_model.get_rotation(10, 801, 11)
+   stage_rotation = rotation_model.get_rotation(10, 801, from_time=11)
 
    resolved_topologies = dict(
        (resolved_topology.get_feature().get_name(), resolved_topology.get_resolved_boundary())

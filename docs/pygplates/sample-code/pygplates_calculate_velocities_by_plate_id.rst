@@ -143,8 +143,8 @@ created without a default anchor plate.
 .. sample-code:: pygplates_calculate_velocities_by_plate_id_alt.py
    :fragment: equivalent-total-rotation
 
-Given a third argument, the same method returns the *stage* rotation of the plate from that time
-(11Ma) to 10Ma.
+Given *from_time* as well, the same method returns the *stage* rotation of the plate from that
+time (11Ma) to 10Ma.
 
 .. sample-code:: pygplates_calculate_velocities_by_plate_id_alt.py
    :fragment: equivalent-stage-rotation
