@@ -419,6 +419,9 @@ into a page's `::` block: the code exists once, in the script. A `::` block may 
 excerpt, marked with `...` (a long list of coordinates cut down, or a branch reduced to its shape), as
 long as every line it does show matches the script.
 
+A fragment named `overview` is not quoted by the script's own page. It is the snippet that the
+Overview chapter shows (see *Overview and landing page* below).
+
 The directive is not `literalinclude` with `:start-after:`/`:end-before:` because the whole-script
 listing must lose its markers too, which `literalinclude` can only do by hard-coded line numbers.
 It is defined in `conf.py.in` rather than in an extension module of its own because
@@ -489,6 +492,50 @@ pyGPlates loads no features, without an error, from a GPML file with anything be
 declaration, even a blank line: a fixture with one made the topology-creation sample build empty
 topologies for as long as it was there. When adding a fixture, check that the script actually finds
 something in it.
+
+## Overview and landing page
+
+`pygplates_overview.rst` ("What can pyGPlates do?") is the chapter between Getting started and the
+Primer. It shows a new user what pyGPlates is used for and where to read on. It explains what a
+reader needs in order to follow each snippet and use its result, and leaves the rest to the Primer
+section that it links. *Links in Primer prose* applies to its prose.
+
+- **A use case** is a section whose heading says the outcome ("Reconstruct features to a past time
+  and export them"). It has one short paragraph (three to five sentences), one snippet, and two
+  links: *Read more*, to the Primer section that explains the concept (the section, not just its
+  page), and *Example*, to the sample that the snippet comes from.
+- **A snippet is a sample fragment**, never a `::` block, so `pygplates-sample-code-test` runs it
+  and it cannot drift from the sample. It is the fragment named `overview` of its script:
+
+  ```
+  .. sample-code:: sample-code/pygplates_calculate_net_rotation.py
+     :fragment: overview
+  ```
+
+  The path is relative to the page, which is not in `sample-code/`. The `overview` markers nest
+  with the fragments that the sample's own page quotes, and only the Overview uses them, so
+  re-cutting a sample's walkthrough does not change the Overview, and moving an `overview` marker
+  changes nothing else. Keep a snippet to about ten lines of code, and choose a region that shows
+  where its data comes from and what its result is. Where it uses a name that is defined outside it
+  (the body of a loop over time, say), the prose says what the name is. The page's introduction
+  says that the `import` lines (`pygplates`, `math`) are left out.
+- **No numbers.** A sample page's Output comes from real geodata, and the test's fixtures give other
+  numbers, so the Overview states no results.
+- **The "How do I...?" table** (label `pygplates_overview_how_do_i`) has a row for each task: the
+  task, the Primer section, the Reference entry and, where there is one, the sample. It is a
+  `list-table`, since its cells hold links that are too long for the columns of a simple table. A
+  Reference entry is in the short `~` form, and a method is two links on two lines (a line block):
+  its class, then the method, since a short method name does not say whose it is. A row whose other
+  cells are empty is a group heading. Give a row to a new sample or Primer section that answers a
+  common question. A row's Reference entry is one that its sample calls, and a link to a
+  sub-section whose title does not stand alone (such as *With topologies*) names its parent too.
+
+The landing page (`index.rst`) shows the chapters as cards. Each card is a reST `container` with the
+class `pygplates-card`, holding the chapter's title as a `:ref:` link (so that Sphinx checks it) and
+one sentence. All of them are inside one `container` with the class `pygplates-cards`. The grid is
+plain CSS in `_static/theme_overrides.css`, with no Sphinx extension (such as `sphinx-design`) to
+install: as many equal columns as fit the content column, and a single column on a narrow screen.
+A new chapter needs a card and a toctree entry.
 
 ## Math markup
 

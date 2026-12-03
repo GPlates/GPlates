@@ -10,6 +10,7 @@ static_polygons_filename = 'static_polygons.gpml'
 # Filename of the output points file that we will write.
 output_points_filename = 'output_points.gpml'
 
+# [fragment: overview]
 # [fragment: load-gmt]
 # Load a GMT file (instead of manually reading a '.txt' file line-by-line).
 point_features = pygplates.FeatureCollection('input_points.gmt')
@@ -29,3 +30,4 @@ assigned_point_features = pygplates.partition_into_plates(
 # Write the assigned point features to the output GPML file (ready for use in GPlates).
 assigned_point_feature_collection = pygplates.FeatureCollection(assigned_point_features)
 assigned_point_feature_collection.write(output_points_filename)
+# [end: overview]

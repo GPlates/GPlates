@@ -27,6 +27,7 @@ if not initial_points:
     sys.exit(f'No grid point is in the deforming region of a network at {initial_time}Ma')
 # [end: initial-points]
 
+# [fragment: overview]
 # [fragment: reconstruct-geometry]
 # Reconstruct the initial points through the topological model from initial time to present day.
 reconstructed_time_span = topological_model.reconstruct_geometry(
@@ -42,6 +43,7 @@ for time in range(initial_time, -1, -time_increment):  # initial_time, initial_t
     # Reconstructed positions at the current 'time'.
     reconstructed_points = reconstructed_time_span.get_geometry_points(time)
     # [end: reconstructed-points]
+    # [end: overview]
 
     # [fragment: no-active-points]
     # If every point has been deactivated by the current 'time' then there are no positions (or anything else) to get.

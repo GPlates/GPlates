@@ -12,13 +12,51 @@ PyGPlates enables access to `GPlates <http://www.gplates.org>`_
 functionality via the `Python <http://www.python.org>`_ programming language.
 
 
-This documentation includes:
+This documentation has the following chapters:
 
-* :ref:`pygplates_introduction` - introduces pyGPlates and covers some advantages over GPlates,
-* :ref:`pygplates_getting_started` - installation of pyGPlates and a tutorial to get you started using pyGPlates,
-* :ref:`pygplates_primer` - covers the main areas of pyGPlates functionality and some plate tectonic foundations,
-* :ref:`pygplates_sample_code` - documented sample code solving common plate tectonic problems using pyGPlates,
-* :ref:`pygplates_reference` - a detailed reference of pyGPlates functions and classes.
+.. Each chapter is a card: a 'container' holding the chapter's title (a ':ref:' link, so Sphinx
+   checks it) and one sentence. The grid is the '.pygplates-cards' rules in
+   '_static/theme_overrides.css'.
+
+.. container:: pygplates-cards
+
+   .. container:: pygplates-card
+
+      :ref:`pygplates_introduction`
+
+      Introduces pyGPlates, compares it with GPlates, and covers the two ways to run it.
+
+   .. container:: pygplates-card
+
+      :ref:`pygplates_getting_started`
+
+      Shows how to install pyGPlates, and has a tutorial that runs a first script.
+
+   .. container:: pygplates-card
+
+      :ref:`pygplates_overview`
+
+      Shows common tasks, each with a few lines of code, and where to look for many more.
+
+   .. container:: pygplates-card
+
+      :ref:`pygplates_primer`
+
+      Explains the main areas of pyGPlates, and the plate tectonics that they rest on.
+
+   .. container:: pygplates-card
+
+      :ref:`pygplates_sample_code`
+
+      Has complete scripts that solve common plate tectonic problems, each explained step by step.
+
+   .. container:: pygplates-card
+
+      :ref:`pygplates_reference`
+
+      Describes the functions and classes of pyGPlates in detail.
+
+The table :ref:`pygplates_overview_how_do_i` says where to start for a particular task.
 
 
 Contents
@@ -29,6 +67,7 @@ Contents
 
    pygplates_introduction
    pygplates_getting_started
+   pygplates_overview
    pygplates_primer
    pygplates_sample_code
    pygplates_reference
@@ -37,6 +76,5 @@ Indices and tables
 ==================
 
 * :ref:`genindex`
-* :ref:`modindex`
 * :ref:`search`
 

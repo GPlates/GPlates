@@ -18,6 +18,7 @@ isochron_features = pygplates.FeatureCollection('isochrons.gpml')
 # Iterate over all geometries in isochron features.
 for isochron_feature in isochron_features:
 
+    # [fragment: overview]
     # [fragment: isochron-properties]
     begin_time, end_time = isochron_feature.get_valid_time()
     plate_id = isochron_feature.get_reconstruction_plate_id()
@@ -33,6 +34,7 @@ for isochron_feature in isochron_features:
     # [fragment: stage-pole]
     stage_pole, stage_angle_radians = stage_rotation.get_euler_pole_and_angle()
     # [end: stage-pole]
+    # [end: overview]
 
     # [fragment: stage-pole-reference-frame]
     # Present day geometries need to be rotated, relative to the conjugate plate, to the 'from' time

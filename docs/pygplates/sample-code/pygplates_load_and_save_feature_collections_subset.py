@@ -1,6 +1,7 @@
 import pygplates
 
 
+# [fragment: overview]
 # [fragment: load-coastlines]
 # Load the global coastline features.
 input_feature_collection = pygplates.FeatureCollection('coastlines.gpml')
@@ -25,3 +26,4 @@ output_feature_collection = pygplates.FeatureCollection(features_in_plate_801)
 # [fragment: write-output]
 output_feature_collection.write('coastlines_801.gpml')
 # [end: write-output]
+# [end: overview]
