@@ -2,6 +2,7 @@ import math
 import pygplates
 
 
+# [fragment: overview]
 # [fragment: create-topological-model]
 # Create a topological model from the topological plate polygon features (can also include deforming networks)
 # and rotation file(s).
@@ -20,6 +21,7 @@ plate_boundary_statistics = topological_snapshot.calculate_plate_boundary_statis
         math.radians(1),  # 1 degree spacing between points
         boundary_section_filter=pygplates.FeatureType.gpml_subduction_zone)
 # [end: plate-boundary-statistics]
+# [end: overview]
 
 # [fragment: iterate-statistics]
 # Iterate over the uniformly spaced points. They are in order along each subduction zone.

@@ -16,5 +16,5 @@ subduction_zone_feature.set_geometry(present_day_geometry)
 subduction_zone_feature.set_name('South America trench')
 subduction_zone_feature.set_valid_time(200, pygplates.GeoTimeInstant.create_distant_future())
 subduction_zone_feature.set_reconstruction_plate_id(201)
-subduction_zone_feature.set_enumeration(pygplates.PropertyName.gpml_subduction_polarity, 'Right')
+subduction_zone_feature.set_enumeration(pygplates.PropertyName.gpml_subduction_polarity, 'Left')
 # [end: set-subduction-zone-properties]

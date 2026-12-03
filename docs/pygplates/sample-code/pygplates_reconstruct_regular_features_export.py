@@ -1,6 +1,7 @@
 import pygplates
 
 
+# [fragment: overview]
 # [fragment: load-rotations]
 # Load one or more rotation files into a rotation model.
 rotation_model = pygplates.RotationModel('rotations.rot')
@@ -25,3 +26,4 @@ export_filename = f'reconstructed_{reconstruction_time}Ma.shp'
 reconstruct_snapshot = reconstruct_model.reconstruct_snapshot(reconstruction_time)
 reconstruct_snapshot.export_reconstructed_geometries(export_filename)
 # [end: reconstruct-and-export]
+# [end: overview]

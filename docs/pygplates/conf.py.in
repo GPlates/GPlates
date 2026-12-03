@@ -150,6 +150,11 @@ def setup(app):
     app.connect('build-finished', check_old_anchors)
     # Link inherited members to the base class that documents them (see 'resolve_inherited_member').
     app.connect('missing-reference', resolve_inherited_member)
+    # Link the names in the Reference page's one-line summaries (see 'resolve_reference_summary').
+    app.connect('missing-reference', resolve_reference_summary)
+    # Leave 'instance' and 'object' out of the "Bases:" line (see 'remove_uninformative_bases').
+    app.connect('autodoc-process-bases', remove_uninformative_bases)
+    app.connect('object-description-transform', remove_empty_bases)
 
 
 #
@@ -197,6 +202,58 @@ def resolve_inherited_member(app, env, node, contnode):
         if resolved is not None:
             return resolved
     return None
+
+
+#
+# Link the names in the one-line summaries of the Reference page's tables.
+#
+# Autosummary copies the first sentence of each docstring into the tables of
+# 'pygplates_reference.rst'. A docstring names other classes and functions without the module
+# (':class:`PolylineOnSphere`'), which resolves on the class's own page, since the class template
+# sets the current module to pygplates. The Reference page has no current module, so there such a
+# name was not a link (and, with 'nitpicky' off, not a warning either). It cannot have one:
+# '.. currentmodule:: pygplates' there makes autosummary warn that every 'pygplates.X' entry
+# includes the current module, which fails the '-W' build, and writing the entries without the
+# module would change the names the tables show. So, on that page only, an unqualified target is
+# looked up as a name in the pygplates module.
+#
+def resolve_reference_summary(app, env, node, contnode):
+    if node.get('refdomain') != 'py' or node.get('refdoc') != 'pygplates_reference':
+        return None
+    target = node.get('reftarget', '')
+    if not target or target.startswith('pygplates.') or node.get('py:module'):
+        return None
+    return env.get_domain('py').resolve_xref(
+            env, node['refdoc'], app.builder, node['reftype'], 'pygplates.' + target, node, contnode)
+
+
+#
+# Leave the base classes that tell a reader nothing out of a class's "Bases:" line.
+#
+# Every class that pyGPlates defines in C++, other than an enumeration or an exception, derives from
+# 'Boost.Python.instance' (directly, or through a base class that pyGPlates documents), which
+# pyGPlates does not document, so many class pages said "Bases: instance", without a link. A
+# pure-Python class with no other base (eg, 'CrossoverTypeFunction') said "Bases: object". Once
+# they are removed, a class whose only base was one of them has an empty list of bases, and autodoc
+# (Sphinx 9.1) still writes "Bases:" with nothing after it. So 'remove_empty_bases' then removes
+# that paragraph, which is the first in the class's description.
+#
+def remove_uninformative_bases(app, name, obj, options, bases):
+    def is_uninformative(base):
+        if base is object:
+            return True
+        return (getattr(base, '__module__', None) == 'Boost.Python' and
+                getattr(base, '__name__', None) == 'instance')
+    bases[:] = [base for base in bases if not is_uninformative(base)]
+
+
+def remove_empty_bases(app, domain, objtype, contentnode):
+    if domain != 'py' or objtype not in ('class', 'exception') or not len(contentnode):
+        return
+    from docutils import nodes as docutils_nodes
+    first = contentnode[0]
+    if isinstance(first, docutils_nodes.paragraph) and first.astext().strip() == 'Bases:':
+        contentnode.remove(first)
 
 
 #
