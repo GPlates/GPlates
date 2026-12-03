@@ -305,7 +305,9 @@ Now you can use pyGPlates. For example, to see the pyGPlates version:
 Troubleshooting
 ---------------
 
-This section covers issues you might encounter when installing or running pyGPlates.
+This section covers problems caused by how pyGPlates is installed, or by the system it runs on, such as an error when
+importing it. For pyGPlates functions and classes that behave differently from what you might expect, see
+:ref:`pygplates_gotchas`.
 
 .. contents::
    :local:
@@ -582,4 +584,5 @@ This Shapefile can be loaded into the `GPlates desktop application <https://www.
 to see these locations on the globe.
 
 To see what else pyGPlates can do, go on to :ref:`pygplates_overview`. It shows common tasks, each with a few lines
-of code, and says where each is explained.
+of code, and says where each is explained. And when a script of your own runs but gives a result that you did not
+expect, look in :ref:`pygplates_gotchas`.

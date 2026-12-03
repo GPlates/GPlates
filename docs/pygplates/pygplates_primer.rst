@@ -65,6 +65,8 @@ Each page of the Primer covers one area, and can be read on its own:
   topologies, reading the result, why the net rotation of one plate is not the rotation of that plate, what the
   total means when the topologies do not cover the globe, the time interval and the sample points.
 
+:ref:`pygplates_gotchas` lists some of the traps that these pages warn about, each with a short example.
+
 .. toctree::
    :maxdepth: 2
 

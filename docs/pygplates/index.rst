@@ -52,6 +52,12 @@ This documentation has the following chapters:
 
    .. container:: pygplates-card
 
+      :ref:`pygplates_gotchas`
+
+      Lists the places where pyGPlates does not do what you might expect, and where each is explained.
+
+   .. container:: pygplates-card
+
       :ref:`pygplates_reference`
 
       Describes the functions and classes of pyGPlates in detail.
@@ -70,6 +76,7 @@ Contents
    pygplates_overview
    pygplates_primer
    pygplates_sample_code
+   pygplates_gotchas
    pygplates_reference
 
 Indices and tables
