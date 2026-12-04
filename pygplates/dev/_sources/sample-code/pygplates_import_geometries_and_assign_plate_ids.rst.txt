@@ -32,7 +32,7 @@ This example:
 
 - reads point locations from a text file,
 - assigns a plate ID and a valid time period to each point, and
-- writes the points to a GPML file, ready for use in `GPlates <http://www.gplates.org>`_.
+- writes the points to a GPML file, ready for use in `GPlates <https://www.gplates.org>`_.
 
 Data files
 """"""""""
@@ -120,7 +120,7 @@ no feature type creates an *unclassified* feature
 (:attr:`pygplates.FeatureType.gpml_unclassified_feature`).
 
 A real import should do more than this. It should give each feature a specific feature type, such
-as `pygplates.FeatureType.gpml_hot_spot <http://www.gplates.org/docs/gpgim/#gpml:HotSpot>`_,
+as `pygplates.FeatureType.gpml_hot_spot <https://www.gplates.org/docs/gpgim/#gpml:HotSpot>`_,
 perhaps reading it from an extra column of the input file. It should also set other metadata, such
 as the :meth:`name<pygplates.Feature.set_name>` and
 :meth:`description<pygplates.Feature.set_description>` of each feature.
@@ -228,7 +228,7 @@ each line), with the filename extension ``.gmt``:
 Details
 """""""
 
-PyGPlates (like `GPlates <http://www.gplates.org>`_) can load a GMT file directly. So an
+PyGPlates (like `GPlates <https://www.gplates.org>`_) can load a GMT file directly. So an
 alternative to parsing a text file of points is to change its filename extension to ``.gmt``, and
 load it into a :class:`pygplates.FeatureCollection`. Each point becomes an unclassified feature
 with that point as its geometry, which is what the previous example creates line by line. The file
@@ -378,7 +378,7 @@ with no feature type creates an *unclassified* feature
 (:attr:`pygplates.FeatureType.gpml_unclassified_feature`).
 
 A real import should do more than this. It should give each feature a specific feature type, such
-as `pygplates.FeatureType.gpml_subduction_zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_.
+as `pygplates.FeatureType.gpml_subduction_zone <https://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_.
 It should also set other metadata, such as the :meth:`name<pygplates.Feature.set_name>` and
 :meth:`description<pygplates.Feature.set_description>` of each feature.
 
@@ -485,7 +485,7 @@ with the filename extension ``.gmt``. GMT uses the ``>`` symbol to group points 
 Details
 """""""
 
-PyGPlates (like `GPlates <http://www.gplates.org>`_) can load a GMT file directly. So an
+PyGPlates (like `GPlates <https://www.gplates.org>`_) can load a GMT file directly. So an
 alternative to parsing a text file of polylines is to change its filename extension to ``.gmt``,
 and load it into a :class:`pygplates.FeatureCollection`. Each polyline becomes an unclassified
 feature with that polyline as its geometry, which is what the previous example creates line by

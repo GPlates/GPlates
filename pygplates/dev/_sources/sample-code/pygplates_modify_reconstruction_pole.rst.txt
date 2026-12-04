@@ -11,7 +11,7 @@ This example:
 - writes the modified rotations back to the same rotation file.
 
 This is similar to what the ``Modify Reconstruction Pole`` tool does
-in `GPlates <http://www.gplates.org>`_.
+in `GPlates <https://www.gplates.org>`_.
 
 .. seealso:: :ref:`pygplates_create_total_reconstruction_sequence_feature` and
    :ref:`pygplates_query_total_reconstruction_sequence_feature`

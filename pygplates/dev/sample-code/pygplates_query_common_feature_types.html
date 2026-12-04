@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Query common feature types &mdash; pygplates 1.2.0.dev14 documentation</title>
+  <title>Query common feature types &mdash; pygplates 1.2.0.dev15 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_query_common_feature_types.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6e119daa"></script>
+      <script src="../_static/documentation_options.js?v=ca6919b3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -189,7 +189,7 @@ these examples pass <code class="docutils literal notranslate"><span class="pre"
 </nav>
 <section id="query-a-coastline-feature">
 <span id="pygplates-query-coastline-feature"></span><h2><a class="toc-backref" href="#id44" role="doc-backlink">Query a <em>coastline</em> feature</a><a class="headerlink" href="#query-a-coastline-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Coastline">coastline</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Coastline">coastline</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-coastline-feature"><span class="std std-ref">Create a coastline feature from present-day geometry</span></a></p>
@@ -235,7 +235,7 @@ if present. The GPlates <a class="reference external" href="https://www.gplates.
 </section>
 <section id="details">
 <h3><a class="toc-backref" href="#id47" role="doc-backlink">Details</a><a class="headerlink" href="#details" title="Link to this heading"></a></h3>
-<p>For each <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Coastline">coastline</a> feature the script
+<p>For each <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Coastline">coastline</a> feature the script
 prints:</p>
 <ul class="simple">
 <li><p>the name of its <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>,</p></li>
@@ -314,10 +314,10 @@ future is <code class="docutils literal notranslate"><span class="pre">float('-i
 </section>
 <section id="query-an-isochron-feature">
 <span id="pygplates-query-isochron-feature"></span><h2><a class="toc-backref" href="#id49" role="doc-backlink">Query an <em>isochron</em> feature</a><a class="headerlink" href="#query-an-isochron-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Isochron">isochron</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Isochron">isochron</a> features.</p>
 <p>It is the same as <a class="reference internal" href="#pygplates-query-coastline-feature"><span class="std std-ref">Query a coastline feature</span></a>, except that it also queries the
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">gpml:conjugatePlateId</a> property,
-which <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Isochron">isochron</a> features support.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">gpml:conjugatePlateId</a> property,
+which <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Isochron">isochron</a> features support.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-isochron-feature"><span class="std std-ref">Create an isochron feature from geometry at a past geological time</span></a></p>
@@ -365,7 +365,7 @@ and one or more polyline geometries. The GPlates <a class="reference external" h
 </section>
 <section id="id6">
 <h3><a class="toc-backref" href="#id52" role="doc-backlink">Details</a><a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
-<p>For each <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Isochron">isochron</a> feature the script prints
+<p>For each <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Isochron">isochron</a> feature the script prints
 what <a class="reference internal" href="#pygplates-query-coastline-feature"><span class="std std-ref">Query a coastline feature</span></a> prints, and also its
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_conjugate_plate_id" title="pygplates.Feature.get_conjugate_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">conjugate</span> <span class="pre">plate</span> <span class="pre">ID</span></code></a>.</p>
 <p>As with coastlines, some isochron features have more than one geometry, so the script calls
@@ -397,8 +397,8 @@ is converted from radians to kilometres by multiplying it by
 <section id="id8">
 <h3><a class="toc-backref" href="#id53" role="doc-backlink">Output</a><a class="headerlink" href="#id8" title="Link to this heading"></a></h3>
 <p>Some of the features mixed in with the isochrons were
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:PassiveContinentalBoundary">passive continental boundaries</a>
-that had no <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">conjugate plate ID</a>.
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:PassiveContinentalBoundary">passive continental boundaries</a>
+that had no <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">conjugate plate ID</a>.
 For those, <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_conjugate_plate_id" title="pygplates.Feature.get_conjugate_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_conjugate_plate_id()</span></code></a> returns its default value of zero,
 as can be seen in the following output:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Isochron</span><span class="p">:</span> <span class="n">CARLSBERG</span> <span class="n">RIDGE</span><span class="p">,</span> <span class="n">INDIA</span><span class="o">-</span><span class="n">AFRICA</span> <span class="n">ANOMALY</span> <span class="mi">5</span> <span class="n">ISOCHRON</span>
@@ -436,7 +436,7 @@ as can be seen in the following output:</p>
 </section>
 <section id="query-a-mid-ocean-ridge-feature">
 <span id="pygplates-query-mid-ocean-ridge-feature"></span><h2><a class="toc-backref" href="#id54" role="doc-backlink">Query a <em>mid-ocean ridge</em> feature</a><a class="headerlink" href="#query-a-mid-ocean-ridge-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge">mid-ocean ridge</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge">mid-ocean ridge</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-mid-ocean-ridge-feature"><span class="std std-ref">Create a mid-ocean ridge feature from geometry at a past geological time</span></a></p>
@@ -498,7 +498,7 @@ reconstructs by half-stage rotation). The GPlates <a class="reference external" 
 </section>
 <section id="id12">
 <h3><a class="toc-backref" href="#id57" role="doc-backlink">Details</a><a class="headerlink" href="#id12" title="Link to this heading"></a></h3>
-<p>The name of the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge">mid-ocean ridge</a>
+<p>The name of the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge">mid-ocean ridge</a>
 <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, and the feature’s
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a>,
 are printed as in <a class="reference internal" href="#pygplates-query-coastline-feature"><span class="std std-ref">Query a coastline feature</span></a>.</p>
@@ -510,7 +510,7 @@ are printed as in <a class="reference internal" href="#pygplates-query-coastline
 </pre></div>
 </div>
 <p>A mid-ocean ridge reconstructs either by plate ID or by half-stage rotation. Which one is
-determined by its <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">reconstruction method</a>,
+determined by its <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">reconstruction method</a>,
 returned by <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_method" title="pygplates.Feature.get_reconstruction_method"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_reconstruction_method()</span></code></a>. It returns <code class="docutils literal notranslate"><span class="pre">'ByPlateId'</span></code> for a
 feature that has no reconstruction method property.</p>
 <p>For a ridge that reconstructs by plate ID, the script prints its
@@ -577,7 +577,7 @@ plate IDs.</p>
 </section>
 <section id="query-a-subduction-zone-feature">
 <span id="pygplates-query-subduction-zone-feature"></span><h2><a class="toc-backref" href="#id59" role="doc-backlink">Query a <em>subduction zone</em> feature</a><a class="headerlink" href="#query-a-subduction-zone-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:SubductionZone">subduction zone</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:SubductionZone">subduction zone</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-subduction-zone-feature"><span class="std std-ref">Create a subduction zone feature from present-day geometry</span></a></p>
@@ -636,7 +636,7 @@ The GPlates <a class="reference external" href="https://www.gplates.org/download
 </section>
 <section id="id18">
 <h3><a class="toc-backref" href="#id62" role="doc-backlink">Details</a><a class="headerlink" href="#id18" title="Link to this heading"></a></h3>
-<p>The name of the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:SubductionZone">subduction zone</a>
+<p>The name of the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:SubductionZone">subduction zone</a>
 <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, and the feature’s
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a>, <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a>
 and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plate</span> <span class="pre">ID</span></code></a>, are printed as in
@@ -661,7 +661,7 @@ default of zero.</p>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  conjugate plate ID: </span><span class="si">{</span><span class="n">conjugate_plate_id</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:subductionPolarity">subduction polarity</a> is an
+<p>The <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:subductionPolarity">subduction polarity</a> is an
 enumeration property, so it is queried with <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_enumeration" title="pygplates.Feature.get_enumeration"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_enumeration()</span></code></a>.</p>
 <p>This returns the enumeration value as a string (<code class="docutils literal notranslate"><span class="pre">'Left'</span></code>, <code class="docutils literal notranslate"><span class="pre">'Right'</span></code> or <code class="docutils literal notranslate"><span class="pre">'Unknown'</span></code>) if the
 feature has exactly one subduction polarity property. Otherwise it returns the default that the
@@ -731,7 +731,7 @@ script passes, which is <code class="docutils literal notranslate"><span class="
 </section>
 <section id="query-a-virtual-geomagnetic-pole-feature">
 <span id="pygplates-query-virtual-geomagnetic-pole-feature"></span><h2><a class="toc-backref" href="#id64" role="doc-backlink">Query a <em>virtual geomagnetic pole</em> feature</a><a class="headerlink" href="#query-a-virtual-geomagnetic-pole-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole">virtual geomagnetic pole</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole">virtual geomagnetic pole</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-virtual-geomagnetic-pole-feature"><span class="std std-ref">Create a virtual geomagnetic pole feature</span></a></p>
@@ -802,7 +802,7 @@ The GPlates <a class="reference external" href="https://www.gplates.org/download
 </section>
 <section id="id24">
 <h3><a class="toc-backref" href="#id67" role="doc-backlink">Details</a><a class="headerlink" href="#id24" title="Link to this heading"></a></h3>
-<p>The name of the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole">virtual geomagnetic pole</a>
+<p>The name of the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole">virtual geomagnetic pole</a>
 <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, and the feature’s
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a>, <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a>
 and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plate</span> <span class="pre">ID</span></code></a>, are printed as in
@@ -817,10 +817,10 @@ and <a class="reference internal" href="../generated/pygplates.Feature.html#pygp
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  plate ID: </span><span class="si">{</span><span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:averageInclination">gpml:averageInclination</a>,
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:averageDeclination">gpml:averageDeclination</a>,
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:poleA95">gpml:poleA95</a> and
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:averageAge">gpml:averageAge</a> properties are
+<p>The <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:averageInclination">gpml:averageInclination</a>,
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:averageDeclination">gpml:averageDeclination</a>,
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:poleA95">gpml:poleA95</a> and
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:averageAge">gpml:averageAge</a> properties are
 floating-point numbers, so each is queried with <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_double" title="pygplates.Feature.get_double"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_double()</span></code></a>.</p>
 <p>Passing <code class="docutils literal notranslate"><span class="pre">None</span></code> as the default makes it return <code class="docutils literal notranslate"><span class="pre">None</span></code> when the feature does not have exactly
 one property of that name, instead of the usual default of <code class="docutils literal notranslate"><span class="pre">0.0</span></code>. So each value is printed only
@@ -847,7 +847,7 @@ if it is present.</p>
 </pre></div>
 </div>
 <p>The default geometry of a virtual geomagnetic pole feature is its
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:polePosition">pole position</a>, so
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:polePosition">pole position</a>, so
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_geometry()</span></code></a> returns it when no property name is specified.</p>
 <p>It is a <a class="reference internal" href="../generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a>, and <a class="reference internal" href="../generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere.to_lat_lon" title="pygplates.PointOnSphere.to_lat_lon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PointOnSphere.to_lat_lon()</span></code></a> returns
 its latitude and longitude.</p>
@@ -857,7 +857,7 @@ its latitude and longitude.</p>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  pole lat: </span><span class="si">{</span><span class="n">pole_lat</span><span class="si">:</span><span class="s1">f</span><span class="si">}</span><span class="s1">, pole lon: </span><span class="si">{</span><span class="n">pole_lon</span><span class="si">:</span><span class="s1">f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition">average sample site position</a>
+<p>The <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition">average sample site position</a>
 is not the default geometry, so its property name must be given to
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_geometry()</span></code></a>. Otherwise the pole position would be returned again.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Print the average sample site position.</span>
@@ -904,7 +904,7 @@ is not the default geometry, so its property name must be given to
 </section>
 <section id="query-a-motion-path-feature">
 <span id="pygplates-query-motion-path-feature"></span><h2><a class="toc-backref" href="#id69" role="doc-backlink">Query a <em>motion path</em> feature</a><a class="headerlink" href="#query-a-motion-path-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:MotionPath">motion path</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:MotionPath">motion path</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-motion-path-feature"><span class="std std-ref">Create a motion path feature</span></a> and <a class="reference internal" href="pygplates_reconstruct_motion_path_features.html#pygplates-reconstruct-motion-path-features"><span class="std std-ref">Reconstruct motion path features</span></a></p>
@@ -956,7 +956,7 @@ with <a class="reference internal" href="../generated/pygplates.FeatureCollectio
 </section>
 <section id="id29">
 <h3><a class="toc-backref" href="#id72" role="doc-backlink">Details</a><a class="headerlink" href="#id29" title="Link to this heading"></a></h3>
-<p>The name of the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:MotionPath">motion path</a>
+<p>The name of the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:MotionPath">motion path</a>
 <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, and the feature’s
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a>,
 are printed as in <a class="reference internal" href="#pygplates-query-coastline-feature"><span class="std std-ref">Query a coastline feature</span></a>.</p>
@@ -968,8 +968,8 @@ are printed as in <a class="reference internal" href="#pygplates-query-coastline
 </pre></div>
 </div>
 <p>A motion path is the path of its seed points, which are attached to the
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">gpml:reconstructionPlateId</a> plate,
-relative to the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:relativePlate">gpml:relativePlate</a> plate.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">gpml:reconstructionPlateId</a> plate,
+relative to the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:relativePlate">gpml:relativePlate</a> plate.</p>
 <p>The two plate IDs are printed using <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_reconstruction_plate_id()</span></code></a> and
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_relative_plate" title="pygplates.Feature.get_relative_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_relative_plate()</span></code></a>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Print the plate ID of the motion path.</span>
@@ -1017,7 +1017,7 @@ longitude of each point.</p>
 </section>
 <section id="query-a-flowline-feature">
 <span id="pygplates-query-flowline-feature"></span><h2><a class="toc-backref" href="#id74" role="doc-backlink">Query a <em>flowline</em> feature</a><a class="headerlink" href="#query-a-flowline-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Flowline">flowline</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Flowline">flowline</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-flowline-feature"><span class="std std-ref">Create a flowline feature</span></a> and <a class="reference internal" href="pygplates_reconstruct_flowline_features.html#pygplates-reconstruct-flowline-features"><span class="std std-ref">Reconstruct flowline features</span></a></p>
@@ -1067,7 +1067,7 @@ seed point geometry (a point or multipoint). The GPlates <a class="reference ext
 </section>
 <section id="id35">
 <h3><a class="toc-backref" href="#id77" role="doc-backlink">Details</a><a class="headerlink" href="#id35" title="Link to this heading"></a></h3>
-<p>The name of the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Flowline">flowline</a>
+<p>The name of the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Flowline">flowline</a>
 <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, and the feature’s
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a>,
 are printed as in <a class="reference internal" href="#pygplates-query-coastline-feature"><span class="std std-ref">Query a coastline feature</span></a>.</p>
@@ -1079,8 +1079,8 @@ are printed as in <a class="reference internal" href="#pygplates-query-coastline
 </pre></div>
 </div>
 <p>A flowline tracks its seed points spreading away from a mid-ocean ridge, into the
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:leftPlate">gpml:leftPlate</a> plate and the
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:rightPlate">gpml:rightPlate</a> plate.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:leftPlate">gpml:leftPlate</a> plate and the
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:rightPlate">gpml:rightPlate</a> plate.</p>
 <p>The two plate IDs are printed using <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_left_plate" title="pygplates.Feature.get_left_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_left_plate()</span></code></a> and
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_right_plate" title="pygplates.Feature.get_right_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_right_plate()</span></code></a>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Print the left plate ID of the flowline.</span>
@@ -1128,7 +1128,7 @@ longitude of each point.</p>
 </section>
 <section id="query-a-total-reconstruction-sequence-rotation-feature">
 <span id="pygplates-query-total-reconstruction-sequence-feature"></span><h2><a class="toc-backref" href="#id79" role="doc-backlink">Query a <em>total reconstruction sequence</em> (rotation) feature</a><a class="headerlink" href="#query-a-total-reconstruction-sequence-rotation-feature" title="Link to this heading"></a></h2>
-<p>This example queries <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">total reconstruction sequence</a> features.</p>
+<p>This example queries <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">total reconstruction sequence</a> features.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
 <p><a class="reference internal" href="pygplates_create_common_feature_types.html#pygplates-create-total-reconstruction-sequence-feature"><span class="std std-ref">Create a total reconstruction sequence (rotation) feature</span></a> and <a class="reference internal" href="pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a></p>
@@ -1213,7 +1213,7 @@ skips.</p>
     <span class="k">continue</span>
 </pre></div>
 </div>
-<p>The name of the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">total reconstruction sequence</a>
+<p>The name of the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">total reconstruction sequence</a>
 <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, and the feature’s
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a>,
 are printed as in <a class="reference internal" href="#pygplates-query-coastline-feature"><span class="std std-ref">Query a coastline feature</span></a>. Then the moving and fixed plate IDs,

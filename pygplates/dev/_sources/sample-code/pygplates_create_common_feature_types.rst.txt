@@ -27,7 +27,7 @@ type and sets its properties one by one.
 Create a *coastline* feature from present-day geometry
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-This example creates a `coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature
+This example creates a `coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ feature
 from *present day* geometry, and saves it to a file.
 
 .. seealso:: :ref:`pygplates_query_coastline_feature`
@@ -76,25 +76,25 @@ The valid time period begins at 600Ma and ends in the
 
    :meth:`pygplates.Feature.create_reconstructable_feature` creates a feature whose
    :class:`type<pygplates.FeatureType>` is in the category of
-   `reconstructable features <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
+   `reconstructable features <https://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
    A feature type in this category supports the
-   `gml:name <http://www.gplates.org/docs/gpgim/#gml:name>`_,
-   `gml:description <http://www.gplates.org/docs/gpgim/#gml:description>`_,
-   `gml:validTime <http://www.gplates.org/docs/gpgim/#gml:validTime>`_ and
-   `gpml:reconstructionPlateId <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_
+   `gml:name <https://www.gplates.org/docs/gpgim/#gml:name>`_,
+   `gml:description <https://www.gplates.org/docs/gpgim/#gml:description>`_,
+   `gml:validTime <https://www.gplates.org/docs/gpgim/#gml:validTime>`_ and
+   `gpml:reconstructionPlateId <https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_
    properties that the function sets.
 
    Many :class:`feature types<pygplates.FeatureType>` are in this category. They are listed in the
    ``Inherited by features`` sub-section of
-   `gpml:ReconstructableFeature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
-   One of them is `gpml:TangibleFeature <http://www.gplates.org/docs/gpgim/#gpml:TangibleFeature>`_,
+   `gpml:ReconstructableFeature <https://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
+   One of them is `gpml:TangibleFeature <https://www.gplates.org/docs/gpgim/#gpml:TangibleFeature>`_,
    which has its own ``Inherited by features`` list, and
-   `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ is in that list.
+   `gpml:Coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ is in that list.
 
-   So a `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ inherits, indirectly,
-   from `gpml:ReconstructableFeature <http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
+   So a `gpml:Coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ inherits, indirectly,
+   from `gpml:ReconstructableFeature <https://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature>`_.
    A feature type that inherits from another supports the properties of that other type. That makes
-   `gpml:Coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ one of the many feature
+   `gpml:Coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_ one of the many feature
    types that can be used with :meth:`pygplates.Feature.create_reconstructable_feature`.
 
    Given a feature type that is not in this category, the function raises
@@ -108,7 +108,7 @@ The coastline features are then saved to a file, as described in
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_reconstructable_feature`. It
 first creates an empty
-`pygplates.FeatureType.gpml_coastline <http://www.gplates.org/docs/gpgim/#gpml:Coastline>`_
+`pygplates.FeatureType.gpml_coastline <https://www.gplates.org/docs/gpgim/#gpml:Coastline>`_
 feature, and then sets its properties one by one.
 
 .. sample-code:: pygplates_create_common_feature_types_coastline_alt.py
@@ -120,7 +120,7 @@ feature, and then sets its properties one by one.
 Create an *isochron* feature from geometry at a past geological time
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-This example creates an `isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature from
+This example creates an `isochron <https://www.gplates.org/docs/gpgim/#gpml:Isochron>`_ feature from
 geometry that is its location at a past geological time, not at present day.
 
 .. seealso:: :ref:`pygplates_query_isochron_feature` and :ref:`pygplates_create_conjugate_isochrons_from_ridge`
@@ -189,7 +189,7 @@ An alternative to the *reverse_reconstruct* argument is to call the
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_reconstructable_feature`. It
 first creates an empty
-`pygplates.FeatureType.gpml_isochron <http://www.gplates.org/docs/gpgim/#gpml:Isochron>`_
+`pygplates.FeatureType.gpml_isochron <https://www.gplates.org/docs/gpgim/#gpml:Isochron>`_
 feature, and then sets its properties one by one.
 
 .. sample-code:: pygplates_create_common_feature_types_isochron_alt.py
@@ -228,8 +228,8 @@ Create a *mid-ocean ridge* feature from geometry at a past geological time
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 This example is similar to :ref:`pygplates_create_isochron_feature`, except that it creates
-a type of `tectonic section <http://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_ known as a
-`mid-ocean ridge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_.
+a type of `tectonic section <https://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_ known as a
+`mid-ocean ridge <https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_.
 
 .. seealso:: :ref:`pygplates_query_mid_ocean_ridge_feature` and :ref:`pygplates_create_isochron_feature`
 
@@ -261,12 +261,12 @@ Details
 
 This is similar to :ref:`pygplates_create_isochron_feature`, except that the feature is created
 with :meth:`pygplates.Feature.create_tectonic_section`, since a
-`mid-ocean ridge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_ feature is a type of
-`tectonic section <http://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_.
+`mid-ocean ridge <https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_ feature is a type of
+`tectonic section <https://www.gplates.org/docs/gpgim/#gpml:TectonicSection>`_.
 
-A tectonic section can have a `left <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ plate, a
-`right <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ plate and a
-`reconstruction method <http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_. The
+A tectonic section can have a `left <https://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ plate, a
+`right <https://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_ plate and a
+`reconstruction method <https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod>`_. The
 reconstruction method here is ``'HalfStageRotationVersion3'``. A ridge with this method is not
 reconstructed by a single reconstruction plate ID, but by half-stage rotations between its left
 and right plates.
@@ -281,7 +281,7 @@ which is the time that a ``'HalfStageRotationVersion3'`` ridge starts spreading 
 
 The alternate sample code is similar to that of :ref:`pygplates_create_isochron_feature`. It
 creates an empty
-`pygplates.FeatureType.gpml_mid_ocean_ridge <http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_
+`pygplates.FeatureType.gpml_mid_ocean_ridge <https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge>`_
 feature, sets its properties one by one, and then reverse reconstructs it.
 
 .. sample-code:: pygplates_create_common_feature_types_mid_ocean_ridge_alt.py
@@ -299,7 +299,7 @@ Create a *subduction zone* feature from present-day geometry
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 This example is similar to :ref:`pygplates_create_coastline_feature`, except that it also sets
-an enumeration property on a `subduction zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_.
+an enumeration property on a `subduction zone <https://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_.
 
 .. seealso:: :ref:`pygplates_query_subduction_zone_feature` and :ref:`pygplates_create_coastline_feature`
 
@@ -316,9 +316,9 @@ Alternate sample code
 Details
 """""""
 
-The `subduction zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_ feature is created
+The `subduction zone <https://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_ feature is created
 as in :ref:`pygplates_create_coastline_feature`. :meth:`pygplates.Feature.set_enumeration` then
-sets its `subduction polarity <http://www.gplates.org/docs/gpgim/#gpml:subductionPolarity>`_ to
+sets its `subduction polarity <https://www.gplates.org/docs/gpgim/#gpml:subductionPolarity>`_ to
 ``'Left'``.
 
 An enumeration property holds one of a fixed set of values. The subduction polarity is ``'Left'``,
@@ -349,7 +349,7 @@ overriding plate (South America, to the east) is on their left.
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_reconstructable_feature`. It
 first creates an empty
-`pygplates.FeatureType.gpml_subduction_zone <http://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_
+`pygplates.FeatureType.gpml_subduction_zone <https://www.gplates.org/docs/gpgim/#gpml:SubductionZone>`_
 feature, and then sets its properties one by one.
 
 .. sample-code:: pygplates_create_common_feature_types_subduction_zone_alt.py
@@ -363,7 +363,7 @@ Create a *virtual geomagnetic pole* feature
 
 This example is similar to :ref:`pygplates_create_coastline_feature`, except that it also sets a
 second geometry and some floating-point values on a
-`virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_ feature.
+`virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_ feature.
 
 .. seealso:: :ref:`pygplates_query_virtual_geomagnetic_pole_feature` and :ref:`pygplates_create_coastline_feature`
 
@@ -380,19 +380,19 @@ Alternate sample code
 Details
 """""""
 
-A `virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_ feature
-contains two geometries. One is the `position of the virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:polePosition>`_
-and the other is the `average sample site position <http://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition>`_.
+A `virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_ feature
+contains two geometries. One is the `position of the virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:polePosition>`_
+and the other is the `average sample site position <https://www.gplates.org/docs/gpgim/#gpml:averageSampleSitePosition>`_.
 
 .. sample-code:: pygplates_create_common_feature_types_virtual_geomagnetic_pole.py
    :fragment: positions
 
-The `virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
+The `virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
 feature is created with :meth:`pygplates.Feature.create_reconstructable_feature`.
 
 The geometry it is given is the pole position, not the average sample site position. This is
 because ``gpml:polePosition`` is the default geometry property of a
-`virtual geomagnetic pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
+`virtual geomagnetic pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
 (see its ``Default Geometry Property`` label).
 
 .. sample-code:: pygplates_create_common_feature_types_virtual_geomagnetic_pole.py
@@ -410,13 +410,13 @@ position that has just been set.
 
 Next some floating-point numbers are set, with :meth:`pygplates.Feature.set_double`.
 
-The `virtual geomagnetic pole model <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
+The `virtual geomagnetic pole model <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
 shows that
-`gpml:averageInclination <http://www.gplates.org/docs/gpgim/#gpml:averageInclination>`_,
-`gpml:averageDeclination <http://www.gplates.org/docs/gpgim/#gpml:averageDeclination>`_,
-`gpml:poleA95 <http://www.gplates.org/docs/gpgim/#gpml:poleA95>`_ and
-`gpml:averageAge <http://www.gplates.org/docs/gpgim/#gpml:averageAge>`_
-are all of type `double <http://www.gplates.org/docs/gpgim/#xsi:double>`_, which is for
+`gpml:averageInclination <https://www.gplates.org/docs/gpgim/#gpml:averageInclination>`_,
+`gpml:averageDeclination <https://www.gplates.org/docs/gpgim/#gpml:averageDeclination>`_,
+`gpml:poleA95 <https://www.gplates.org/docs/gpgim/#gpml:poleA95>`_ and
+`gpml:averageAge <https://www.gplates.org/docs/gpgim/#gpml:averageAge>`_
+are all of type `double <https://www.gplates.org/docs/gpgim/#xsi:double>`_, which is for
 floating-point numbers.
 
 .. sample-code:: pygplates_create_common_feature_types_virtual_geomagnetic_pole.py
@@ -424,7 +424,7 @@ floating-point numbers.
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_reconstructable_feature`. It
 first creates an empty
-`pygplates.FeatureType.gpml_virtual_geomagnetic_pole <http://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
+`pygplates.FeatureType.gpml_virtual_geomagnetic_pole <https://www.gplates.org/docs/gpgim/#gpml:VirtualGeomagneticPole>`_
 feature, and then sets its properties one by one.
 
 .. sample-code:: pygplates_create_common_feature_types_virtual_geomagnetic_pole_alt.py
@@ -436,7 +436,7 @@ feature, and then sets its properties one by one.
 Create a *motion path* feature
 ++++++++++++++++++++++++++++++
 
-This example creates a `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
+This example creates a `motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
 feature, which tracks plate motion over time.
 
 .. seealso:: :ref:`pygplates_query_motion_path_feature` and :ref:`pygplates_reconstruct_motion_path_features`
@@ -466,21 +466,21 @@ path, the more accurate it is. Here the times are from 0 to 90Ma in 1My interval
 .. sample-code:: pygplates_create_common_feature_types_motion_path.py
    :fragment: times
 
-The `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ feature is created with
+The `motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ feature is created with
 :meth:`pygplates.Feature.create_motion_path`, from the seed points, the times, a valid time period,
 and the relative and reconstruction plate IDs. The valid time period is set to span the times.
 
 The motion path is the path of the seed points, which are attached to the
-`gpml:reconstructionPlateId <http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ plate
+`gpml:reconstructionPlateId <https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId>`_ plate
 (701), relative to the
-`gpml:relativePlate <http://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ plate (201).
+`gpml:relativePlate <https://www.gplates.org/docs/gpgim/#gpml:relativePlate>`_ plate (201).
 
 .. sample-code:: pygplates_create_common_feature_types_motion_path.py
    :fragment: create-motion-path-feature
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_motion_path`. It first
 creates an empty
-`pygplates.FeatureType.gpml_motion_path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
+`pygplates.FeatureType.gpml_motion_path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
 feature, and then sets its properties one by one.
 
 .. sample-code:: pygplates_create_common_feature_types_motion_path_alt.py
@@ -492,7 +492,7 @@ feature, and then sets its properties one by one.
 Create a *flowline* feature
 +++++++++++++++++++++++++++
 
-This example creates a `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
+This example creates a `flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
 feature, which tracks plate motion away from a spreading ridge over time.
 
 .. seealso:: :ref:`pygplates_query_flowline_feature` and :ref:`pygplates_reconstruct_flowline_features`
@@ -513,8 +513,8 @@ Details
 Two seed points are specified, on the present day mid-ocean ridge between plates 201 and 701.
 
 The flowline tracks the spreading away from these points of the ridge over time. They spread in
-the `gpml:leftPlate <http://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ plate on one side of the
-mid-ocean ridge, and the `gpml:rightPlate <http://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_
+the `gpml:leftPlate <https://www.gplates.org/docs/gpgim/#gpml:leftPlate>`_ plate on one side of the
+mid-ocean ridge, and the `gpml:rightPlate <https://www.gplates.org/docs/gpgim/#gpml:rightPlate>`_
 plate on the other.
 
 .. sample-code:: pygplates_create_common_feature_types_flowline.py
@@ -526,7 +526,7 @@ flowline, the more accurate it is. Here the times are from 0 to 90Ma in 1My inte
 .. sample-code:: pygplates_create_common_feature_types_flowline.py
    :fragment: times
 
-The `flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ feature is created with
+The `flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_ feature is created with
 :meth:`pygplates.Feature.create_flowline`, from the seed points, the times, a valid time period,
 and the left and right plate IDs. The valid time period is set to span the times.
 
@@ -534,7 +534,7 @@ and the left and right plate IDs. The valid time period is set to span the times
    :fragment: create-flowline-feature
 
 The alternate sample code does not use :meth:`pygplates.Feature.create_flowline`. It first creates
-an empty `pygplates.FeatureType.gpml_flowline <http://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
+an empty `pygplates.FeatureType.gpml_flowline <https://www.gplates.org/docs/gpgim/#gpml:Flowline>`_
 feature, and then sets its properties one by one.
 
 .. sample-code:: pygplates_create_common_feature_types_flowline_alt.py
@@ -556,7 +556,7 @@ Create a *total reconstruction sequence* (rotation) feature
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 This example creates a
-`total reconstruction sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
+`total reconstruction sequence <https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
 feature. It holds a time sequence of total rotation poles of a moving plate relative to a fixed
 plate.
 
@@ -618,7 +618,7 @@ The time samples are then wrapped in an
 .. sample-code:: pygplates_create_common_feature_types_total_reconstruction_sequence.py
    :fragment: irregular-sampling
 
-Finally the `total reconstruction sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
+Finally the `total reconstruction sequence <https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
 (rotation) feature is created from the fixed plate ID (801), the moving plate ID (550) and the
 irregular sampling of finite rotations:
 
@@ -627,7 +627,7 @@ irregular sampling of finite rotations:
 
 The alternate sample code does not use
 :meth:`pygplates.Feature.create_total_reconstruction_sequence`. It first creates an empty
-`pygplates.FeatureType.gpml_total_reconstruction_sequence <http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
+`pygplates.FeatureType.gpml_total_reconstruction_sequence <https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence>`_
 feature, and then sets its :meth:`name<pygplates.Feature.set_name>` and
 :meth:`total reconstruction pole<pygplates.Feature.set_total_reconstruction_pole>`.
 

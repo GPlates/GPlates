@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Import geometries and assign plate IDs &mdash; pygplates 1.2.0.dev14 documentation</title>
+  <title>Import geometries and assign plate IDs &mdash; pygplates 1.2.0.dev15 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_import_geometries_and_assign_plate_ids.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6e119daa"></script>
+      <script src="../_static/documentation_options.js?v=ca6919b3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -163,7 +163,7 @@ takes more than reading the geometries:</p>
 <ul class="simple">
 <li><p>reads point locations from a text file,</p></li>
 <li><p>assigns a plate ID and a valid time period to each point, and</p></li>
-<li><p>writes the points to a GPML file, ready for use in <a class="reference external" href="http://www.gplates.org">GPlates</a>.</p></li>
+<li><p>writes the points to a GPML file, ready for use in <a class="reference external" href="https://www.gplates.org">GPlates</a>.</p></li>
 </ul>
 <section id="data-files">
 <h3><a class="toc-backref" href="#id19" role="doc-backlink">Data files</a><a class="headerlink" href="#data-files" title="Link to this heading"></a></h3>
@@ -331,7 +331,7 @@ The script catches it and ignores that line.</p>
 no feature type creates an <em>unclassified</em> feature
 (<a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType.gpml_unclassified_feature" title="pygplates.FeatureType.gpml_unclassified_feature"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.FeatureType.gpml_unclassified_feature</span></code></a>).</p>
 <p>A real import should do more than this. It should give each feature a specific feature type, such
-as <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:HotSpot">pygplates.FeatureType.gpml_hot_spot</a>,
+as <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:HotSpot">pygplates.FeatureType.gpml_hot_spot</a>,
 perhaps reading it from an extra column of the input file. It should also set other metadata, such
 as the <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set_name" title="pygplates.Feature.set_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a> and
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set_description" title="pygplates.Feature.set_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a> of each feature.</p>
@@ -466,7 +466,7 @@ each line), with the filename extension <code class="docutils literal notranslat
 </section>
 <section id="id5">
 <h3><a class="toc-backref" href="#id27" role="doc-backlink">Details</a><a class="headerlink" href="#id5" title="Link to this heading"></a></h3>
-<p>PyGPlates (like <a class="reference external" href="http://www.gplates.org">GPlates</a>) can load a GMT file directly. So an
+<p>PyGPlates (like <a class="reference external" href="https://www.gplates.org">GPlates</a>) can load a GMT file directly. So an
 alternative to parsing a text file of points is to change its filename extension to <code class="docutils literal notranslate"><span class="pre">.gmt</span></code>, and
 load it into a <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a>. Each point becomes an unclassified feature
 with that point as its geometry, which is what the previous example creates line by line. The file
@@ -727,7 +727,7 @@ warning.</p>
 with no feature type creates an <em>unclassified</em> feature
 (<a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType.gpml_unclassified_feature" title="pygplates.FeatureType.gpml_unclassified_feature"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.FeatureType.gpml_unclassified_feature</span></code></a>).</p>
 <p>A real import should do more than this. It should give each feature a specific feature type, such
-as <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:SubductionZone">pygplates.FeatureType.gpml_subduction_zone</a>.
+as <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:SubductionZone">pygplates.FeatureType.gpml_subduction_zone</a>.
 It should also set other metadata, such as the <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set_name" title="pygplates.Feature.set_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">name</span></code></a> and
 <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set_description" title="pygplates.Feature.set_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">description</span></code></a> of each feature.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">polyline_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">()</span> <span class="c1"># 'unclassified' feature</span>
@@ -859,7 +859,7 @@ with the filename extension <code class="docutils literal notranslate"><span cla
 </section>
 <section id="id16">
 <h3><a class="toc-backref" href="#id37" role="doc-backlink">Details</a><a class="headerlink" href="#id16" title="Link to this heading"></a></h3>
-<p>PyGPlates (like <a class="reference external" href="http://www.gplates.org">GPlates</a>) can load a GMT file directly. So an
+<p>PyGPlates (like <a class="reference external" href="https://www.gplates.org">GPlates</a>) can load a GMT file directly. So an
 alternative to parsing a text file of polylines is to change its filename extension to <code class="docutils literal notranslate"><span class="pre">.gmt</span></code>,
 and load it into a <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a>. Each polyline becomes an unclassified
 feature with that polyline as its geometry, which is what the previous example creates line by

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>pygplates.Feature &mdash; pygplates 1.2.0.dev14 documentation</title>
+  <title>pygplates.Feature &mdash; pygplates 1.2.0.dev15 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.Feature.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6e119daa"></script>
+      <script src="../_static/documentation_options.js?v=ca6919b3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
@@ -118,7 +118,7 @@
 <dt class="sig sig-object py" id="pygplates.Feature">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">Feature</span></span><a class="headerlink" href="#pygplates.Feature" title="Link to this definition"></a></dt>
 <dd><p>The feature is an abstract model of some geological or plate-tectonic object or concept of interest defined by the
-<a class="reference external" href="http://www.gplates.org/docs/gpgim">GPlates Geological Information Model</a> (GPGIM). A feature consists of a collection of
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/">GPlates Geological Information Model</a> (GPGIM). A feature consists of a collection of
 <a class="reference internal" href="pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">properties</span></code></a>, a <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> and a <a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">id</span></code></a>.</p>
 <p>The feature type restricts which properties the feature can have (see <a class="reference internal" href="#pygplates.Feature.__init__" title="pygplates.Feature.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Feature()</span></code></a>), except that a feature of
 type <em>gpml:UnclassifiedFeature</em> (the default) accepts every property in the GPGIM, any number of times.</p>
@@ -273,7 +273,7 @@ recognised feature type</p>
 <p>See <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureType</span></code></a> for a list of available feature types.</p>
 <p><em>feature_type</em> defaults to <em>gpml:UnclassifiedFeature</em> if not specified. A feature of that type accepts any
 number of properties of any name, provided the name is recognised by the
-<a class="reference external" href="http://www.gplates.org/docs/gpgim">GPlates Geological Information Model</a> (GPGIM), and each property value
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/">GPlates Geological Information Model</a> (GPGIM), and each property value
 is of a type that its property name allows. Every other feature type accepts only a subset of the recognised
 properties, and some of those only once per feature.</p>
 <p>These restrictions apply when properties are added (see <a class="reference internal" href="#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> and <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a>), and not when features are
@@ -627,7 +627,7 @@ repeated, or the time in <em>reverse_reconstruct</em> is distant past or distant
 </ul>
 </dd>
 </dl>
-<p>The <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> is <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Flowline">gpml:Flowline</a>. The properties
+<p>The <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> is <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Flowline">gpml:Flowline</a>. The properties
 are set with the methods named above, which raise the errors described there, and an optional argument that is not specified
 sets no property. A flowline is only reconstructed if it has both a left and a right plate ID. This function also sets the
 <a class="reference internal" href="#pygplates.Feature.set_reconstruction_method" title="pygplates.Feature.set_reconstruction_method"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruction</span> <span class="pre">method</span></code></a> to <code class="docutils literal notranslate"><span class="pre">'HalfStageRotationVersion3'</span></code>, and the
@@ -728,7 +728,7 @@ repeated, or the time in <em>reverse_reconstruct</em> is distant past or distant
 </ul>
 </dd>
 </dl>
-<p>The <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> is <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:MotionPath">gpml:MotionPath</a>. The
+<p>The <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> is <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:MotionPath">gpml:MotionPath</a>. The
 properties are set with the methods named above, which raise the errors described there, and an optional argument that is not
 specified sets no property. A motion path is only reconstructed if it has both a relative plate ID and a reconstruction plate
 ID. The seed geometry is set last, so that reverse reconstructing it uses the other properties (<em>reconstruction_plate_id</em>, say).</p>
@@ -764,7 +764,7 @@ geometry, unless <em>reverse_reconstruct</em> is specified.</p></li>
 <li><p><strong>valid_time</strong> (<em>a tuple</em><em> of </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a><em>)</em><em>, or </em><em>None</em>) – the begin time and the end time, as a tuple (see <a class="reference internal" href="#pygplates.Feature.set_valid_time" title="pygplates.Feature.set_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_valid_time()</span></code></a>)</p></li>
 <li><p><strong>reconstruction_plate_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – the reconstruction plate ID (see <a class="reference internal" href="#pygplates.Feature.set_reconstruction_plate_id" title="pygplates.Feature.set_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_reconstruction_plate_id()</span></code></a>)</p></li>
 <li><p><strong>conjugate_plate_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>iterable</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – the conjugate plate ID or plate IDs (see <a class="reference internal" href="#pygplates.Feature.set_conjugate_plate_id" title="pygplates.Feature.set_conjugate_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_conjugate_plate_id()</span></code></a>). Few reconstructable feature
-types allow one: the argument is here for <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Isochron">gpml:Isochron</a> features.</p></li>
+types allow one: the argument is here for <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Isochron">gpml:Isochron</a> features.</p></li>
 <li><p><strong>other_properties</strong> (<em>iterable</em><em> of </em><em>(</em><a class="reference internal" href="pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><em>PropertyName</em></a><em>, </em><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a><em> or </em><em>iterable</em><em> of </em><a class="reference internal" href="pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><em>PropertyValue</em></a><em>)</em><em>, or </em><em>None</em>) – any other properties to add, as (name, value or values) pairs (see <a class="reference internal" href="#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>)</p></li>
 <li><p><strong>feature_id</strong> (<a class="reference internal" href="pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><em>FeatureId</em></a><em>, or </em><em>None</em>) – the feature identifier (a unique one is created if not specified)</p></li>
 <li><p><strong>reverse_reconstruct</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> (</em><a class="reference internal" href="pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><em>RotationModel</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><em>GeoTimeInstant</em></a><em> [</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>)</em><em>, or </em><em>None</em>) – the tuple (rotation model, time [, anchor plate ID]) to reverse reconstruct <em>geometry</em> with, if it
@@ -779,7 +779,7 @@ anchor plate of the rotation model.</p></li>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and <em>feature_type</em> is not a
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature">reconstructable feature</a> type</p></li>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature">reconstructable feature</a> type</p></li>
 <li><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if <em>valid_time</em> has a begin time later than its end time</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – if <em>valid_time</em> or <em>reverse_reconstruct</em> is not a <code class="docutils literal notranslate"><span class="pre">tuple</span></code> of the form above (a <code class="docutils literal notranslate"><span class="pre">list</span></code> is not accepted)</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if the time in <em>reverse_reconstruct</em> is distant past or distant future</p></li>
@@ -787,9 +787,9 @@ anchor plate of the rotation model.</p></li>
 </dd>
 </dl>
 <p><em>feature_type</em> must be a type that the GPGIM lists under <code class="docutils literal notranslate"><span class="pre">Inherited</span> <span class="pre">by</span> <span class="pre">features</span></code> of
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature">gpml:ReconstructableFeature</a>, or under that heading of one of
-those types in turn. <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Coastline">gpml:Coastline</a>, for example, is listed under
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TangibleFeature">gpml:TangibleFeature</a>, which is listed under
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:ReconstructableFeature">gpml:ReconstructableFeature</a>, or under that heading of one
+of those types in turn. <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Coastline">gpml:Coastline</a>, for example, is listed under
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TangibleFeature">gpml:TangibleFeature</a>, which is listed under
 <code class="docutils literal notranslate"><span class="pre">gpml:ReconstructableFeature</span></code>. Every such type allows a name, a description, a valid time and a reconstruction plate ID. A
 <code class="docutils literal notranslate"><span class="pre">gpml:UnclassifiedFeature</span></code> is also accepted.</p>
 <p>The properties are set with the methods named above, which raise the errors described there. An optional argument that is not
@@ -861,7 +861,7 @@ anchor plate of the rotation model.</p></li>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and <em>feature_type</em> is not a
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TectonicSection">tectonic section</a> type, or <em>reconstruction_method</em> is not one of
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TectonicSection">tectonic section</a> type, or <em>reconstruction_method</em> is not one of
 those four values</p></li>
 <li><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if <em>valid_time</em> has a begin time later than its end time</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – if <em>valid_time</em> or <em>reverse_reconstruct</em> is not a <code class="docutils literal notranslate"><span class="pre">tuple</span></code> of the form above (a <code class="docutils literal notranslate"><span class="pre">list</span></code> is not accepted)</p></li>
@@ -869,11 +869,11 @@ those four values</p></li>
 </ul>
 </dd>
 </dl>
-<p><em>feature_type</em> must be <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TectonicSection">gpml:TectonicSection</a> or one of the types
+<p><em>feature_type</em> must be <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TectonicSection">gpml:TectonicSection</a> or one of the types
 that the GPGIM lists under its <code class="docutils literal notranslate"><span class="pre">Inherited</span> <span class="pre">by</span> <span class="pre">features</span></code>, such as
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge">gpml:MidOceanRidge</a>. A <code class="docutils literal notranslate"><span class="pre">gpml:UnclassifiedFeature</span></code> is also accepted.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:MidOceanRidge">gpml:MidOceanRidge</a>. A <code class="docutils literal notranslate"><span class="pre">gpml:UnclassifiedFeature</span></code> is also accepted.</p>
 <p>The properties are set with the methods named above, which raise the errors described there, and <em>reconstruction_method</em> is
-added as a <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">gpml:reconstructionMethod</a> property. An optional
+added as a <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">gpml:reconstructionMethod</a> property. An optional
 argument that is not specified sets no property. The geometry is set last, so that reverse reconstructing it uses the other
 properties.</p>
 <p>A feature with no reconstruction method is reconstructed as if it had <code class="docutils literal notranslate"><span class="pre">'ByPlateId'</span></code>. For half-stage rotations between the left
@@ -932,7 +932,7 @@ reverse reconstructed from.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the default geometry property
 of <em>feature_type</em> does not allow the type, or the number, of topological geometries in <em>topological_geometry</em> (a
-<a class="reference internal" href="pygplates.GpmlTopologicalPolygon.html#pygplates.GpmlTopologicalPolygon" title="pygplates.GpmlTopologicalPolygon"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalPolygon</span></code></a> in a <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:Coastline">gpml:Coastline</a>, say)</p>
+<a class="reference internal" href="pygplates.GpmlTopologicalPolygon.html#pygplates.GpmlTopologicalPolygon" title="pygplates.GpmlTopologicalPolygon"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalPolygon</span></code></a> in a <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:Coastline">gpml:Coastline</a>, say)</p>
 </p></li>
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – if <em>feature_type</em> has no default geometry property</p></li>
 <li><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if <em>valid_time</em> has a begin time later than its end time</p></li>
@@ -942,8 +942,8 @@ of <em>feature_type</em> does not allow the type, or the number, of topological 
 </dl>
 <p>A topological feature differs from any other feature only in its geometry, which is set with <a class="reference internal" href="#pygplates.Feature.set_topological_geometry" title="pygplates.Feature.set_topological_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_topological_geometry()</span></code></a>
 where <a class="reference internal" href="#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a> uses <a class="reference internal" href="#pygplates.Feature.set_geometry" title="pygplates.Feature.set_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_geometry()</span></code></a>. So <em>feature_type</em> can be any type whose default geometry
-property allows <em>topological_geometry</em>: a <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:SubductionZone">gpml:SubductionZone</a> can be
-a topological line, for example.</p>
+property allows <em>topological_geometry</em>: a <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:SubductionZone">gpml:SubductionZone</a> can
+be a topological line, for example.</p>
 <p>The other properties are set with the methods named above, which raise the errors described there. An optional argument that is
 not specified sets no property.</p>
 <p>Create a subduction zone that is a topological line (<em>topological_line</em> is a <a class="reference internal" href="pygplates.GpmlTopologicalLine.html#pygplates.GpmlTopologicalLine" title="pygplates.GpmlTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlTopologicalLine</span></code></a>):</p>
@@ -1103,9 +1103,9 @@ of 1e-16 per second and no stretching constant of its own, and give it the plate
 </dd>
 </dl>
 <p>The <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a> is
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">gpml:TotalReconstructionSequence</a>. The two plate IDs and
-the rotations are set with <a class="reference internal" href="#pygplates.Feature.set_total_reconstruction_pole" title="pygplates.Feature.set_total_reconstruction_pole"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_total_reconstruction_pole()</span></code></a>, and the other properties with the methods named above. <em>name</em>,
-<em>description</em> and <em>other_properties</em> set no property if they are not specified.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">gpml:TotalReconstructionSequence</a>. The two plate IDs
+and the rotations are set with <a class="reference internal" href="#pygplates.Feature.set_total_reconstruction_pole" title="pygplates.Feature.set_total_reconstruction_pole"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_total_reconstruction_pole()</span></code></a>, and the other properties with the methods named above.
+<em>name</em>, <em>description</em> and <em>other_properties</em> set no property if they are not specified.</p>
 <p>Create a rotation feature (<em>total_reconstruction_pole_801_rel_550</em> is a <a class="reference internal" href="pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code></a> of
 <a class="reference internal" href="pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">finite</span> <span class="pre">rotations</span></code></a>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_total_reconstruction_sequence</span><span class="p">(</span>
@@ -1324,7 +1324,7 @@ are no <em>property_name</em> properties.</p></td>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">pygplates.PropertyName.gpml_conjugate_plate_id</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">pygplates.PropertyName.gpml_conjugate_plate_id</a>.</p>
 <p>There can be more than one conjugate plate ID for a feature but typically there will be only one.</p>
 <p>The following table maps <em>property_return</em> values to return values:</p>
 <table class="docutils align-default">
@@ -1399,7 +1399,7 @@ plate ID <em>will</em> be added to the list.</p></td>
 <dd class="field-odd"><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – the default description (defaults to an empty string)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the description (if exactly one <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a> property
+<dd class="field-even"><p>the description (if exactly one <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a> property
 found), otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1407,7 +1407,7 @@ found), otherwise <em>default</em> is returned</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a>.</p>
 <p>Return the description as a string (defaults to an empty string if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">description</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_description</span><span class="p">()</span>
 </pre></div>
@@ -1711,7 +1711,7 @@ coverage, as set by <a class="reference internal" href="#pygplates.Feature.set_g
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>geometry import time (if exactly one
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a> property found), otherwise
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a> property found), otherwise
 <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1719,7 +1719,7 @@ coverage, as set by <a class="reference internal" href="#pygplates.Feature.set_g
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a>.</p>
 <p>The geometry import time is the time at which the feature’s geometry was digitised (see <a class="reference internal" href="#pygplates.Feature.set_geometry_import_time" title="pygplates.Feature.set_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_geometry_import_time()</span></code></a>).</p>
 <p>Return the geometry import time as a float (defaults to present day if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">geometry_import_time</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_geometry_import_time</span><span class="p">()</span>
@@ -1806,15 +1806,15 @@ are no <em>property_name</em> properties.</p></td>
 <dd class="field-odd"><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – the default left plate id (defaults zero)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the left plate id (if exactly one <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a> property
-found), otherwise <em>default</em> is returned</p>
+<dd class="field-even"><p>the left plate id (if exactly one <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a>
+property found), otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>(default)</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a>.</p>
 <p>Return the left plate ID as an integer (defaults to zero if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">left_plate</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_left_plate</span><span class="p">()</span>
 </pre></div>
@@ -1848,7 +1848,7 @@ found), otherwise <em>default</em> is returned</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:name">pygplates.PropertyName.gml_name</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:name">pygplates.PropertyName.gml_name</a>.</p>
 <p>There can be more than one name for a feature but typically there will be only one.</p>
 <p>The following table maps <em>property_return</em> values to return values:</p>
 <table class="docutils align-default">
@@ -1922,8 +1922,8 @@ list.</p></td>
 <dd class="field-odd"><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, or </em><em>None</em>) – the default reconstruction method (defaults to ‘ByPlateId’)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the reconstruction method (see <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration">supported values</a>) if exactly
-one <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a> property found
+<dd class="field-even"><p>the reconstruction method (see <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration">supported values</a>) if
+exactly one <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a> property found
 containing an <a class="reference internal" href="pygplates.EnumerationType.html#pygplates.EnumerationType" title="pygplates.EnumerationType"><code class="xref py py-class docutils literal notranslate"><span class="pre">enumeration</span> <span class="pre">type</span></code></a> of ‘gpml:ReconstructionMethodEnumeration’, otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1931,13 +1931,13 @@ containing an <a class="reference internal" href="pygplates.EnumerationType.html
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a>.</p>
 <p>Return the reconstruction method as a string (defaults to ‘ByPlateId’ if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstruction_method</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_method</span><span class="p">()</span>
 </pre></div>
 </div>
 <p>Set <em>default</em> to <code class="docutils literal notranslate"><span class="pre">None</span></code> to test that there is exactly one
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a> property:</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a> property:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstruction_method</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_method</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 <span class="k">if</span> <span class="n">reconstruction_method</span><span class="p">:</span>
   <span class="o">...</span>
@@ -1959,7 +1959,7 @@ containing an <a class="reference internal" href="pygplates.EnumerationType.html
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>the reconstruction plate id (if exactly one
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a> property found),
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a> property found),
 otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1967,7 +1967,7 @@ otherwise <em>default</em> is returned</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a>.</p>
 <p>Return the reconstruction plate ID as an integer (defaults to zero if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstruction_plate_id</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span>
 </pre></div>
@@ -1995,7 +1995,7 @@ otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>the relative plate id (if exactly one
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a> property found), otherwise <em>default</em> is
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a> property found), otherwise <em>default</em> is
 returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2003,7 +2003,7 @@ returned</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a>.</p>
 <p>Return the relative plate ID as an integer (defaults to zero if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">relative_plate_id</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_relative_plate</span><span class="p">()</span>
 </pre></div>
@@ -2030,7 +2030,7 @@ returned</p>
 <dd class="field-odd"><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, or </em><em>None</em>) – the default right plate id (defaults zero)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>the right plate id (if exactly one <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a>
+<dd class="field-even"><p>the right plate id (if exactly one <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a>
 property found), otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -2038,7 +2038,7 @@ property found), otherwise <em>default</em> is returned</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a>.</p>
 <p>Return the right plate ID as an integer (defaults to zero if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">right_plate</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_right_plate</span><span class="p">()</span>
 </pre></div>
@@ -2075,10 +2075,10 @@ property found), otherwise <em>default</em> is returned</p>
 </dd>
 </dl>
 <p>Shapefile attributes are stored in a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> property named
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
 and contain attributes imported from a Shapefile.</p>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> and
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> and
 accesses the attribute value associated with <em>key</em> within that property using <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary.get" title="pygplates.GpmlKeyValueDictionary.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary.get()</span></code></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -2122,10 +2122,10 @@ one does exist but does not contain a shapefile attribute associated with <em>ke
 </dd>
 </dl>
 <p>Shapefile attributes are stored in a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> property named
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
 and contain attributes imported from a Shapefile.</p>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><em>default</em> is returned if a ‘gpml:shapefileAttributes’ property does not exist in this feature.</p>
@@ -2219,7 +2219,7 @@ name string <em>will</em> be added to the list.</p></td>
 <dd><p>Returns the list of times of this flowline or motion path feature.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>the list of times (if exactly one <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> property found),
+<dd class="field-odd"><p>the list of times (if exactly one <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> property found),
 otherwise None is returned</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -2227,7 +2227,7 @@ otherwise None is returned</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> used in flowlines and motion paths.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> used in flowlines and motion paths.</p>
 <p>The list is from most recent (closest to present day) to least recent (furthest in the geological past).</p>
 <p>Return the list of times (returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if not exactly one ‘gpml:times’ property found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">times</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_times</span><span class="p">()</span>
@@ -2387,16 +2387,16 @@ other property names are returned. Previously only the default geometry property
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common properties
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a>,
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> and
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a>,
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> and
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a>.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if the feature does not contain a
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a> plate id,
-a <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> plate id and
-a <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a> plate id,
+a <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> plate id and
+a <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a>
 <a class="reference internal" href="pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code></a> (with time samples containing <a class="reference internal" href="pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlFiniteRotation</span></code></a> instances).</p>
 <p>A feature with <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">pygplates.FeatureType.gpml_total_reconstruction_sequence</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">pygplates.FeatureType.gpml_total_reconstruction_sequence</a>
 should have these properties if it conforms to the GPlates Geological Information Model (GPGIM). These feature types are usually read from a
 GPML rotation file or a PLATES4 rotation (‘.rot’) file.</p>
 <p>Calculate the interpolated <a class="reference internal" href="pygplates.FiniteRotation.html#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">finite</span> <span class="pre">rotation</span></code></a> that represents the rotation of a
@@ -2427,15 +2427,15 @@ moving plate relative to a fixed plate from present day to a specific reconstruc
 <dd class="field-odd"><p><strong>default</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> (</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>,</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, or </em><em>None</em>) – the default time range (defaults to all time)</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>begin and end times (if exactly one <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a> property
-found), otherwise <em>default</em> is returned</p>
+<dd class="field-even"><p>begin and end times (if exactly one <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a>
+property found), otherwise <em>default</em> is returned</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>,<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>), or <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>(default)</p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a>.</p>
 <p>Return the valid time range as a tuple of begin and end times (defaults to all time if not exactly one found):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()</span>
 
@@ -2712,12 +2712,12 @@ recognised property name or is not supported by the feature type, or if <em>prop
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">pygplates.PropertyName.gpml_conjugate_plate_id</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">pygplates.PropertyName.gpml_conjugate_plate_id</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">pygplates.PropertyName.gpml_conjugate_plate_id</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:conjugatePlateId">pygplates.PropertyName.gpml_conjugate_plate_id</a>.</p>
 <p>There can be more than one conjugate plate ID for a feature but typically there will be only one.</p>
 <p>Set the conjugate plate ID to an integer:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_conjugate_plate_id</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
@@ -2752,12 +2752,12 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:description">pygplates.PropertyName.gml_description</a>.</p>
 <p>Set the description to a string:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_description</span><span class="p">(</span><span class="s1">'description'</span><span class="p">)</span>
 </pre></div>
@@ -2898,8 +2898,8 @@ scalar values of their coverages, even when <em>geometry</em> has no scalar valu
 </ul>
 <p>Geometries under other property names are not affected.</p>
 <p>The GPGIM says how many geometries a property name allows, and of which types (the <code class="docutils literal notranslate"><span class="pre">Multiplicity</span></code> and <code class="docutils literal notranslate"><span class="pre">Value</span> <span class="pre">Type</span></code> of the
-property). <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:centerLineOf">gpml:centerLineOf</a>, for example, allows any number of
-geometries of any type, whereas <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:position">gpml:position</a> allows one geometry, which
+property). <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:centerLineOf">gpml:centerLineOf</a>, for example, allows any number of
+geometries of any type, whereas <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:position">gpml:position</a> allows one geometry, which
 must be a point. It also names the default geometry property of each feature type (its <code class="docutils literal notranslate"><span class="pre">Default</span> <span class="pre">Geometry</span> <span class="pre">Property</span></code>).</p>
 <p>Set the default geometry, or several geometries under the default geometry property name:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">polyline</span><span class="p">)</span>
@@ -2991,12 +2991,12 @@ reverse reconstructed from.</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:geometryImportTime">pygplates.PropertyName.gpml_geometry_import_time</a>.</p>
 <p>The geometry import time is the time at which the feature’s geometry was digitised, before it was reverse
 reconstructed to present day (<a class="reference internal" href="#pygplates.Feature.set_geometry" title="pygplates.Feature.set_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_geometry()</span></code></a> sets it when it reverse reconstructs). Reconstructing by plate ID
 does not depend on it. But a <a class="reference internal" href="#pygplates.Feature.create_flowline" title="pygplates.Feature.create_flowline"><code class="xref py py-meth docutils literal notranslate"><span class="pre">flowline</span></code></a>, and a feature with the ‘HalfStageRotationVersion3’
@@ -3072,12 +3072,12 @@ recognised property name or is not supported by the feature type, or if <em>prop
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:leftPlate">pygplates.PropertyName.gpml_left_plate</a>.</p>
 <p>Set the left plate ID to an integer:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_left_plate</span><span class="p">(</span><span class="mi">201</span><span class="p">)</span>
 </pre></div>
@@ -3107,12 +3107,12 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:name">pygplates.PropertyName.gml_name</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:name">pygplates.PropertyName.gml_name</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:name">pygplates.PropertyName.gml_name</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:name">pygplates.PropertyName.gml_name</a>.</p>
 <p>There can be more than one name for a feature but typically there will be only one.</p>
 <p>Set the name to a string:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)</span>
@@ -3136,7 +3136,7 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>reconstruction_method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – <p>the reconstruction method (see
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration">supported values</a>)</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:ReconstructionMethodEnumeration">supported values</a>)</p>
 </p></li>
 <li><p><strong>verify_information_model</strong> (<a class="reference internal" href="pygplates.VerifyInformationModel.html#pygplates.VerifyInformationModel" title="pygplates.VerifyInformationModel"><em>VerifyInformationModel</em></a>) – whether to check the information model before setting (default) or not</p></li>
 </ul>
@@ -3149,13 +3149,13 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a> property, or
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a> property, or
 <em>reconstruction_method</em> is not a recognised reconstruction method.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionMethod">pygplates.PropertyName.gpml_reconstruction_method</a>.</p>
 <p>Set the reconstruction method such that reconstructions of the feature will be done using half-stage rotations:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_reconstruction_method</span><span class="p">(</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">)</span>
 </pre></div>
@@ -3191,12 +3191,12 @@ by its plate IDs).</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">pygplates.PropertyName.gpml_reconstruction_plate_id</a>.</p>
 <p>Set the reconstruction plate ID to an integer:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
 </pre></div>
@@ -3226,12 +3226,12 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:relativePlate">pygplates.PropertyName.gpml_relative_plate</a>.</p>
 <p>Set the relative plate ID to an integer:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_relative_plate</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
 </pre></div>
@@ -3261,12 +3261,12 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a> property.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:rightPlate">pygplates.PropertyName.gpml_right_plate</a>.</p>
 <p>Set the right plate ID to an integer:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_right_plate</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>
 </pre></div>
@@ -3298,21 +3298,21 @@ support the <a class="reference external" href="http://www.gplates.org/docs/gpgi
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property (although
-all feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">types</span></code></a> do support it).</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property
+(although all feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">types</span></code></a> do support it).</p>
 </p></li>
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if a
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property name is found in this
-feature but the property value is not a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> (this should not normally happen).</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property name is found in
+this feature but the property value is not a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> (this should not normally happen).</p>
 </p></li>
 </ul>
 </dd>
 </dl>
 <p>Shapefile attributes are stored in a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> property named
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
 and contain attributes imported from a Shapefile.</p>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
 and sets the attribute value associated with <em>key</em> within that property using <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary.set" title="pygplates.GpmlKeyValueDictionary.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary.set()</span></code></a>.</p>
 <p>If a ‘gpml:shapefileAttributes’ property does not exist in this feature then one is first created and added to this feature
 before setting the shapefile attribute in it.</p>
@@ -3350,21 +3350,21 @@ before setting the shapefile attribute in it.</p>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property (although
-all feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">types</span></code></a> do support it).</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property
+(although all feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">types</span></code></a> do support it).</p>
 </p></li>
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if a
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property name is found in this
-feature but the property value is not a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> (this should not normally happen).</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a> property name is found in
+this feature but the property value is not a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> (this should not normally happen).</p>
 </p></li>
 </ul>
 </dd>
 </dl>
 <p>Shapefile attributes are stored in a <a class="reference internal" href="pygplates.GpmlKeyValueDictionary.html#pygplates.GpmlKeyValueDictionary" title="pygplates.GpmlKeyValueDictionary"><code class="xref py py-class docutils literal notranslate"><span class="pre">GpmlKeyValueDictionary</span></code></a> property named
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>
 and contain attributes imported from a Shapefile.</p>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:shapefileAttributes">pygplates.PropertyName.gpml_shapefile_attributes</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This replaces any existing shapefile attributes.</p>
@@ -3455,7 +3455,7 @@ recognised property name or is not supported by the feature type, or if <em>prop
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> property.</p>
 </p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if the time values in <em>times</em> are not in strictly increasing order (including a repeated time), or there are fewer than two
 time values, or a time value is NaN.</p></li>
@@ -3463,7 +3463,7 @@ time values, or a time value is NaN.</p></li>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> used in flowlines and motion paths.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:times">pygplates.PropertyName.gpml_times</a> used in flowlines and motion paths.</p>
 <p>The list of times must progressively be from most recent (closest to present day) to least recent (furthest in the geological past),
 with no time repeated, otherwise <em>ValueError</em> will be raised.</p>
 <p>Set the list of times:</p>
@@ -3585,18 +3585,18 @@ geometries (see <a class="reference internal" href="#pygplates.Feature.set_geome
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a>,
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> and
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a> properties.</p>
+support <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a>,
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> and
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a> properties.</p>
 </p>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common properties
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a>,
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> and
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:fixedReferenceFrame">pygplates.PropertyName.gpml_fixed_reference_frame</a>,
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:movingReferenceFrame">pygplates.PropertyName.gpml_moving_reference_frame</a> and
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:totalReconstructionPole">pygplates.PropertyName.gpml_total_reconstruction_pole</a>.</p>
 <p>A feature with <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">pygplates.FeatureType.gpml_total_reconstruction_sequence</a> should support
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:TotalReconstructionSequence">pygplates.FeatureType.gpml_total_reconstruction_sequence</a> should support
 these properties
 if it conforms to the GPlates Geological Information Model (GPGIM). These feature types are usually read from a
 GPML rotation file or a PLATES4 rotation (‘.rot’) file.</p>
@@ -3632,13 +3632,13 @@ GPML rotation file or a PLATES4 rotation (‘.rot’) file.</p>
 <dd class="field-even"><ul class="simple">
 <li><p><a class="reference internal" href="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><strong>GmlTimePeriodBeginTimeLaterThanEndTimeError</strong></a> – if begin time is later than end time</p></li>
 <li><p><a class="reference internal" href="pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><strong>InformationModelError</strong></a> – <p>if <em>verify_information_model</em> is <em>VerifyInformationModel.yes</em> and the feature <a class="reference internal" href="pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a> does not
-support the <a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a> property.</p>
+support the <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a> property.</p>
 </p></li>
 </ul>
 </dd>
 </dl>
 <p>This is a convenience method that wraps <a class="reference internal" href="#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> for the common property
-<a class="reference external" href="http://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a>.</p>
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/#gml:validTime">pygplates.PropertyName.gml_valid_time</a>.</p>
 <p>Set the valid time range to include all geological time up until present day:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_past</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
 </pre></div>

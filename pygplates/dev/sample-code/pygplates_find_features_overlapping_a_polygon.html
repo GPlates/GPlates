@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Find reconstructed features overlapping a polygon &mdash; pygplates 1.2.0.dev14 documentation</title>
+  <title>Find reconstructed features overlapping a polygon &mdash; pygplates 1.2.0.dev15 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
@@ -15,7 +15,7 @@
     <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/sample-code/pygplates_find_features_overlapping_a_polygon.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6e119daa"></script>
+      <script src="../_static/documentation_options.js?v=ca6919b3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -262,7 +262,7 @@ its reconstructed geometries, so that the feature is not added more than once.</
 </pre></div>
 </div>
 <p>Finally, if any features overlap the polygon, they are written to a file. The file can be loaded
-into <a class="reference external" href="http://www.gplates.org">GPlates</a> and reconstructed to 10Ma, to check the results.</p>
+into <a class="reference external" href="https://www.gplates.org">GPlates</a> and reconstructed to 10Ma, to check the results.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Put the overlapping features in a feature collection so we can write them to a file.</span>
 <span class="n">overlapping_feature_collection</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">overlapping_features</span><span class="p">)</span>
 
