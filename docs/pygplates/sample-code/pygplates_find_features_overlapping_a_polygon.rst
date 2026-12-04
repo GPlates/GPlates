@@ -96,7 +96,7 @@ its reconstructed geometries, so that the feature is not added more than once.
    :fragment: overlap-test
 
 Finally, if any features overlap the polygon, they are written to a file. The file can be loaded
-into `GPlates <http://www.gplates.org>`_ and reconstructed to 10Ma, to check the results.
+into `GPlates <https://www.gplates.org>`_ and reconstructed to 10Ma, to check the results.
 
 .. sample-code:: pygplates_find_features_overlapping_a_polygon.py
    :fragment: write-output

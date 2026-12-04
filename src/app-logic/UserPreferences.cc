@@ -141,6 +141,9 @@ namespace
 		defaults.setValue("net/proxy/url", "");
 		
 		// GPlates will use information from Qt where it can (OSX Frameworks and Win32 DLLs)
+		//
+		// This URL is not a link: it is the URL whose proxy is looked up (and on macOS, first fetched).
+		// It stays http, since the system can choose a different proxy for an https URL.
 		QUrl gplates_url("http://www.gplates.org");
 
 		// The following code enclosed in the "#if defined(Q_OS_MACOS)" preprocessor directive provides 

@@ -8,7 +8,7 @@
 PyGPlates |release| documentation
 =================================
 
-PyGPlates enables access to `GPlates <http://www.gplates.org>`_
+PyGPlates enables access to `GPlates <https://www.gplates.org>`_
 functionality via the `Python <http://www.python.org>`_ programming language.
 
 

@@ -8,7 +8,7 @@ This example traverses the
 reconstruction time, and prints the relative and equivalent total rotations of each plate.
 
 The output is similar to the ``Reconstruction Tree`` tab of the ``Total Reconstruction Poles``
-dialog in `GPlates <http://www.gplates.org>`_.
+dialog in `GPlates <https://www.gplates.org>`_.
 
 .. seealso:: :ref:`pygplates_plate_circuits_to_anchored_plate`
 

@@ -4,7 +4,7 @@ Reconstruct motion path features
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 This example shows two scenarios that reconstruct
-`motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features to a past geological
+`motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_ features to a past geological
 time.
 
 .. seealso:: :ref:`pygplates_reconstruct_flowline_features` and :ref:`pygplates_reconstruct_regular_features`
@@ -19,7 +19,7 @@ time.
 Exported reconstructed motion paths to a file
 +++++++++++++++++++++++++++++++++++++++++++++
 
-This example reconstructs `motion path <http://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
+This example reconstructs `motion path <https://www.gplates.org/docs/gpgim/#gpml:MotionPath>`_
 features and exports the results to a Shapefile.
 
 .. seealso:: :ref:`pygplates_create_motion_path_feature` and :ref:`pygplates_query_motion_path_feature`

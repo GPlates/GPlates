@@ -34,7 +34,7 @@ a subduction zone, a topological plate boundary, and even a sequence of rotation
 
 A feature has no fixed set of attributes. Everything it knows is a property, and the feature type only
 determines which properties it is *allowed* to have. Those rules are the
-`GPlates Geological Information Model <https://www.gplates.org/docs/gpgim>`_ (GPGIM), which lists every
+`GPlates Geological Information Model <https://www.gplates.org/docs/gpgim/>`_ (GPGIM), which lists every
 feature type, the properties of each, and the type of value each property holds. GPlates and pyGPlates share it,
 which is why a feature saved by one loads in the other.
 

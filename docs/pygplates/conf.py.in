@@ -691,7 +691,7 @@ def process_docstring(app, what, name, obj, options, lines):
 # Every text is one sentence, since it is also the summary. A class attribute with no text here
 # fails the build, and so does an entry here that names no class attribute.
 
-_GPGIM_URL = 'http://www.gplates.org/docs/gpgim/#{}'
+_GPGIM_URL = 'https://www.gplates.org/docs/gpgim/#{}'
 
 _CLASS_ATTRIBUTE_DOCSTRINGS = {
     'Earth.equatorial_radius_in_kms': 'The radius of the Earth at the equator, in kms (WGS-84).',

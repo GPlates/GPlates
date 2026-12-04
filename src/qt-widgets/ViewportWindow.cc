@@ -1866,7 +1866,7 @@ GPlatesQtWidgets::ViewportWindow::update_redo_action_tooltip()
 void
 GPlatesQtWidgets::ViewportWindow::open_online_documentation()
 {
-	QDesktopServices::openUrl(QUrl("http://www.gplates.org/docs.html"));
+	QDesktopServices::openUrl(QUrl("https://www.gplates.org/docs/"));
 }
 
 
