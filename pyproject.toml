@@ -276,7 +276,9 @@ build-verbosity = 1
 # (which is unavailable when testing on a different machine/container than the build).
 # A test that reads a file from outside 'pygplates/test' (eg, an input shared with the C++ unit
 # tests in 'src/unit-test/data') needs that file listed here too: the CI build-and-test runs pass
-# from the full checkout, so only a wheel run shows one missing.
+# from the full checkout, so only a wheel run shows one missing. The conda recipe's test
+# 'source_files' ('pygplates/conda/meta.yaml') needs the same file, and only a conda build shows
+# it missing there.
 # -X faulthandler prints the Python stack if the native library crashes (a crash otherwise
 # reports nothing but the exit code, which makes CI failures undiagnosable).
 #
