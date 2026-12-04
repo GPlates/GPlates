@@ -344,7 +344,10 @@ dependencies - so it tests what a user gets, not what the build tree holds.
   native module crashes, instead of a bare exit code. The suite fails unless at least 400
   tests ran (`MINIMUM_EXPECTED_TESTS`), which catches a suite that silently collected nothing. It
   writes temporary files into its own `fixtures/` directory - fine here, because `source_files`
-  are copied into a writable directory before the commands run.
+  are copied into a writable directory before the commands run. A test input from outside
+  `pygplates/test` must be listed in `source_files` too, as in the wheels' `test-sources`: the CI
+  build-and-test runs use the full checkout, so only a conda build shows one missing
+  (1.1.0rc1's feedstock pull request found `inconsistent.txt` missing).
 - `python cmake/check_linkage.py --installed` - the linkage guard described above. It imports
   `pygplates.pygplates` to find the module, then lists its direct dependencies with the platform's
   native tool. On Linux that is `readelf`, which is why `binutils` is a test requirement:
@@ -369,7 +372,12 @@ The conda-forge package is built from the PyPI sdist, so **release to PyPI first
    document order, so a version set below its use renders blank and the recipe reaches conda-forge
    with no version, while the `url:` below it still interpolates and hides the mistake. Half two
    replaces `source: git_url:` with the PyPI `url` and `sha256`. Uncomment by removing the leading
-   `# `.
+   `# `. Then replace the comments that describe the two forms with a short header saying where
+   the recipe was copied from (the feedstock's own is there to reuse). **No comment in the copy may
+   hold a Jinja delimiter** (`{%` or `{{`), not even quoted: conda-forge's linter renders the whole
+   file as a Jinja template, comments included, and the pull request fails with "I failed to even
+   lint the recipe". conda-build blanks comment lines before it renders, so a local build never
+   shows it (1.1.0rc1's feedstock pull request found it).
 3. Fill in the sha256 of the sdist on PyPI (the file's page lists it; `openssl dgst -sha256` on a
    download does too).
 4. Set `build: number: 0`. It is only bumped for a rebuild of an unchanged version.
