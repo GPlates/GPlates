@@ -8,8 +8,8 @@ pyGPlates 1.2 (unreleased)
 
 Changes since 1.1.0:
 
-pyGPlates 1.1 (unreleased)
-==========================
+pyGPlates 1.1.0
+===============
 
 Changes since 1.0.0:
 
