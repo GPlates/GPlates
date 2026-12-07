@@ -1,0 +1,926 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Common pitfalls &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/pygplates_gotchas.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=fc837d61"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Reference" href="pygplates_reference.html" />
+    <link rel="prev" title="Process times in parallel with multiprocessing" href="sample-code/pygplates_process_times_in_parallel_with_multiprocessing.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_primer.html">Primer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Common pitfalls</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#features">Features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a-convenience-method-returns-a-default-when-the-property-is-missing">A convenience method returns a default when the property is missing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#none-can-mean-more-than-one"><code class="docutils literal notranslate"><span class="pre">None</span></code> can mean more than one</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-larger-time-is-an-earlier-time">A larger time is an earlier time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-geometry-of-a-feature-is-its-present-day-geometry">The geometry of a feature is its present day geometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-clone-has-a-new-feature-id">A clone has a new feature ID</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#only-gpml-keeps-everything">Only GPML keeps everything</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-wrong-file-is-not-an-error-and-an-unreadable-one-may-not-be">The wrong file is not an error, and an unreadable one may not be</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#geometries">Geometries</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#latitude-comes-before-longitude">Latitude comes before longitude</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#angles-and-distances-are-in-radians">Angles and distances are in radians</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#in-and-distance-do-not-look-inside-a-polygon"><code class="docutils literal notranslate"><span class="pre">in</span></code> and <code class="docutils literal notranslate"><span class="pre">distance()</span></code> do not look inside a polygon</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-edges-of-a-polygon-are-great-circle-arcs">The edges of a polygon are great circle arcs</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#rotations">Rotations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#rotations-compose-from-right-to-left">Rotations compose from right to left</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-third-argument-of-get-rotation-is-a-time">The third argument of <code class="docutils literal notranslate"><span class="pre">get_rotation()</span></code> is a time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-fixed-plate-is-not-an-anchor-plate">A fixed plate is not an anchor plate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-plate-with-no-rotation-is-not-moved">A plate with no rotation is not moved</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-model-does-not-follow-changes-to-its-features">A model does not follow changes to its features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#reconstruction">Reconstruction</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#a-snapshot-does-not-return-one-result-for-each-feature">A snapshot does not return one result for each feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#left-and-right-plate-ids-do-not-make-a-ridge-spread">Left and right plate IDs do not make a ridge spread</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#an-exported-file-holds-reconstructed-positions">An exported file holds reconstructed positions</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#plate-partitioning">Plate partitioning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#partitioning-returns-new-features-and-some-of-them-are-unpartitioned">Partitioning returns new features, and some of them are unpartitioned</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-partitioner-at-a-past-time-expects-positions-at-that-time">A partitioner at a past time expects positions at that time</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#velocities">Velocities</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#calculate-velocities-needs-reconstructed-points"><code class="docutils literal notranslate"><span class="pre">calculate_velocities()</span></code> needs reconstructed points</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#topologies">Topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#resolving-topologies-reports-no-problems">Resolving topologies reports no problems</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#a-shared-boundary-is-listed-by-both-of-its-plates">A shared boundary is listed by both of its plates</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#reconstruction-using-topologies">Reconstruction using topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-list-of-points-gets-shorter-as-points-are-deactivated">The list of points gets shorter as points are deactivated</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Common pitfalls</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/pygplates_gotchas.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="common-pitfalls">
+<span id="pygplates-gotchas"></span><h1>Common pitfalls<a class="headerlink" href="#common-pitfalls" title="Link to this heading"></a></h1>
+<p>This document lists the places where pyGPlates does not do what you might expect. Most are code that runs without an
+error, and answers a different question from the one you meant to ask. All of them are how pyGPlates itself behaves,
+in every installation. For a problem that comes from how pyGPlates was installed, or from the system it runs on (such
+as an error when importing it), see <a class="reference internal" href="pygplates_getting_started.html#pygplates-getting-started-troubleshooting"><span class="std std-ref">Troubleshooting</span></a>.</p>
+<p>Each entry has:</p>
+<ul class="simple">
+<li><p>a heading that states the rule,</p></li>
+<li><p>a few sentences on what happens, and what to do about it,</p></li>
+<li><p>a short example, where code makes it clearer, and</p></li>
+<li><p>a <em>Read more</em> link to the section of the <a class="reference internal" href="pygplates_primer.html#pygplates-primer"><span class="std std-ref">Primer</span></a> (or the entry of the <a class="reference internal" href="pygplates_reference.html#pygplates-reference"><span class="std std-ref">Reference</span></a>)
+that explains it.</p></li>
+</ul>
+<p>An entry says only enough to recognise the trap, and leaves the explanation to the section that it links. The entries
+are in the order of the Primer’s pages, so most of them need the concepts of the page that they belong to.</p>
+<p>The examples leave out the <code class="docutils literal notranslate"><span class="pre">import</span></code> lines (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pygplates</span></code>, and <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">math</span></code> where one uses <code class="docutils literal notranslate"><span class="pre">math</span></code>). They
+load the <a class="reference internal" href="pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a> of the Primer, and <code class="docutils literal notranslate"><span class="pre">rotation_model</span></code> is always
+<code class="docutils literal notranslate"><span class="pre">pygplates.RotationModel('rotations.rot')</span></code>. The result of each <code class="docutils literal notranslate"><span class="pre">print()</span></code> is in the comment beside it.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#features" id="id1">Features</a></p>
+<ul>
+<li><p><a class="reference internal" href="#a-convenience-method-returns-a-default-when-the-property-is-missing" id="id2">A convenience method returns a default when the property is missing</a></p></li>
+<li><p><a class="reference internal" href="#none-can-mean-more-than-one" id="id3"><code class="docutils literal notranslate"><span class="pre">None</span></code> can mean more than one</a></p></li>
+<li><p><a class="reference internal" href="#a-larger-time-is-an-earlier-time" id="id4">A larger time is an earlier time</a></p></li>
+<li><p><a class="reference internal" href="#the-geometry-of-a-feature-is-its-present-day-geometry" id="id5">The geometry of a feature is its present day geometry</a></p></li>
+<li><p><a class="reference internal" href="#a-clone-has-a-new-feature-id" id="id6">A clone has a new feature ID</a></p></li>
+<li><p><a class="reference internal" href="#only-gpml-keeps-everything" id="id7">Only GPML keeps everything</a></p></li>
+<li><p><a class="reference internal" href="#the-wrong-file-is-not-an-error-and-an-unreadable-one-may-not-be" id="id8">The wrong file is not an error, and an unreadable one may not be</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#geometries" id="id9">Geometries</a></p>
+<ul>
+<li><p><a class="reference internal" href="#latitude-comes-before-longitude" id="id10">Latitude comes before longitude</a></p></li>
+<li><p><a class="reference internal" href="#angles-and-distances-are-in-radians" id="id11">Angles and distances are in radians</a></p></li>
+<li><p><a class="reference internal" href="#in-and-distance-do-not-look-inside-a-polygon" id="id12"><code class="docutils literal notranslate"><span class="pre">in</span></code> and <code class="docutils literal notranslate"><span class="pre">distance()</span></code> do not look inside a polygon</a></p></li>
+<li><p><a class="reference internal" href="#the-edges-of-a-polygon-are-great-circle-arcs" id="id13">The edges of a polygon are great circle arcs</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#rotations" id="id14">Rotations</a></p>
+<ul>
+<li><p><a class="reference internal" href="#rotations-compose-from-right-to-left" id="id15">Rotations compose from right to left</a></p></li>
+<li><p><a class="reference internal" href="#the-third-argument-of-get-rotation-is-a-time" id="id16">The third argument of <code class="docutils literal notranslate"><span class="pre">get_rotation()</span></code> is a time</a></p></li>
+<li><p><a class="reference internal" href="#a-fixed-plate-is-not-an-anchor-plate" id="id17">A fixed plate is not an anchor plate</a></p></li>
+<li><p><a class="reference internal" href="#a-plate-with-no-rotation-is-not-moved" id="id18">A plate with no rotation is not moved</a></p></li>
+<li><p><a class="reference internal" href="#a-model-does-not-follow-changes-to-its-features" id="id19">A model does not follow changes to its features</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#reconstruction" id="id20">Reconstruction</a></p>
+<ul>
+<li><p><a class="reference internal" href="#a-snapshot-does-not-return-one-result-for-each-feature" id="id21">A snapshot does not return one result for each feature</a></p></li>
+<li><p><a class="reference internal" href="#left-and-right-plate-ids-do-not-make-a-ridge-spread" id="id22">Left and right plate IDs do not make a ridge spread</a></p></li>
+<li><p><a class="reference internal" href="#an-exported-file-holds-reconstructed-positions" id="id23">An exported file holds reconstructed positions</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#plate-partitioning" id="id24">Plate partitioning</a></p>
+<ul>
+<li><p><a class="reference internal" href="#partitioning-returns-new-features-and-some-of-them-are-unpartitioned" id="id25">Partitioning returns new features, and some of them are unpartitioned</a></p></li>
+<li><p><a class="reference internal" href="#a-partitioner-at-a-past-time-expects-positions-at-that-time" id="id26">A partitioner at a past time expects positions at that time</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#velocities" id="id27">Velocities</a></p>
+<ul>
+<li><p><a class="reference internal" href="#calculate-velocities-needs-reconstructed-points" id="id28"><code class="docutils literal notranslate"><span class="pre">calculate_velocities()</span></code> needs reconstructed points</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#topologies" id="id29">Topologies</a></p>
+<ul>
+<li><p><a class="reference internal" href="#resolving-topologies-reports-no-problems" id="id30">Resolving topologies reports no problems</a></p></li>
+<li><p><a class="reference internal" href="#a-shared-boundary-is-listed-by-both-of-its-plates" id="id31">A shared boundary is listed by both of its plates</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#reconstruction-using-topologies" id="id32">Reconstruction using topologies</a></p>
+<ul>
+<li><p><a class="reference internal" href="#the-list-of-points-gets-shorter-as-points-are-deactivated" id="id33">The list of points gets shorter as points are deactivated</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<section id="features">
+<span id="pygplates-gotchas-features"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Features</a><a class="headerlink" href="#features" title="Link to this heading"></a></h2>
+<section id="a-convenience-method-returns-a-default-when-the-property-is-missing">
+<span id="pygplates-gotchas-missing-property-default"></span><h3><a class="toc-backref" href="#id2" role="doc-backlink">A convenience method returns a default when the property is missing</a><a class="headerlink" href="#a-convenience-method-returns-a-default-when-the-property-is-missing" title="Link to this heading"></a></h3>
+<p>Most of the <code class="docutils literal notranslate"><span class="pre">get_...()</span></code> convenience methods of <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> return a default value for a property that
+the feature does not have: plate ID zero from <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_reconstruction_plate_id()</span></code></a>, an empty string
+from <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_name()</span></code></a>, all of time from <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_valid_time" title="pygplates.Feature.get_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_valid_time()</span></code></a>, and present day
+from <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_geometry_import_time" title="pygplates.Feature.get_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry_import_time()</span></code></a>. So a missing property reads as a value, and a feature with
+no plate ID cannot be told from a feature on plate zero. Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> as the default to find out whether the property
+is there:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">)</span>    <span class="c1"># A volcano with no properties yet.</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">())</span>        <span class="c1"># 0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">())</span>                     <span class="c1"># (inf, -inf)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">(</span><span class="kc">None</span><span class="p">))</span>    <span class="c1"># None</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-feature-convenience-methods"><span class="std std-ref">Convenience methods</span></a></p>
+</section>
+<section id="none-can-mean-more-than-one">
+<span id="pygplates-gotchas-more-than-one"></span><h3><a class="toc-backref" href="#id3" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">None</span></code> can mean more than one</a><a class="headerlink" href="#none-can-mean-more-than-one" title="Link to this heading"></a></h3>
+<p>A query for a property, or for a feature, returns one result by default. It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when there is <em>more than
+one</em> match, as well as when there is none (see <a class="reference internal" href="generated/pygplates.PropertyReturn.html#pygplates.PropertyReturn" title="pygplates.PropertyReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyReturn</span></code></a> and
+<a class="reference internal" href="generated/pygplates.FeatureReturn.html#pygplates.FeatureReturn" title="pygplates.FeatureReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureReturn</span></code></a>). So <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_geometry()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for a feature that has
+two geometries, which reads as a feature that has no geometry. A feature gets a second geometry more easily than you
+might think: plate partitioning gives one to a line that leaves a plate and comes back (see
+<a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-methods"><span class="std std-ref">Splitting, or choosing the most overlapping plate</span></a>). A convenience method that has a default returns its default in the same
+way, so <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_name()</span></code></a> returns an empty string for a feature with two names. Where there can be
+more than one, ask for them all:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_coastline</span><span class="p">)</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">([</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]),</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">())</span>           <span class="c1"># None</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_geometries</span><span class="p">()))</span>    <span class="c1"># 2</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-feature-properties"><span class="std std-ref">Properties</span></a> and <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-feature-geometry"><span class="std std-ref">Geometry</span></a></p>
+</section>
+<section id="a-larger-time-is-an-earlier-time">
+<span id="pygplates-gotchas-time-order"></span><h3><a class="toc-backref" href="#id4" role="doc-backlink">A larger time is an earlier time</a><a class="headerlink" href="#a-larger-time-is-an-earlier-time" title="Link to this heading"></a></h3>
+<p>Times are in millions of years before present, so they increase into the past. The begin time of a period is therefore
+the <em>larger</em> of its two times, and a test that is written in the usual order of numbers is false. A period with no
+known beginning also has an infinite begin time: <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_valid_time" title="pygplates.Feature.get_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_valid_time()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> for
+it (and for a feature with no valid time at all), which <code class="docutils literal notranslate"><span class="pre">int()</span></code> does not accept (it raises <code class="docutils literal notranslate"><span class="pre">OverflowError</span></code>). Test
+a time with <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.is_valid_at_time" title="pygplates.Feature.is_valid_at_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_valid_at_time()</span></code></a>, and limit an infinite time before counting with it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">()</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>    <span class="c1"># Appears at 100 Ma and disappears at 40 Ma.</span>
+<span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">begin_time</span> <span class="o">&lt;=</span> <span class="mi">50</span> <span class="o">&lt;=</span> <span class="n">end_time</span><span class="p">)</span>    <span class="c1"># False: 50 Ma is within the period, but the begin time is the larger.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">end_time</span> <span class="o">&lt;=</span> <span class="mi">50</span> <span class="o">&lt;=</span> <span class="n">begin_time</span><span class="p">)</span>    <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">is_valid_at_time</span><span class="p">(</span><span class="mi">50</span><span class="p">))</span>    <span class="c1"># True</span>
+
+<span class="n">feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_past</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">begin_time</span><span class="p">)</span>                      <span class="c1"># inf</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">begin_time</span><span class="p">,</span> <span class="mi">250</span><span class="p">)))</span>       <span class="c1"># 250</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-geological-time"><span class="std std-ref">Geological time</span></a></p>
+</section>
+<section id="the-geometry-of-a-feature-is-its-present-day-geometry">
+<span id="pygplates-gotchas-present-day-geometry"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">The geometry of a feature is its present day geometry</a><a class="headerlink" href="#the-geometry-of-a-feature-is-its-present-day-geometry" title="Link to this heading"></a></h3>
+<p>A feature stores where its geometry is <strong>at present day</strong>, and reconstruction moves it back from there. So a position
+that belongs to a past time (a point picked from a reconstruction at 50 Ma, say) is taken to be a present day position
+if it is stored as it is. It is then reconstructed to the wrong place at every time, with no error. Give the time that
+the position belongs to in the <em>reverse_reconstruct</em> argument, when you create the feature or set its geometry. For
+features that already exist (loaded from a file, say), use <a class="reference internal" href="generated/pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.reverse_reconstruct()</span></code></a>. The plate ID of the
+feature must be set before its geometry is reverse reconstructed, which the <code class="docutils literal notranslate"><span class="pre">create_...()</span></code> functions of
+<a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> take care of.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">position_at_50Ma</span><span class="p">(</span><span class="n">feature</span><span class="p">):</span>
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="o">=</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># A volcano that is at latitude 10 and longitude 20 at 50 Ma, stored as if that were where it is today.</span>
+<span class="n">wrong</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+
+<span class="n">right</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">,</span>
+    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">position_at_50Ma</span><span class="p">(</span><span class="n">wrong</span><span class="p">))</span>    <span class="c1"># (15.42, 13.52)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">position_at_50Ma</span><span class="p">(</span><span class="n">right</span><span class="p">))</span>    <span class="c1"># (10.0, 20.0)</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a></p>
+</section>
+<section id="a-clone-has-a-new-feature-id">
+<span id="pygplates-gotchas-clone-feature-id"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">A clone has a new feature ID</a><a class="headerlink" href="#a-clone-has-a-new-feature-id" title="Link to this heading"></a></h3>
+<p>A <a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> refers to its features, and does not contain them. A collection that is made
+from another one shares its features, so changing a feature through one collection changes it in the other. To get
+features that can be changed independently, clone them with <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.clone" title="pygplates.Feature.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.clone()</span></code></a> or
+<a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.clone" title="pygplates.FeatureCollection.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureCollection.clone()</span></code></a>.</p>
+<p>Each clone gets a <strong>new feature ID</strong>. That is by design: a clone is a new feature, and two features with the same
+feature ID would leave a topology unable to tell which of them is its section (it leaves such a section out, see
+<a class="reference internal" href="#pygplates-gotchas-resolving-topologies"><span class="std std-ref">Resolving topologies reports no problems</span></a>).</p>
+<p>So a clone does not take the place of the original where a feature is found by its feature ID, as a topology finds the
+sections along its boundary:</p>
+<ul class="simple">
+<li><p>A topology that is given clones of its sections, in place of the originals, does not find them.</p></li>
+<li><p>A clone of a topology still refers to the original sections. So cloning a whole collection of topologies and their
+sections gives a copy that resolves nothing on its own, and changing a cloned section does not change the cloned
+topologies.</p></li>
+</ul>
+<p>See <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-copying-features"><span class="std std-ref">Copying and comparing features</span></a> for when to clone a feature.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'volcanoes.gpml'</span><span class="p">)</span>
+<span class="n">same_volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">volcanoes</span><span class="p">)</span>    <span class="c1"># Shares the features of 'volcanoes'.</span>
+
+<span class="n">same_volcanoes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'Changed'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">volcanoes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>                                    <span class="c1"># Changed</span>
+
+<span class="n">clone</span> <span class="o">=</span> <span class="n">volcanoes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clone</span><span class="o">.</span><span class="n">get_feature_id</span><span class="p">()</span> <span class="o">==</span> <span class="n">volcanoes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_feature_id</span><span class="p">())</span>    <span class="c1"># False</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-copying-features"><span class="std std-ref">Copying and comparing features</span></a></p>
+</section>
+<section id="only-gpml-keeps-everything">
+<span id="pygplates-gotchas-file-formats"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">Only GPML keeps everything</a><a class="headerlink" href="#only-gpml-keeps-everything" title="Link to this heading"></a></h3>
+<p>The format of a file comes from its filename extension, and every format except GPML (<code class="docutils literal notranslate"><span class="pre">.gpml</span></code>, or <code class="docutils literal notranslate"><span class="pre">.gpmlz</span></code> for a
+smaller file) stores only part of a feature. Saving features in another format, and loading them again, loses the rest
+without an error. A subduction zone that is saved to a Shapefile, for example, comes back without its subduction
+polarity, and topological features are not written to one at all. Keep your data in GPML, and write the other formats
+for other software.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">trench</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+<span class="n">trench</span><span class="o">.</span><span class="n">set_enumeration</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">,</span> <span class="s1">'Left'</span><span class="p">)</span>
+
+<span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">trench</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'trench.shp'</span><span class="p">)</span>
+<span class="n">loaded_trench</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'trench.shp'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">trench</span><span class="o">.</span><span class="n">get_enumeration</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">))</span>           <span class="c1"># Left</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">loaded_trench</span><span class="o">.</span><span class="n">get_enumeration</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">))</span>    <span class="c1"># None</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-file-formats"><span class="std std-ref">File formats</span></a></p>
+</section>
+<section id="the-wrong-file-is-not-an-error-and-an-unreadable-one-may-not-be">
+<span id="pygplates-gotchas-wrong-kind-of-file"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">The wrong file is not an error, and an unreadable one may not be</a><a class="headerlink" href="#the-wrong-file-is-not-an-error-and-an-unreadable-one-may-not-be" title="Link to this heading"></a></h3>
+<p>Wherever pyGPlates accepts features, it accepts any features. The classes that rotate, reconstruct and resolve each
+use the features that they can, and ignore the rest. Rotation features have no geometry to reconstruct, and a file of
+volcanoes has no rotations, so a <a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot" title="pygplates.ReconstructSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot</span></code></a> that is given its two files the wrong way
+around has an empty result, and no error. The same goes for a GPML file, a rotation file or a PLATES4 line file whose
+contents cannot be read. Features, or lines, that cannot be read are skipped, so such a file with nothing readable in
+it loads as an empty <a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> (a <code class="docutils literal notranslate"><span class="pre">.grot</span></code> file as its metadata feature alone). (A file
+that cannot be opened raises <a class="reference internal" href="generated/pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForReadingError</span></code></a>, and so does a Shapefile, GeoJSON, GeoPackage
+or OGR GMT file that cannot be read as one. A <code class="docutils literal notranslate"><span class="pre">.gpmlz</span></code> file that is not compressed raises
+<a class="reference internal" href="generated/pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FileFormatNotSupportedError</span></code></a>.) When a result is empty, or nothing moves, check what was loaded:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># The features and the rotations are the wrong way around.</span>
+<span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">,</span> <span class="s1">'volcanoes.gpml'</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">())</span>               <span class="c1"># []</span>
+
+<span class="c1"># How many features a file loaded.</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'volcanoes.gpml'</span><span class="p">)))</span>    <span class="c1"># 4</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_features.html#pygplates-primer-features-function-argument"><span class="std std-ref">Passing features to functions</span></a> and <a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.read" title="pygplates.FeatureCollection.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureCollection.read()</span></code></a></p>
+</section>
+</section>
+<section id="geometries">
+<span id="pygplates-gotchas-geometries"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Geometries</a><a class="headerlink" href="#geometries" title="Link to this heading"></a></h2>
+<section id="latitude-comes-before-longitude">
+<span id="pygplates-gotchas-latitude-longitude"></span><h3><a class="toc-backref" href="#id10" role="doc-backlink">Latitude comes before longitude</a><a class="headerlink" href="#latitude-comes-before-longitude" title="Link to this heading"></a></h3>
+<p>PyGPlates gives a position as (latitude, longitude), in that order, everywhere: in the arguments of
+<a class="reference internal" href="generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PointOnSphere</span></code></a>, in the tuples that are accepted as points, and in what
+<a class="reference internal" href="generated/pygplates.PointOnSphere.html#pygplates.PointOnSphere.to_lat_lon" title="pygplates.PointOnSphere.to_lat_lon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_lat_lon()</span></code></a> and the other <code class="docutils literal notranslate"><span class="pre">to_lat_lon_...()</span></code> methods return. GeoJSON, Shapely and
+most plotting libraries put the longitude (x) first. A pair in the wrong order raises
+<a class="reference internal" href="generated/pygplates.InvalidLatLonError.html#pygplates.InvalidLatLonError" title="pygplates.InvalidLatLonError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InvalidLatLonError</span></code></a> only if its first number is not a valid latitude. Otherwise the point is
+somewhere else, without an error:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">longitude</span><span class="p">,</span> <span class="n">latitude</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">10</span>
+
+<span class="n">wrong_point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="n">latitude</span><span class="p">)</span>    <span class="c1"># No error, since 50 is a valid latitude.</span>
+<span class="n">right_point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">wrong_point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># (50.0, 10.0)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">right_point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># (10.0, 50.0)</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-unit-sphere"><span class="std std-ref">The unit sphere</span></a></p>
+</section>
+<section id="angles-and-distances-are-in-radians">
+<span id="pygplates-gotchas-radians"></span><h3><a class="toc-backref" href="#id11" role="doc-backlink">Angles and distances are in radians</a><a class="headerlink" href="#angles-and-distances-are-in-radians" title="Link to this heading"></a></h3>
+<p>Latitudes and longitudes are in degrees. Every other angle is in radians, and so is every distance, since a distance
+over a sphere of radius one is the angle that it subtends. That includes what
+<a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.distance()</span></code></a> returns, its distance threshold, a tessellation spacing, and the angle of
+a <a class="reference internal" href="generated/pygplates.FiniteRotation.html#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FiniteRotation</span></code></a>. A number in the wrong unit is accepted. A threshold of 100 that was meant as
+kilometres is 100 radians, which is further than any two points can be apart, and an angle of 90 that was meant as
+degrees is 90 radians. Convert an angle with <code class="docutils literal notranslate"><span class="pre">math.radians()</span></code>, and a distance with a radius from
+<a class="reference internal" href="generated/pygplates.Earth.html#pygplates.Earth" title="pygplates.Earth"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Earth</span></code></a>. (The few arguments that take degrees say so in their names, such as <em>tessellate_degrees</em> of
+<a class="reference internal" href="generated/pygplates.DateLineWrapper.html#pygplates.DateLineWrapper.wrap" title="pygplates.DateLineWrapper.wrap"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.DateLineWrapper.wrap()</span></code></a>. One threshold is not in radians: the <em>threshold_distance_to_boundary</em> of
+<a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints" title="pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints</span></code></a>, which is in kilometres per million years,
+since it is multiplied by the time step.)</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">other_point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>    <span class="c1"># A quarter of the way around the globe.</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">other_point</span><span class="p">))</span>                                           <span class="c1"># 1.5707963267948966</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">other_point</span><span class="p">)</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">))</span>    <span class="c1"># 10008 (kilometres)</span>
+
+<span class="c1"># Is the other point within 100 km? The first test asks whether it is within 100 radians, and it always is.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">other_point</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>                                         <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">other_point</span><span class="p">,</span> <span class="mi">100</span> <span class="o">/</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>    <span class="c1"># False</span>
+
+<span class="c1"># A rotation of 90 degrees about the North pole.</span>
+<span class="n">wrong_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="o">.</span><span class="n">north_pole</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span>
+<span class="n">right_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="o">.</span><span class="n">north_pole</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">90</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">((</span><span class="n">wrong_rotation</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span><span class="p">))</span>    <span class="c1"># 116.62 (the longitude that the point is rotated to)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">((</span><span class="n">right_rotation</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span><span class="p">))</span>    <span class="c1"># 90.0</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-unit-sphere"><span class="std std-ref">The unit sphere</span></a> and <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a></p>
+</section>
+<section id="in-and-distance-do-not-look-inside-a-polygon">
+<span id="pygplates-gotchas-polygon-outline"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">in</span></code> and <code class="docutils literal notranslate"><span class="pre">distance()</span></code> do not look inside a polygon</a><a class="headerlink" href="#in-and-distance-do-not-look-inside-a-polygon" title="Link to this heading"></a></h3>
+<p>A <a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a> behaves as a sequence of points. So <code class="docutils literal notranslate"><span class="pre">point</span> <span class="pre">in</span> <span class="pre">polygon</span></code> tests whether the point
+is one of the <em>vertices</em> of the polygon, as it would for a <code class="docutils literal notranslate"><span class="pre">list</span></code>. And <a class="reference internal" href="generated/pygplates.GeometryOnSphere.html#pygplates.GeometryOnSphere.distance" title="pygplates.GeometryOnSphere.distance"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GeometryOnSphere.distance()</span></code></a>
+measures to the <em>outline</em> of a polygon by default, so a point that is inside a polygon is some distance from it, and
+not zero. Use <a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.is_point_in_polygon" title="pygplates.PolygonOnSphere.is_point_in_polygon"><code class="xref py py-meth docutils literal notranslate"><span class="pre">is_point_in_polygon()</span></code></a> to test whether a point is inside, and the
+<em>geometry_is_solid</em> and <em>other_geometry_is_solid</em> arguments of <code class="docutils literal notranslate"><span class="pre">distance()</span></code> to count the interior as part of the
+polygon. A distance of zero is a result, but Python treats it as false, so test a distance that was given a threshold
+with <code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">not</span> <span class="pre">None</span></code>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">polygon</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+<span class="n">inside_point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">inside_point</span> <span class="ow">in</span> <span class="n">polygon</span><span class="p">)</span>                      <span class="c1"># False: it is not a vertex.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">polygon</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">(</span><span class="n">inside_point</span><span class="p">))</span>    <span class="c1"># True</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">inside_point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">polygon</span><span class="p">),</span> <span class="mi">4</span><span class="p">))</span>                        <span class="c1"># 0.0869</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">inside_point</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">polygon</span><span class="p">,</span> <span class="n">other_geometry_is_solid</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>    <span class="c1"># 0.0</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-polygons"><span class="std std-ref">Polygons</span></a> and <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-distances"><span class="std std-ref">Distances, lengths and areas</span></a></p>
+</section>
+<section id="the-edges-of-a-polygon-are-great-circle-arcs">
+<span id="pygplates-gotchas-great-circle-arcs"></span><h3><a class="toc-backref" href="#id13" role="doc-backlink">The edges of a polygon are great circle arcs</a><a class="headerlink" href="#the-edges-of-a-polygon-are-great-circle-arcs" title="Link to this heading"></a></h3>
+<p>Each segment of a polyline or polygon is the shortest path over the sphere between its two points, which is not a
+straight line in latitude and longitude. So four corners do not make a box of latitudes and longitudes. An edge
+between two points at the same latitude (away from the equator) bows towards the pole, and the longer the edge, the
+further it bows. A test, an area or a partition that uses such a “box” answers for a different region. Give an edge
+that is meant to follow a line of latitude many points along that line.
+(<a class="reference internal" href="generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.to_tessellated" title="pygplates.PolygonOnSphere.to_tessellated"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.to_tessellated()</span></code></a> is no help here, since the points that it adds are on the great
+circle arcs.)</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># A "box" from latitude 40 to 60 and from longitude 0 to 90, from its four corners.</span>
+<span class="n">box</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">90</span><span class="p">),</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">62</span><span class="p">,</span> <span class="mi">45</span><span class="p">)))</span>    <span class="c1"># True: inside, although it is north of latitude 60.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">42</span><span class="p">,</span> <span class="mi">45</span><span class="p">)))</span>    <span class="c1"># False: outside, although it is north of latitude 40.</span>
+
+<span class="c1"># The same box, with a point at every degree of longitude along its edges at latitudes 40 and 60.</span>
+<span class="n">longitudes</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">91</span><span class="p">)</span>
+<span class="n">box</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">(</span>
+    <span class="p">[(</span><span class="mi">40</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span> <span class="k">for</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="n">longitudes</span><span class="p">]</span> <span class="o">+</span> <span class="p">[(</span><span class="mi">60</span><span class="p">,</span> <span class="n">longitude</span><span class="p">)</span> <span class="k">for</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">longitudes</span><span class="p">)])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">62</span><span class="p">,</span> <span class="mi">45</span><span class="p">)))</span>    <span class="c1"># False</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">is_point_in_polygon</span><span class="p">((</span><span class="mi">42</span><span class="p">,</span> <span class="mi">45</span><span class="p">)))</span>    <span class="c1"># True</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_geometries.html#pygplates-primer-great-circle-arcs"><span class="std std-ref">Segments are great circle arcs</span></a></p>
+</section>
+</section>
+<section id="rotations">
+<span id="pygplates-gotchas-rotations"></span><h2><a class="toc-backref" href="#id14" role="doc-backlink">Rotations</a><a class="headerlink" href="#rotations" title="Link to this heading"></a></h2>
+<section id="rotations-compose-from-right-to-left">
+<span id="pygplates-gotchas-rotation-order"></span><h3><a class="toc-backref" href="#id15" role="doc-backlink">Rotations compose from right to left</a><a class="headerlink" href="#rotations-compose-from-right-to-left" title="Link to this heading"></a></h3>
+<p>In <code class="docutils literal notranslate"><span class="pre">R2</span> <span class="pre">*</span> <span class="pre">R1</span></code> the rotation <code class="docutils literal notranslate"><span class="pre">R1</span></code> is applied first, and the order matters, since rotations do not commute. Plate
+motions are composed by two rules, which run in opposite directions. Along a series of <em>times</em>, the rotation that
+happens first goes on the right: the rotation to 20 Ma is the stage rotation from 10 Ma to 20 Ma, times the rotation
+to 10 Ma. Along a <em>plate circuit</em>, the plate that is nearer to the anchor plate goes on the left: the rotation of
+plate 801 is the rotation of its fixed plate (802), times the rotation of plate 801 relative to plate 802. And a plate
+circuit can only be put together from <em>total</em> rotations (from present day), never from stage rotations.
+<a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> does all of this, so compose rotations yourself only where it cannot.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Times: from present day to 20 Ma, by way of 10 Ma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="o">*</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">))</span>    <span class="c1"># True</span>
+
+<span class="c1"># Plates: from the anchor plate to plate 801, by way of plate 802 (at 10 Ma).</span>
+<span class="n">anchor_to_802_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">802</span><span class="p">)</span>
+<span class="n">plate_802_to_801_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">anchor_to_802_rotation</span> <span class="o">*</span> <span class="n">plate_802_to_801_rotation</span><span class="p">)</span>    <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">plate_802_to_801_rotation</span> <span class="o">*</span> <span class="n">anchor_to_802_rotation</span><span class="p">)</span>    <span class="c1"># False</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-composing-finite-rotations"><span class="std std-ref">Composing finite rotations</span></a>, <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a> and
+<a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-stage-rotation-plate-circuit"><span class="std std-ref">Splitting a stage rotation into a plate circuit</span></a></p>
+</section>
+<section id="the-third-argument-of-get-rotation-is-a-time">
+<span id="pygplates-gotchas-get-rotation-arguments"></span><h3><a class="toc-backref" href="#id16" role="doc-backlink">The third argument of <code class="docutils literal notranslate"><span class="pre">get_rotation()</span></code> is a time</a><a class="headerlink" href="#the-third-argument-of-get-rotation-is-a-time" title="Link to this heading"></a></h3>
+<p>The arguments of <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> are the time to rotate <em>to</em>, the moving plate, the time
+to rotate <em>from</em>, and only then the fixed plate. So a fixed plate that is passed third is taken as a time, without an
+error: <code class="docutils literal notranslate"><span class="pre">get_rotation(10,</span> <span class="pre">801,</span> <span class="pre">802)</span></code> is the stage rotation of plate 801 from 802 Ma to 10 Ma, and with no rotations
+at 802 Ma that is the identity rotation. A fixed plate whose ID is also a time within the rotations is harder to spot:
+<code class="docutils literal notranslate"><span class="pre">get_rotation(10,</span> <span class="pre">801,</span> <span class="pre">101)</span></code> is a stage rotation from 101 Ma, and it looks plausible. And since the time to rotate
+<em>to</em> comes first, a stage rotation with its two times the wrong way around is the reverse of the motion. Pass
+<em>from_time</em> and <em>fixed_plate_id</em> by name:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">wrong_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="mi">802</span><span class="p">)</span>
+<span class="n">right_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">wrong_rotation</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>    <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">right_rotation</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>    <span class="c1"># False</span>
+
+<span class="c1"># The motion from 11 Ma to 10 Ma is the inverse of the motion from 10 Ma to 11 Ma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">())</span>    <span class="c1"># True</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-four-kinds-of-rotation"><span class="std std-ref">The four kinds of rotation</span></a></p>
+</section>
+<section id="a-fixed-plate-is-not-an-anchor-plate">
+<span id="pygplates-gotchas-fixed-plate-anchor-plate"></span><h3><a class="toc-backref" href="#id17" role="doc-backlink">A fixed plate is not an anchor plate</a><a class="headerlink" href="#a-fixed-plate-is-not-an-anchor-plate" title="Link to this heading"></a></h3>
+<p>The <em>fixed_plate_id</em> and <em>anchor_plate_id</em> arguments of <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> both ask for the
+motion of one plate relative to another, and they usually give the same rotation. They differ in how it is found. The
+plate hierarchy is always built from the anchor plate, and a rotation relative to a <em>fixed</em> plate is put together from
+the rotations of the two plates relative to the anchor plate. Where either plate is not joined to the anchor plate at
+that time, the result is the identity rotation, even if the two plates are joined to each other. Anchoring the
+hierarchy at the plate that the rotation is relative to avoids that:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># In 'rotations.rot', plates 801 and 291 are joined to each other at 200 Ma, but not to plate zero.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">291</span><span class="p">)</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>     <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">anchor_plate_id</span><span class="o">=</span><span class="mi">291</span><span class="p">)</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>    <span class="c1"># False</span>
+
+<span class="c1"># At 10 Ma both are joined to plate zero, and the two arguments give the same rotation.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">291</span><span class="p">)</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">anchor_plate_id</span><span class="o">=</span><span class="mi">291</span><span class="p">))</span>    <span class="c1"># True</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-plates-missing-from-tree"><span class="std std-ref">Plates missing from the tree</span></a></p>
+</section>
+<section id="a-plate-with-no-rotation-is-not-moved">
+<span id="pygplates-gotchas-missing-rotation"></span><h3><a class="toc-backref" href="#id18" role="doc-backlink">A plate with no rotation is not moved</a><a class="headerlink" href="#a-plate-with-no-rotation-is-not-moved" title="Link to this heading"></a></h3>
+<p>A <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> returns the identity rotation for a plate that it has no rotation for, and a
+reconstruction uses it without an error. That is by design: where there is no rotation to give, and an error is not
+wanted, the identity rotation is the most obvious choice. The identity rotation is returned for a plate ID that is not
+in the rotation files (one that was mistyped, say), and for any plate at a time when the rotation files do not join it
+to the anchor plate: a time in the future, or one older than the oldest pole of the plate, or of a plate that it moves
+relative to. A feature on such a plate is reconstructed to exactly where it is at present day, and past the oldest of
+those poles its velocity is zero. The jump back to present day is usually easy to see when a reconstruction is viewed
+through time (in GPlates, say), although it can be small. So a feature that has not moved, a feature that jumps back
+to its present day position at old times, or a band of zero velocities, usually means that the rotations have run out.
+Pass <code class="docutils literal notranslate"><span class="pre">use_identity_for_missing_plate_ids=False</span></code> to <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation()</span></code></a> to get <code class="docutils literal notranslate"><span class="pre">None</span></code> in
+place of the identity rotation, and so find out where there is none. To extend the oldest rotation sequence of each
+plate back to the distant past, so that no plate jumps back at older times, create the rotation model with
+<code class="docutils literal notranslate"><span class="pre">extend_total_reconstruction_poles_to_distant_past=True</span></code> (see <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a>).</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># There is no plate 99999.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">99999</span><span class="p">)</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>               <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">99999</span><span class="p">,</span> <span class="n">use_identity_for_missing_plate_ids</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>    <span class="c1"># None</span>
+
+<span class="c1"># In 'rotations.rot' the rotations of plate 701 go back to 141 Ma.</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">position_at</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">):</span>
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">reconstruction_time</span><span class="p">)</span>
+    <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="o">=</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">position_at</span><span class="p">(</span><span class="mi">141</span><span class="p">))</span>    <span class="c1"># (-16.65, 12.92)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">position_at</span><span class="p">(</span><span class="mi">142</span><span class="p">))</span>    <span class="c1"># (0.0, 20.0): where it is at present day.</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-plates-missing-from-tree"><span class="std std-ref">Plates missing from the tree</span></a>, <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-what-reconstruction-does"><span class="std std-ref">What reconstruction does</span></a> and
+<a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a></p>
+</section>
+<section id="a-model-does-not-follow-changes-to-its-features">
+<span id="pygplates-gotchas-models-and-changed-features"></span><h3><a class="toc-backref" href="#id19" role="doc-backlink">A model does not follow changes to its features</a><a class="headerlink" href="#a-model-does-not-follow-changes-to-its-features" title="Link to this heading"></a></h3>
+<p>A <a class="reference internal" href="generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> reads its rotation features when it is created. Changing a pole afterwards does not
+change the rotations that it returns, and nothing says so. A <a class="reference internal" href="generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructModel</span></code></a> and a
+<a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> do not copy their features, but they keep what they have already worked out from
+them. So after a feature changes, a snapshot at a time that was asked for before still shows the feature as it was. A
+snapshot at a new time shows the change in a <code class="docutils literal notranslate"><span class="pre">ReconstructModel</span></code>, but may not in a <code class="docutils literal notranslate"><span class="pre">TopologicalModel</span></code>, and neither
+shows a change to its rotation features. In each case, create a new model after changing features.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+<span class="n">old_rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+<span class="n">old_rotation</span> <span class="o">=</span> <span class="n">old_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span>
+
+<span class="c1"># Change every pole of plate 801.</span>
+<span class="k">for</span> <span class="n">rotation_feature</span> <span class="ow">in</span> <span class="n">rotation_features</span><span class="p">:</span>
+    <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">rotation_sequence</span> <span class="o">=</span> <span class="n">rotation_feature</span><span class="o">.</span><span class="n">get_total_reconstruction_pole</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">moving_plate_id</span> <span class="o">==</span> <span class="mi">801</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">time_sample</span> <span class="ow">in</span> <span class="n">rotation_sequence</span><span class="o">.</span><span class="n">get_time_samples</span><span class="p">():</span>
+            <span class="n">time_sample</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span><span class="o">.</span><span class="n">set_finite_rotation</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">45</span><span class="p">)))</span>
+
+<span class="n">new_rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">old_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">old_rotation</span><span class="p">)</span>    <span class="c1"># True: it still has the old poles.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">new_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">old_rotation</span><span class="p">)</span>    <span class="c1"># False</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_rotations.html#pygplates-primer-adjusting-a-pole"><span class="std std-ref">Adjusting a pole</span></a>, <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruct-model"><span class="std std-ref">Reconstruct models and snapshots</span></a> and
+<a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topological-model"><span class="std std-ref">Topological model</span></a></p>
+</section>
+</section>
+<section id="reconstruction">
+<span id="pygplates-gotchas-reconstruction"></span><h2><a class="toc-backref" href="#id20" role="doc-backlink">Reconstruction</a><a class="headerlink" href="#reconstruction" title="Link to this heading"></a></h2>
+<section id="a-snapshot-does-not-return-one-result-for-each-feature">
+<span id="pygplates-gotchas-snapshot-results"></span><h3><a class="toc-backref" href="#id21" role="doc-backlink">A snapshot does not return one result for each feature</a><a class="headerlink" href="#a-snapshot-does-not-return-one-result-for-each-feature" title="Link to this heading"></a></h3>
+<p>The list that <a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_reconstructed_geometries" title="pygplates.ReconstructSnapshot.get_reconstructed_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.get_reconstructed_geometries()</span></code></a> returns cannot be matched to the
+features by position:</p>
+<ul class="simple">
+<li><p>A feature that does not exist at the reconstruction time has no result. That is intended, and so it is not an error:
+it is what the valid time of a feature is for (see <a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.get_valid_time" title="pygplates.Feature.get_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_valid_time()</span></code></a>).</p></li>
+<li><p>A feature with two geometries has two results.</p></li>
+<li><p>A motion path or a flowline has no result unless its type is asked for. So a file of flowlines reconstructs to an
+empty list by default, and exports nothing.</p></li>
+</ul>
+<p>Ask each result for its feature, with <a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry.get_feature" title="pygplates.ReconstructedFeatureGeometry.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry.get_feature()</span></code></a>, or use
+<a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_reconstructed_features" title="pygplates.ReconstructSnapshot.get_reconstructed_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_reconstructed_features()</span></code></a>, which groups the results by feature. Resolved
+topologies are alike in this: a resolved topological <em>line</em> is not in the list that
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topologies" title="pygplates.TopologicalSnapshot.get_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_resolved_topologies()</span></code></a> returns unless it is asked for.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'volcanoes.gpml'</span><span class="p">)</span>    <span class="c1"># Four volcanoes, that appear at 40, 30, 20 and 10 Ma.</span>
+
+<span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">volcanoes</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">25</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">volcanoes</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()))</span>    <span class="c1"># 4 2</span>
+
+<span class="n">flowline_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="s1">'flowline.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">flowline_snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()))</span>                                      <span class="c1"># 0</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">flowline_snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructType</span><span class="o">.</span><span class="n">flowline</span><span class="p">)))</span>    <span class="c1"># 1</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-what-reconstruction-does"><span class="std std-ref">What reconstruction does</span></a>,
+<a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstructed-feature-geometries"><span class="std std-ref">Reconstructed feature geometries</span></a> and <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-reconstruct-types"><span class="std std-ref">Types of reconstructed geometry</span></a></p>
+</section>
+<section id="left-and-right-plate-ids-do-not-make-a-ridge-spread">
+<span id="pygplates-gotchas-reconstruction-method"></span><h3><a class="toc-backref" href="#id22" role="doc-backlink">Left and right plate IDs do not make a ridge spread</a><a class="headerlink" href="#left-and-right-plate-ids-do-not-make-a-ridge-spread" title="Link to this heading"></a></h3>
+<p>A mid-ocean ridge is reconstructed with half-stage rotations between its left and right plates only if its
+<em>reconstruction method</em> says so. Its feature type does not decide that, and neither do its two plate IDs. Without a
+reconstruction method the ridge is reconstructed by its reconstruction plate ID, like any other feature. If it has
+none either, as a ridge with a left and a right plate usually has not, then it is on plate zero, which stays still
+(unless another plate is the anchor plate). Pass a half-stage reconstruction method to
+<a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.create_tectonic_section" title="pygplates.Feature.create_tectonic_section"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.create_tectonic_section()</span></code></a>, or set one with
+<a class="reference internal" href="generated/pygplates.Feature.html#pygplates.Feature.set_reconstruction_method" title="pygplates.Feature.set_reconstruction_method"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_reconstruction_method()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">create_ridge</span><span class="p">(</span><span class="n">reconstruction_method</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_tectonic_section</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_mid_ocean_ridge</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="o">-</span><span class="mi">15</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="o">-</span><span class="mi">14</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="o">-</span><span class="mi">16</span><span class="p">)]),</span>
+        <span class="n">left_plate</span><span class="o">=</span><span class="mi">201</span><span class="p">,</span>
+        <span class="n">right_plate</span><span class="o">=</span><span class="mi">701</span><span class="p">,</span>
+        <span class="n">reconstruction_method</span><span class="o">=</span><span class="n">reconstruction_method</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">first_point_at_50Ma</span><span class="p">(</span><span class="n">feature</span><span class="p">):</span>
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="o">=</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">first_point_at_50Ma</span><span class="p">(</span><span class="n">create_ridge</span><span class="p">()))</span>                               <span class="c1"># (-30.0, -15.0): it has not moved.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">first_point_at_50Ma</span><span class="p">(</span><span class="n">create_ridge</span><span class="p">(</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">)))</span>    <span class="c1"># (-34.33, -12.84)</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-what-reconstruction-does"><span class="std std-ref">What reconstruction does</span></a></p>
+</section>
+<section id="an-exported-file-holds-reconstructed-positions">
+<span id="pygplates-gotchas-exported-files"></span><h3><a class="toc-backref" href="#id23" role="doc-backlink">An exported file holds reconstructed positions</a><a class="headerlink" href="#an-exported-file-holds-reconstructed-positions" title="Link to this heading"></a></h3>
+<p>A file that is written by <a class="reference internal" href="generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.export_reconstructed_geometries" title="pygplates.ReconstructSnapshot.export_reconstructed_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.export_reconstructed_geometries()</span></code></a> holds the geometries
+where they were at the reconstruction time, and so does one that is written by <a class="reference internal" href="generated/pygplates.reconstruct.html#pygplates.reconstruct" title="pygplates.reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.reconstruct()</span></code></a>, or by an
+export of resolved topologies. Such a file is for plotting, and for other software. Loaded back into pyGPlates it
+gives features, with their plate IDs, whose geometries are taken to be at present day (see
+<a class="reference internal" href="#pygplates-gotchas-present-day-geometry"><span class="std std-ref">The geometry of a feature is its present day geometry</span></a>), so reconstructing them moves them a second time. To save features,
+write a <a class="reference internal" href="generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a>.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcano</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">positions_at_50Ma</span><span class="p">(</span><span class="n">features</span><span class="p">):</span>
+    <span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">coordinate</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">coordinate</span> <span class="ow">in</span> <span class="n">reconstructed</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>
+            <span class="k">for</span> <span class="n">reconstructed</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()]</span>
+
+<span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">volcano</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">export_reconstructed_geometries</span><span class="p">(</span><span class="s1">'volcano_50Ma.shp'</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">positions_at_50Ma</span><span class="p">(</span><span class="n">volcano</span><span class="p">))</span>               <span class="c1"># [(15.42, 13.52)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">positions_at_50Ma</span><span class="p">(</span><span class="s1">'volcano_50Ma.shp'</span><span class="p">))</span>    <span class="c1"># [(22.78, 9.42)]: moved twice.</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_reconstruction.html#pygplates-primer-exporting-reconstructed-geometries"><span class="std std-ref">Exporting reconstructed geometries</span></a></p>
+</section>
+</section>
+<section id="plate-partitioning">
+<span id="pygplates-gotchas-plate-partitioning"></span><h2><a class="toc-backref" href="#id24" role="doc-backlink">Plate partitioning</a><a class="headerlink" href="#plate-partitioning" title="Link to this heading"></a></h2>
+<section id="partitioning-returns-new-features-and-some-of-them-are-unpartitioned">
+<span id="pygplates-gotchas-partitioned-features"></span><h3><a class="toc-backref" href="#id25" role="doc-backlink">Partitioning returns new features, and some of them are unpartitioned</a><a class="headerlink" href="#partitioning-returns-new-features-and-some-of-them-are-unpartitioned" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_features" title="pygplates.PlatePartitioner.partition_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner.partition_features()</span></code></a> and <a class="reference internal" href="generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.partition_into_plates()</span></code></a> never modify the
+features that they are given. They return new features, with new feature IDs. So a script that ignores what is
+returned, and saves the features that it passed in, saves them without their new plate IDs. The list that is returned
+also holds the features, and the pieces of features, that are outside every partitioning plate. The properties that
+partitioning copies from a plate (those of the <em>properties_to_copy</em> argument, which is only the reconstruction plate
+ID by default) are not copied to these unpartitioned features. So each <strong>keeps the plate ID that it came with</strong>, and
+goes on moving with that plate. Ask for them separately, and decide what plate ID they should have:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+<span class="n">plate_partitioner</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PlatePartitioner</span><span class="p">(</span><span class="n">plate</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+
+<span class="c1"># Two samples that came with plate ID 999. The first is inside the plate, and the second is outside it.</span>
+<span class="n">samples</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">longitude</span><span class="p">),</span>
+        <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">999</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">)]</span>
+
+<span class="n">partitioned_samples</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">([</span><span class="n">sample</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span> <span class="k">for</span> <span class="n">sample</span> <span class="ow">in</span> <span class="n">samples</span><span class="p">])</span>                <span class="c1"># [999, 999]</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">sample</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span> <span class="k">for</span> <span class="n">sample</span> <span class="ow">in</span> <span class="n">partitioned_samples</span><span class="p">])</span>    <span class="c1"># [801, 999]</span>
+
+<span class="n">partitioned_samples</span><span class="p">,</span> <span class="n">unpartitioned_samples</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span>
+    <span class="n">samples</span><span class="p">,</span>
+    <span class="n">partition_return</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionReturn</span><span class="o">.</span><span class="n">separate_partitioned_and_unpartitioned</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">partitioned_samples</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">unpartitioned_samples</span><span class="p">))</span>                        <span class="c1"># 1 1</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-features"><span class="std std-ref">Partitioning features</span></a>, <a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-methods"><span class="std std-ref">Splitting, or choosing the most overlapping plate</span></a> and
+<a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-return"><span class="std std-ref">Separating partitioned from unpartitioned features</span></a></p>
+</section>
+<section id="a-partitioner-at-a-past-time-expects-positions-at-that-time">
+<span id="pygplates-gotchas-partition-past-time"></span><h3><a class="toc-backref" href="#id26" role="doc-backlink">A partitioner at a past time expects positions at that time</a><a class="headerlink" href="#a-partitioner-at-a-past-time-expects-positions-at-that-time" title="Link to this heading"></a></h3>
+<p>Partitioning at a past time is for geometries that are <em>at that time</em>, such as points that were taken from a
+reconstruction at that time. A <a class="reference internal" href="generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> that is created with a past reconstruction time has
+its plates where they were at that time, and takes every geometry that it is given to be at that time too. So it does
+not reconstruct the geometry first, and it reverse reconstructs each partitioned feature from that time to present
+day. Present day data that is partitioned at a past time is therefore tested against plates that have moved away from
+it, so it can be assigned the wrong plate. It is also moved, by the reverse reconstruction, and there is no error.
+Partition present day data at present day, which is the default.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">west</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+<span class="n">east</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">)</span>
+
+<span class="c1"># A sample that is at latitude -8 and longitude 18 at present day, where it is inside 'west'.</span>
+<span class="n">sample</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">partition_sample</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">):</span>
+    <span class="n">plate_partitioner</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PlatePartitioner</span><span class="p">([</span><span class="n">west</span><span class="p">,</span> <span class="n">east</span><span class="p">],</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">reconstruction_time</span><span class="p">)</span>
+    <span class="n">partitioned_sample</span><span class="p">,</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span>
+    <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="o">=</span> <span class="n">partitioned_sample</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">partitioned_sample</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">(),</span> <span class="nb">round</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">partition_sample</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>     <span class="c1"># (801, -8.0, 18.0)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">partition_sample</span><span class="p">(</span><span class="mi">30</span><span class="p">))</span>    <span class="c1"># (701, -3.62, 22.17): the wrong plate, and no longer where the sample is.</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_plate_partitioning.html#pygplates-primer-partition-past-time"><span class="std std-ref">Partitioning at a past time</span></a></p>
+</section>
+</section>
+<section id="velocities">
+<span id="pygplates-gotchas-velocities"></span><h2><a class="toc-backref" href="#id27" role="doc-backlink">Velocities</a><a class="headerlink" href="#velocities" title="Link to this heading"></a></h2>
+<section id="calculate-velocities-needs-reconstructed-points">
+<span id="pygplates-gotchas-velocity-points"></span><h3><a class="toc-backref" href="#id28" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">calculate_velocities()</span></code> needs reconstructed points</a><a class="headerlink" href="#calculate-velocities-needs-reconstructed-points" title="Link to this heading"></a></h3>
+<p>A velocity belongs to a position, and <a class="reference internal" href="generated/pygplates.calculate_velocities.html#pygplates.calculate_velocities" title="pygplates.calculate_velocities"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.calculate_velocities()</span></code></a> calculates it at whatever positions it is
+given. A stage rotation from 101 Ma to 100 Ma describes motion in the positions of 100 Ma, so give it the
+<em>reconstructed</em> points. Give it the present day points of a feature and there is no error, only the velocity of
+another place on the plate: where the point is at present day, and not where it was at 100 Ma. The same goes for
+converting a velocity to North and East with <a class="reference internal" href="generated/pygplates.LocalCartesian.html#pygplates.LocalCartesian" title="pygplates.LocalCartesian"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.LocalCartesian</span></code></a>: use the point that the velocity was
+calculated at. A method that finds the stage rotation itself, such as
+<a class="reference internal" href="generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities" title="pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry.get_reconstructed_geometry_point_velocities()</span></code></a>, cannot get this wrong.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">135</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+
+<span class="n">reconstructed_site</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">get_reconstructed_geometries</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">101</span><span class="p">)</span>
+
+<span class="n">wrong_velocity</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">site</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()],</span> <span class="n">stage_rotation</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">right_velocity</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">calculate_velocities</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry</span><span class="p">()],</span> <span class="n">stage_rotation</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">method_velocity</span> <span class="o">=</span> <span class="n">reconstructed_site</span><span class="o">.</span><span class="n">get_reconstructed_geometry_point_velocities</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">wrong_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span>     <span class="c1"># 42.45 (kilometres per million years)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">right_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span>     <span class="c1"># 59.17</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">method_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span>    <span class="c1"># 59.17</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-reconstructed-feature-velocities"><span class="std std-ref">The velocity of a reconstructed feature</span></a> and <a class="reference internal" href="primer/pygplates_primer_velocities.html#pygplates-primer-reading-a-velocity"><span class="std std-ref">Reading a velocity</span></a></p>
+</section>
+</section>
+<section id="topologies">
+<span id="pygplates-gotchas-topologies"></span><h2><a class="toc-backref" href="#id29" role="doc-backlink">Topologies</a><a class="headerlink" href="#topologies" title="Link to this heading"></a></h2>
+<section id="resolving-topologies-reports-no-problems">
+<span id="pygplates-gotchas-resolving-topologies"></span><h3><a class="toc-backref" href="#id30" role="doc-backlink">Resolving topologies reports no problems</a><a class="headerlink" href="#resolving-topologies-reports-no-problems" title="Link to this heading"></a></h3>
+<p>A topological feature holds no coordinates. It names the features along its boundary (its sections) by their feature
+IDs, and those features must be given to the <a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a>, or the
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a>, along with it. A section that cannot be found is left out, and the boundary is
+closed with the sections that remain. A section whose feature ID belongs to two of the features is left out too, as it
+does when the same file is given twice. If the sections that remain cannot make a polygon, the topology is not
+resolved at all. None of this raises an error or prints a warning: the list of resolved topologies is just shorter, or
+a plate has another shape. A topology is not resolved outside its valid time either, but that is intended, and not a
+problem: it is what a valid time is for. So compare the number of resolved topologies, and their areas, with what you
+expect at that time.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">features</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">)</span>    <span class="c1"># Topologies, and the features of their sections.</span>
+<span class="n">topologies</span> <span class="o">=</span> <span class="p">[</span><span class="n">feature</span> <span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">features</span> <span class="k">if</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_topological_geometry</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+
+<span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">()))</span>    <span class="c1"># 7</span>
+
+<span class="c1"># The same topologies, without the features of their sections.</span>
+<span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span><span class="n">topologies</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">()))</span>    <span class="c1"># 0</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a> and <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-topology-gaps-and-overlaps"><span class="std std-ref">Gaps and overlaps</span></a></p>
+</section>
+<section id="a-shared-boundary-is-listed-by-both-of-its-plates">
+<span id="pygplates-gotchas-shared-boundaries"></span><h3><a class="toc-backref" href="#id31" role="doc-backlink">A shared boundary is listed by both of its plates</a><a class="headerlink" href="#a-shared-boundary-is-listed-by-both-of-its-plates" title="Link to this heading"></a></h3>
+<p>Each resolved plate lists the parts of the sections that make up its own boundary, which are its sub-segments. A
+boundary between two plates is therefore listed twice, once by each plate, and adding up the lengths of the trenches
+(or the ridges) of every plate counts most of them twice. Add up the <em>shared</em> sub-segments instead.
+<a class="reference internal" href="generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topological_sections" title="pygplates.TopologicalSnapshot.get_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_resolved_topological_sections()</span></code></a> returns each section once, divided into pieces
+such that the same plates share the whole of a piece.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># The length of all the plate boundaries, added up plate by plate...</span>
+<span class="n">length_by_plate</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+    <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_resolved_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">get_arc_length</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">sub_segment</span> <span class="ow">in</span> <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_boundary_sub_segments</span><span class="p">())</span>
+
+<span class="c1"># ...and section by section.</span>
+<span class="n">length_by_section</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+    <span class="n">shared_sub_segment</span><span class="o">.</span><span class="n">get_resolved_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">get_arc_length</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">resolved_section</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="o">.</span><span class="n">get_resolved_topological_sections</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">shared_sub_segment</span> <span class="ow">in</span> <span class="n">resolved_section</span><span class="o">.</span><span class="n">get_shared_sub_segments</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">length_by_plate</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">))</span>      <span class="c1"># 76060 (kilometres)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">length_by_section</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">))</span>    <span class="c1"># 53547</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_topologies.html#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a></p>
+</section>
+</section>
+<section id="reconstruction-using-topologies">
+<span id="pygplates-gotchas-reconstruction-using-topologies"></span><h2><a class="toc-backref" href="#id32" role="doc-backlink">Reconstruction using topologies</a><a class="headerlink" href="#reconstruction-using-topologies" title="Link to this heading"></a></h2>
+<section id="the-list-of-points-gets-shorter-as-points-are-deactivated">
+<span id="pygplates-gotchas-deactivated-points"></span><h3><a class="toc-backref" href="#id33" role="doc-backlink">The list of points gets shorter as points are deactivated</a><a class="headerlink" href="#the-list-of-points-gets-shorter-as-points-are-deactivated" title="Link to this heading"></a></h3>
+<p>The points that <a class="reference internal" href="generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a> reconstructs can be deactivated along the way,
+by default: a point on oceanic crust when it is subducted, for example. A query of the
+<a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a> that it returns, such as
+<a class="reference internal" href="generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_geometry_points" title="pygplates.ReconstructedGeometryTimeSpan.get_geometry_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry_points()</span></code></a>, returns a value for each point that is still
+active. So the list gets shorter through time, the index of a point in it changes, and pairing it with the initial
+points pairs the wrong points. Once no point is active the query returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, and not an empty list. Pass
+<code class="docutils literal notranslate"><span class="pre">return_inactive_points=True</span></code> to get an entry for every initial point, in the same order, which is <code class="docutils literal notranslate"><span class="pre">None</span></code> for an
+inactive point. (The query still returns <code class="docutils literal notranslate"><span class="pre">None</span></code> once no point is active.)</p>
+<p>In the following, <code class="docutils literal notranslate"><span class="pre">points</span></code> and <code class="docutils literal notranslate"><span class="pre">reconstructed_geometry_time_span</span></code> are those of the Primer’s example in
+<a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction"><span class="std std-ref">Using topological reconstruction</span></a>: six points on a plate that is being subducted, reconstructed
+from 20 Ma to present day.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">))</span>                                                               <span class="c1"># 6</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mi">10</span><span class="p">)))</span>             <span class="c1"># 4</span>
+
+<span class="n">reconstructed_points</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">return_inactive_points</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">point</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">reconstructed_points</span><span class="p">])</span>    <span class="c1"># [False, False, True, True, True, True]</span>
+</pre></div>
+</div>
+<p><em>Read more:</em> <a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> and
+<a class="reference internal" href="primer/pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction-deactivating-points"><span class="std std-ref">Deactivating points</span></a></p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="sample-code/pygplates_process_times_in_parallel_with_multiprocessing.html" class="btn btn-neutral float-left" title="Process times in parallel with multiprocessing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_reference.html" class="btn btn-neutral float-right" title="Reference" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

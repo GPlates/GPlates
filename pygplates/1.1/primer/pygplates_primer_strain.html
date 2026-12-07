@@ -1,0 +1,828 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strain and strain rate &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_strain.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Net rotation" href="pygplates_primer_net_rotation.html" />
+    <link rel="prev" title="Deformation" href="pygplates_primer_deformation.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Strain and strain rate</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#strain-rate-versus-strain">Strain rate versus strain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#getting-a-strain-rate">Getting a strain rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reading-a-strain-rate">Reading a strain rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#strain-rates-in-triangulation">Strain rates in triangulation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#strain-rate-clamping">Strain rate clamping</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#strain-rate-smoothing">Strain rate smoothing</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#getting-a-strain">Getting a strain</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reading-a-strain">Reading a strain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#accumulating-strain-yourself">Accumulating strain yourself</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#the-mathematics-of-strain-rate">The mathematics of strain rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#rate-of-deformation">Rate of deformation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dilatation-rate-total-strain-rate-and-style">Dilatation rate, total strain rate and style</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#the-mathematics-of-strain">The mathematics of strain</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#stretch-and-normal-strain">Stretch and normal strain</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#finite-strain-tensors">Finite strain tensors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dilatation">Dilatation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#principal-strains">Principal strains</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-strain-is-accumulated">How strain is accumulated</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Strain and strain rate</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_strain.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="strain-and-strain-rate">
+<span id="pygplates-primer-strain"></span><h1>Strain and strain rate<a class="headerlink" href="#strain-and-strain-rate" title="Link to this heading"></a></h1>
+<p>This section covers how much, and how fast, the crust inside a deforming network is stretching, shortening and
+shearing: which method returns the strain rate or strain you want, how to read the result, and the continuum
+mechanics behind it.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#strain-rate-versus-strain" id="id1">Strain rate versus strain</a></p></li>
+<li><p><a class="reference internal" href="#getting-a-strain-rate" id="id2">Getting a strain rate</a></p></li>
+<li><p><a class="reference internal" href="#reading-a-strain-rate" id="id3">Reading a strain rate</a></p></li>
+<li><p><a class="reference internal" href="#strain-rates-in-triangulation" id="id4">Strain rates in triangulation</a></p>
+<ul>
+<li><p><a class="reference internal" href="#strain-rate-clamping" id="id5">Strain rate clamping</a></p></li>
+<li><p><a class="reference internal" href="#strain-rate-smoothing" id="id6">Strain rate smoothing</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#getting-a-strain" id="id7">Getting a strain</a></p></li>
+<li><p><a class="reference internal" href="#reading-a-strain" id="id8">Reading a strain</a></p>
+<ul>
+<li><p><a class="reference internal" href="#accumulating-strain-yourself" id="id9">Accumulating strain yourself</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#the-mathematics-of-strain-rate" id="id10">The mathematics of strain rate</a></p>
+<ul>
+<li><p><a class="reference internal" href="#rate-of-deformation" id="id11">Rate of deformation</a></p></li>
+<li><p><a class="reference internal" href="#dilatation-rate-total-strain-rate-and-style" id="id12">Dilatation rate, total strain rate and style</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#the-mathematics-of-strain" id="id13">The mathematics of strain</a></p>
+<ul>
+<li><p><a class="reference internal" href="#stretch-and-normal-strain" id="id14">Stretch and normal strain</a></p></li>
+<li><p><a class="reference internal" href="#finite-strain-tensors" id="id15">Finite strain tensors</a></p></li>
+<li><p><a class="reference internal" href="#dilatation" id="id16">Dilatation</a></p></li>
+<li><p><a class="reference internal" href="#principal-strains" id="id17">Principal strains</a></p></li>
+<li><p><a class="reference internal" href="#how-strain-is-accumulated" id="id18">How strain is accumulated</a></p></li>
+<li><p><a class="reference internal" href="#references" id="id19">References</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes use strain rates and strains:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_plates_and_strain_rates_at_static_points.html#pygplates-find-plates-and-strain-rates-at-static-points"><span class="std std-ref">Find plates and strain rates at static points</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_reconstruct_strain_and_strain_rate.html#pygplates-reconstruct-strain-and-strain-rate"><span class="std std-ref">Reconstruct strain and strain rate</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_sample_intra-plate_strain_rates_at_subduction_zones.html#pygplates-sample-intra-plate-strain-rates-at-subduction-zones"><span class="std std-ref">Sample strain rates inside the overriding plate at subduction zones</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_distance_and_strain_rate_along_subduction_zones.html#pygplates-find-distance-and-strain-rate-along-subduction-zones"><span class="std std-ref">Find the distance and strain rate along subduction zones</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_clamp_and_smooth_strain_rates_and_set_rift_parameters.html#pygplates-clamp-and-smooth-strain-rates-and-set-rift-parameters"><span class="std std-ref">Clamp and smooth strain rates, and set rift parameters</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_query_network_triangulation_and_rigid_blocks.html#pygplates-query-network-triangulation-and-rigid-blocks"><span class="std std-ref">Query the triangulation and rigid blocks of deforming networks</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a></p></li>
+</ul>
+</div>
+<section id="strain-rate-versus-strain">
+<span id="pygplates-primer-strain-rate-versus-strain"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Strain rate versus strain</a><a class="headerlink" href="#strain-rate-versus-strain" title="Link to this heading"></a></h2>
+<p>A rigid plate moves without changing shape, so every point on it has a velocity (see
+<a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocities"><span class="std std-ref">Velocities</span></a>) but nothing on it is deformed. A deforming network (see
+<a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-topological-network"><span class="std std-ref">Topological network</span></a>) is different: its velocity varies from place to place, so a parcel of
+crust inside it is stretched, shortened or sheared as it moves. Two quantities describe that:</p>
+<ul class="simple">
+<li><p>A <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.StrainRate</span></code></a> is how fast a parcel of crust is deforming <em>at one time</em>. It comes from how the
+velocity varies across a network that was resolved at that time, so it belongs to a position and a reconstruction
+time, as a velocity does. It is in units of <span class="math notranslate nohighlight">\(second^{-1}\)</span>.</p></li>
+<li><p>A <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain" title="pygplates.Strain"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Strain</span></code></a> is the deformation that a parcel of crust has <em>accumulated</em> since some initial time. It
+comes from adding up the strain rates that the parcel met along its path, so it belongs to a point that was
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-topologically-reconstruct-geometries"><span class="std std-ref">reconstructed through the topologies</span></a>. It has no
+units.</p></li>
+</ul>
+<p>Both are zero inside a rigid plate: the strain rate is <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.zero" title="pygplates.StrainRate.zero"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.StrainRate.zero</span></code></a>, and a parcel that has only
+ever been inside rigid plates has the strain <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.identity" title="pygplates.Strain.identity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.Strain.identity</span></code></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Neither of them describes a change in the thickness of the crust. A strain is a stretch along the surface.
+Crustal thinning is derived from it (ask
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_crustal_stretching_factors" title="pygplates.ReconstructedGeometryTimeSpan.get_crustal_stretching_factors"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_crustal_stretching_factors()</span></code></a>), as is tectonic subsidence. See
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> and
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-tectonic-subsidence"><span class="std std-ref">Tectonic subsidence</span></a>.</p>
+</div>
+</section>
+<section id="getting-a-strain-rate">
+<span id="pygplates-primer-strain-rate-methods"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Getting a strain rate</a><a class="headerlink" href="#getting-a-strain-rate" title="Link to this heading"></a></h2>
+<p>Which method to use depends on where the positions come from:</p>
+<ul class="simple">
+<li><p><strong>Arbitrary points, at one time.</strong> <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_strain_rates" title="pygplates.TopologicalSnapshot.get_point_strain_rates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_strain_rates()</span></code></a> finds the resolved
+topology that contains each point. To ask a single resolved topology instead, use
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_point_strain_rate" title="pygplates.ResolvedTopologicalNetwork.get_point_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.get_point_strain_rate()</span></code></a> (or
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_strain_rate" title="pygplates.ResolvedTopologicalBoundary.get_point_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_point_strain_rate()</span></code></a>, which exists for symmetry and can only return
+zero or <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>Points that are reconstructed through the topologies.</strong>
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_strain_rates" title="pygplates.ReconstructedGeometryTimeSpan.get_strain_rates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_strain_rates()</span></code></a> returns the strain rate at each point, at the
+position it has reached at the requested time. See
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a>.</p></li>
+<li><p><strong>The triangulation of a network.</strong> Each <a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Triangle" title="pygplates.NetworkTriangulation.Triangle"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.NetworkTriangulation.Triangle</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Vertex" title="pygplates.NetworkTriangulation.Vertex"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.NetworkTriangulation.Vertex</span></code></a> has a <a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Triangle.strain_rate" title="pygplates.NetworkTriangulation.Triangle.strain_rate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">strain_rate</span></code></a>.
+These are what the first two interpolate. See <a class="reference internal" href="#pygplates-primer-strain-rates-in-triangulation"><span class="std std-ref">Strain rates in triangulation</span></a>.</p></li>
+<li><p><strong>Points along plate boundaries.</strong> <a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.left_plate_strain_rate" title="pygplates.PlateBoundaryStatistic.left_plate_strain_rate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic.left_plate_strain_rate</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.right_plate_strain_rate" title="pygplates.PlateBoundaryStatistic.right_plate_strain_rate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_strain_rate</span></code></a> are the strain rates on each side of a boundary
+point. See <a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>.</p></li>
+</ul>
+<p>The topologies in the <a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a> do not move, so nothing in them deforms.
+This example builds the two small topologies of the
+<a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-point-velocities-topologies"><span class="std std-ref">Velocities page</span></a>: a rigid plate that moves as plate 801, and a
+deforming zone along its northern side, between a line that moves with plate 801 and a line that does not move. This
+is how they are arranged at 10 Ma (not to scale), the time that most of the examples resolve them at:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                <span class="n">Zone</span> <span class="n">north</span> <span class="p">(</span><span class="n">does</span> <span class="ow">not</span> <span class="n">move</span><span class="p">)</span>
+          <span class="o">+-------------------------------------+</span>
+          <span class="o">|</span>          <span class="n">Zone</span> <span class="p">(</span><span class="n">deforming</span><span class="p">)</span>           <span class="o">|</span>
+<span class="o">+---------+</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">-</span> <span class="o">+---------+</span>   <span class="n">Plate</span> <span class="n">north</span> <span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">801</span><span class="p">)</span>
+<span class="o">|</span>         <span class="o">|</span> <span class="n">inside</span> <span class="n">both</span> <span class="n">the</span> <span class="n">plate</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">zone</span>  <span class="o">|</span>         <span class="o">|</span>
+<span class="o">|</span>         <span class="o">+-------------------------------------+</span>         <span class="o">|</span>
+<span class="o">|</span>            <span class="n">Zone</span> <span class="n">south</span> <span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">801</span><span class="p">)</span>            <span class="o">|</span>
+<span class="o">|</span>                                                         <span class="o">|</span>
+<span class="o">|</span>                      <span class="n">Plate</span> <span class="p">(</span><span class="n">rigid</span><span class="p">)</span>                      <span class="o">|</span>
+<span class="o">|</span>                                                         <span class="o">|</span>
+<span class="o">+---------------------------------------------------------+</span>
+            <span class="n">Plate</span> <span class="n">south</span> <span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">801</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Plate 801 moves North, towards the line that does not move, so the zone is being shortened from South to North. Where
+the zone lies over the plate, between ‘Zone south’ and ‘Plate north’, a point is inside both topologies. This builds
+them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_line</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">lat_lon_points</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">(</span><span class="n">lat_lon_points</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+        <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="n">plate_id</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_topology</span><span class="p">(</span><span class="n">feature_type</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">lines</span><span class="p">):</span>
+    <span class="n">sections</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalSection</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="o">=</span><span class="n">topological_geometry_type</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_topological_feature</span><span class="p">(</span>
+        <span class="n">feature_type</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="p">(</span><span class="n">sections</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+
+<span class="n">plate_south</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Plate south'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">140</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">plate_north</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Plate north'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">55</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">120</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">140</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">55</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">zone_south</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Zone south'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">32</span><span class="p">,</span> <span class="mi">122</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">32</span><span class="p">,</span> <span class="mi">138</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">145</span><span class="p">)])</span>
+<span class="n">zone_north</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span><span class="s1">'Zone north'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">22</span><span class="p">,</span> <span class="mi">122</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">22</span><span class="p">,</span> <span class="mi">138</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="mi">145</span><span class="p">)])</span>
+
+<span class="n">plate</span> <span class="o">=</span> <span class="n">create_topology</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_topological_closed_plate_boundary</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPolygon</span><span class="p">,</span>
+    <span class="s1">'Plate'</span><span class="p">,</span> <span class="p">[</span><span class="n">plate_south</span><span class="p">,</span> <span class="n">plate_north</span><span class="p">])</span>
+<span class="n">plate</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span>
+<span class="n">zone</span> <span class="o">=</span> <span class="n">create_topology</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_topological_network</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalNetwork</span><span class="p">,</span>
+    <span class="s1">'Zone'</span><span class="p">,</span> <span class="p">[</span><span class="n">zone_south</span><span class="p">,</span> <span class="n">zone_north</span><span class="p">])</span>
+<span class="n">topological_features</span> <span class="o">=</span> <span class="p">[</span><span class="n">plate_south</span><span class="p">,</span> <span class="n">plate_north</span><span class="p">,</span> <span class="n">zone_south</span><span class="p">,</span> <span class="n">zone_north</span><span class="p">,</span> <span class="n">plate</span><span class="p">,</span> <span class="n">zone</span><span class="p">]</span>
+
+<span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="n">topological_features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+<span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>At 10 Ma the first point below is inside the plate only, the second is inside both the plate and the zone, the third
+is inside the zone only, and the fourth is outside both:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="p">[(</span><span class="o">-</span><span class="mi">45</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">33</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">130</span><span class="p">)]</span>
+<span class="n">strain_rates</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_point_strain_rates</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">strain_rate</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">strain_rates</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">strain_rate</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">strain_rate</span><span class="o">.</span><span class="n">get_dilatation_rate</span><span class="p">())</span>
+
+<span class="c1"># (-45, 130) 0.0</span>
+<span class="c1"># (-33, 130) -1.161e-15     Inside both the plate and the zone: the network wins.</span>
+<span class="c1"># (-25, 130) -1.145e-15</span>
+<span class="c1"># (-5, 130) None</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>A point inside a rigid plate gets <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.zero" title="pygplates.StrainRate.zero"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.StrainRate.zero</span></code></a>. A point inside one of a network’s interior
+rigid blocks (see <a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-rigid-blocks"><span class="std std-ref">Rigid blocks</span></a>) does too.</p></li>
+<li><p>A point that is not inside any resolved topology gets <code class="docutils literal notranslate"><span class="pre">None</span></code>. So <code class="docutils literal notranslate"><span class="pre">None</span></code> means <em>unknown</em> and zero means <em>rigid</em>.
+Test with <code class="docutils literal notranslate"><span class="pre">is</span> <span class="pre">None</span></code> and not by truth (every strain rate is true, the zero one included). This is true of a
+snapshot. In a <a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a> a point outside every topology gets a zero strain
+rate, and <code class="docutils literal notranslate"><span class="pre">None</span></code> means that the point is no longer active (see
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a>).</p></li>
+<li><p>A network takes priority over a rigid plate, as it does for velocities.</p></li>
+<li><p>As for velocities, pass <code class="docutils literal notranslate"><span class="pre">return_point_locations=True</span></code> to also get the <a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologyPointLocation</span></code></a> of
+each point, and <code class="docutils literal notranslate"><span class="pre">resolve_topology_types</span></code> to restrict the search.</p></li>
+</ul>
+<p>Unlike a velocity, a strain rate has no time interval or Earth radius to choose. The velocities behind it are
+always calculated over the 1 Myr from <span class="math notranslate nohighlight">\(t + 1\)</span> to <span class="math notranslate nohighlight">\(t\)</span>
+(<a class="reference internal" href="../generated/pygplates.VelocityDeltaTimeType.html#pygplates.VelocityDeltaTimeType" title="pygplates.VelocityDeltaTimeType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.VelocityDeltaTimeType.t_plus_delta_t_to_t</span></code></a> in
+<a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a>). They are calculated with the equatorial radius of the Earth, and the
+distances that their gradients are taken over use the mean radius, which makes every strain rate about 0.1 % larger
+than it would be with one radius throughout. They are converted to metres per second with a year of 365.25 days.</p>
+</section>
+<section id="reading-a-strain-rate">
+<span id="pygplates-primer-reading-a-strain-rate"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">Reading a strain rate</a><a class="headerlink" href="#reading-a-strain-rate" title="Link to this heading"></a></h2>
+<p>A strain rate holds four numbers: the gradient of the velocity in each direction along the surface (see
+<a class="reference internal" href="#pygplates-primer-strain-rate-mathematics"><span class="std std-ref">The mathematics of strain rate</span></a>). Three methods reduce them to a single number that does not depend on
+the direction of the coordinate axes, and these are what is usually mapped:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">strain_rate</span> <span class="o">=</span> <span class="n">strain_rates</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">strain_rate</span><span class="o">.</span><span class="n">get_dilatation_rate</span><span class="p">())</span>        <span class="c1"># -1.145e-15</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">strain_rate</span><span class="o">.</span><span class="n">get_total_strain_rate</span><span class="p">())</span>      <span class="c1"># 1.241e-15</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">strain_rate</span><span class="o">.</span><span class="n">get_strain_rate_style</span><span class="p">())</span>      <span class="c1"># -0.925</span>
+
+<span class="n">seconds_per_myr</span> <span class="o">=</span> <span class="mf">1e6</span> <span class="o">*</span> <span class="mf">365.25</span> <span class="o">*</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">60</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">strain_rate</span><span class="o">.</span><span class="n">get_dilatation_rate</span><span class="p">()</span> <span class="o">*</span> <span class="n">seconds_per_myr</span><span class="p">)</span>     <span class="c1"># -0.036</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The dilatation rate, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_dilatation_rate" title="pygplates.StrainRate.get_dilatation_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.StrainRate.get_dilatation_rate()</span></code></a>, is the rate of change of area, per unit
+area. It is positive where the crust is extending and negative where it is shortening. The parcel above is losing
+3.6 % of its area per million years.</p></li>
+<li><p>The total strain rate, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_total_strain_rate" title="pygplates.StrainRate.get_total_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_total_strain_rate()</span></code></a>, is the magnitude of the deformation,
+with shear included. It is never negative. It is the quantity that is
+<a class="reference internal" href="#pygplates-primer-strain-rate-clamping"><span class="std std-ref">clamped</span></a>.</p></li>
+<li><p>The strain rate style, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_strain_rate_style" title="pygplates.StrainRate.get_strain_rate_style"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_strain_rate_style()</span></code></a>, says what kind of deformation it is:
+-1 is shortening (pure reverse faulting), 0 is pure strike-slip, and 1 is extension (pure normal faulting). It is
+<code class="docutils literal notranslate"><span class="pre">NaN</span></code> for a zero strain rate (zero divided by zero), so filter the rigid points out first. And it goes beyond -1 or
+1 when both principal values have the same sign (as far as -2 or 2, when they are equal).</p></li>
+</ul>
+<p>The tensors themselves are returned as tuples in the order <span class="math notranslate nohighlight">\((\theta\theta, \theta\phi, \phi\theta, \phi\phi)\)</span>,
+where <span class="math notranslate nohighlight">\(\theta\)</span> is <strong>co</strong>-latitude. So the first axis points <em>South</em> and the second points East:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">velocity_gradient</span> <span class="o">=</span> <span class="n">strain_rate</span><span class="o">.</span><span class="n">get_velocity_spatial_gradient</span><span class="p">()</span>
+<span class="n">rate_of_deformation</span> <span class="o">=</span> <span class="n">strain_rate</span><span class="o">.</span><span class="n">get_rate_of_deformation</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">velocity_gradient</span><span class="p">)</span>      <span class="c1"># (-1.229e-15, -1.644e-16, 3.761e-16, 8.413e-17)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rate_of_deformation</span><span class="p">)</span>    <span class="c1"># (-1.229e-15, 1.058e-16, 1.058e-16, 8.413e-17)</span>
+</pre></div>
+</div>
+<p>The first element of the rate of deformation is the rate of stretching from North to South, and it is negative: the
+zone is shortening in that direction. The last element is the rate of stretching from West to East, which is small.
+The two equal elements between them are the shear rate. The dilatation rate is the sum of the first and last.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A strain rate, or a strain, can be compared with <code class="docutils literal notranslate"><span class="pre">==</span></code> and <code class="docutils literal notranslate"><span class="pre">!=</span></code>, but it cannot be used as a key in a
+<code class="docutils literal notranslate"><span class="pre">dict</span></code>.</p>
+</div>
+</section>
+<section id="strain-rates-in-triangulation">
+<span id="pygplates-primer-strain-rates-in-triangulation"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Strain rates in triangulation</a><a class="headerlink" href="#strain-rates-in-triangulation" title="Link to this heading"></a></h2>
+<p>A strain rate inside a network comes from the <a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-network-triangulation"><span class="std std-ref">triangulation</span></a> of the
+network, in three steps:</p>
+<ol class="arabic simple">
+<li><p>Each <a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Triangle" title="pygplates.NetworkTriangulation.Triangle"><code class="xref py py-class docutils literal notranslate"><span class="pre">triangle</span></code></a> is assigned a strain rate that is <em>constant</em>
+across the triangle. It is calculated from the velocities at the three vertices of the triangle. It is zero if the
+triangle is not deforming (<a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Triangle.is_in_deforming_region" title="pygplates.NetworkTriangulation.Triangle.is_in_deforming_region"><code class="xref py py-attr docutils literal notranslate"><span class="pre">is_in_deforming_region</span></code></a>). The strain
+rate of each triangle can optionally be <a class="reference internal" href="#pygplates-primer-strain-rate-clamping"><span class="std std-ref">clamped to a maximum</span></a>.</p></li>
+<li><p>Each <a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Vertex" title="pygplates.NetworkTriangulation.Vertex"><code class="xref py py-class docutils literal notranslate"><span class="pre">vertex</span></code></a> is assigned a strain rate that is the area-weighted
+average of the (clamped) strain rates of the deforming triangles that meet at the vertex.</p></li>
+<li><p>The strain rate at an arbitrary position is either that of the triangle containing the position, or is
+interpolated from the strain rates of nearby vertices. That depends on
+<a class="reference internal" href="#pygplates-primer-strain-rate-smoothing"><span class="std std-ref">how strain rates are smoothed</span></a>.</p></li>
+</ol>
+<p>The triangles and vertices can be visited directly. With smoothing turned off, a position gets exactly the strain rate
+of its triangle:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">unsmoothed_topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span>
+    <span class="n">topological_features</span><span class="p">,</span>
+    <span class="n">rotation_model</span><span class="p">,</span>
+    <span class="n">default_resolve_topology_parameters</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyParameters</span><span class="p">(</span>
+        <span class="n">strain_rate_smoothing</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRateSmoothing</span><span class="o">.</span><span class="n">none</span><span class="p">))</span>
+<span class="n">resolved_network</span> <span class="o">=</span> <span class="n">unsmoothed_topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyType</span><span class="o">.</span><span class="n">network</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">triangle</span> <span class="ow">in</span> <span class="n">resolved_network</span><span class="o">.</span><span class="n">get_network_triangulation</span><span class="p">()</span><span class="o">.</span><span class="n">get_triangles</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">triangle</span><span class="o">.</span><span class="n">is_in_deforming_region</span><span class="p">:</span>
+        <span class="n">triangle_centroid</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">MultiPointOnSphere</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">triangle</span><span class="o">.</span><span class="n">get_vertex</span><span class="p">(</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">position</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)])</span><span class="o">.</span><span class="n">get_centroid</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">triangle</span><span class="o">.</span><span class="n">strain_rate</span><span class="o">.</span><span class="n">get_dilatation_rate</span><span class="p">(),</span>
+            <span class="n">resolved_network</span><span class="o">.</span><span class="n">get_point_strain_rate</span><span class="p">(</span><span class="n">triangle_centroid</span><span class="p">)</span> <span class="o">==</span> <span class="n">triangle</span><span class="o">.</span><span class="n">strain_rate</span><span class="p">)</span>
+
+<span class="c1"># -2.755e-15 True</span>
+<span class="c1"># -7.623e-16 True</span>
+<span class="c1"># -1.781e-15 True</span>
+<span class="c1"># -6.659e-16 True</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Both <a class="reference internal" href="#pygplates-primer-strain-rate-clamping"><span class="std std-ref">clamping</span></a> and
+<a class="reference internal" href="#pygplates-primer-strain-rate-smoothing"><span class="std std-ref">smoothing</span></a> affect strain <em>rate</em> queries. They also affect <em>strain</em>
+queries (such as <a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_strains" title="pygplates.ReconstructedGeometryTimeSpan.get_strains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_strains()</span></code></a>), since strain is
+<a class="reference internal" href="#pygplates-primer-strain-accumulation"><span class="std std-ref">accumulated from strain rate</span></a>. And they affect the quantities derived
+from strain rate, such as crustal thinning and tectonic subsidence.</p>
+</div>
+<section id="strain-rate-clamping">
+<span id="pygplates-primer-strain-rate-clamping"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Strain rate clamping</a><a class="headerlink" href="#strain-rate-clamping" title="Link to this heading"></a></h3>
+<p>Strain rates can optionally be clamped to a maximum strain rate, to avoid excessive or spurious extension or
+compression in some triangles of a deforming triangulation. This can happen in some topological networks, depending on
+how they were built.</p>
+<p>It is the total strain rate, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_total_strain_rate" title="pygplates.StrainRate.get_total_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.StrainRate.get_total_strain_rate()</span></code></a>, that is clamped, since it includes
+both the normal and shear components of deformation. When a strain rate is clamped, all the components of its tensor
+(its spatial gradients of velocity, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_velocity_spatial_gradient" title="pygplates.StrainRate.get_velocity_spatial_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_velocity_spatial_gradient()</span></code></a>) are scaled equally,
+so that its total strain rate equals the maximum total strain rate.</p>
+<p>Strain rate clamping is determined by <a class="reference internal" href="../generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters.enable_strain_rate_clamping" title="pygplates.ResolveTopologyParameters.enable_strain_rate_clamping"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyParameters.enable_strain_rate_clamping</span></code></a> when
+topological networks are resolved at a reconstruction time (using <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a> or <a class="reference internal" href="../generated/pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.resolve_topologies()</span></code></a>). And the maximum strain rate is
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters.max_clamped_strain_rate" title="pygplates.ResolveTopologyParameters.max_clamped_strain_rate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">max_clamped_strain_rate</span></code></a>. For example, to enable strain rate clamping
+(which is disabled by default) for a topological model, but keep the default maximum strain rate
+(<span class="math notranslate nohighlight">\(5 \times 10^{-15}\)</span> per second):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span>
+   <span class="s1">'topologies.gpml'</span><span class="p">,</span>
+   <span class="s1">'rotations.rot'</span><span class="p">,</span>
+   <span class="n">default_resolve_topology_parameters</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyParameters</span><span class="p">(</span>
+      <span class="n">enable_strain_rate_clamping</span> <span class="o">=</span> <span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="strain-rate-smoothing">
+<span id="pygplates-primer-strain-rate-smoothing"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">Strain rate smoothing</a><a class="headerlink" href="#strain-rate-smoothing" title="Link to this heading"></a></h3>
+<p>Strain rates can optionally be smoothed, to help reduce the faceted (piecewise constant) strain rate across a deforming
+triangulation (due to each triangle having a <em>constant</em> strain rate across its face).</p>
+<p>The strain rate at an arbitrary location within a deforming triangulation is affected by the smoothing value (see
+<a class="reference internal" href="../generated/pygplates.StrainRateSmoothing.html#pygplates.StrainRateSmoothing" title="pygplates.StrainRateSmoothing"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.StrainRateSmoothing</span></code></a>):</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.StrainRateSmoothing.html#pygplates.StrainRateSmoothing" title="pygplates.StrainRateSmoothing"><code class="xref py py-class docutils literal notranslate"><span class="pre">none</span></code></a> - No smoothing. The strain rate is equal to the (constant) strain rate
+of the <a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Triangle" title="pygplates.NetworkTriangulation.Triangle"><code class="xref py py-class docutils literal notranslate"><span class="pre">triangle</span></code></a> containing the query location.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.StrainRateSmoothing.html#pygplates.StrainRateSmoothing" title="pygplates.StrainRateSmoothing"><code class="xref py py-class docutils literal notranslate"><span class="pre">barycentric</span></code></a> - Use linear interpolation of the strain rates of the 3
+<a class="reference internal" href="../generated/pygplates.NetworkTriangulation.html#pygplates.NetworkTriangulation.Vertex" title="pygplates.NetworkTriangulation.Vertex"><code class="xref py py-class docutils literal notranslate"><span class="pre">vertices</span></code></a> of the
+triangle containing the query location.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.StrainRateSmoothing.html#pygplates.StrainRateSmoothing" title="pygplates.StrainRateSmoothing"><code class="xref py py-class docutils literal notranslate"><span class="pre">natural_neighbour</span></code></a> - Use natural neighbour interpolation of the strain rates
+of triangulation vertices near the query location.</p></li>
+</ul>
+<p>Strain rate smoothing is determined by <a class="reference internal" href="../generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters.strain_rate_smoothing" title="pygplates.ResolveTopologyParameters.strain_rate_smoothing"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyParameters.strain_rate_smoothing</span></code></a> when
+topological networks are resolved at a reconstruction time (using <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a> or <a class="reference internal" href="../generated/pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.resolve_topologies()</span></code></a>). For example, to disable strain rate
+smoothing (which is natural neighbour smoothing by default) for a topological model:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span>
+   <span class="s1">'topologies.gpml'</span><span class="p">,</span>
+   <span class="s1">'rotations.rot'</span><span class="p">,</span>
+   <span class="n">default_resolve_topology_parameters</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ResolveTopologyParameters</span><span class="p">(</span>
+      <span class="n">strain_rate_smoothing</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRateSmoothing</span><span class="o">.</span><span class="n">none</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Smoothing can change a value a lot where the triangles are large. The zone above has only four, and the dilatation
+rate at (-25, 130) is <span class="math notranslate nohighlight">\(-6.7 \times 10^{-16}\)</span> with no smoothing, <span class="math notranslate nohighlight">\(-9.2 \times 10^{-16}\)</span> with barycentric
+smoothing, and <span class="math notranslate nohighlight">\(-11.5 \times 10^{-16}\)</span> with natural neighbour smoothing. That is because a vertex averages all
+the triangles that meet at it, including ones with a much higher strain rate than the triangle containing the
+position.</p>
+</section>
+</section>
+<section id="getting-a-strain">
+<span id="pygplates-primer-strain-methods"></span><h2><a class="toc-backref" href="#id7" role="doc-backlink">Getting a strain</a><a class="headerlink" href="#getting-a-strain" title="Link to this heading"></a></h2>
+<p>A strain belongs to a parcel of crust that has been followed through time, so it comes from reconstructing points
+through the topologies with <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a> (see
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-topologically-reconstruct-geometries"><span class="std std-ref">Reconstruction using topologies</span></a>), and then asking the resulting
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a> with
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_strains" title="pygplates.ReconstructedGeometryTimeSpan.get_strains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_strains()</span></code></a>. Here the first point starts inside the
+zone at 20 Ma, and the second starts inside the rigid plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="n">topological_features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+
+<span class="n">reconstructed_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">MultiPointOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">27</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">45</span><span class="p">,</span> <span class="mi">130</span><span class="p">)]),</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">oldest_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">youngest_time</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">time_increment</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+    <span class="n">strains</span> <span class="o">=</span> <span class="n">reconstructed_time_span</span><span class="o">.</span><span class="n">get_strains</span><span class="p">(</span><span class="n">time</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="p">[</span><span class="n">strain</span><span class="o">.</span><span class="n">get_dilatation</span><span class="p">()</span> <span class="k">for</span> <span class="n">strain</span> <span class="ow">in</span> <span class="n">strains</span><span class="p">])</span>
+
+<span class="c1"># 20 [0.0, 0.0]</span>
+<span class="c1"># 10 [-0.251, 0.0]</span>
+<span class="c1"># 0 [-0.504, 0.0]</span>
+</pre></div>
+</div>
+<p>Each point starts with the identity strain at the oldest time of the time span, and accumulates strain going <em>forward</em>
+in time. By present day the parcel of crust that started in the zone has lost half of its area, and the one on the
+rigid plate is unchanged. How the time span interpolates between its time slots, and what it returns outside its time
+range, is covered in <a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The result depends on the time increment of the time span, since it sets the time step that strain is
+accumulated over. With <code class="docutils literal notranslate"><span class="pre">time_increment=5</span></code> the first dilatation above is -0.516 at present day, not -0.504.
+A time increment that is too large for the strain rates gives a strain that means nothing (see
+<a class="reference internal" href="#pygplates-primer-strain-integration"><span class="std std-ref">How strain is accumulated</span></a>).</p>
+</div>
+</section>
+<section id="reading-a-strain">
+<span id="pygplates-primer-reading-a-strain"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Reading a strain</a><a class="headerlink" href="#reading-a-strain" title="Link to this heading"></a></h2>
+<p>Dilatation, <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_dilatation" title="pygplates.Strain.get_dilatation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Strain.get_dilatation()</span></code></a>, is the change in area, as a fraction of the initial area: -0.504
+above is a loss of 50.4 %. For the directions of the deformation, ask for the <em>principal strains</em>
+(<a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_principal_strain" title="pygplates.Strain.get_principal_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Strain.get_principal_strain()</span></code></a>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">strain</span> <span class="o">=</span> <span class="n">reconstructed_time_span</span><span class="o">.</span><span class="n">get_strains</span><span class="p">(</span><span class="mi">0</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">max_strain</span><span class="p">,</span> <span class="n">min_strain</span><span class="p">,</span> <span class="n">major_azimuth</span> <span class="o">=</span> <span class="n">strain</span><span class="o">.</span><span class="n">get_principal_strain</span><span class="p">(</span>
+    <span class="n">principal_angle_type</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PrincipalAngleType</span><span class="o">.</span><span class="n">major_azimuth</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">max_strain</span><span class="p">,</span> <span class="n">min_strain</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">major_azimuth</span><span class="p">))</span>    <span class="c1"># 0.058 -0.531 91.8</span>
+
+<span class="n">max_stretch</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">max_strain</span>
+<span class="n">min_stretch</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">min_strain</span>
+</pre></div>
+</div>
+<p>The principal axes are the two perpendicular directions, at the parcel’s current position, along which there is no
+shear. The strain along one of them is the largest of any direction, and along the other it is the smallest. A strain
+is a change in length per unit of initial length, so it is a <em>stretch</em> factor minus one: positive is extension, and
+negative is shortening. Here the crust has been extended by 5.8 % along an azimuth of 91.8 degrees (roughly East-West),
+and shortened by 53.1 % at right angles to that (roughly North-South), which is the direction that plate 801 moves in.</p>
+<p>The angle is that of the <em>major</em> principal axis (the one with the larger strain). A
+<a class="reference internal" href="../generated/pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PrincipalAngleType</span></code></a> selects how it is measured: clockwise from North
+(<a class="reference internal" href="../generated/pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-class docutils literal notranslate"><span class="pre">major_azimuth</span></code></a>, as above), or anti-clockwise from South
+(<a class="reference internal" href="../generated/pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-class docutils literal notranslate"><span class="pre">major_south</span></code></a>, the default) or from East
+(<a class="reference internal" href="../generated/pygplates.PrincipalAngleType.html#pygplates.PrincipalAngleType" title="pygplates.PrincipalAngleType"><code class="xref py py-class docutils literal notranslate"><span class="pre">major_east</span></code></a>). In every case the minor principal axis is 90 degrees
+anti-clockwise from the major one, when observed from above the globe.</p>
+<p>The deformation gradient itself is returned by <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_deformation_gradient" title="pygplates.Strain.get_deformation_gradient"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_deformation_gradient()</span></code></a>, in the same order,
+and with the same South and East axes, as the tensors of a strain rate.</p>
+<section id="accumulating-strain-yourself">
+<span id="pygplates-primer-strain-accumulation"></span><h3><a class="toc-backref" href="#id9" role="doc-backlink">Accumulating strain yourself</a><a class="headerlink" href="#accumulating-strain-yourself" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Strain.accumulate()</span></code></a> is the single step that a time span takes: from the previous strain, and the
+strain rates at the previous and current times, to the current strain. Use it to accumulate strain rates that were
+obtained some other way. The time increment is in <em>seconds</em>, to match the strain rates, and is positive going forward
+in time (a time span uses a year of 365.25 days):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">seconds_per_myr</span> <span class="o">=</span> <span class="mf">1e6</span> <span class="o">*</span> <span class="mf">365.25</span> <span class="o">*</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">60</span>
+
+<span class="c1"># Shortening from North to South, and a little extension from West to East, for 10 Myr.</span>
+<span class="n">constant_strain_rate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">StrainRate</span><span class="p">(</span><span class="o">-</span><span class="mf">1.2e-15</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1e-16</span><span class="p">)</span>
+
+<span class="n">strain</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">identity</span>
+<span class="n">previous_strain_rate</span> <span class="o">=</span> <span class="n">constant_strain_rate</span>
+<span class="k">for</span> <span class="n">time</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">current_strain_rate</span> <span class="o">=</span> <span class="n">constant_strain_rate</span>
+    <span class="n">strain</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">accumulate</span><span class="p">(</span><span class="n">strain</span><span class="p">,</span> <span class="n">previous_strain_rate</span><span class="p">,</span> <span class="n">current_strain_rate</span><span class="p">,</span> <span class="n">seconds_per_myr</span><span class="p">)</span>
+    <span class="n">previous_strain_rate</span> <span class="o">=</span> <span class="n">current_strain_rate</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">strain</span><span class="o">.</span><span class="n">get_deformation_gradient</span><span class="p">())</span>    <span class="c1"># (0.68473, 0.0, 0.0, 1.03206)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">strain</span><span class="o">.</span><span class="n">get_dilatation</span><span class="p">())</span>              <span class="c1"># -0.2933</span>
+</pre></div>
+</div>
+<p>For a constant strain rate with no shear the exact answer is known, which shows the size of the error. It is the exact
+solution of the equation that is being integrated, <span class="math notranslate nohighlight">\(\dot{\boldsymbol F} = \boldsymbol L \cdot \boldsymbol F\)</span>
+(see <a class="reference internal" href="#pygplates-primer-strain-integration"><span class="std std-ref">How strain is accumulated</span></a>). For a constant <span class="math notranslate nohighlight">\(\boldsymbol L\)</span> the solution is
+<span class="math notranslate nohighlight">\(\boldsymbol F = e^{\boldsymbol L t}\)</span>, and with no shear that makes the stretch from North to South
+<span class="math notranslate nohighlight">\(e^{L_{\theta\theta} t}\)</span>. 10 Myr is <span class="math notranslate nohighlight">\(3.156 \times 10^{14}\)</span> seconds, so that stretch should be
+<span class="math notranslate nohighlight">\(e^{-1.2 \times 10^{-15} \times 3.156 \times 10^{14}} = e^{-0.3787} = 0.68476\)</span>. The ten steps of 1 Myr above
+gave 0.68473, and a single step of 10 Myr gives 0.68160. The error grows with the strain rate multiplied by the time
+increment (0.38 for the single step), which must stay well below one (see
+<a class="reference internal" href="#pygplates-primer-strain-integration"><span class="std std-ref">How strain is accumulated</span></a>).</p>
+</section>
+</section>
+<section id="the-mathematics-of-strain-rate">
+<span id="pygplates-primer-strain-rate-mathematics"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">The mathematics of strain rate</a><a class="headerlink" href="#the-mathematics-of-strain-rate" title="Link to this heading"></a></h2>
+<p>A strain rate is stored as the spatial gradients of velocity <span class="math notranslate nohighlight">\(\boldsymbol L\)</span> (in units of <span class="math notranslate nohighlight">\(second^{-1}\)</span>),
+in <a class="reference external" href="https://solidmechanics.org/Text/AppendixD/AppendixD.php">spherical polar coordinates</a> with the radial dimension
+ignored:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol L &amp;= \boldsymbol v \boldsymbol \nabla\\
+\begin{bmatrix} L_{\theta\theta} &amp; L_{\theta\phi} \\ L_{\phi\theta} &amp; L_{\phi\phi} \end{bmatrix} &amp;=
+\begin{bmatrix}
+\frac{1}{R} \frac{\partial v_\theta}{\partial \theta} &amp;
+\frac{1}{R \, \sin{\theta}} \frac{\partial v_\theta}{\partial \phi} - \cot{\theta} \frac{v_\phi}{R}\\
+\frac{1}{R} \frac{\partial v_\phi}{\partial \theta} &amp;
+\frac{1}{R \, \sin{\theta}} \frac{\partial v_\phi}{\partial \phi} + \cot{\theta} \frac{v_\theta}{R}
+\end{bmatrix}\end{split}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(\boldsymbol v = (v_\theta, v_\phi)\)</span> is the velocity (in <span class="math notranslate nohighlight">\(m / s\)</span>) in the local South-East
+coordinate system at a location (<span class="math notranslate nohighlight">\(\theta, \phi\)</span>), and <span class="math notranslate nohighlight">\(R\)</span> is the mean radius of the Earth
+(<a class="reference internal" href="../generated/pygplates.Earth.html#pygplates.Earth.mean_radius_in_kms" title="pygplates.Earth.mean_radius_in_kms"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.Earth.mean_radius_in_kms</span></code></a>, in <span class="math notranslate nohighlight">\(m\)</span>). <span class="math notranslate nohighlight">\(\theta\)</span> is <strong>co</strong>-latitude, and so increases from
+North to South, and <span class="math notranslate nohighlight">\(\phi\)</span> is longitude, increasing from West to East.</p>
+<p>For each <a class="reference internal" href="#pygplates-primer-strain-rates-in-triangulation"><span class="std std-ref">triangle</span></a> of a network, the partial derivatives come
+from the velocities at the three vertices of the triangle (a velocity that varies linearly across the triangle has
+constant derivatives), and <span class="math notranslate nohighlight">\(\cot{\theta}\)</span>, <span class="math notranslate nohighlight">\(v_\theta\)</span> and <span class="math notranslate nohighlight">\(v_\phi\)</span> are taken at the centroid of the
+triangle.</p>
+<section id="rate-of-deformation">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Rate of deformation</a><a class="headerlink" href="#rate-of-deformation" title="Link to this heading"></a></h3>
+<p><span class="math notranslate nohighlight">\(\boldsymbol L\)</span> can be decomposed into the rate-of-deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol D\)</span> (returned by
+<a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_rate_of_deformation" title="pygplates.StrainRate.get_rate_of_deformation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.StrainRate.get_rate_of_deformation()</span></code></a>) and the vorticity (or spin) tensor <span class="math notranslate nohighlight">\(\boldsymbol W\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol L &amp;= \boldsymbol D + \boldsymbol W\\
+\boldsymbol D &amp;= \frac{\boldsymbol L + \boldsymbol{L}^T}{2}\\
+\boldsymbol W &amp;= \frac{\boldsymbol L - \boldsymbol{L}^T}{2}\end{split}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(D_{\theta\phi} = D_{\phi\theta}\)</span>, since <span class="math notranslate nohighlight">\(\boldsymbol D\)</span> is symmetric. <span class="math notranslate nohighlight">\(\boldsymbol W\)</span> is
+the rate at which the parcel of crust rotates without changing shape. None of the three measures in
+<a class="reference internal" href="#pygplates-primer-strain-rate-measures"><span class="std std-ref">the next section</span></a> depend on it. Accumulated strain does, since it is
+<span class="math notranslate nohighlight">\(\boldsymbol L\)</span>, and not <span class="math notranslate nohighlight">\(\boldsymbol D\)</span>, that is <a class="reference internal" href="#pygplates-primer-strain-integration"><span class="std std-ref">integrated</span></a>.</p>
+<p>If <span class="math notranslate nohighlight">\(\Lambda\)</span> is the stretch factor along the current direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> then the <em>rate of
+stretching per unit stretch</em> is:</p>
+<div class="math notranslate nohighlight">
+\[\frac{\dot{\Lambda}}{\Lambda} = \hat{\boldsymbol n} \cdot \boldsymbol D \cdot \hat{\boldsymbol n}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> is a 2D unit vector in the local South-East coordinate system. So in the local
+South direction, <span class="math notranslate nohighlight">\(\hat{\boldsymbol n} = (1,0)\)</span>, it is <span class="math notranslate nohighlight">\(D_{\theta\theta}\)</span>, and in the local East direction,
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol n} = (0,1)\)</span>, it is <span class="math notranslate nohighlight">\(D_{\phi\phi}\)</span>. These are the <em>diagonal</em> elements of
+<span class="math notranslate nohighlight">\(\boldsymbol D\)</span>.</p>
+<p>The <em>rate of change of the angle</em> <span class="math notranslate nohighlight">\(\alpha\)</span> between two directions <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_1\)</span> and
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_2\)</span> that are currently <em>perpendicular</em> is:</p>
+<div class="math notranslate nohighlight">
+\[-\dot{\alpha} = \hat{\boldsymbol n}_1 \cdot 2 \boldsymbol D \cdot \hat{\boldsymbol n}_2\]</div>
+<p>The <em>shear rate</em> is commonly defined as half of that rate. If the two directions are the local coordinate axes,
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_1 = (1,0)\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_2 = (0,1)\)</span>, then the shear rate is
+<span class="math notranslate nohighlight">\(D_{\theta\phi}\)</span>. So the <em>off-diagonal</em> elements of <span class="math notranslate nohighlight">\(\boldsymbol D\)</span> are the shear rate between South and
+East.</p>
+</section>
+<section id="dilatation-rate-total-strain-rate-and-style">
+<span id="pygplates-primer-strain-rate-measures"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink">Dilatation rate, total strain rate and style</a><a class="headerlink" href="#dilatation-rate-total-strain-rate-and-style" title="Link to this heading"></a></h3>
+<p>The elements of <span class="math notranslate nohighlight">\(\boldsymbol D\)</span> change if the coordinate axes are turned. These three measures do not, since
+each is a function of the invariants of <span class="math notranslate nohighlight">\(\boldsymbol D\)</span> (see Chapter 3.6 in Mase, below).</p>
+<p>The dilatation rate, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_dilatation_rate" title="pygplates.StrainRate.get_dilatation_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.StrainRate.get_dilatation_rate()</span></code></a>, is the trace of <span class="math notranslate nohighlight">\(\boldsymbol D\)</span>, which is
+its <em>first invariant</em>. If <span class="math notranslate nohighlight">\(A\)</span> is the area of a parcel of crust then it is the rate of change of area per unit
+area (see Chapter 4.11 in Mase for the material derivative of volume, which becomes area when the radial dimension is
+ignored):</p>
+<div class="math notranslate nohighlight">
+\[\frac{\dot{A}}{A} = trace(\boldsymbol D) = D_{\theta\theta} + D_{\phi\phi}\]</div>
+<p>The off-diagonal elements are left out of it, because shear does not change an area.</p>
+<p>The total strain rate, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_total_strain_rate" title="pygplates.StrainRate.get_total_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_total_strain_rate()</span></code></a>, includes both the normal and the shear
+components:</p>
+<div class="math notranslate nohighlight">
+\[\sqrt{trace(\boldsymbol{D}^2)} = \sqrt{D_{\theta\theta}^2 + D_{\phi\phi}^2 + 2 D_{\theta\phi}^2}\]</div>
+<p>This is the geodetic definition of the second invariant used by Kreemer et al. (2014). It is a function of the
+first invariant and the usual <em>second invariant</em>,
+<span class="math notranslate nohighlight">\(\frac{1}{2} \left[trace(\boldsymbol{D})^2 - trace(\boldsymbol{D}^2)\right]\)</span>, and hence is also invariant.</p>
+<p>The strain rate style, <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate.get_strain_rate_style" title="pygplates.StrainRate.get_strain_rate_style"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_strain_rate_style()</span></code></a>, is also that of Kreemer et al. (2014):</p>
+<div class="math notranslate nohighlight">
+\[\frac{D_{(1)} + D_{(2)}}{max(\lvert D_{(1)} \rvert, \lvert D_{(2)} \rvert)}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(D_{(1)}\)</span> and <span class="math notranslate nohighlight">\(D_{(2)}\)</span> are the principal values (the eigenvalues) of <span class="math notranslate nohighlight">\(\boldsymbol D\)</span>. A
+similar measure is the dilatation rate divided by the total strain rate,
+<span class="math notranslate nohighlight">\(\frac{trace(\boldsymbol D)}{\sqrt{trace(\boldsymbol{D}^2)}}\)</span>. For the strain rate
+<a class="reference internal" href="#pygplates-primer-reading-a-strain-rate"><span class="std std-ref">above</span></a> that is -0.923, where the style is -0.925.</p>
+</section>
+</section>
+<section id="the-mathematics-of-strain">
+<span id="pygplates-primer-strain-mathematics"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">The mathematics of strain</a><a class="headerlink" href="#the-mathematics-of-strain" title="Link to this heading"></a></h2>
+<p>A strain is stored as the deformation <em>gradient</em> <span class="math notranslate nohighlight">\(\boldsymbol F\)</span>. It is a tensor that transforms a direction
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> in the <em>initial</em> configuration (at a time before deformation began) to a direction
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> in the <em>current</em> configuration (at a time during or after deformation), and stretches it by
+a factor of <span class="math notranslate nohighlight">\(\Lambda\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\hat{\boldsymbol n} \Lambda = \boldsymbol F \cdot \hat{\boldsymbol N}\]</div>
+<p><span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> is a 2D unit vector in the local South-East coordinate system at the location
+(<span class="math notranslate nohighlight">\(\Theta, \Phi\)</span>) that a point occupies at the initial time. <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> is a 2D unit vector in
+the local South-East coordinate system at the <em>new</em> location (<span class="math notranslate nohighlight">\(\theta, \phi\)</span>) that the same point occupies at
+the current time, having moved as its plate rotates and deforms. For example, if an initial South direction ends up
+pointing East then <span class="math notranslate nohighlight">\(\hat{\boldsymbol N} = (1, 0)\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol n} = (0, 1)\)</span>.</p>
+<section id="stretch-and-normal-strain">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">Stretch and normal strain</a><a class="headerlink" href="#stretch-and-normal-strain" title="Link to this heading"></a></h3>
+<p>The <em>Lagrangian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol C\)</span> is:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol C = \boldsymbol{F}^T \cdot \boldsymbol F\]</div>
+<p>…and gives the stretch factor <span class="math notranslate nohighlight">\(\Lambda_{(\hat{\boldsymbol N})}\)</span> for a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> in
+the <em>initial</em> configuration:</p>
+<div class="math notranslate nohighlight">
+\[\Lambda_{(\hat{\boldsymbol N})} = \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}\]</div>
+<p>The <em>Eulerian</em> deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol c\)</span> is:</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol c = (\boldsymbol{F}^{-1})^T \cdot \boldsymbol{F}^{-1}\]</div>
+<p>…and gives the stretch factor <span class="math notranslate nohighlight">\(\Lambda_{(\hat{\boldsymbol n})}\)</span> for a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}\)</span> in
+the <em>current</em> configuration:</p>
+<div class="math notranslate nohighlight">
+\[\frac{1}{\Lambda_{(\hat{\boldsymbol n})}} = \sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}\]</div>
+<p>The <em>normal</em> strain is the change in length per unit <em>initial</em> length in a given direction, which is the stretch factor
+minus one. For a direction in the initial configuration, and for one in the current configuration, it is:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}e_{(\hat{\boldsymbol N})} &amp;= \Lambda_{(\hat{\boldsymbol N})} - 1
+                            = \sqrt{\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}} - 1\\
+e_{(\hat{\boldsymbol n})} &amp;= \Lambda_{(\hat{\boldsymbol n})} - 1
+                            = \frac{1}{\sqrt{\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}} - 1\end{split}\]</div>
+</section>
+<section id="finite-strain-tensors">
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">Finite strain tensors</a><a class="headerlink" href="#finite-strain-tensors" title="Link to this heading"></a></h3>
+<p>The <em>Lagrangian</em> finite strain tensor <span class="math notranslate nohighlight">\(\boldsymbol E\)</span> is defined in terms of <span class="math notranslate nohighlight">\(\boldsymbol C\)</span>, and the
+<em>Eulerian</em> finite strain tensor <span class="math notranslate nohighlight">\(\boldsymbol e\)</span> in terms of <span class="math notranslate nohighlight">\(\boldsymbol c\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\boldsymbol E &amp;= \frac{1}{2} (\boldsymbol C - \boldsymbol I)\\
+\boldsymbol e &amp;= \frac{1}{2} (\boldsymbol I - \boldsymbol c)\end{split}\]</div>
+<p>They are called <em>strain tensors</em> because for very small strains the normal strains can be approximated as:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}e_{(\hat{\boldsymbol N})} &amp;\simeq \hat{\boldsymbol N} \cdot \boldsymbol E \cdot \hat{\boldsymbol N}\\
+e_{(\hat{\boldsymbol n})} &amp;\simeq \frac{\hat{\boldsymbol n} \cdot \boldsymbol e \cdot \hat{\boldsymbol n}}
+                                       {\hat{\boldsymbol n} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}}\end{split}\]</div>
+<p>The <em>angle</em> <span class="math notranslate nohighlight">\(\alpha\)</span> between two directions in the current configuration that were originally in the directions
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol N}_1\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}_2\)</span> is given by:</p>
+<div class="math notranslate nohighlight">
+\[\cos{\alpha} = \frac{\hat{\boldsymbol N}_1 \cdot \boldsymbol C \cdot \hat{\boldsymbol N}_2}
+                    {\Lambda_{(\hat{\boldsymbol N}_1)} \Lambda_{(\hat{\boldsymbol N}_2)}}\]</div>
+<p>…and the <em>angle</em> <span class="math notranslate nohighlight">\(A\)</span> between two directions in the initial configuration that are currently in the directions
+<span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_1\)</span> and <span class="math notranslate nohighlight">\(\hat{\boldsymbol n}_2\)</span> is given by:</p>
+<div class="math notranslate nohighlight">
+\[\cos{A} = \Lambda_{(\hat{\boldsymbol n}_1)} \Lambda_{(\hat{\boldsymbol n}_2)}
+          (\hat{\boldsymbol n}_1 \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_2)\]</div>
+<p>The derivative of <span class="math notranslate nohighlight">\(\boldsymbol E\)</span> is related to the rate-of-deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol D\)</span> of the
+strain rate:</p>
+<div class="math notranslate nohighlight">
+\[\dot{\boldsymbol E} = \boldsymbol{F}^T \cdot \boldsymbol D \cdot \boldsymbol F\]</div>
+<p>So the <em>rate of stretching per unit stretch</em> can also be written for a direction <span class="math notranslate nohighlight">\(\hat{\boldsymbol N}\)</span> in the
+<em>initial</em> configuration, where <a class="reference internal" href="#pygplates-primer-strain-rate-mathematics"><span class="std std-ref">above</span></a> it was written for a direction
+in the current configuration:</p>
+<div class="math notranslate nohighlight">
+\[\frac{\dot{\Lambda}_{(\hat{\boldsymbol N})}}{\Lambda_{(\hat{\boldsymbol N})}} =
+\frac{\hat{\boldsymbol N} \cdot \dot{\boldsymbol E} \cdot \hat{\boldsymbol N}}
+     {\hat{\boldsymbol N} \cdot \boldsymbol C \cdot \hat{\boldsymbol N}}\]</div>
+</section>
+<section id="dilatation">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">Dilatation</a><a class="headerlink" href="#dilatation" title="Link to this heading"></a></h3>
+<p>The dilatation, <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_dilatation" title="pygplates.Strain.get_dilatation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Strain.get_dilatation()</span></code></a>, is the absolute value of the determinant of
+<span class="math notranslate nohighlight">\(\boldsymbol F\)</span>, minus one. If <span class="math notranslate nohighlight">\(A\)</span> is the area of a parcel of crust in the initial configuration then (see
+Chapter 4.11 in Mase for the change in volume, which becomes area when the radial dimension is ignored):</p>
+<div class="math notranslate nohighlight">
+\[\frac{\Delta A}{A} = \lvert \det \boldsymbol F \rvert - 1\]</div>
+<p>It does not depend on the direction of the coordinate axes, since <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> is an invariant of
+<span class="math notranslate nohighlight">\(\boldsymbol F\)</span>. The determinant is the ratio of the current area to the initial area, so it is positive for
+any physical strain, and the absolute value then makes no difference. Only a strain that was accumulated with too
+large a time increment can have a determinant that is not positive (see <a class="reference internal" href="#pygplates-primer-strain-integration"><span class="std std-ref">How strain is accumulated</span></a>).</p>
+</section>
+<section id="principal-strains">
+<h3><a class="toc-backref" href="#id17" role="doc-backlink">Principal strains</a><a class="headerlink" href="#principal-strains" title="Link to this heading"></a></h3>
+<p>The principal strains, <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_principal_strain" title="pygplates.Strain.get_principal_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Strain.get_principal_strain()</span></code></a>, are the maximum and minimum normal strains, and
+they occur along the principal axes, between which the shear strain is zero. The principal axes are the South and East
+coordinate axes turned anti-clockwise (when observed from above the globe) by an angle <span class="math notranslate nohighlight">\(\alpha\)</span>, which is defined
+by the Eulerian deformation tensor <span class="math notranslate nohighlight">\(\boldsymbol c\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\tan{2 \alpha} = \frac{2 c_{\theta\phi}}{c_{\theta\theta} - c_{\phi\phi}}\]</div>
+<p>The two perpendicular principal directions are then (in the local South-East coordinate system):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\hat{\boldsymbol n}_{(1)} &amp;= (\cos \alpha, \sin \alpha)\\
+\hat{\boldsymbol n}_{(2)} &amp;= (-\sin \alpha, \cos \alpha)\end{split}\]</div>
+<p>…and the two principal strains are the normal strains in those directions:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}e_{(1)} &amp;= \Lambda_{(1)} - 1 = \frac{1}{\sqrt{\hat{\boldsymbol n}_{(1)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(1)}}} - 1\\
+e_{(2)} &amp;= \Lambda_{(2)} - 1 = \frac{1}{\sqrt{\hat{\boldsymbol n}_{(2)} \cdot \boldsymbol c \cdot \hat{\boldsymbol n}_{(2)}}} - 1\end{split}\]</div>
+<p>The two are swapped, and <span class="math notranslate nohighlight">\(\alpha\)</span> is increased by 90 degrees, if that is needed to make <span class="math notranslate nohighlight">\(e_{(1)}\)</span> the
+larger. The principal axes are directions in the <em>current</em> configuration, since they come from <span class="math notranslate nohighlight">\(\boldsymbol c\)</span>.</p>
+</section>
+<section id="how-strain-is-accumulated">
+<span id="pygplates-primer-strain-integration"></span><h3><a class="toc-backref" href="#id18" role="doc-backlink">How strain is accumulated</a><a class="headerlink" href="#how-strain-is-accumulated" title="Link to this heading"></a></h3>
+<p>Strain is accumulated by integrating the ordinary differential equation for the rate of change of the deformation
+gradient <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> in terms of the spatial gradients of velocity <span class="math notranslate nohighlight">\(\boldsymbol L\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\dot{\boldsymbol F} = \boldsymbol L \cdot \boldsymbol F\]</div>
+<p><a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Strain.accumulate()</span></code></a> approximates it with the central differencing scheme over a time increment
+<span class="math notranslate nohighlight">\(\Delta t\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\frac{\boldsymbol{F}_{t + \Delta t} - \boldsymbol{F}_{t}}{\Delta t} =
+\frac{\boldsymbol{L}_{t + \Delta t} \boldsymbol{F}_{t + \Delta t} + \boldsymbol{L}_{t} \boldsymbol{F}_{t}}{2}\]</div>
+<p>…which rearranges to become (in matrix form, with identity matrix <span class="math notranslate nohighlight">\(\boldsymbol I\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\boldsymbol{F}_{t + \Delta t} =
+(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})^{-1}
+(\boldsymbol I + \boldsymbol{L}_{t} \frac{\Delta t}{2}) \boldsymbol{F}_{t}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(\Delta t\)</span> is the time increment, <span class="math notranslate nohighlight">\(\boldsymbol{L}_{t}\)</span> is the previous strain rate,
+<span class="math notranslate nohighlight">\(\boldsymbol{L}_{t + \Delta t}\)</span> is the current strain rate, <span class="math notranslate nohighlight">\(\boldsymbol{F}_{t}\)</span> is the previous strain
+and <span class="math notranslate nohighlight">\(\boldsymbol{F}_{t + \Delta t}\)</span> is the current strain. Here <span class="math notranslate nohighlight">\(t\)</span> runs forward, so <span class="math notranslate nohighlight">\(t + \Delta t\)</span>
+is the <em>younger</em> of the two geological times.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The scheme is only accurate while each strain rate multiplied by <span class="math notranslate nohighlight">\(\Delta t\)</span> is small (well below
+one). A step multiplies <span class="math notranslate nohighlight">\(\det \boldsymbol F\)</span> by the factor <span class="math notranslate nohighlight">\(\det(\boldsymbol I + \boldsymbol{L}_{t}
+\frac{\Delta t}{2}) / \det(\boldsymbol I - \boldsymbol{L}_{t + \Delta t} \frac{\Delta t}{2})\)</span>. Once a strain rate
+times <span class="math notranslate nohighlight">\(\frac{\Delta t}{2}\)</span> passes about one, the strain is not physical:</p>
+<ul class="simple">
+<li><p>Usually the factor then changes sign, so the determinant is not positive, and
+<a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.get_principal_strain" title="pygplates.Strain.get_principal_strain"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_principal_strain()</span></code></a> returns zero principal strains for such a strain (<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">0)</span></code>
+with the default angle type).</p></li>
+<li><p>But where both principal strain rates pass that limit together (as an isotropic strain rate does), the factor
+stays positive: <span class="math notranslate nohighlight">\(\boldsymbol F\)</span> is turned through 180 degrees, and its principal strains are not zero.</p></li>
+</ul>
+<p>For scale, a strain rate of <span class="math notranslate nohighlight">\(5 \times 10^{-15}\)</span> per second (the default maximum of
+<a class="reference internal" href="#pygplates-primer-strain-rate-clamping"><span class="std std-ref">clamping</span></a>) times 1 Myr is 0.16.</p>
+</div>
+</section>
+<section id="references">
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Malvern, L. E. (1969). <a class="reference external" href="http://books.google.com/books?id=IIMpAQAAMAAJ">Introduction to the mechanics of a continuous medium.</a> Prentice-Hall.</p></li>
+<li><p>Mase, G.T., Smelser, R.E., &amp; Mase, G.E. (2010). <a class="reference external" href="https://doi.org/10.1201/9781420085396">Continuum Mechanics for Engineers</a> (3rd ed.). CRC Press.</p></li>
+<li><p>Kreemer, C., G. Blewitt, and E. C. Klein (2014). <a class="reference external" href="https://doi.org/10.1002/2014GC005407">A geodetic plate motion and Global Strain Rate Model</a>, <strong>Geochemistry, Geophysics, Geosystems,</strong> 15, 3849-3889.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_deformation.html" class="btn btn-neutral float-left" title="Deformation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_net_rotation.html" class="btn btn-neutral float-right" title="Net rotation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

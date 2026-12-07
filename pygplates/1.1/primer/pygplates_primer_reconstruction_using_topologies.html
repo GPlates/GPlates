@@ -1,0 +1,1122 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reconstruction using topologies &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_reconstruction_using_topologies.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Deformation" href="pygplates_primer_deformation.html" />
+    <link rel="prev" title="Topologies" href="pygplates_primer_topologies.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Reconstruction using topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-topological-reconstruction">What is topological reconstruction?</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#reconstruction-plate-id">Reconstruction plate ID</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#deactivating-points">Deactivating points</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#using-topological-reconstruction">Using topological reconstruction</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#time-spans">Time spans</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pygplates-primer-using-topological-reconstruction-reconstruction-plate-id">Reconstruction plate ID</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#pygplates-primer-using-topological-reconstruction-deactivating-points">Deactivating points</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#reconstructed-geometry-time-span">Reconstructed geometry time span</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-a-query-returns">What a query returns</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#geometry-points">Geometry points</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#topology-locations">Topology locations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#velocities">Velocities</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#strain-rates">Strain rates</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#strains">Strains</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scalar-values">Scalar values</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crustal-thickness-factors">Crustal thickness factors</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#tectonic-subsidence">Tectonic subsidence</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Reconstruction using topologies</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_reconstruction_using_topologies.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="reconstruction-using-topologies">
+<span id="topologically-reconstruct-geometries"></span><span id="pygplates-primer-topologically-reconstruct-geometries"></span><span id="pygplates-primer-reconstruction-using-topologies"></span><h1>Reconstruction using topologies<a class="headerlink" href="#reconstruction-using-topologies" title="Link to this heading"></a></h1>
+<p>This section covers reconstructing geometries using topologies: what topological reconstruction is, generating a
+history of reconstructed points from a topological model, and querying it for the points and for the velocity, strain
+rate, strain and scalar values at each point.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#what-is-topological-reconstruction" id="id3">What is topological reconstruction?</a></p>
+<ul>
+<li><p><a class="reference internal" href="#reconstruction-plate-id" id="id4">Reconstruction plate ID</a></p></li>
+<li><p><a class="reference internal" href="#deactivating-points" id="id5">Deactivating points</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#using-topological-reconstruction" id="id6">Using topological reconstruction</a></p>
+<ul>
+<li><p><a class="reference internal" href="#time-spans" id="id7">Time spans</a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-using-topological-reconstruction-reconstruction-plate-id" id="id8">Reconstruction plate ID</a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-using-topological-reconstruction-deactivating-points" id="id9">Deactivating points</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#reconstructed-geometry-time-span" id="id10">Reconstructed geometry time span</a></p>
+<ul>
+<li><p><a class="reference internal" href="#what-a-query-returns" id="id11">What a query returns</a></p></li>
+<li><p><a class="reference internal" href="#geometry-points" id="id12">Geometry points</a></p></li>
+<li><p><a class="reference internal" href="#topology-locations" id="id13">Topology locations</a></p></li>
+<li><p><a class="reference internal" href="#velocities" id="id14">Velocities</a></p></li>
+<li><p><a class="reference internal" href="#strain-rates" id="id15">Strain rates</a></p></li>
+<li><p><a class="reference internal" href="#strains" id="id16">Strains</a></p></li>
+<li><p><a class="reference internal" href="#scalar-values" id="id17">Scalar values</a></p></li>
+<li><p><a class="reference internal" href="#crustal-thickness-factors" id="id18">Crustal thickness factors</a></p></li>
+<li><p><a class="reference internal" href="#tectonic-subsidence" id="id19">Tectonic subsidence</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes use topological reconstruction:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_reconstruct_strain_and_strain_rate.html#pygplates-reconstruct-strain-and-strain-rate"><span class="std std-ref">Reconstruct strain and strain rate</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_reconstruct_crustal_thickness_and_tectonic_subsidence.html#pygplates-reconstruct-crustal-thickness-and-tectonic-subsidence"><span class="std std-ref">Reconstruct crustal thickness and tectonic subsidence</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_reconstruct_points_step_by_step_through_topologies.html#pygplates-reconstruct-points-step-by-step-through-topologies"><span class="std std-ref">Reconstruct points step by step through topologies</span></a></p></li>
+</ul>
+</div>
+<p>Usually features are reconstructed using a <a class="reference internal" href="../generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructModel</span></code></a>, which relies only on the properties of
+the features (such as their reconstruction plate IDs) to reconstruct them to past geological times (see
+<a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-reconstruction"><span class="std std-ref">Reconstruction</span></a>).</p>
+<p>An alternative approach is to use topologies (topological closed plate polygons and networks) to reconstruct an
+initial geometry. In this case it is the topological plates and networks that determine how the geometry moves over
+time. In other words, the geometry rigidly rotates when it is in rigid plates, and deforms when it is in deforming
+networks.</p>
+<p>Topologies, and how they are resolved, are covered in <a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-topologies"><span class="std std-ref">Topologies</span></a>. Deforming networks are
+covered in <a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a>, and how to read a strain rate or a strain in
+<a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a>.</p>
+<section id="what-is-topological-reconstruction">
+<span id="pygplates-primer-what-is-topological-reconstruction"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">What is topological reconstruction?</a><a class="headerlink" href="#what-is-topological-reconstruction" title="Link to this heading"></a></h2>
+<p>Topological reconstruction is an incremental process. Each point in an initial geometry is reconstructed over a time
+period by dividing that time period into a series of smaller time intervals. Within each time interval, the geometry
+at the start of the interval is reconstructed to the end of the interval using the topologies that are resolved at the
+start of the interval. Repeating this over the full time period gives a history of <em>reconstruction snapshots</em> of the
+geometry, with each snapshot occupying a <em>time slot</em>.</p>
+<p>The resolved topologies can change from one time interval to the next, such as plates splitting or merging, and
+deforming networks appearing or disappearing. So at the start of each time interval, each point of the geometry is
+tested to see which topological plate or network it lies within. Networks are given a higher priority, since they
+typically overlay the rigid plates. Then each point is reconstructed over the time interval using the topological
+plate (see <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.reconstruct_point" title="pygplates.ResolvedTopologicalBoundary.reconstruct_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.reconstruct_point()</span></code></a>) or the topological network (see
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.reconstruct_point" title="pygplates.ResolvedTopologicalNetwork.reconstruct_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.reconstruct_point()</span></code></a>) that it lies within.</p>
+<section id="reconstruction-plate-id">
+<span id="pygplates-primer-what-is-topological-reconstruction-reconstruction-plate-id"></span><h3><a class="toc-backref" href="#id4" role="doc-backlink">Reconstruction plate ID</a><a class="headerlink" href="#reconstruction-plate-id" title="Link to this heading"></a></h3>
+<p>Since topological reconstruction is performed using topologies, no feature properties are needed (in contrast with
+non-topological reconstruction using a <a class="reference internal" href="../generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructModel</span></code></a>). However, a geometry point might not
+intersect any resolved topologies during a time interval. An optional reconstruction plate ID is then used to
+<em>rigidly</em> reconstruct it over that time interval. And if a reconstruction plate ID was not provided then the point
+does not move over that time interval.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Some geometry points can fail to intersect topologies if the topologies are regional (instead of global), or
+if there are cracks between adjacent topologies (due to the way they were built).</p>
+</div>
+</section>
+<section id="deactivating-points">
+<span id="pygplates-primer-what-is-topological-reconstruction-deactivating-points"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Deactivating points</a><a class="headerlink" href="#deactivating-points" title="Link to this heading"></a></h3>
+<p>The history of reconstruction snapshots covers a time range, from an oldest time to a youngest time. The initial
+geometry is provided at an <em>initial time</em>, which can be inside or outside that time range. Hence an initial geometry
+can be topologically reconstructed forward in time, or backward in time, or both, depending on where the initial time
+is in relation to the oldest and youngest times.</p>
+<p>All geometry points are active at the initial time. They can then get progressively deactivated as they are
+topologically reconstructed <em>away</em> from the initial time. A point that is deactivated becomes inactive, and is no
+longer topologically reconstructed for the subsequent time slots (those <em>further</em> from the initial time):</p>
+<ul class="simple">
+<li><p>When reconstructed <em>forward</em> in time, points on oceanic crust get deactivated as they are subducted.</p></li>
+<li><p>When reconstructed <em>backward</em> in time, they get deactivated as they reach their time of appearance (at a mid-ocean
+ridge).</p></li>
+</ul>
+</section>
+</section>
+<section id="using-topological-reconstruction">
+<span id="pygplates-primer-using-topological-reconstruction"></span><h2><a class="toc-backref" href="#id6" role="doc-backlink">Using topological reconstruction</a><a class="headerlink" href="#using-topological-reconstruction" title="Link to this heading"></a></h2>
+<p>Topological reconstruction requires a <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> and a geometry. Currently the geometry can
+only be one or more points (a polyline or a polygon is accepted, but only as a sequence of its points).
+<a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruct_geometry()</span></code></a> then generates a reconstructed history of snapshots of the
+geometry points, and associated quantities (like velocity), and returns it as a
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a>.</p>
+<p>To take one time interval at a time instead, use <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.reconstruct_points" title="pygplates.TopologicalSnapshot.reconstruct_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.reconstruct_points()</span></code></a>. It
+reconstructs many points at once from the time of a snapshot to another time, each with the plate or network of that
+snapshot that contains it. A script that calls it for each time interval in turn can act between the steps (to add
+points along the way, for example), but it gets positions only: no point is deactivated, and no history is kept. The
+sample code <a class="reference internal" href="../sample-code/pygplates_reconstruct_points_step_by_step_through_topologies.html#pygplates-reconstruct-points-step-by-step-through-topologies"><span class="std std-ref">Reconstruct points step by step through topologies</span></a> does this.</p>
+<p>Most of the examples on this page use the two plates of <a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a> (which explains
+them). The north plate and the trench do not move (plate 0), and the south plate moves north towards them (plate 801)
+and is subducted at the trench. Both plates are rigid, so the examples that need deformation use another model, which
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a> introduces. This is how the two plates are
+arranged at 10 Ma (not to scale):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                             <span class="n">North</span> <span class="n">edge</span>
+                <span class="o">+-----------------------------------+</span>
+                <span class="o">|</span>            <span class="n">North</span> <span class="n">plate</span>            <span class="o">|</span>
+                <span class="o">|</span>                                   <span class="o">|</span>
+<span class="o">------+---------+-----------------------------+-----+------</span>   <span class="n">Trench</span>
+      <span class="o">|</span>              <span class="n">South</span> <span class="n">plate</span>              <span class="o">|</span>
+      <span class="o">|</span>                                       <span class="o">|</span>
+      <span class="o">+---------------------------------------+</span>
+                     <span class="n">South</span> <span class="n">edge</span>
+</pre></div>
+</div>
+<p>This builds the same features in a shorter form:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_line</span><span class="p">(</span><span class="n">feature_type</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">lat_lon_points</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+        <span class="n">feature_type</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">(</span><span class="n">lat_lon_points</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="n">plate_id</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_plate</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">section_features</span><span class="p">):</span>
+    <span class="n">plate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_topological_feature</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_topological_closed_plate_boundary</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPolygon</span><span class="p">([</span>
+            <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalSection</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+                <span class="n">section_feature</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPolygon</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">section_feature</span> <span class="ow">in</span> <span class="n">section_features</span><span class="p">]),</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">plate</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="n">plate_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">plate</span>
+
+<span class="n">trench</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span> <span class="s1">'Trench'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">trench</span><span class="o">.</span><span class="n">set_enumeration</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">,</span> <span class="s1">'Left'</span><span class="p">)</span>
+<span class="n">north_edge</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span> <span class="s1">'North edge'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">[(</span><span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="mi">112</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">145</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="mi">148</span><span class="p">)])</span>
+<span class="n">south_edge</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span> <span class="s1">'South edge'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span>
+    <span class="p">[(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">112</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">145</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">148</span><span class="p">)])</span>
+
+<span class="n">topological_features</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">trench</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">,</span>
+    <span class="n">create_plate</span><span class="p">(</span><span class="s1">'North plate'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="n">trench</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">]),</span>
+    <span class="n">create_plate</span><span class="p">(</span><span class="s1">'South plate'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[</span><span class="n">trench</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">])]</span>
+</pre></div>
+</div>
+<p>For example, to topologically reconstruct points from their initial positions at 20 Ma to present day, in increments
+of 1 Myr:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="n">topological_features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+
+<span class="c1"># Six points on the south plate at 20 Ma, in a line that goes south from near the trench.</span>
+<span class="n">points</span> <span class="o">=</span> <span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">130</span><span class="p">)</span> <span class="k">for</span> <span class="n">latitude</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">27</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="o">-</span><span class="mi">33</span><span class="p">,</span> <span class="o">-</span><span class="mi">36</span><span class="p">,</span> <span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="o">-</span><span class="mi">45</span><span class="p">)]</span>
+
+<span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The initial points are not modified. The returned time span contains 21 reconstructed snapshots of the initial
+geometry in its history (at 20, 19, … and 0 Ma). You can use it to query the reconstructed geometry at any
+reconstruction time. For example, to query the reconstructed points at 10 Ma:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_points</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">reconstructed_points</span><span class="p">:</span>
+    <span class="c1"># Convert from a list of pygplates.PointOnSphere to a list of (latitude, longitude) tuples.</span>
+    <span class="n">reconstructed_lat_lons</span> <span class="o">=</span> <span class="p">[</span><span class="n">point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">reconstructed_points</span><span class="p">]</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstructed_lat_lons</span><span class="p">))</span>    <span class="c1"># 4, since two of the six points have been subducted by 10 Ma</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span"><span class="std std-ref">Reconstructed geometry time span</span></a> for more details on querying reconstruction
+snapshots.</p>
+</div>
+<section id="time-spans">
+<span id="pygplates-primer-using-topological-reconstruction-time-spans"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">Time spans</a><a class="headerlink" href="#time-spans" title="Link to this heading"></a></h3>
+<p>The time span of the snapshots is determined by the oldest and youngest times.</p>
+<p>In the above example, the points were reconstructed <em>forward</em> in time (from 20 Ma to present day). So the oldest time
+was 20 Ma and the youngest was 0 Ma.</p>
+<p>You can also reconstruct <em>backward</em> in time. For example, to reconstruct from present day to 20 Ma, in increments of 1
+Myr:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">oldest_time</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>…where <code class="docutils literal notranslate"><span class="pre">oldest_time</span></code> needed to be specified explicitly, because otherwise it defaults to <code class="docutils literal notranslate"><span class="pre">initial_time</span></code> (which
+in this example is present day).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Even though the reconstruction is <em>backward</em> in time, the oldest and youngest times are still 20 Ma and 0
+Ma, respectively.</p>
+</div>
+<p>In the above cases, the youngest time defaults to present day. However you can explicitly set it using the
+<code class="docutils literal notranslate"><span class="pre">youngest_time</span></code> argument. For example, if you only want a history of snapshots from 20 Ma to 10 Ma (instead of 20 Ma
+to present day):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">youngest_time</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>It’s also possible to reconstruct both <em>forward</em> and <em>backward</em> in time. This happens when the initial time is
+<em>between</em> the oldest and youngest times. For example, if the initial points are at 10 Ma but you want a time range of
+snapshots from 20 Ma to present day:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">oldest_time</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>In this case, the initial points are reconstructed both <em>forward</em> in time from 10 Ma to present day <strong>and</strong> <em>backward</em>
+in time from 10 Ma to 20 Ma (in order to generate all snapshots from 20 Ma to present day).</p>
+<p>The initial time can also be <em>outside</em> the time range of the snapshots (for example, <code class="docutils literal notranslate"><span class="pre">initial_time=0</span></code> with
+<code class="docutils literal notranslate"><span class="pre">oldest_time=20</span></code> and <code class="docutils literal notranslate"><span class="pre">youngest_time=10</span></code>). The points are then rigidly reconstructed, using the reconstruction
+plate ID (see the next section), between the initial time and the nearest end of the time range, and topologically
+reconstructed from there. Without a reconstruction plate ID they do not move outside the time range.</p>
+<p>You can also choose the time interval between reconstruction snapshots using the <code class="docutils literal notranslate"><span class="pre">time_increment</span></code> argument (which
+defaults to 1 Myr). The time increment, along with the oldest and youngest times, determines the time slots.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">oldest_time</span> <span class="pre">-</span> <span class="pre">youngest_time</span></code> must be an integer multiple of <code class="docutils literal notranslate"><span class="pre">time_increment</span></code>, and there can be at most
+100,000 time slots, otherwise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> is raised.</p>
+</div>
+<p>If you choose a large time increment then the snapshots will be spaced farther apart, and the resulting reconstruction
+accuracy will suffer. Another source of inaccuracy is that the initial time (of the initial geometry) is internally
+snapped to the nearest time slot. For these reasons the time increment defaults to 1 Myr (which is typically the
+smallest time resolution used in topological models). A much smaller one is expensive, since the run time grows with
+the square of the number of time slots.</p>
+</section>
+<section id="pygplates-primer-using-topological-reconstruction-reconstruction-plate-id">
+<span id="id1"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">Reconstruction plate ID</a><a class="headerlink" href="#pygplates-primer-using-topological-reconstruction-reconstruction-plate-id" title="Link to this heading"></a></h3>
+<p>In the above cases, the geometry is already in the correct position at the initial time. In other words, the geometry
+is a snapshot at the initial time. For example, it could be uniform points spread across the entire globe at the
+initial time (and we want to see where they end up at other times). So the <code class="docutils literal notranslate"><span class="pre">reconstruction_plate_id</span></code> argument was
+<strong>not</strong> specified.</p>
+<p>However, if the geometry is a <em>present day</em> geometry localised to a specific plate (and the initial time is in the
+past), then specifying a reconstruction plate ID will first rigidly reconstruct it to the initial time. That becomes
+the snapshot at the initial time, before topological reconstruction into the other snapshots proceeds. For example,
+if the geometry represents its present day position on plate <em>801</em> (and we’re reconstructing <em>forward</em> in time from 20
+Ma to present day) then:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">points_at_present_day</span> <span class="o">=</span> <span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">130</span><span class="p">)</span> <span class="k">for</span> <span class="n">latitude</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="o">-</span><span class="mi">45</span><span class="p">)]</span>
+
+<span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points_at_present_day</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>…will first rigidly reconstruct <code class="docutils literal notranslate"><span class="pre">points_at_present_day</span></code> from present day to 20 Ma using plate <em>801</em>, and then
+topologically reconstruct them from 20 Ma to present day (generating snapshots at 1 Myr intervals).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">reconstruction_plate_id</span></code> also has other purposes. For example, when
+<a class="reference internal" href="#pygplates-primer-what-is-topological-reconstruction-reconstruction-plate-id"><span class="std std-ref">generating the history of snapshots</span></a> and when
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">querying the snapshots</span></a>.</p>
+</div>
+</section>
+<section id="pygplates-primer-using-topological-reconstruction-deactivating-points">
+<span id="id2"></span><h3><a class="toc-backref" href="#id9" role="doc-backlink">Deactivating points</a><a class="headerlink" href="#pygplates-primer-using-topological-reconstruction-deactivating-points" title="Link to this heading"></a></h3>
+<p>By default, geometry points can get progressively deactivated as they are topologically reconstructed away from the
+initial time. This is useful for points on <em>oceanic</em> crust, because that crust can get subducted, and it is typically
+younger than continental crust. So oceanic points get deactivated as they are subducted going <em>forward</em> in time, and
+as they reach their time of appearance (at mid-ocean ridges) going <em>backward</em> in time. This is the default behaviour,
+and it works for both oceanic and continental crust.</p>
+<p>To disable it, explicitly set the <code class="docutils literal notranslate"><span class="pre">deactivate_points</span></code> argument to <code class="docutils literal notranslate"><span class="pre">None</span></code>. Then the points will always remain
+active. This can be used (but is not necessary) when the points are all within the interior of <em>continents</em> (where
+crust exists at present day and has existed for a long time). For example, to reconstruct <em>continental</em> points forward
+in time from 20 Ma to present day (without attempting to deactivate any):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">deactivate_points</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>You can also change <em>how</em> points are deactivated, by either:</p>
+<ul class="simple">
+<li><p>changing the parameters of the <em>default</em> deactivation algorithm, or</p></li>
+<li><p>implementing your own deactivation algorithm.</p></li>
+</ul>
+<p>The <em>default</em> deactivation algorithm is implemented in
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints" title="pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.DefaultDeactivatePoints</span></code></a>. It deactivates a point that moves from one
+plate (or network) to another when the velocity of the point changes by more than a threshold, and the point was close
+enough to the boundary of the plate (or network) that it left. A smaller change of velocity is assumed to be a plate
+that split, or two plates that joined, and the point remains active.</p>
+<p>To use the <em>default</em> parameters of the <em>default</em> deactivation algorithm you don’t need to specify the
+<code class="docutils literal notranslate"><span class="pre">deactivate_points</span></code> argument. For example, you can just call:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>…since that is equivalent to calling:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">deactivate_points</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructedGeometryTimeSpan</span><span class="o">.</span><span class="n">DefaultDeactivatePoints</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>However, you can change the parameters of the <em>default</em> deactivation algorithm. For example, when reconstructing
+<em>oceanic</em> points (forward in time from 20 Ma to present day):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">deactivate_points</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructedGeometryTimeSpan</span><span class="o">.</span><span class="n">DefaultDeactivatePoints</span><span class="p">(</span>
+        <span class="c1"># Choose our own parameters that are different than the defaults...</span>
+        <span class="n">threshold_velocity_delta</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span>          <span class="c1"># cms/yr</span>
+        <span class="n">threshold_distance_to_boundary</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span>     <span class="c1"># kms/myr</span>
+        <span class="n">deactivate_points_that_fall_outside_a_network</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>You can also implement your own deactivation algorithm, by implementing your own class that inherits from
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints" title="pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints</span></code></a> and overrides its
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate" title="pygplates.ReconstructedGeometryTimeSpan.DeactivatePoints.deactivate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">deactivate()</span></code></a> method (see that class for more details).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This is what the <em>default</em> deactivation algorithm does. In other words, the <code class="docutils literal notranslate"><span class="pre">DefaultDeactivatePoints</span></code>
+class inherits from the <code class="docutils literal notranslate"><span class="pre">DeactivatePoints</span></code> class.</p>
+</div>
+</section>
+</section>
+<section id="reconstructed-geometry-time-span">
+<span id="pygplates-primer-reconstructed-geometry-time-span"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Reconstructed geometry time span</a><a class="headerlink" href="#reconstructed-geometry-time-span" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan" title="pygplates.ReconstructedGeometryTimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan</span></code></a> contains a history of reconstruction snapshots generated by
+<a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a>. Most of the examples in this section use the first time span
+that was generated above (the six points on the south plate, reconstructed from 20 Ma to present day):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Each snapshot stores the following quantities:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-geometry-points"><span class="std std-ref">Geometry points</span></a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-velocities"><span class="std std-ref">Velocities</span></a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-topology-locations"><span class="std std-ref">Topology locations</span></a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strains"><span class="std std-ref">Strains</span></a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-scalar-values"><span class="std std-ref">Scalar values</span></a></p>
+<ul>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a></p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-tectonic-subsidence"><span class="std std-ref">Tectonic subsidence</span></a></p></li>
+</ul>
+</li>
+</ul>
+<p>The history of snapshots is stored in time slots. They are defined by
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_time_span" title="pygplates.ReconstructedGeometryTimeSpan.get_time_span"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_time_span()</span></code></a>, whose time range is determined by the <em>oldest_time</em>
+and <em>youngest_time</em> arguments of <code class="docutils literal notranslate"><span class="pre">reconstruct_geometry()</span></code>. For example, to iterate over the <em>stored</em> history of
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-geometry-points"><span class="std std-ref">reconstructed geometry points</span></a> (from oldest
+time to youngest time):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">oldest_time</span><span class="p">,</span> <span class="n">youngest_time</span><span class="p">,</span> <span class="n">time_increment</span><span class="p">,</span> <span class="n">num_time_slots</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_time_span</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">oldest_time</span><span class="p">,</span> <span class="n">youngest_time</span><span class="p">,</span> <span class="n">time_increment</span><span class="p">,</span> <span class="n">num_time_slots</span><span class="p">)</span>    <span class="c1"># 20.0 0.0 1.0 21</span>
+
+<span class="k">for</span> <span class="n">time_slot</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_time_slots</span><span class="p">):</span>
+    <span class="n">reconstruction_time</span> <span class="o">=</span> <span class="n">oldest_time</span> <span class="o">-</span> <span class="n">time_slot</span> <span class="o">*</span> <span class="n">time_increment</span>
+    <span class="n">reconstructed_points</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>However, you can query the snapshots at any <em>arbitrary</em> reconstruction time. It does not have to match a time slot.
+And it can be outside the time range of the snapshots (although typically you would generate a time range that
+contains all desired reconstruction times). What a query returns at such a time is set out in
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>.</p>
+<p>For example, to iterate over the reconstructed geometry points at 1 Myr intervals (from oldest time to youngest time)
+<em>regardless</em> of the time slot intervals (which could be larger than 1 Myr):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">oldest_time</span><span class="p">,</span> <span class="n">youngest_time</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_time_span</span><span class="p">()</span>
+<span class="n">reconstruction_time</span> <span class="o">=</span> <span class="n">oldest_time</span>
+<span class="k">while</span> <span class="n">reconstruction_time</span> <span class="o">&gt;=</span> <span class="n">youngest_time</span><span class="p">:</span>
+    <span class="n">reconstructed_points</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">)</span>
+    <span class="n">reconstruction_time</span> <span class="o">-=</span> <span class="mf">1.0</span>
+</pre></div>
+</div>
+<section id="what-a-query-returns">
+<span id="pygplates-primer-reconstructed-geometry-time-span-queries"></span><h3><a class="toc-backref" href="#id11" role="doc-backlink">What a query returns</a><a class="headerlink" href="#what-a-query-returns" title="Link to this heading"></a></h3>
+<p>Each query takes a reconstruction time, and what it returns depends on where that time is in relation to the time
+slots: at a time slot, between two time slots, or outside the time range.</p>
+<p>A reconstruction time between two time slots has a time slot on each side of it. Of those two, the one towards the
+initial time is called the <em>nearer slot</em> here. It is the nearer of the two to the initial time, and not necessarily to
+the reconstruction time.</p>
+<p>The diagrams below show this for three of the examples in
+<a class="reference internal" href="#pygplates-primer-using-topological-reconstruction-time-spans"><span class="std std-ref">Time spans</span></a>, each with a time slot every 1 Myr from 20 Ma to
+present day. In each diagram:</p>
+<ul class="simple">
+<li><p>A <code class="docutils literal notranslate"><span class="pre">+</span></code> is a time slot.</p></li>
+<li><p>The arrows point away from the initial time, which is the direction that the points were reconstructed in.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">x</span></code> is a reconstruction time. There is one outside the time range (at 25 Ma), and one or two between two time
+slots.</p></li>
+</ul>
+<p>With the points reconstructed <em>forward</em> in time (<code class="docutils literal notranslate"><span class="pre">initial_time=20</span></code>), the nearer slot is the older of the two:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>         <span class="n">initial</span> <span class="n">time</span>           <span class="n">nearer</span> <span class="n">slot</span>
+              <span class="o">|</span>                      <span class="o">|</span>
+   <span class="mi">25</span>        <span class="mi">20</span>      <span class="mi">19</span>     <span class="o">...</span>     <span class="mi">11</span>   <span class="mf">10.5</span>   <span class="mi">10</span>     <span class="o">...</span>      <span class="mi">1</span>       <span class="mi">0</span>   <span class="n">Ma</span>
+    <span class="n">x</span>         <span class="o">+------&gt;+---&gt;</span> <span class="o">...</span> <span class="o">----&gt;+-----</span><span class="n">x</span><span class="o">----&gt;+---&gt;</span> <span class="o">...</span> <span class="o">----&gt;+------&gt;+</span>
+    <span class="o">|</span>                                      <span class="o">|</span>
+<span class="n">outside</span> <span class="n">the</span> <span class="n">time</span> <span class="nb">range</span>           <span class="n">between</span> <span class="n">two</span> <span class="n">time</span> <span class="n">slots</span>
+</pre></div>
+</div>
+<p>With the points reconstructed <em>backward</em> in time (<code class="docutils literal notranslate"><span class="pre">initial_time=0</span></code> and <code class="docutils literal notranslate"><span class="pre">oldest_time=20</span></code>), the nearer slot is the
+younger of the two:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                                            <span class="n">nearer</span> <span class="n">slot</span>            <span class="n">initial</span> <span class="n">time</span>
+                                                 <span class="o">|</span>                      <span class="o">|</span>
+   <span class="mi">25</span>        <span class="mi">20</span>      <span class="mi">19</span>     <span class="o">...</span>     <span class="mi">11</span>   <span class="mf">10.5</span>   <span class="mi">10</span>     <span class="o">...</span>      <span class="mi">1</span>       <span class="mi">0</span>   <span class="n">Ma</span>
+    <span class="n">x</span>         <span class="o">+&lt;------+&lt;---</span> <span class="o">...</span> <span class="o">&lt;----+&lt;----</span><span class="n">x</span><span class="o">-----+&lt;---</span> <span class="o">...</span> <span class="o">&lt;----+&lt;------+</span>
+    <span class="o">|</span>                                      <span class="o">|</span>
+<span class="n">outside</span> <span class="n">the</span> <span class="n">time</span> <span class="nb">range</span>           <span class="n">between</span> <span class="n">two</span> <span class="n">time</span> <span class="n">slots</span>
+</pre></div>
+</div>
+<p>With the points reconstructed both <em>forward</em> and <em>backward</em> in time (<code class="docutils literal notranslate"><span class="pre">initial_time=10</span></code> and <code class="docutils literal notranslate"><span class="pre">oldest_time=20</span></code>), it
+depends on which side of the initial time the reconstruction time is on:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                                    <span class="n">nearer</span> <span class="n">slot</span>    <span class="n">initial</span> <span class="n">time</span>   <span class="n">nearer</span> <span class="n">slot</span>
+                                         <span class="o">|</span>              <span class="o">|</span>              <span class="o">|</span>
+   <span class="mi">25</span>        <span class="mi">20</span>     <span class="o">...</span>     <span class="mi">16</span>   <span class="mf">15.5</span>   <span class="mi">15</span>     <span class="o">...</span>     <span class="mi">10</span>     <span class="o">...</span>      <span class="mi">5</span>    <span class="mf">4.5</span>    <span class="mi">4</span>     <span class="o">...</span>      <span class="mi">0</span>   <span class="n">Ma</span>
+    <span class="n">x</span>         <span class="o">+&lt;---</span> <span class="o">...</span> <span class="o">&lt;----+&lt;----</span><span class="n">x</span><span class="o">-----+&lt;---</span> <span class="o">...</span> <span class="o">&lt;----+---&gt;</span> <span class="o">...</span> <span class="o">----&gt;+-----</span><span class="n">x</span><span class="o">----&gt;+---&gt;</span> <span class="o">...</span> <span class="o">----&gt;+</span>
+    <span class="o">|</span>                              <span class="o">|</span>                                         <span class="o">|</span>
+<span class="n">outside</span> <span class="n">the</span> <span class="n">time</span> <span class="nb">range</span>   <span class="n">between</span> <span class="n">two</span> <span class="n">time</span> <span class="n">slots</span>                    <span class="n">between</span> <span class="n">two</span> <span class="n">time</span> <span class="n">slots</span>
+</pre></div>
+</div>
+<p>A reconstruction time outside the time range has no nearer slot. In all three diagrams a query at 25 Ma starts from
+the oldest time slot (at 20 Ma), whichever way the points were reconstructed. Likewise a query at a time younger than
+the youngest time slot, which can be a future (negative) time, starts from the youngest time slot.</p>
+<p>The table sets out what each query returns in each case. The initial time and the reconstruction plate ID are the ones
+that were given to <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a>:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 14.0%" />
+<col style="width: 24.0%" />
+<col style="width: 32.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>At a time slot</p></th>
+<th class="head"><p>Between two time slots</p></th>
+<th class="head"><p>Outside the time range</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-geometry-points"><span class="std std-ref">Geometry points</span></a></p></td>
+<td><p>Those of that time slot.</p></td>
+<td><p>Those of the nearer slot, incrementally reconstructed (away from the initial time) to the reconstruction time.</p></td>
+<td><p>Those of the oldest time slot (if the reconstruction time is older) or the youngest time slot (if it is
+younger), <em>rigidly</em> reconstructed to the reconstruction time using the reconstruction plate ID. Without one
+there is no rigid rotation, so the points of that time slot are effectively returned. To a future time,
+where a rotation file usually has no rotations, the plate’s motion is extrapolated: the rigid rotation is
+then the plate’s motion over a period of the same length that ends at present day.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-topology-locations"><span class="std std-ref">Topology locations</span></a></p></td>
+<td><p>The plate or network that contains each point (if any).</p></td>
+<td><p>Those of the nearer slot.</p></td>
+<td><p>No resolved topologies.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-velocities"><span class="std std-ref">Velocities</span></a></p></td>
+<td><p>Determined by the plate or network that contains each point.</p></td>
+<td><p>Those of the nearer slot.</p></td>
+<td><p>Determined by the reconstruction plate ID, at the positions of the points at the reconstruction time. Zero
+without one. Also zero where the time interval of the velocity cannot be moved to where the plate has
+rotations (see <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a>), as happens at a future time once that whole
+interval is in the future.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a></p></td>
+<td><p>Determined by the network that contains each point. Zero for a point that is not in a deforming network.</p></td>
+<td><p>Interpolated between the two time slots.</p></td>
+<td><p>Zero (no deformation).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strains"><span class="std std-ref">Strains</span></a></p></td>
+<td><p>Accumulated forward in time from the oldest time slot.</p></td>
+<td><p>Interpolated between the two time slots.</p></td>
+<td><p>Identity strains (no deformation) if the reconstruction time is older than the oldest time slot. The
+accumulated strains of the youngest time slot if it is younger than the youngest time slot.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-scalar-values"><span class="std std-ref">Scalar values</span></a></p></td>
+<td><p>Those of that time slot.</p></td>
+<td><p>Those of the nearer slot.</p></td>
+<td><p>Those of the oldest time slot or the youngest time slot (as for geometry points).</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>A value is returned for each point that is active in the time slot that the geometry points come from (the nearer
+slot, or the oldest or youngest time slot). So there can still be active points when the reconstruction time is
+outside the time range.</p></li>
+<li><p>Topologies are only resolved at the time slots. So a quantity of the nearer slot is at the time of that time slot
+(rather than the reconstruction time), and at the positions of its geometry points. This is more like a nearest
+neighbour interpolation (rather than a linear interpolation) of the two nearest time slots. It also keeps the active
+status of each quantity synchronised with the geometry points.</p></li>
+<li><p>The time slot <em>further</em> from the initial time might have deactivated some points of the nearer slot (see
+<a class="reference internal" href="#pygplates-primer-what-is-topological-reconstruction-deactivating-points"><span class="std std-ref">Deactivating points</span></a>). For these points the strain rate
+and the strain are not interpolated (instead they are obtained from the nearer slot).</p></li>
+<li><p>The reconstruction plate ID is also used when the reconstruction time is <em>inside</em> the time range, for geometry
+points that are <em>outside</em> all resolved topologies (see
+<a class="reference internal" href="#pygplates-primer-what-is-topological-reconstruction-reconstruction-plate-id"><span class="std std-ref">Reconstruction plate ID</span></a>). They are rigidly reconstructed
+with it, and their velocities are determined by it.</p></li>
+</ul>
+<p>Each query of a quantity in a snapshot (such as the points or their velocities) returns <code class="docutils literal notranslate"><span class="pre">None</span></code> if <em>none</em> of the
+points are active at the reconstruction time. Otherwise it returns a list of values, one for each point.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If the time slot further from the initial time has deactivated <em>every</em> point that is active in the nearer
+slot, then a query at any time between those two time slots also returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, although the nearer slot has
+active points. This always happens when the point of a single-point geometry is deactivated. Query at the nearer
+time slot instead.</p>
+</div>
+<p>Each query has a <code class="docutils literal notranslate"><span class="pre">return_inactive_points</span></code> argument that decides which points are in the list:</p>
+<ul class="simple">
+<li><p>It defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>, so that only quantities associated with <em>active</em> points are returned. The list then gets
+shorter as points are deactivated, and the index of a point in the list can change.</p></li>
+<li><p>If you set it to <code class="docutils literal notranslate"><span class="pre">True</span></code> then quantities associated with both <em>active</em> and <em>inactive</em> points are returned. Each
+inactive point will have a value of <code class="docutils literal notranslate"><span class="pre">None</span></code> (since quantities cannot be calculated at inactive points). The list
+then always has an entry for each point of the initial geometry, in the same order.</p></li>
+</ul>
+<p>So <code class="docutils literal notranslate"><span class="pre">return_inactive_points=True</span></code> is useful when you need to keep track of points and their quantities over time,
+since you can use point indices (an integer index into the points of the initial geometry), which is not possible
+otherwise. For example, to find the maximum
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-velocities"><span class="std std-ref">velocity</span></a> of each point (in a geometry) over the
+time range of the snapshots:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># A NumPy array of zeros (one for each point, since initially all points are active).</span>
+<span class="c1"># This will get updated with the maximum velocity of each point (in the same order as the points).</span>
+<span class="n">max_point_velocities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">))</span>
+
+<span class="c1"># Iterate over the time slots (20, 19, ..., 1, 0 Ma).</span>
+<span class="n">oldest_time</span><span class="p">,</span> <span class="n">youngest_time</span><span class="p">,</span> <span class="n">time_increment</span><span class="p">,</span> <span class="n">num_time_slots</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_time_span</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">time_slot</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">num_time_slots</span><span class="p">):</span>
+    <span class="n">reconstruction_time</span> <span class="o">=</span> <span class="n">oldest_time</span> <span class="o">-</span> <span class="n">time_slot</span> <span class="o">*</span> <span class="n">time_increment</span>
+
+    <span class="c1"># Get the velocity at each point (for each inactive point it will be 'None').</span>
+    <span class="n">reconstructed_velocities</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_velocities</span><span class="p">(</span>
+        <span class="n">reconstruction_time</span><span class="p">,</span>
+        <span class="n">return_inactive_points</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># If all points are inactive (in the current time slot) then 'reconstructed_velocities' itself will be 'None'.</span>
+    <span class="c1">#</span>
+    <span class="c1"># Note: If it is 'None' then you could potentially finish here (because once all points are deactivated</span>
+    <span class="c1">#       they can't be reactivated). However this depends on the order you visit the time slots. It's only</span>
+    <span class="c1">#       possible if you start at the initial time (slot), which in our case happens to be the oldest time</span>
+    <span class="c1">#       (since we're reconstructing *forward* in time from 20 Ma to present day).</span>
+    <span class="k">if</span> <span class="n">reconstructed_velocities</span><span class="p">:</span>
+        <span class="c1"># Iterate over all the points (some might be inactive).</span>
+        <span class="k">for</span> <span class="n">point_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">)):</span>
+            <span class="n">velocity</span> <span class="o">=</span> <span class="n">reconstructed_velocities</span><span class="p">[</span><span class="n">point_index</span><span class="p">]</span>
+            <span class="c1"># If the current point is active (in the current time slot) then it will have a velocity.</span>
+            <span class="k">if</span> <span class="n">velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="c1"># See if the velocity is the maximum for the current point over all time slots visited so far.</span>
+                <span class="n">velocity_magnitude</span> <span class="o">=</span> <span class="n">velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">velocity_magnitude</span> <span class="o">&gt;</span> <span class="n">max_point_velocities</span><span class="p">[</span><span class="n">point_index</span><span class="p">]:</span>
+                    <span class="n">max_point_velocities</span><span class="p">[</span><span class="n">point_index</span><span class="p">]</span> <span class="o">=</span> <span class="n">velocity_magnitude</span>
+
+<span class="c1"># Print out the maximum velocity of each geometry point.</span>
+<span class="k">for</span> <span class="n">point_index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">)):</span>
+    <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="n">point_index</span><span class="p">]</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Max velocity of point initially at lat/lon (</span><span class="si">{:.0f}</span><span class="s1">, </span><span class="si">{:.0f}</span><span class="s1">) is </span><span class="si">{:.1f}</span><span class="s1"> km/Myr'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">max_point_velocities</span><span class="p">[</span><span class="n">point_index</span><span class="p">]))</span>
+
+<span class="c1"># Max velocity of point initially at lat/lon (-27, 130) is 70.3 km/Myr</span>
+<span class="c1"># Max velocity of point initially at lat/lon (-30, 130) is 70.0 km/Myr</span>
+<span class="c1"># Max velocity of point initially at lat/lon (-33, 130) is 69.7 km/Myr</span>
+<span class="c1"># Max velocity of point initially at lat/lon (-36, 130) is 69.5 km/Myr</span>
+<span class="c1"># Max velocity of point initially at lat/lon (-40, 130) is 69.1 km/Myr</span>
+<span class="c1"># Max velocity of point initially at lat/lon (-45, 130) is 68.8 km/Myr</span>
+</pre></div>
+</div>
+<p>…where we’ve associated a (maximum) velocity with each initial geometry point (such that the maximum velocity, and
+initial position, of any geometry point can be found using its <code class="docutils literal notranslate"><span class="pre">point_index</span></code>).</p>
+</section>
+<section id="geometry-points">
+<span id="pygplates-primer-reconstructed-geometry-time-span-geometry-points"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink">Geometry points</a><a class="headerlink" href="#geometry-points" title="Link to this heading"></a></h3>
+<p>The reconstructed geometry points at a reconstruction time can be queried using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_geometry_points" title="pygplates.ReconstructedGeometryTimeSpan.get_geometry_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_geometry_points()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_points</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_points</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">reconstructed_points</span><span class="p">])</span>    <span class="c1"># [-28.1, -31.1, -35.1, -40.1]</span>
+</pre></div>
+</div>
+<p>Between two time slots, each active point of the nearer slot (see the table in
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>) is reconstructed using
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.reconstruct_point" title="pygplates.ResolvedTopologicalBoundary.reconstruct_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.reconstruct_point()</span></code></a> or
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.reconstruct_point" title="pygplates.ResolvedTopologicalNetwork.reconstruct_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.reconstruct_point()</span></code></a> (depending on which plate/network in that time slot it
+lies within). It has the same active status as in the time slot that it is reconstructed <em>from</em>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># The second point is active at 11 Ma and inactive at 10 Ma. Between those two time slots it has the active</span>
+<span class="c1"># status of the time slot at 11 Ma, which is the one closer to the initial time (20 Ma).</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mi">11</span><span class="p">)))</span>      <span class="c1"># 5</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mf">10.5</span><span class="p">)))</span>    <span class="c1"># 5</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_geometry_points</span><span class="p">(</span><span class="mi">10</span><span class="p">)))</span>      <span class="c1"># 4</span>
+</pre></div>
+</div>
+</section>
+<section id="topology-locations">
+<span id="pygplates-primer-reconstructed-geometry-time-span-topology-locations"></span><h3><a class="toc-backref" href="#id13" role="doc-backlink">Topology locations</a><a class="headerlink" href="#topology-locations" title="Link to this heading"></a></h3>
+<p>A <a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-class docutils literal notranslate"><span class="pre">topology</span> <span class="pre">location</span></code></a> identifies the resolved topological boundary or network
+that contains a reconstructed geometry point, or identifies no resolved topologies if the point does not intersect
+any.</p>
+<p>The topology location of each reconstructed geometry point at a reconstruction time can be queried using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_topology_point_locations" title="pygplates.ReconstructedGeometryTimeSpan.get_topology_point_locations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_topology_point_locations()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_topology_locations</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_topology_point_locations</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_topology_locations</span><span class="p">:</span>
+    <span class="c1"># The plate that contains each point. It is 'None' for a point that is in a network, or is outside all the</span>
+    <span class="c1"># resolved topologies, so check it before using it. (Every point of this example is in a plate.)</span>
+    <span class="n">plates</span> <span class="o">=</span> <span class="p">[</span><span class="n">location</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">()</span> <span class="k">for</span> <span class="n">location</span> <span class="ow">in</span> <span class="n">reconstructed_topology_locations</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span> <span class="k">if</span> <span class="n">plate</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">plate</span> <span class="ow">in</span> <span class="n">plates</span><span class="p">])</span>
+    <span class="c1"># ['South plate', 'South plate', 'South plate', 'South plate']</span>
+</pre></div>
+</div>
+<p>Outside the time range (see the table in <a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>),
+<a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation.not_located_in_resolved_topology" title="pygplates.TopologyPointLocation.not_located_in_resolved_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">not_located_in_resolved_topology()</span></code></a> will return <code class="docutils literal notranslate"><span class="pre">True</span></code> for each geometry point
+(topologies are <em>not</em> resolved there).</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_location" title="pygplates.ResolvedTopologicalBoundary.get_point_location"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_point_location()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_point_location" title="pygplates.ResolvedTopologicalNetwork.get_point_location"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.get_point_location()</span></code></a></p>
+</div>
+</section>
+<section id="velocities">
+<span id="pygplates-primer-reconstructed-geometry-time-span-velocities"></span><h3><a class="toc-backref" href="#id14" role="doc-backlink">Velocities</a><a class="headerlink" href="#velocities" title="Link to this heading"></a></h3>
+<p>The velocities of reconstructed geometry points at a reconstruction time can be queried using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_velocities" title="pygplates.ReconstructedGeometryTimeSpan.get_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_velocities()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_velocities</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_velocities</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_velocities</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">velocity</span> <span class="ow">in</span> <span class="n">reconstructed_velocities</span><span class="p">])</span>
+    <span class="c1"># [60.9, 60.5, 60.0, 59.5]    in kilometres per million years</span>
+</pre></div>
+</div>
+<p>In a time slot, the velocities are determined by the topologies (rigid plates and deforming networks) resolved at the
+time of that time slot, using <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_velocity" title="pygplates.ResolvedTopologicalBoundary.get_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_point_velocity()</span></code></a> or
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_point_velocity" title="pygplates.ResolvedTopologicalNetwork.get_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.get_point_velocity()</span></code></a> (depending on which plate/network in the time slot
+each active point lies within). The table in <a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> has the
+other cases.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocities"><span class="std std-ref">Velocities</span></a> for how a velocity is calculated, its units and time interval, and how
+to read it.</p>
+</div>
+</section>
+<section id="strain-rates">
+<span id="pygplates-primer-reconstructed-geometry-time-span-strain-rates"></span><h3><a class="toc-backref" href="#id15" role="doc-backlink">Strain rates</a><a class="headerlink" href="#strain-rates" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="../generated/pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate"><code class="xref py py-class docutils literal notranslate"><span class="pre">strain</span> <span class="pre">rates</span></code></a> of reconstructed geometry points at a reconstruction time can be
+queried using <a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_strain_rates" title="pygplates.ReconstructedGeometryTimeSpan.get_strain_rates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_strain_rates()</span></code></a>.</p>
+<p>The two plates of the examples above are rigid, so every strain rate in them is zero. This example, and those of
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strains"><span class="std std-ref">Strains</span></a>,
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a> and
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-tectonic-subsidence"><span class="std std-ref">Tectonic subsidence</span></a>, reconstruct points through the deforming
+network of <code class="docutils literal notranslate"><span class="pre">sample-code/topologies.gpml</span></code> instead (see the <a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a>). It
+is a zone that has a trench as one side, and a rigid block inside it. The trench does not move. From 30.5 Ma the
+opposite side (the leading edge of the zone) and the rigid block move with plate 201, away from the trench, so the
+zone is stretched. This is how it is arranged (not to scale, with north at the top), with the three points that the
+examples reconstruct:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>     <span class="n">Leading</span> <span class="n">edge</span>                                   <span class="n">Trench</span>
+<span class="p">(</span><span class="n">moves</span> <span class="k">with</span> <span class="n">plate</span> <span class="mi">201</span><span class="p">)</span>                          <span class="p">(</span><span class="n">does</span> <span class="ow">not</span> <span class="n">move</span><span class="p">)</span>
+           <span class="o">+-------------------------------------------+</span>
+           <span class="o">|</span>                                           <span class="o">|</span>
+           <span class="o">|</span>  <span class="o">+-------------+</span>                          <span class="o">|</span>
+           <span class="o">|</span>  <span class="o">|</span> <span class="n">Rigid</span> <span class="n">block</span> <span class="o">|</span>                          <span class="o">|</span>
+           <span class="o">|</span>  <span class="o">|</span>      <span class="mi">3</span>      <span class="o">|</span>            <span class="mi">2</span>             <span class="o">|</span>
+           <span class="o">|</span>  <span class="o">+-------------+</span>                          <span class="o">|</span>
+           <span class="o">|</span>                                           <span class="o">|</span>
+           <span class="o">|</span>              <span class="n">Deforming</span> <span class="n">zone</span>               <span class="o">|</span>
+           <span class="o">|</span>           <span class="mi">1</span>                               <span class="o">|</span>
+           <span class="o">|</span>                                           <span class="o">|</span>
+           <span class="o">+-------------------------------------------+</span>
+</pre></div>
+</div>
+<p>The points are given at 30 Ma, just after the zone begins to stretch, and are reconstructed to present day:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">deforming_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="s1">'sample-code/topologies.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># Three points in the zone at 30 Ma: (1) away from the rigid block, (2) between the rigid block and the trench,</span>
+<span class="c1"># and (3) in the rigid block.</span>
+<span class="n">zone_points</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">151</span><span class="p">),</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">161</span><span class="p">),</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mf">155.5</span><span class="p">)]</span>
+
+<span class="n">zone_time_span</span> <span class="o">=</span> <span class="n">deforming_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">zone_points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>For example, to query the strain rates of those points at 10 Ma:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_strain_rates</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_strain_rates</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_strain_rates</span><span class="p">:</span>
+    <span class="c1"># The dilatation rate of each strain rate (per second), which is positive where the crust is extending.</span>
+    <span class="nb">print</span><span class="p">([</span><span class="s1">'</span><span class="si">{:.2e}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">strain_rate</span><span class="o">.</span><span class="n">get_dilatation_rate</span><span class="p">())</span> <span class="k">for</span> <span class="n">strain_rate</span> <span class="ow">in</span> <span class="n">reconstructed_strain_rates</span><span class="p">])</span>
+    <span class="c1"># ['3.20e-16', '6.00e-16', '0.00e+00']</span>
+</pre></div>
+</div>
+<p>The crust is extending at the first two points, and faster between the rigid block and the trench. The third point is
+in the rigid block, which does not deform, so its strain rate is zero.</p>
+<p>The strain rates in time slots are determined by the topologies (rigid plates and deforming networks) resolved at the
+time of the time slot, using <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_strain_rate" title="pygplates.ResolvedTopologicalBoundary.get_point_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_point_strain_rate()</span></code></a> or
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork.get_point_strain_rate" title="pygplates.ResolvedTopologicalNetwork.get_point_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork.get_point_strain_rate()</span></code></a> (depending on which plate/network in the time slot
+each active point lies within). And the strain rate will be zero for each geometry point (in a time slot) that is
+<em>not</em> within a deforming network. The table in <a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a> has
+the other cases.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> for how a strain rate is calculated in a deforming network, and how to
+read it.</p>
+</div>
+</section>
+<section id="strains">
+<span id="pygplates-primer-reconstructed-geometry-time-span-strains"></span><h3><a class="toc-backref" href="#id16" role="doc-backlink">Strains</a><a class="headerlink" href="#strains" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain" title="pygplates.Strain"><code class="xref py py-class docutils literal notranslate"><span class="pre">strains</span></code></a> of reconstructed geometry points at a reconstruction time can be queried using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_strains" title="pygplates.ReconstructedGeometryTimeSpan.get_strains"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_strains()</span></code></a>. For example, for the three points in the deforming zone
+(see <a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_strains</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_strains</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_strains</span><span class="p">:</span>
+    <span class="c1"># The dilatation of each strain is the area that the crust has gained since the oldest time (30 Ma), as a</span>
+    <span class="c1"># fraction of its area then: 28 % at the first point, 67 % at the second, and none in the rigid block.</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">strain</span><span class="o">.</span><span class="n">get_dilatation</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">strain</span> <span class="ow">in</span> <span class="n">reconstructed_strains</span><span class="p">])</span>    <span class="c1"># [0.28, 0.67, 0.0]</span>
+</pre></div>
+</div>
+<p>The strain of each geometry point is generated (in the time slots) by accumulating its strain rates <em>forward</em> in time,
+over the time range of the snapshots, using <a class="reference internal" href="../generated/pygplates.Strain.html#pygplates.Strain.accumulate" title="pygplates.Strain.accumulate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">accumulate()</span></code></a>. The initial strain of each active
+geometry point in the oldest time slot will be the <em>identity</em> strain (since deformation has not yet occurred). And the
+accumulated strain of a geometry point will only change (going forward in time) if the point undergoes deformation
+(ie, is in a deforming network in one or more time slots). Strains do not accumulate outside the time range of the
+snapshots, because strain rates are zero there (see the table in
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>).</p>
+<p>For example, the three points above have the identity strain in the oldest time slot (at 30 Ma). At present day the
+strains of the first two are larger than at 10 Ma, and the third point still has the identity strain:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="n">strain</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">identity</span> <span class="k">for</span> <span class="n">strain</span> <span class="ow">in</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_strains</span><span class="p">(</span><span class="mi">30</span><span class="p">)))</span>    <span class="c1"># True</span>
+
+<span class="n">strains_at_present_day</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_strains</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">strain</span><span class="o">.</span><span class="n">get_dilatation</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">strain</span> <span class="ow">in</span> <span class="n">strains_at_present_day</span><span class="p">])</span>                 <span class="c1"># [0.37, 0.91, 0.0]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">strains_at_present_day</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Strain</span><span class="o">.</span><span class="n">identity</span><span class="p">)</span>                                   <span class="c1"># True</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain"><span class="std std-ref">Strain and strain rate</span></a> for how strain is accumulated from strain rates, and how to read it
+(<a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-reading-a-strain"><span class="std std-ref">Reading a strain</span></a>).</p>
+</div>
+</section>
+<section id="scalar-values">
+<span id="pygplates-primer-reconstructed-geometry-time-span-scalar-values"></span><h3><a class="toc-backref" href="#id17" role="doc-backlink">Scalar values</a><a class="headerlink" href="#scalar-values" title="Link to this heading"></a></h3>
+<p>Each geometry point can have one or more scalar values. And each scalar value (per point) is associated with a
+<a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType" title="pygplates.ScalarType"><code class="xref py py-class docutils literal notranslate"><span class="pre">scalar</span> <span class="pre">type</span></code></a>.</p>
+<p>Each scalar <em>type</em> belongs to one of two categories:</p>
+<ul>
+<li><p><em>Built-in scalar types</em>, whose scalar values <em>change</em> over time due to deformation. These are:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_crustal_thickness" title="pygplates.ScalarType.gpml_crustal_thickness"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.ScalarType.gpml_crustal_thickness</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_crustal_stretching_factor" title="pygplates.ScalarType.gpml_crustal_stretching_factor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">gpml_crustal_stretching_factor</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_crustal_thinning_factor" title="pygplates.ScalarType.gpml_crustal_thinning_factor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">gpml_crustal_thinning_factor</span></code></a> - see
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"><span class="std std-ref">Crustal thickness factors</span></a></p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_tectonic_subsidence" title="pygplates.ScalarType.gpml_tectonic_subsidence"><code class="xref py py-attr docutils literal notranslate"><span class="pre">gpml_tectonic_subsidence</span></code></a> - see
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-tectonic-subsidence"><span class="std std-ref">Tectonic subsidence</span></a></p></li>
+</ul>
+<p>Scalar values for these scalar types are always available. And their initial scalar values have default values (at
+the initial time). Hence the <em>initial_scalars</em> argument of <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a>
+does not need to be specified.</p>
+</li>
+<li><p><em>User-defined scalar types</em>, whose scalar values are <em>constant</em> over time. These can be any scalar type that you
+define. They are simply a way to associate your own data with the reconstructed geometry points.</p>
+<p>Scalar values for these scalar types are <em>only</em> available if you define them, using the <em>initial_scalars</em> argument
+of <code class="docutils literal notranslate"><span class="pre">reconstruct_geometry()</span></code>. For example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Define your own scalar types.</span>
+<span class="n">my_scalar_type_0</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">create_gpml</span><span class="p">(</span><span class="s1">'MyScalarType_0'</span><span class="p">)</span>
+<span class="n">my_scalar_type_1</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">create_gpml</span><span class="p">(</span><span class="s1">'MyScalarType_1'</span><span class="p">)</span>
+
+<span class="c1"># Define associated scalar values (one per geometry point per scalar type).</span>
+<span class="n">my_scalar_type_0_values</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+<span class="n">my_scalar_type_1_values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">10.5</span><span class="p">,</span> <span class="mf">11.5</span><span class="p">,</span> <span class="mf">12.5</span><span class="p">,</span> <span class="mf">13.5</span><span class="p">,</span> <span class="mf">14.5</span><span class="p">,</span> <span class="mf">15.5</span><span class="p">]</span>
+
+<span class="n">reconstructed_geometry_time_span</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="c1"># dict with two entries (each entry mapping a scalar type to its scalar values)...</span>
+    <span class="n">initial_scalars</span><span class="o">=</span><span class="p">{</span><span class="n">my_scalar_type_0</span><span class="p">:</span> <span class="n">my_scalar_type_0_values</span><span class="p">,</span> <span class="n">my_scalar_type_1</span><span class="p">:</span> <span class="n">my_scalar_type_1_values</span><span class="p">})</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Even though these scalar values are constant (over time) they still get deactivated when their associated
+geometry points get deactivated.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <em>built-in scalar types</em> are still available when <em>user-defined scalar types</em> are defined.</p>
+</div>
+</li>
+</ul>
+<p>The scalar values of each reconstructed geometry point at a reconstruction time can be queried using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_scalar_values" title="pygplates.ReconstructedGeometryTimeSpan.get_scalar_values"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_scalar_values()</span></code></a>. By default this will return a <code class="docutils literal notranslate"><span class="pre">dict</span></code> mapping
+<em>all</em> scalar types (built-in and any user-defined) to their scalar values. For example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Get all active scalar values (associated with all built-in and user-defined scalar types).</span>
+<span class="n">active_scalar_values</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_scalar_values</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">active_scalar_values</span><span class="p">:</span>
+
+    <span class="c1"># Extract the scalar values associated with the built-in scalar types.</span>
+    <span class="n">crustal_thicknesses_in_kms</span> <span class="o">=</span> <span class="n">active_scalar_values</span><span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_crustal_thickness</span><span class="p">]</span>
+    <span class="n">crustal_stretching_factors</span> <span class="o">=</span> <span class="n">active_scalar_values</span><span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_crustal_stretching_factor</span><span class="p">]</span>
+    <span class="n">crustal_thinning_factors</span> <span class="o">=</span> <span class="n">active_scalar_values</span><span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_crustal_thinning_factor</span><span class="p">]</span>
+    <span class="n">tectonic_subsidences</span> <span class="o">=</span> <span class="n">active_scalar_values</span><span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_tectonic_subsidence</span><span class="p">]</span>
+
+    <span class="c1"># Extract the scalar values associated with the user-defined scalar types.</span>
+    <span class="n">my_active_scalar_values_0</span> <span class="o">=</span> <span class="n">active_scalar_values</span><span class="p">[</span><span class="n">my_scalar_type_0</span><span class="p">]</span>
+    <span class="n">my_active_scalar_values_1</span> <span class="o">=</span> <span class="n">active_scalar_values</span><span class="p">[</span><span class="n">my_scalar_type_1</span><span class="p">]</span>
+
+    <span class="c1"># The first two points are inactive at 10 Ma, and so are their scalar values.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">my_active_scalar_values_0</span><span class="p">)</span>    <span class="c1"># [2.0, 3.0, 4.0, 5.0]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">my_active_scalar_values_1</span><span class="p">)</span>    <span class="c1"># [12.5, 13.5, 14.5, 15.5]</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Alternatively, you can specify a scalar type directly to <code class="docutils literal notranslate"><span class="pre">get_scalar_values()</span></code>. It then returns the
+<code class="docutils literal notranslate"><span class="pre">list</span></code> of scalar values of that scalar type (or <code class="docutils literal notranslate"><span class="pre">None</span></code> if the time span does not have that scalar type). For
+example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">my_active_scalar_values_0</span> <span class="o">=</span> <span class="n">reconstructed_geometry_time_span</span><span class="o">.</span><span class="n">get_scalar_values</span><span class="p">(</span>
+    <span class="mi">10</span><span class="p">,</span>
+    <span class="n">my_scalar_type_0</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<p>Between two time slots, taking the scalar values of the nearer slot (see the table in
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>) only matters for built-in scalar types, since
+user-defined scalar types are constant over time.</p>
+<p>The two sections that follow cover the built-in scalar types. They show how to give their initial values, and they
+query them with methods of their own, such as
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_tectonic_subsidences" title="pygplates.ReconstructedGeometryTimeSpan.get_tectonic_subsidences"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_tectonic_subsidences()</span></code></a>. Those methods are convenient alternatives
+to calling <code class="docutils literal notranslate"><span class="pre">get_scalar_values()</span></code> with the scalar type.</p>
+</section>
+<section id="crustal-thickness-factors">
+<span id="pygplates-primer-reconstructed-geometry-time-span-crustal-thickness-factors"></span><h3><a class="toc-backref" href="#id18" role="doc-backlink">Crustal thickness factors</a><a class="headerlink" href="#crustal-thickness-factors" title="Link to this heading"></a></h3>
+<p>The crustal thickness factor <span class="math notranslate nohighlight">\(F(t) = \frac{T(t)}{T(t_{initial})}\)</span> measures the ratio of the crustal thickness
+at a reconstruction time <span class="math notranslate nohighlight">\(T(t)\)</span> to the initial crustal thickness at the initial time <span class="math notranslate nohighlight">\(T(t_{initial})\)</span>.
+It is only calculated internally, and always has a value of <code class="docutils literal notranslate"><span class="pre">1.0</span></code> at the initial time
+(<span class="math notranslate nohighlight">\(F(t_{initial}) = 1.0\)</span>).</p>
+<p>Publicly, there are three built-in
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-scalar-values"><span class="std std-ref">scalar values</span></a> that depend on the internal
+crustal thickness factor <span class="math notranslate nohighlight">\(F(t)\)</span>. Each is calculated from <span class="math notranslate nohighlight">\(F(t)\)</span> and an initial value, which has a default:</p>
+<ul>
+<li><p><em>Crustal thickness</em> (in kms): <span class="math notranslate nohighlight">\(T(t) = F(t) \, T(t_{initial})\)</span></p>
+<p>By default, the initial crustal thickness <span class="math notranslate nohighlight">\(T(t_{initial})\)</span> is <code class="docutils literal notranslate"><span class="pre">40</span></code> kms.</p>
+</li>
+<li><p><em>Crustal stretching factor</em>: <span class="math notranslate nohighlight">\(\beta(t) = \frac{\beta(t_{initial})}{F(t)}\)</span></p>
+<p>By default, the initial crustal stretching factor <span class="math notranslate nohighlight">\(\beta(t_{initial})\)</span> is <code class="docutils literal notranslate"><span class="pre">1</span></code>. And so the crustal stretching
+factor is <span class="math notranslate nohighlight">\(\beta(t) = \frac{1}{F(t)} = \frac{T(t_{initial})}{T(t)}\)</span>.</p>
+</li>
+<li><p><em>Crustal thinning factor</em>: <span class="math notranslate nohighlight">\(\gamma(t) = 1 - (1 - \gamma(t_{initial})) \, F(t)\)</span></p>
+<p>By default, the initial crustal thinning factor <span class="math notranslate nohighlight">\(\gamma(t_{initial})\)</span> is <code class="docutils literal notranslate"><span class="pre">0</span></code>. And so the crustal thinning
+factor is <span class="math notranslate nohighlight">\(\gamma(t) = 1 - F(t) = 1 - \frac{T(t)}{T(t_{initial})}\)</span>.</p>
+</li>
+</ul>
+<p>You can specify a different initial value for <em>each</em> initial geometry point, using the <em>initial_scalars</em> argument of
+<a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a> with the scalar type of the scalar value
+(<a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_crustal_thickness" title="pygplates.ScalarType.gpml_crustal_thickness"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.ScalarType.gpml_crustal_thickness</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_crustal_stretching_factor" title="pygplates.ScalarType.gpml_crustal_stretching_factor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">gpml_crustal_stretching_factor</span></code></a> or
+<a class="reference internal" href="../generated/pygplates.ScalarType.html#pygplates.ScalarType.gpml_crustal_thinning_factor" title="pygplates.ScalarType.gpml_crustal_thinning_factor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">gpml_crustal_thinning_factor</span></code></a>). For example, to specify the initial crustal
+thicknesses of the three points in the deforming zone (see
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Specify one initial crustal thickness (in kms) per initial point.</span>
+<span class="n">initial_crustal_thicknesses_in_kms</span> <span class="o">=</span> <span class="p">[</span><span class="mf">35.0</span><span class="p">,</span> <span class="mf">35.0</span><span class="p">,</span> <span class="mf">38.0</span><span class="p">]</span>
+
+<span class="n">zone_time_span</span> <span class="o">=</span> <span class="n">deforming_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">zone_points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="c1"># dict with a single entry that maps the crustal thickness scalar type to initial values...</span>
+    <span class="n">initial_scalars</span><span class="o">=</span><span class="p">{</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_crustal_thickness</span><span class="p">:</span> <span class="n">initial_crustal_thicknesses_in_kms</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>The three scalar values can be queried at any reconstruction time, using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_crustal_thicknesses" title="pygplates.ReconstructedGeometryTimeSpan.get_crustal_thicknesses"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_crustal_thicknesses()</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_crustal_stretching_factors" title="pygplates.ReconstructedGeometryTimeSpan.get_crustal_stretching_factors"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_crustal_stretching_factors()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_crustal_thinning_factors" title="pygplates.ReconstructedGeometryTimeSpan.get_crustal_thinning_factors"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_crustal_thinning_factors()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_crustal_thicknesses_in_kms</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_crustal_thicknesses</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">reconstructed_crustal_stretching_factors</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_crustal_stretching_factors</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">reconstructed_crustal_thinning_factors</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_crustal_thinning_factors</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then each of these will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_crustal_thicknesses_in_kms</span><span class="p">:</span>
+    <span class="c1"># The crust at the first two points has been stretched since 30 Ma, and so it is thinner. The third point is</span>
+    <span class="c1"># in the rigid block, and has its initial values.</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">thickness</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">thickness</span> <span class="ow">in</span> <span class="n">reconstructed_crustal_thicknesses_in_kms</span><span class="p">])</span>    <span class="c1"># [27.3, 21.0, 38.0]</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">factor</span> <span class="ow">in</span> <span class="n">reconstructed_crustal_stretching_factors</span><span class="p">])</span>          <span class="c1"># [1.28, 1.67, 1.0]</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">factor</span> <span class="ow">in</span> <span class="n">reconstructed_crustal_thinning_factors</span><span class="p">])</span>            <span class="c1"># [0.22, 0.4, 0.0]</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Each of these is the equivalent of calling
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_scalar_values" title="pygplates.ReconstructedGeometryTimeSpan.get_scalar_values"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_scalar_values()</span></code></a> with its scalar type. For example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_crustal_thicknesses_in_kms</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_scalar_values</span><span class="p">(</span>
+    <span class="mi">10</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_crustal_thickness</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>, for how scalar values are queried when
+the requested reconstruction time is <em>inside</em> or <em>outside</em> the time range of the snapshots.</p>
+</div>
+</section>
+<section id="tectonic-subsidence">
+<span id="pygplates-primer-reconstructed-geometry-time-span-tectonic-subsidence"></span><h3><a class="toc-backref" href="#id19" role="doc-backlink">Tectonic subsidence</a><a class="headerlink" href="#tectonic-subsidence" title="Link to this heading"></a></h3>
+<p>Tectonic subsidence is one of the built-in
+<a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-scalar-values"><span class="std std-ref">scalar values</span></a> that evolves over time due to
+deformation. By default, the initial tectonic subsidence (at the initial time) is zero for each geometry point.
+However you can optionally specify your own initial tectonic subsidence values (using the <em>initial_scalars</em> argument
+of <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalModel.reconstruct_geometry()</span></code></a>). For example, for the three points in the deforming zone
+(see <a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-strain-rates"><span class="std std-ref">Strain rates</span></a>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Specify one initial tectonic subsidence value (in kms) per initial point.</span>
+<span class="n">initial_tectonic_subsidences_in_kms</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+
+<span class="n">zone_time_span</span> <span class="o">=</span> <span class="n">deforming_model</span><span class="o">.</span><span class="n">reconstruct_geometry</span><span class="p">(</span>
+    <span class="n">zone_points</span><span class="p">,</span>
+    <span class="n">initial_time</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="c1"># dict with a single entry that maps the tectonic subsidence scalar type to initial values...</span>
+    <span class="n">initial_scalars</span><span class="o">=</span><span class="p">{</span><span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_tectonic_subsidence</span><span class="p">:</span> <span class="n">initial_tectonic_subsidences_in_kms</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>The tectonic subsidence of each reconstructed geometry point at any reconstruction time can then be queried using
+<a class="reference internal" href="../generated/pygplates.ReconstructedGeometryTimeSpan.html#pygplates.ReconstructedGeometryTimeSpan.get_tectonic_subsidences" title="pygplates.ReconstructedGeometryTimeSpan.get_tectonic_subsidences"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructedGeometryTimeSpan.get_tectonic_subsidences()</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_tectonic_subsidences_in_kms</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_tectonic_subsidences</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="c1"># If none of the points are active at the reconstruction time then this will be 'None'.</span>
+<span class="k">if</span> <span class="n">reconstructed_tectonic_subsidences_in_kms</span><span class="p">:</span>
+    <span class="c1"># The crust at the first two points has been stretched since 30 Ma, so they have subsided (by 1.4 and 2.5</span>
+    <span class="c1"># kms). The third point is in the rigid block, and has its initial value.</span>
+    <span class="nb">print</span><span class="p">([</span><span class="nb">round</span><span class="p">(</span><span class="n">subsidence</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">subsidence</span> <span class="ow">in</span> <span class="n">reconstructed_tectonic_subsidences_in_kms</span><span class="p">])</span>
+    <span class="c1"># [1.9, 3.0, 1.0]</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This is the equivalent of:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstructed_tectonic_subsidences_in_kms</span> <span class="o">=</span> <span class="n">zone_time_span</span><span class="o">.</span><span class="n">get_scalar_values</span><span class="p">(</span>
+    <span class="mi">10</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">ScalarType</span><span class="o">.</span><span class="n">gpml_tectonic_subsidence</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates-primer-reconstructed-geometry-time-span-queries"><span class="std std-ref">What a query returns</span></a>, for how scalar values are queried when
+the requested reconstruction time is <em>inside</em> or <em>outside</em> the time range of the snapshots.</p>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_topologies.html" class="btn btn-neutral float-left" title="Topologies" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_deformation.html" class="btn btn-neutral float-right" title="Deformation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

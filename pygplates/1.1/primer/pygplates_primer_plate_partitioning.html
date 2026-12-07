@@ -1,0 +1,674 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plate partitioning &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_plate_partitioning.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Velocities" href="pygplates_primer_velocities.html" />
+    <link rel="prev" title="Reconstruction" href="pygplates_primer_reconstruction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Plate partitioning</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#why-partition-into-plates">Why partition into plates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-partitioning-plates">The partitioning plates</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#static-polygons-or-topologies">Static polygons or topologies</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#partitioning-features">Partitioning features</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#splitting-or-choosing-the-most-overlapping-plate">Splitting, or choosing the most overlapping plate</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#choosing-the-properties-to-copy">Choosing the properties to copy</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#separating-partitioned-from-unpartitioned-features">Separating partitioned from unpartitioned features</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#partitioning-at-a-past-time">Partitioning at a past time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#overlapping-plates-and-the-order-they-are-searched">Overlapping plates and the order they are searched</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#partitioning-geometries-without-features">Partitioning geometries without features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#locating-many-points">Locating many points</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-partition-into-plates-function">The partition_into_plates function</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Plate partitioning</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_plate_partitioning.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="plate-partitioning">
+<span id="pygplates-primer-plate-partitioning"></span><h1>Plate partitioning<a class="headerlink" href="#plate-partitioning" title="Link to this heading"></a></h1>
+<p>This section covers finding which plate a geometry lies within, and using that to assign plate IDs (and other
+properties) to features.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#why-partition-into-plates" id="id1">Why partition into plates</a></p></li>
+<li><p><a class="reference internal" href="#the-partitioning-plates" id="id2">The partitioning plates</a></p>
+<ul>
+<li><p><a class="reference internal" href="#static-polygons-or-topologies" id="id3">Static polygons or topologies</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#partitioning-features" id="id4">Partitioning features</a></p>
+<ul>
+<li><p><a class="reference internal" href="#splitting-or-choosing-the-most-overlapping-plate" id="id5">Splitting, or choosing the most overlapping plate</a></p></li>
+<li><p><a class="reference internal" href="#choosing-the-properties-to-copy" id="id6">Choosing the properties to copy</a></p></li>
+<li><p><a class="reference internal" href="#separating-partitioned-from-unpartitioned-features" id="id7">Separating partitioned from unpartitioned features</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#partitioning-at-a-past-time" id="id8">Partitioning at a past time</a></p></li>
+<li><p><a class="reference internal" href="#overlapping-plates-and-the-order-they-are-searched" id="id9">Overlapping plates and the order they are searched</a></p></li>
+<li><p><a class="reference internal" href="#partitioning-geometries-without-features" id="id10">Partitioning geometries without features</a></p></li>
+<li><p><a class="reference internal" href="#locating-many-points" id="id11">Locating many points</a></p></li>
+<li><p><a class="reference internal" href="#the-partition-into-plates-function" id="id12">The partition_into_plates function</a></p></li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes partition features or geometries into plates:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_partition_features_into_plates.html#pygplates-partition-features-into-plates"><span class="std std-ref">Partition features into plates</span></a></p></li>
+</ul>
+</div>
+<section id="why-partition-into-plates">
+<span id="pygplates-primer-why-partition"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Why partition into plates</a><a class="headerlink" href="#why-partition-into-plates" title="Link to this heading"></a></h2>
+<p>A feature is reconstructed by the rotation of its plate, so a feature with no reconstruction plate ID does not move
+with any plate (it is treated as plate zero, see <a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-what-reconstruction-does"><span class="std std-ref">What reconstruction does</span></a>). Data that arrives
+from outside a plate model has no plate IDs:
+sample sites in a spreadsheet, points in a text file, lines digitised from a map. <em>Plate partitioning</em> gives it some.
+It lays the data over a set of plate polygons, finds the polygon that each geometry lies within, and copies that
+polygon’s plate ID to the geometry’s feature. This is also known as <em>cookie cutting</em>, since a geometry that crosses
+a plate boundary can be cut along it.</p>
+<p>The polygons are the <em>partitioning plates</em>, and a <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> holds a set of them at one
+geological time. The two partitioning plates below are rectangles that share an edge along longitude 20. They are
+created here, rather than loaded from a plate model, so that the results on this page are easy to follow:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="n">west</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'West'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">,</span>
+    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">east</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'East'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">701</span><span class="p">,</span>
+    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+<span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">([</span><span class="n">west</span><span class="p">,</span> <span class="n">east</span><span class="p">])</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'static_polygons.gpml'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The simplest question to ask is which plate contains a point. <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_point" title="pygplates.PlatePartitioner.partition_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">partition_point()</span></code></a>
+answers with the partitioning plate, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if the point is outside them all:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plate_partitioner</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PlatePartitioner</span><span class="p">(</span><span class="s1">'static_polygons.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+
+<span class="n">plate</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>                        <span class="c1"># East</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">())</span>     <span class="c1"># 701</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)))</span>            <span class="c1"># None</span>
+</pre></div>
+</div>
+<p>The partitioning plate is a <a class="reference internal" href="../generated/pygplates.ReconstructionGeometry.html#pygplates.ReconstructionGeometry" title="pygplates.ReconstructionGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructionGeometry</span></code></a>: here a
+<a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a>, the reconstructed polygon of the <em>East</em> feature. Its feature is where
+the plate ID, and anything else you want to copy, comes from.</p>
+</section>
+<section id="the-partitioning-plates">
+<span id="pygplates-primer-partitioning-plates"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">The partitioning plates</a><a class="headerlink" href="#the-partitioning-plates" title="Link to this heading"></a></h2>
+<p>A plate partitioner can be created in two ways.</p>
+<p>The first, used above, gives it <em>features</em>, a rotation model and a reconstruction time (which defaults to present
+day). It reconstructs the regular features, and resolves the topological features, to that time. The features can be
+passed in any of the forms described in <a class="reference internal" href="pygplates_primer_features.html#pygplates-primer-features-function-argument"><span class="std std-ref">Passing features to functions</span></a>.</p>
+<p>The second gives it plates that have <em>already</em> been reconstructed or resolved, which avoids doing that work twice if
+you have them anyway. They can come from a <a class="reference internal" href="../generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot" title="pygplates.ReconstructSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot</span></code></a>, a
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a>, or both:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+<span class="n">topological_partitioner</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PlatePartitioner</span><span class="p">(</span>
+    <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">(),</span>
+    <span class="n">rotation_model</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>All the plates must have the same reconstruction time, otherwise
+<a class="reference internal" href="../generated/pygplates.DifferentTimesInPartitioningPlatesError.html#pygplates.DifferentTimesInPartitioningPlatesError" title="pygplates.DifferentTimesInPartitioningPlatesError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.DifferentTimesInPartitioningPlatesError</span></code></a> is raised. That time becomes the reconstruction time of the
+partitioner. The rotation model should be the one that the plates were reconstructed or resolved with, because it is
+used again when partitioning features at a past time (see <a class="reference internal" href="#pygplates-primer-partition-past-time"><span class="std std-ref">Partitioning at a past time</span></a>).</p>
+<p>The <em>anchor_plate_id</em> argument is the anchor plate of the partitioning plates (see
+<a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-reconstruction-anchor-plate"><span class="std std-ref">The anchor plate</span></a>). It defaults to the default anchor plate of the rotation model
+(or to zero, if the rotation model is given as files or features). A partitioner that is created from features
+reconstructs and resolves them relative to that plate, and partitioned features are later reverse reconstructed with
+it, so the two always agree.</p>
+<p>A partitioner that is created from plates does not check which anchor plate they were reconstructed or resolved with.
+If their snapshot (or its model) was given an <em>anchor_plate_id</em> of its own, give the partitioner the same one. Or give
+it the rotation model that the snapshot returns (<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_rotation_model" title="pygplates.TopologicalSnapshot.get_rotation_model"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation_model()</span></code></a>, which both
+kinds of snapshot have), since the default anchor plate of that rotation model is the anchor plate of the snapshot.
+Otherwise features that are partitioned at a past time are reverse reconstructed with a different anchor plate to the
+one that the plates were reconstructed with: their present day geometries come out wrong, and nothing reports it.</p>
+<p>Either way, only plates with a <em>polygon</em> boundary are used, since only a polygon can contain something:</p>
+<ul class="simple">
+<li><p>a <a class="reference internal" href="../generated/pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructedFeatureGeometry</span></code></a> whose geometry is a <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere" title="pygplates.PolygonOnSphere"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere</span></code></a>,</p></li>
+<li><p>a <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary</span></code></a>, and</p></li>
+<li><p>a <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork</span></code></a>.</p></li>
+</ul>
+<p>Anything else is silently ignored. That includes a coastline stored as a <em>polyline</em> that happens to form a closed
+ring, and a resolved topological <em>line</em>. A feature that does not exist at the reconstruction time is not reconstructed
+or resolved, so it is not a partitioning plate either. A partitioner that ends up with no plates is not an error: it
+just finds everything to be outside.</p>
+<section id="static-polygons-or-topologies">
+<span id="pygplates-primer-static-polygons-vs-topologies"></span><h3><a class="toc-backref" href="#id3" role="doc-backlink">Static polygons or topologies</a><a class="headerlink" href="#static-polygons-or-topologies" title="Link to this heading"></a></h3>
+<p>There are two kinds of plate polygon to partition with, and they answer different questions.</p>
+<p><em>Static polygons</em> are regular features with polygon geometries, each with a reconstruction plate ID. A plate model
+usually ships with a set that covers the globe at present day, divided so that each polygon is a piece of crust that
+has moved as a unit. A static polygon keeps its shape and is simply rotated to a past time, just like the data you
+assign its plate ID to. This makes static polygons the usual choice for <strong>assigning plate IDs</strong>: once a geometry has
+the plate ID of the static polygon it is inside at present day, it stays inside that polygon at every time.</p>
+<p><em>Topologies</em> are plate boundaries (and deforming networks) that are re-assembled at each time from the features along
+them (see <a class="reference internal" href="pygplates_primer_topologies.html#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a>). They change shape through time, as crust is created at
+ridges and consumed at trenches. A global topological model aims to cover the globe at every time, with the networks
+usually laid over the plates where the crust deforms (a regional model covers only its region). This makes them the
+usual choice
+for asking <strong>which plate a location is on at a particular time</strong>, for example to find the plate velocity there. But a
+location that is on a topological plate at one time can be on another plate at a later time, so a plate ID assigned
+from a topology is a statement about that time only.</p>
+<p>The same partitioner works with both kinds. Here a point is found inside a resolved plate boundary, and another inside
+a resolved deforming network, at 10 Ma:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plate</span> <span class="o">=</span> <span class="n">topological_partitioner</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="mi">30</span><span class="p">,</span> <span class="o">-</span><span class="mi">28</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">plate</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>    <span class="c1"># ResolvedTopologicalBoundary topology1</span>
+
+<span class="n">plate</span> <span class="o">=</span> <span class="n">topological_partitioner</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mi">67</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">plate</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>    <span class="c1"># ResolvedTopologicalNetwork topology3</span>
+</pre></div>
+</div>
+<p>A deforming network is a partitioning plate even though it is not rigid. Depending on the model, the plate polygons
+either carry on underneath a network (the usual case) or leave a hole where it is, and in both cases the network is
+what a location inside it should be found in. If a network has rigid blocks in its interior (see
+<a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-rigid-blocks"><span class="std std-ref">Rigid blocks</span></a>) then each block is a partitioning plate in its own right, so a point inside a
+block is found to be in the block’s reconstructed polygon rather than in the network.</p>
+</section>
+</section>
+<section id="partitioning-features">
+<span id="pygplates-primer-partition-features"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Partitioning features</a><a class="headerlink" href="#partitioning-features" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_features" title="pygplates.PlatePartitioner.partition_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner.partition_features()</span></code></a> partitions features, and copies properties from each
+partitioning plate’s feature to the features found inside it. By default it copies only the reconstruction plate ID.</p>
+<p>It always returns <strong>new</strong> features. The features you pass in are never modified, and the returned features are clones
+with new feature IDs. So the usual pattern is to partition and then save the result. The three samples below have
+no plate IDs to begin with, as if they had just been read from a text file:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">samples</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'A'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="s1">'B'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="s1">'C'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)]]</span>
+
+<span class="n">partitioned_samples</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">partitioned_samples</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">())</span>
+<span class="c1"># A 801</span>
+<span class="c1"># B 701</span>
+<span class="c1"># C 0</span>
+
+<span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">partitioned_samples</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'partitioned_samples.gpml'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Sample <em>C</em> is outside both plates, so it was assigned nothing (zero is what
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_reconstruction_plate_id()</span></code></a> returns for a feature with no plate ID).</p>
+<section id="splitting-or-choosing-the-most-overlapping-plate">
+<span id="pygplates-primer-partition-methods"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Splitting, or choosing the most overlapping plate</a><a class="headerlink" href="#splitting-or-choosing-the-most-overlapping-plate" title="Link to this heading"></a></h3>
+<p>A geometry can lie across more than one plate. The <em>partition_method</em> argument, a <a class="reference internal" href="../generated/pygplates.PartitionMethod.html#pygplates.PartitionMethod" title="pygplates.PartitionMethod"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PartitionMethod</span></code></a>,
+decides what happens then.</p>
+<p><a class="reference internal" href="../generated/pygplates.PartitionMethod.html#pygplates.PartitionMethod" title="pygplates.PartitionMethod"><code class="xref py py-class docutils literal notranslate"><span class="pre">split_into_plates</span></code></a>, the default, cuts the geometry along the plate boundaries and
+returns one feature per plate, plus one for whatever is outside all plates. The fault below starts in <em>West</em>, crosses
+<em>East</em> and ends beyond both:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">fault</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_fault</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Fault'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">999</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">fault</span><span class="p">):</span>
+    <span class="n">longitudes</span> <span class="o">=</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">lon</span><span class="p">)</span> <span class="k">for</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon_list</span><span class="p">()]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">(),</span> <span class="n">longitudes</span><span class="p">)</span>
+<span class="c1"># Fault 801 [10, 20]</span>
+<span class="c1"># Fault 701 [20, 40]</span>
+<span class="c1"># Fault 999 [40, 50]</span>
+</pre></div>
+</div>
+<p>Each returned feature is a copy of the fault with a piece of its geometry. The first two have the plate ID of their
+partitioning plate.</p>
+<p>The third is the <em>unpartitioned</em> piece. Nothing is copied to an unpartitioned feature, so it <strong>keeps the plate ID it
+came with</strong> (999 here). If the plate IDs of your features cannot be trusted, which is usually why you are partitioning
+them, set the plate ID of the unpartitioned features to zero so that they do not move with the wrong plate (plate
+zero stays still unless the anchor plate is changed). See <a class="reference internal" href="#pygplates-primer-partition-return"><span class="std std-ref">Separating partitioned from unpartitioned features</span></a> for how to get
+them separately.</p>
+<p>A polygon is cut into polygons in the same way, with interior rings where the pieces need them (see
+<a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-polygon-partitioning"><span class="std std-ref">Partitioning a geometry with a polygon</span></a>). The region below lies across <em>West</em> and <em>East</em>, and comes back as one
+polygon in each:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">region</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Region'</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">region</span><span class="p">):</span>
+    <span class="n">piece</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()</span>
+    <span class="n">longitudes</span> <span class="o">=</span> <span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">lon</span><span class="p">)</span> <span class="k">for</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">piece</span><span class="o">.</span><span class="n">to_lat_lon_list</span><span class="p">()]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">(),</span> <span class="nb">type</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">longitudes</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">longitudes</span><span class="p">))</span>
+<span class="c1"># 801 PolygonOnSphere 10 20</span>
+<span class="c1"># 701 PolygonOnSphere 20 30</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../generated/pygplates.PartitionMethod.html#pygplates.PartitionMethod" title="pygplates.PartitionMethod"><code class="xref py py-class docutils literal notranslate"><span class="pre">most_overlapping_plate</span></code></a> does not cut anything. Each feature is returned whole,
+with the properties of the plate that contains the most of it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">most_overlapping_features</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span>
+    <span class="n">fault</span><span class="p">,</span>
+    <span class="n">partition_method</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionMethod</span><span class="o">.</span><span class="n">most_overlapping_plate</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">most_overlapping_features</span><span class="p">))</span>                                 <span class="c1"># 1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">most_overlapping_features</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">())</span>     <span class="c1"># 701</span>
+</pre></div>
+</div>
+<p>The fault has 10 degrees of its length in <em>West</em> and 20 degrees in <em>East</em>, so <em>East</em> wins. The measure is the area
+inside each plate for polygons, the length for polylines, and the number of points for points and multi-points. If a
+feature has several geometries they are measured together, but the measures are not added: the area decides, the
+length only breaks a tie in area, and the number of points only breaks a tie in length. So for a feature that mixes a
+line with points, the points count for nothing unless no plate contains any of the line. A feature that overlaps no
+plate is unpartitioned, as before.</p>
+<p>Choose <code class="docutils literal notranslate"><span class="pre">split_into_plates</span></code> when each piece should move with its own plate, such as a long coastline or a set of
+sample points in one multi-point. Choose <code class="docutils literal notranslate"><span class="pre">most_overlapping_plate</span></code> when a feature must stay in one piece, such as a
+polygon outline that slightly overhangs a neighbouring plate.</p>
+<p>A few details are worth knowing:</p>
+<ul class="simple">
+<li><p>With <code class="docutils literal notranslate"><span class="pre">split_into_plates</span></code>, the pieces of a geometry that fall in the <strong>same</strong> plate normally stay together in one
+feature. A line that leaves a plate and re-enters it gives that plate’s feature two geometries, so
+<code class="docutils literal notranslate"><span class="pre">feature.get_geometry()</span></code> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for it and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometries" title="pygplates.Feature.get_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_geometries()</span></code></a> should be used
+instead. Only if the feature’s type refuses several geometries in that property is an extra feature returned for
+each extra piece. A geometry that has scalar values (a <em>coverage</em>, see <a class="reference internal" href="pygplates_primer_features.html#pygplates-primer-feature-geometry"><span class="std std-ref">Geometry</span></a>)
+keeps them through the cut, and each of its pieces is returned in a feature of its own.</p></li>
+<li><p>A cut can leave <em>slivers</em>. Where the outline of a polygon was digitised along a plate boundary it strays a few
+metres across it, and each excursion is a thin piece in the neighbouring plate. A piece of a polygon that is
+narrower than the <em>sliver_width_threshold_radians</em> argument of <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> is dropped rather
+than given that plate’s ID, and a polygon with nothing but slivers on one side of a boundary is not cut there at
+all. The default is about 90 metres, ten times that of <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.partition" title="pygplates.PolygonOnSphere.partition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.partition()</span></code></a> (see
+<a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-polygon-partitioning"><span class="std std-ref">Partitioning a geometry with a polygon</span></a>). Zero keeps every piece, so that the pieces cover the polygon exactly.</p></li>
+<li><p>A feature with nothing to partition is returned whole, as unpartitioned: one with no geometry, a topological
+feature, or one whose geometry is stored in time windows (a <a class="reference internal" href="../generated/pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlPiecewiseAggregation</span></code></a> is
+partitioned only if it has a single time window, and that window contains the reconstruction time).</p></li>
+<li><p>A virtual geomagnetic pole feature (<a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType.gpml_virtual_geomagnetic_pole" title="pygplates.FeatureType.gpml_virtual_geomagnetic_pole"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.FeatureType.gpml_virtual_geomagnetic_pole</span></code></a>) ignores
+<em>partition_method</em>. It is always partitioned, whole, by its average sample site position. Its pole position takes no
+part.</p></li>
+<li><p>A <em>point</em> on the shared boundary of two plates is inside both, so it goes to whichever is searched first
+(see <a class="reference internal" href="#pygplates-primer-partition-sort-order"><span class="std std-ref">Overlapping plates and the order they are searched</span></a>).</p></li>
+</ul>
+</section>
+<section id="choosing-the-properties-to-copy">
+<span id="pygplates-primer-partition-properties"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">Choosing the properties to copy</a><a class="headerlink" href="#choosing-the-properties-to-copy" title="Link to this heading"></a></h3>
+<p>The <em>properties_to_copy</em> argument lists what is copied from a partitioning plate’s feature. Each entry is either a
+<a class="reference internal" href="../generated/pygplates.PartitionProperty.html#pygplates.PartitionProperty" title="pygplates.PartitionProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PartitionProperty</span></code></a> or a <a class="reference internal" href="../generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyName</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">properties_to_copy</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionProperty</span><span class="o">.</span><span class="n">reconstruction_plate_id</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionProperty</span><span class="o">.</span><span class="n">valid_time_period</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gml_name</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">properties_to_copy</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">(),</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">())</span>
+<span class="c1"># West 801 (200.0, 0.0)</span>
+<span class="c1"># East 701 (150.0, 0.0)</span>
+<span class="c1"># C 0 (inf, -inf)</span>
+</pre></div>
+</div>
+<p>Samples <em>A</em> and <em>B</em> now carry the name and the valid time of their plates. Sample <em>C</em> is untouched, and is still valid
+for all time.</p>
+<p>Bear in mind that the list <em>replaces</em> the default. If you leave out
+<a class="reference internal" href="../generated/pygplates.PartitionProperty.html#pygplates.PartitionProperty" title="pygplates.PartitionProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">reconstruction_plate_id</span></code></a> then the plate ID is not copied.</p>
+<p>Copying the valid time stops a feature appearing before its plate exists.
+<a class="reference internal" href="../generated/pygplates.PartitionProperty.html#pygplates.PartitionProperty" title="pygplates.PartitionProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">valid_time_begin</span></code></a> and <a class="reference internal" href="../generated/pygplates.PartitionProperty.html#pygplates.PartitionProperty" title="pygplates.PartitionProperty"><code class="xref py py-class docutils literal notranslate"><span class="pre">valid_time_end</span></code></a> copy
+just one end of the period, and leave the other end as it is in the feature being partitioned. Since that could leave
+a period that ends before it begins, the copied time is clamped to the other end: copying a begin time of 100 Ma into
+a feature valid from 300 Ma to 200 Ma gives a period from 200 Ma to 200 Ma.</p>
+<p>A property name copies every property of that name, replacing any the feature already has. A property that the
+feature’s type does not support is silently not copied, so partitioning a mixed bag of feature types does not fail
+half way through. The subduction polarity of a partitioning plate’s feature can be copied to a subduction zone, for
+example, but not to a volcano.</p>
+<p>When the plate’s feature has no plate ID, or no valid time, the default is copied instead: plate ID zero, or a valid
+time of all time. When it has no property of a requested name, nothing is copied for that name.</p>
+<p>If you need more control then pass a function instead of a list. It is called with the partitioning plate’s feature
+and the feature being partitioned (the new copy, which it can modify):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">copy_properties</span><span class="p">(</span><span class="n">partitioning_feature</span><span class="p">,</span> <span class="n">feature</span><span class="p">):</span>
+    <span class="n">feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="n">partitioning_feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">())</span>
+    <span class="n">feature</span><span class="o">.</span><span class="n">set_description</span><span class="p">(</span><span class="s1">'Assigned to '</span> <span class="o">+</span> <span class="n">partitioning_feature</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
+
+<span class="n">features</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">fault</span><span class="p">,</span> <span class="n">properties_to_copy</span><span class="o">=</span><span class="n">copy_properties</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">features</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_description</span><span class="p">())</span>    <span class="c1"># Assigned to West</span>
+</pre></div>
+</div>
+<p>Unlike the list form, errors raised in your function are not suppressed. If the features are of mixed types then
+catch <a class="reference internal" href="../generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a> around each property that a type might not support.</p>
+</section>
+<section id="separating-partitioned-from-unpartitioned-features">
+<span id="pygplates-primer-partition-return"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">Separating partitioned from unpartitioned features</a><a class="headerlink" href="#separating-partitioned-from-unpartitioned-features" title="Link to this heading"></a></h3>
+<p>By default one list is returned, with the partitioned features first and the unpartitioned features after them. The
+<em>partition_return</em> argument, a <a class="reference internal" href="../generated/pygplates.PartitionReturn.html#pygplates.PartitionReturn" title="pygplates.PartitionReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PartitionReturn</span></code></a>, selects two other forms. It applies whichever
+<em>partition_method</em> is used.</p>
+<p><a class="reference internal" href="../generated/pygplates.PartitionReturn.html#pygplates.PartitionReturn" title="pygplates.PartitionReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">separate_partitioned_and_unpartitioned</span></code></a> returns the two lists separately. This is
+the way to reset the plate ID of the features that no plate claimed:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">partitioned_features</span><span class="p">,</span> <span class="n">unpartitioned_features</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span>
+    <span class="n">fault</span><span class="p">,</span>
+    <span class="n">partition_return</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionReturn</span><span class="o">.</span><span class="n">separate_partitioned_and_unpartitioned</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">unpartitioned_features</span><span class="p">:</span>
+    <span class="n">feature</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">partitioned_features</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">unpartitioned_features</span><span class="p">))</span>    <span class="c1"># 2 1</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../generated/pygplates.PartitionReturn.html#pygplates.PartitionReturn" title="pygplates.PartitionReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">partitioned_groups_and_unpartitioned</span></code></a> also groups the partitioned features by the
+plate that contains them. Each group is a tuple of a partitioning plate and a list of features:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">partitioned_groups</span><span class="p">,</span> <span class="n">unpartitioned_features</span> <span class="o">=</span> <span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span>
+    <span class="n">fault</span><span class="p">,</span>
+    <span class="n">partition_return</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionReturn</span><span class="o">.</span><span class="n">partitioned_groups_and_unpartitioned</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">partitioning_plate</span><span class="p">,</span> <span class="n">features_in_plate</span> <span class="ow">in</span> <span class="n">partitioned_groups</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">partitioning_plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">features_in_plate</span><span class="p">))</span>
+<span class="c1"># West 1</span>
+<span class="c1"># East 1</span>
+</pre></div>
+</div>
+<p>Only plates that contain something have a group.</p>
+</section>
+</section>
+<section id="partitioning-at-a-past-time">
+<span id="pygplates-primer-partition-past-time"></span><h2><a class="toc-backref" href="#id8" role="doc-backlink">Partitioning at a past time</a><a class="headerlink" href="#partitioning-at-a-past-time" title="Link to this heading"></a></h2>
+<p>A plate partitioner created with a past reconstruction time has its plates where they were at that time, relative to
+its anchor plate. The geometries you give it are then taken to be positions <strong>at that time</strong> too, relative to the same
+anchor plate. They are <em>not</em> reconstructed first, even if their features already have plate IDs.</p>
+<p>This suits data whose position is known in the past rather than at present day, such as a point picked from a
+palaeogeographic map (the sample code <a class="reference internal" href="../sample-code/pygplates_partition_features_into_plates.html#pygplates-partition-features-at-a-past-time"><span class="std std-ref">Partition features at a past time</span></a> partitions features of that
+kind). The point below is a position at 30 Ma, where it lies inside the reconstructed <em>West</em> polygon:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">partitioner_at_30</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PlatePartitioner</span><span class="p">(</span><span class="s1">'static_polygons.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+
+<span class="n">sample_at_30</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+
+<span class="n">sample</span><span class="p">,</span> <span class="o">=</span> <span class="n">partitioner_at_30</span><span class="o">.</span><span class="n">partition_features</span><span class="p">(</span><span class="n">sample_at_30</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">sample</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">())</span>                                   <span class="c1"># 801</span>
+<span class="n">latitude</span><span class="p">,</span> <span class="n">longitude</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">latitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">longitude</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>                                <span class="c1"># -1.67 12.36</span>
+</pre></div>
+</div>
+<p>A feature stores its geometry at present day (see <a class="reference internal" href="pygplates_primer_features.html#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a>). So, having assigned
+the plate ID, <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_features" title="pygplates.PlatePartitioner.partition_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner.partition_features()</span></code></a> <em>reverse reconstructs</em> each partitioned feature
+from the reconstruction time to present day, using the plate ID it now has, and the rotation model and anchor plate of
+the partitioner. The returned feature is therefore a normal one: reconstructing it to 30 Ma puts it back at latitude 5
+and longitude 5. A feature that is cut into several plates has each piece reverse reconstructed by its own plate. The
+reverse reconstruction also sets the <em>geometry import time</em> of each partitioned feature to the reconstruction time
+(zero included), which matters for a mid-ocean ridge that is reconstructed by half-stage rotations.</p>
+<p>Unpartitioned features get no such treatment: only the partitioned features are reverse reconstructed, so the geometry
+of an unpartitioned feature is returned exactly as it was given. At a past time that is a trap. The unpartitioned
+features then hold positions <em>at that time</em> where a feature is expected to hold present day positions, and saving
+them with the rest silently mixes the two.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Do not partition <em>present day</em> geometries with a partitioner at a past time. Nothing will look wrong,
+but each geometry is tested against plates that have moved away from it, and is then moved again by the reverse
+reconstruction. The point at latitude -8 and longitude 18 is inside <em>West</em> at present day, and yet the partitioner
+at 30 Ma finds it inside <em>East</em>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>     <span class="c1"># West</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">partitioner_at_30</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>     <span class="c1"># East</span>
+</pre></div>
+</div>
+<p>To assign plate IDs to present day data, partition at present day. Plate IDs assigned from static polygons are
+then good for all times.</p>
+</div>
+</section>
+<section id="overlapping-plates-and-the-order-they-are-searched">
+<span id="pygplates-primer-partition-sort-order"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Overlapping plates and the order they are searched</a><a class="headerlink" href="#overlapping-plates-and-the-order-they-are-searched" title="Link to this heading"></a></h2>
+<p>The partitioning plates are searched one after the other, and <strong>the first plate found to contain a geometry gets
+it</strong>. When a geometry is being split, the first plate takes the part that is inside it, and only what is left over is
+offered to the next plate. If no two plates overlap then the order makes no difference to the result. If they do
+overlap, the order decides who gets the overlap.</p>
+<p>Overlaps are normal for static polygons. They fit together at present day, but at past times continents that have
+since rifted apart are closed back up, and their polygons can overlap where the fit is not perfect (or where crust has
+since been stretched). Resolved topologies tend not to overlap each other, with one exception: a deforming network
+usually lies on top of the plate polygons around it, rather than in a hole between them.</p>
+<p>The <em>sort_partitioning_plates</em> argument of <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a>, a
+<a class="reference internal" href="../generated/pygplates.SortPartitioningPlates.html#pygplates.SortPartitioningPlates" title="pygplates.SortPartitioningPlates"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.SortPartitioningPlates</span></code></a>, sets the order. To see its effect, take a small plate drawn on top of a
+large one:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">large</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Large'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+<span class="n">small</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_closed_continental_boundary</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolygonOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Small'</span><span class="p">,</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">sort</span> <span class="ow">in</span> <span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">SortPartitioningPlates</span><span class="o">.</span><span class="n">by_partition_type_then_plate_id</span><span class="p">,</span>
+             <span class="n">pygplates</span><span class="o">.</span><span class="n">SortPartitioningPlates</span><span class="o">.</span><span class="n">by_partition_type_then_plate_area</span><span class="p">,</span>
+             <span class="kc">None</span><span class="p">):</span>
+    <span class="n">overlapping_partitioner</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PlatePartitioner</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">large</span><span class="p">,</span> <span class="n">small</span><span class="p">],</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">sort_partitioning_plates</span><span class="o">=</span><span class="n">sort</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">overlapping_partitioner</span><span class="o">.</span><span class="n">partition_point</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">15</span><span class="p">))</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
+<span class="c1"># Small</span>
+<span class="c1"># Large</span>
+<span class="c1"># Large</span>
+</pre></div>
+</div>
+<p>There are three things the order can be based on:</p>
+<ul class="simple">
+<li><p><strong>Plate ID</strong>, from highest to lowest. <em>Small</em> wins above because 802 is higher than 201. This is the default,
+because the result does not depend on the order of the features in your files. Higher plate IDs also tend to belong
+to plates further down the plate hierarchy, which are usually the smaller and more detailed ones, and that is the
+right winner when a small plate is drawn over a large one. But it is only a tendency: had <em>Small</em> been plate 101,
+<em>Large</em> would have claimed the overlap, and nothing at all would have been found inside <em>Small</em>.</p></li>
+<li><p><strong>Plate area</strong>, from largest to smallest. <em>Large</em> wins above, and always will. This order is chosen for speed
+rather than for deciding overlaps well: it is still deterministic, but it always hands the overlap to the larger
+plate. When many points are partitioned, a point is more likely to be found in an early plate, and the search stops
+sooner. It suits resolved topological plates, which tend not to overlap.</p></li>
+<li><p><strong>Your own order</strong>, by passing <code class="docutils literal notranslate"><span class="pre">None</span></code>. The plates are searched in the order of the features (or of the
+reconstructed and resolved plates) you passed in, so <em>Large</em> wins above only because it is first in the list. Note
+that <code class="docutils literal notranslate"><span class="pre">None</span></code> has to be passed explicitly, since leaving the argument out selects the default.</p></li>
+</ul>
+<p>Separately,
+<a class="reference internal" href="../generated/pygplates.SortPartitioningPlates.html#pygplates.SortPartitioningPlates" title="pygplates.SortPartitioningPlates"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.SortPartitioningPlates.by_partition_type_then_plate_id</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.SortPartitioningPlates.html#pygplates.SortPartitioningPlates" title="pygplates.SortPartitioningPlates"><code class="xref py py-class docutils literal notranslate"><span class="pre">by_partition_type_then_plate_area</span></code></a> first
+group the plates by kind: resolved networks are searched first, then resolved plate boundaries, then reconstructed
+static polygons. This lets a deforming network claim its region before the plate polygon underneath it does. The plate
+ID or plate area order is then applied within each group.
+<a class="reference internal" href="../generated/pygplates.SortPartitioningPlates.html#pygplates.SortPartitioningPlates" title="pygplates.SortPartitioningPlates"><code class="xref py py-class docutils literal notranslate"><span class="pre">by_partition_type</span></code></a> groups in the same way
+without sorting, so each group stays in the order that its plates were passed in.
+<a class="reference internal" href="../generated/pygplates.SortPartitioningPlates.html#pygplates.SortPartitioningPlates" title="pygplates.SortPartitioningPlates"><code class="xref py py-class docutils literal notranslate"><span class="pre">by_plate_id</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.SortPartitioningPlates.html#pygplates.SortPartitioningPlates" title="pygplates.SortPartitioningPlates"><code class="xref py py-class docutils literal notranslate"><span class="pre">by_plate_area</span></code></a> sort without grouping.</p>
+</section>
+<section id="partitioning-geometries-without-features">
+<span id="pygplates-primer-partition-geometry"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Partitioning geometries without features</a><a class="headerlink" href="#partitioning-geometries-without-features" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_geometry" title="pygplates.PlatePartitioner.partition_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner.partition_geometry()</span></code></a> does the cutting on its own, for one geometry or a sequence of
+them, with no features or properties involved. It returns <code class="docutils literal notranslate"><span class="pre">True</span></code> if any part of the geometry is inside any plate,
+and appends the pieces to the lists you provide:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">inside_pieces</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">outside_pieces</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">plate_partitioner</span><span class="o">.</span><span class="n">partition_geometry</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)]),</span>
+    <span class="n">inside_pieces</span><span class="p">,</span>
+    <span class="n">outside_pieces</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">partitioning_plate</span><span class="p">,</span> <span class="n">pieces</span> <span class="ow">in</span> <span class="n">inside_pieces</span><span class="p">:</span>
+    <span class="n">length_in_kms</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">piece</span><span class="o">.</span><span class="n">get_arc_length</span><span class="p">()</span> <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">pieces</span><span class="p">)</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">partitioning_plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="nb">round</span><span class="p">(</span><span class="n">length_in_kms</span><span class="p">))</span>
+<span class="c1"># West 1112</span>
+<span class="c1"># East 2224</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">outside_pieces</span><span class="p">))</span>    <span class="c1"># 1</span>
+</pre></div>
+</div>
+<p>Each entry of the inside list is a tuple of a partitioning plate and the list of pieces inside it. The outside list
+is just pieces. Neither list is cleared first, and both are optional: leave them out to simply test whether any part
+of a geometry is inside any plate. Geometries are not reverse reconstructed, so at a past time the pieces are
+positions at that time, relative to the anchor plate of the partitioner.</p>
+<p>This is the same operation as <a class="reference internal" href="../generated/pygplates.PolygonOnSphere.html#pygplates.PolygonOnSphere.partition" title="pygplates.PolygonOnSphere.partition"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PolygonOnSphere.partition()</span></code></a>
+(see <a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-polygon-partitioning"><span class="std std-ref">Partitioning a geometry with a polygon</span></a>), applied by each plate in turn to what the plates before it left
+outside. So a polygon is cut into polygons here too: the sample code
+<a class="reference internal" href="../sample-code/pygplates_partition_features_into_plates.html#pygplates-partition-a-polygon-into-resolved-plates"><span class="std std-ref">Partition a polygon into resolved plates</span></a> finds the area of a polygon that each plate covers.</p>
+</section>
+<section id="locating-many-points">
+<span id="pygplates-primer-partition-many-points"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">Locating many points</a><a class="headerlink" href="#locating-many-points" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_point" title="pygplates.PlatePartitioner.partition_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner.partition_point()</span></code></a> takes one point at a time. To locate many points at once, the
+snapshots have a method that takes them all in one call, and returns a result for each:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.ReconstructSnapshot.html#pygplates.ReconstructSnapshot.get_point_locations" title="pygplates.ReconstructSnapshot.get_point_locations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ReconstructSnapshot.get_point_locations()</span></code></a> returns the reconstructed static polygon containing each
+point (or <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_locations" title="pygplates.TopologicalSnapshot.get_point_locations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_locations()</span></code></a> returns a <a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologyPointLocation</span></code></a> for each
+point, which says whether the point is in a resolved plate boundary, a resolved network (and which part of it), or
+neither. A point inside an interior rigid block of a network is reported as being in the <em>network</em> here (in its
+rigid block), whereas <code class="docutils literal notranslate"><span class="pre">partition_point()</span></code> returns the block’s reconstructed polygon.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">reconstruct_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructSnapshot</span><span class="p">(</span><span class="s1">'static_polygons.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="n">locations</span> <span class="o">=</span> <span class="n">reconstruct_snapshot</span><span class="o">.</span><span class="n">get_point_locations</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">)])</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">location</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span> <span class="k">if</span> <span class="n">location</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">location</span> <span class="ow">in</span> <span class="n">locations</span><span class="p">])</span>
+<span class="c1"># ['West', 'East', None]</span>
+</pre></div>
+</div>
+<p>The first has the same concern with overlapping polygons, and its own <em>sort_reconstructed_static_polygons</em> argument
+to control the order they are searched. The sample codes <a class="reference internal" href="../sample-code/pygplates_calculate_velocities_in_static_polygons.html#pygplates-calculate-velocities-in-static-polygons"><span class="std std-ref">Calculate velocities in static polygons</span></a> and
+<a class="reference internal" href="../sample-code/pygplates_calculate_velocities_in_dynamic_plates.html#pygplates-calculate-velocities-in-dynamic-plates"><span class="std std-ref">Calculate velocities in dynamic plates</span></a> locate the points of a velocity grid in static polygons and in
+topologies. The sample code <a class="reference internal" href="../sample-code/pygplates_find_plates_and_strain_rates_at_static_points.html#pygplates-find-plates-and-strain-rates-at-static-points"><span class="std std-ref">Find plates and strain rates at static points</span></a> goes further with the
+topology locations: at each of a series of times it tells apart the points in a rigid plate, in the deforming
+region of a network, and in a rigid block inside a network.</p>
+</section>
+<section id="the-partition-into-plates-function">
+<span id="pygplates-primer-partition-into-plates-function"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">The partition_into_plates function</a><a class="headerlink" href="#the-partition-into-plates-function" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.partition_into_plates.html#pygplates.partition_into_plates" title="pygplates.partition_into_plates"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.partition_into_plates()</span></code></a> does everything in one call. It takes the arguments of the
+<a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner" title="pygplates.PlatePartitioner"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlatePartitioner</span></code></a> constructor and of <a class="reference internal" href="../generated/pygplates.PlatePartitioner.html#pygplates.PlatePartitioner.partition_features" title="pygplates.PlatePartitioner.partition_features"><code class="xref py py-meth docutils literal notranslate"><span class="pre">partition_features()</span></code></a>
+together, creates a partitioner, and partitions with it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">partitioned_samples</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">partition_into_plates</span><span class="p">(</span>
+    <span class="s1">'static_polygons.gpml'</span><span class="p">,</span>
+    <span class="n">rotation_model</span><span class="p">,</span>
+    <span class="n">samples</span><span class="p">,</span>
+    <span class="n">properties_to_copy</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionProperty</span><span class="o">.</span><span class="n">reconstruction_plate_id</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PartitionProperty</span><span class="o">.</span><span class="n">valid_time_period</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>It is convenient for a single job. Creating the partitioner is the expensive part, since it reconstructs or resolves
+every partitioning plate, so use the class when partitioning more than once with the same plates at the same time.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_reconstruction.html" class="btn btn-neutral float-left" title="Reconstruction" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_velocities.html" class="btn btn-neutral float-right" title="Velocities" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

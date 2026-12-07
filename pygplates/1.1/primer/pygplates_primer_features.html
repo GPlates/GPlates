@@ -1,0 +1,896 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_features.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Geometries and vectors" href="pygplates_primer_geometries.html" />
+    <link rel="prev" title="Primer" href="../pygplates_primer.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-a-feature">What is a feature</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#feature-collections">Feature collections</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#file-formats">File formats</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#passing-features-to-functions">Passing features to functions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#properties">Properties</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#checking-against-the-information-model">Checking against the information model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#convenience-methods">Convenience methods</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#geometry">Geometry</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#creating-features">Creating features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#geological-time">Geological time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#time-dependent-properties">Time-dependent properties</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#present-day-geometry-and-reverse-reconstruction">Present day geometry and reverse reconstruction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#copying-and-comparing-features">Copying and comparing features</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Features</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_features.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="features">
+<span id="pygplates-primer-features"></span><h1>Features<a class="headerlink" href="#features" title="Link to this heading"></a></h1>
+<p>This section covers features, their properties, and the feature collections that load and save them.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#what-is-a-feature" id="id1">What is a feature</a></p></li>
+<li><p><a class="reference internal" href="#feature-collections" id="id2">Feature collections</a></p>
+<ul>
+<li><p><a class="reference internal" href="#file-formats" id="id3">File formats</a></p></li>
+<li><p><a class="reference internal" href="#passing-features-to-functions" id="id4">Passing features to functions</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#properties" id="id5">Properties</a></p>
+<ul>
+<li><p><a class="reference internal" href="#checking-against-the-information-model" id="id6">Checking against the information model</a></p></li>
+<li><p><a class="reference internal" href="#convenience-methods" id="id7">Convenience methods</a></p></li>
+<li><p><a class="reference internal" href="#geometry" id="id8">Geometry</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#creating-features" id="id9">Creating features</a></p></li>
+<li><p><a class="reference internal" href="#geological-time" id="id10">Geological time</a></p></li>
+<li><p><a class="reference internal" href="#time-dependent-properties" id="id11">Time-dependent properties</a></p></li>
+<li><p><a class="reference internal" href="#present-day-geometry-and-reverse-reconstruction" id="id12">Present day geometry and reverse reconstruction</a></p></li>
+<li><p><a class="reference internal" href="#copying-and-comparing-features" id="id13">Copying and comparing features</a></p></li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes load, create and query features:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_load_and_save_feature_collections.html#pygplates-load-and-save-feature-collections"><span class="std std-ref">Load and save feature collections</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_create_common_feature_types.html#pygplates-create-common-feature-types"><span class="std std-ref">Create common feature types</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_query_common_feature_types.html#pygplates-query-common-feature-types"><span class="std std-ref">Query common feature types</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_import_geometries_and_assign_plate_ids.html#pygplates-import-geometries-and-assign-plate-ids"><span class="std std-ref">Import geometries and assign plate IDs</span></a></p></li>
+</ul>
+</div>
+<section id="what-is-a-feature">
+<span id="pygplates-primer-what-is-a-feature"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">What is a feature</a><a class="headerlink" href="#what-is-a-feature" title="Link to this heading"></a></h2>
+<p>Almost everything that pyGPlates reads from a file, or writes to one, is a <em>feature</em>: a coastline, an isochron,
+a subduction zone, a topological plate boundary, and even a sequence of rotation poles. A
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> models one geological or plate-tectonic object, and consists of:</p>
+<ul class="simple">
+<li><p>a <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">type</span></code></a>, such as <code class="docutils literal notranslate"><span class="pre">gpml:Coastline</span></code>, that says what kind of object it is,</p></li>
+<li><p>a <a class="reference internal" href="../generated/pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">ID</span></code></a> that identifies it uniquely (topologies use these IDs to refer to
+the features that make up their boundaries), and</p></li>
+<li><p>a collection of <a class="reference internal" href="#pygplates-primer-feature-properties"><span class="std std-ref">properties</span></a>, such as a name, a plate ID, a period of
+existence and one or more geometries.</p></li>
+</ul>
+<p>A feature has no fixed set of attributes. Everything it knows is a property, and the feature type only
+determines which properties it is <em>allowed</em> to have. Those rules are the
+<a class="reference external" href="https://www.gplates.org/docs/gpgim/">GPlates Geological Information Model</a> (GPGIM), which lists every
+feature type, the properties of each, and the type of value each property holds. GPlates and pyGPlates share it,
+which is why a feature saved by one loads in the other.</p>
+<p>The following loads some volcano features and prints what one of them contains:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'volcanoes.gpml'</span><span class="p">)</span>
+
+<span class="n">volcano</span> <span class="o">=</span> <span class="n">volcanoes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">volcano</span><span class="o">.</span><span class="n">get_feature_type</span><span class="p">())</span>  <span class="c1"># gpml:Volcano</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">volcano</span><span class="o">.</span><span class="n">get_feature_id</span><span class="p">())</span>    <span class="c1"># GPlates-d13bba7f-57f5-419d-bbd4-105a8e72e177</span>
+<span class="k">for</span> <span class="nb">property</span> <span class="ow">in</span> <span class="n">volcano</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">property</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="nb">property</span><span class="o">.</span><span class="n">get_value</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>…and the four properties it prints are <code class="docutils literal notranslate"><span class="pre">gml:name</span></code>, <code class="docutils literal notranslate"><span class="pre">gml:validTime</span></code>, <code class="docutils literal notranslate"><span class="pre">gpml:reconstructionPlateId</span></code> and
+<code class="docutils literal notranslate"><span class="pre">gpml:position</span></code> (the geometry).</p>
+</section>
+<section id="feature-collections">
+<span id="pygplates-primer-feature-collections"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Feature collections</a><a class="headerlink" href="#feature-collections" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> is a group of features. Its purpose is to load, or save, those features
+in a single operation: a collection corresponds to a file.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">coastlines</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'coastlines.gpml'</span><span class="p">)</span>   <span class="c1"># load</span>
+<span class="o">...</span>
+<span class="n">coastlines</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'modified_coastlines.gpml'</span><span class="p">)</span>                  <span class="c1"># save</span>
+</pre></div>
+</div>
+<p>A collection can also be created from features that are already in memory, or created empty and then added to:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">young_volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">volcano</span> <span class="k">for</span> <span class="n">volcano</span> <span class="ow">in</span> <span class="n">volcanoes</span> <span class="k">if</span> <span class="n">volcano</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">25</span><span class="p">])</span>
+<span class="n">young_volcanoes</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'young_volcanoes.gpml'</span><span class="p">)</span>
+
+<span class="n">old_volcanoes</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">volcano</span> <span class="ow">in</span> <span class="n">volcanoes</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">volcano</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">25</span><span class="p">:</span>
+        <span class="n">old_volcanoes</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">volcano</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A collection keeps its features in the order in which they were read or added. It can be iterated over, and indexed
+(<code class="docutils literal notranslate"><span class="pre">volcanoes[0]</span></code> above is the first volcano in the file). <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.add" title="pygplates.FeatureCollection.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> adds features
+after the existing ones (it has no position argument). To find features use <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.get" title="pygplates.FeatureCollection.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a>
+(or a list comprehension, as above) with a feature type, a feature ID, or a function that accepts a feature:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">all_volcanoes</span> <span class="o">=</span> <span class="n">volcanoes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureReturn</span><span class="o">.</span><span class="n">all</span><span class="p">)</span>
+
+<span class="n">volcanoes_on_plate_801</span> <span class="o">=</span> <span class="n">volcanoes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+    <span class="k">lambda</span> <span class="n">feature</span><span class="p">:</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span> <span class="o">==</span> <span class="mi">801</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureReturn</span><span class="o">.</span><span class="n">all</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The default, <a class="reference internal" href="../generated/pygplates.FeatureReturn.html#pygplates.FeatureReturn" title="pygplates.FeatureReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureReturn.exactly_one</span></code></a>, returns <code class="docutils literal notranslate"><span class="pre">None</span></code> unless exactly
+one feature matches, so it suits a lookup by feature ID.</p>
+<section id="file-formats">
+<span id="pygplates-primer-file-formats"></span><h3><a class="toc-backref" href="#id3" role="doc-backlink">File formats</a><a class="headerlink" href="#file-formats" title="Link to this heading"></a></h3>
+<p>The format of a file is determined by its filename extension, both when reading and when writing:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File format</p></th>
+<th class="head"><p>Filename extension</p></th>
+<th class="head"><p>Read</p></th>
+<th class="head"><p>Write</p></th>
+<th class="head"><p>What it stores</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GPlates Markup Language (GPML)</p></td>
+<td><p>.gpml</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Everything: all feature types and all properties.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Compressed GPML</p></td>
+<td><p>.gpmlz or .gpml.gz</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>The same as GPML, in a smaller file.</p></td>
+</tr>
+<tr class="row-even"><td><p>GPlates rotation</p></td>
+<td><p>.grot</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Rotation features. Reading also gives one more feature, a
+<code class="docutils literal notranslate"><span class="pre">gpml:FeatureCollectionMetadata</span></code> with the file’s metadata.</p></td>
+</tr>
+<tr class="row-odd"><td><p>PLATES4 rotation</p></td>
+<td><p>.rot</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Rotation features only.</p></td>
+</tr>
+<tr class="row-even"><td><p>PLATES4 line</p></td>
+<td><p>.dat or .pla</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Geometry, feature type, name, plate ID, conjugate plate ID and valid time.</p></td>
+</tr>
+<tr class="row-odd"><td><p>ESRI Shapefile</p></td>
+<td><p>.shp</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Geometry, and attributes (see below).</p></td>
+</tr>
+<tr class="row-even"><td><p>GeoJSON</p></td>
+<td><p>.geojson or .json</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Geometry, and attributes (see below).</p></td>
+</tr>
+<tr class="row-odd"><td><p>GeoPackage</p></td>
+<td><p>.gpkg</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Geometry, and attributes (see below).</p></td>
+</tr>
+<tr class="row-even"><td><p>OGR GMT</p></td>
+<td><p>.gmt</p></td>
+<td><p>Yes</p></td>
+<td><p>Yes</p></td>
+<td><p>Geometry, and attributes (see below).</p></td>
+</tr>
+<tr class="row-odd"><td><p>GMT xy</p></td>
+<td><p>.xy</p></td>
+<td><p>No</p></td>
+<td><p>Yes</p></td>
+<td><p>Geometry, with a short header, for plotting with GMT.</p></td>
+</tr>
+<tr class="row-even"><td><p>GMAP Virtual Geomagnetic Poles</p></td>
+<td><p>.vgp</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+<td><p>Virtual geomagnetic pole features.</p></td>
+</tr>
+<tr class="row-odd"><td><p>GeoSciML</p></td>
+<td><p>.gsml</p></td>
+<td><p>Yes</p></td>
+<td><p>No</p></td>
+<td><p>Features read from a GeoSciML document.</p></td>
+</tr>
+</tbody>
+</table>
+<p>A filename whose extension is not recognised raises <a class="reference internal" href="../generated/pygplates.FileFormatNotSupportedError.html#pygplates.FileFormatNotSupportedError" title="pygplates.FileFormatNotSupportedError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FileFormatNotSupportedError</span></code></a>. So does reading a
+format that can only be written (<code class="docutils literal notranslate"><span class="pre">.xy</span></code>), or writing one that can only be read (<code class="docutils literal notranslate"><span class="pre">.vgp</span></code> or <code class="docutils literal notranslate"><span class="pre">.gsml</span></code>). A file that
+cannot be opened raises <a class="reference internal" href="../generated/pygplates.OpenFileForReadingError.html#pygplates.OpenFileForReadingError" title="pygplates.OpenFileForReadingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForReadingError</span></code></a> or <a class="reference internal" href="../generated/pygplates.OpenFileForWritingError.html#pygplates.OpenFileForWritingError" title="pygplates.OpenFileForWritingError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.OpenFileForWritingError</span></code></a>.</p>
+<p><strong>Only GPML stores everything.</strong> Every other format stores the subset of a feature that it has room for, so a
+feature that is saved to it and loaded again can come back with fewer properties. For example a description
+survives a Shapefile but not a PLATES4 line file, and topological features survive only GPML. A Shapefile, GeoJSON,
+GeoPackage or OGR GMT file leaves them out, and writing nothing but topological features to one raises
+<a class="reference internal" href="../generated/pygplates.GPlatesError.html#pygplates.GPlatesError" title="pygplates.GPlatesError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GPlatesError</span></code></a>. Use GPML (or compressed GPML) for anything you intend to load again with pyGPlates
+or GPlates, and the other formats to exchange data with other software.</p>
+<p>The Shapefile, GeoJSON, GeoPackage and OGR GMT formats are all written through the same library (OGR) and behave alike:</p>
+<ul class="simple">
+<li><p>The feature type, feature ID and common properties are stored as attributes with fixed names (such as
+<code class="docutils literal notranslate"><span class="pre">GPGIM_TYPE</span></code>, <code class="docutils literal notranslate"><span class="pre">FEATURE_ID</span></code>, <code class="docutils literal notranslate"><span class="pre">PLATEID1</span></code>, <code class="docutils literal notranslate"><span class="pre">FROMAGE</span></code>, <code class="docutils literal notranslate"><span class="pre">TOAGE</span></code>, <code class="docutils literal notranslate"><span class="pre">NAME</span></code> and <code class="docutils literal notranslate"><span class="pre">DESCR</span></code>), and are converted
+back when the file is read. The mapping between them is saved beside the file (as <code class="docutils literal notranslate"><span class="pre">volcanoes.shp.gplates.xml</span></code>, for
+example), so keep the two files together. All attributes, including any the file had that pyGPlates does not
+recognise, are also available from <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_shapefile_attributes" title="pygplates.Feature.get_shapefile_attributes"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_shapefile_attributes()</span></code></a>.</p></li>
+<li><p>Writing a feature to one of these formats <strong>also updates the feature in memory</strong>: its
+<code class="docutils literal notranslate"><span class="pre">gpml:shapefileAttributes</span></code> property is created, or updated, to match the attributes that were written.</p></li>
+<li><p>Each file holds one type of geometry. If the features being written contain more than one type (points and
+polylines, say) then a <em>directory</em> is created instead, named after the file, containing a file for each type (such
+as <code class="docutils literal notranslate"><span class="pre">volcanoes/volcanoes_point.shp</span></code> and <code class="docutils literal notranslate"><span class="pre">volcanoes/volcanoes_polyline.shp</span></code>). Load those files individually.
+Points and multi-points count as two types, and go in a <code class="docutils literal notranslate"><span class="pre">_point</span></code> and a <code class="docutils literal notranslate"><span class="pre">_multi_point</span></code> file. (An OGR GMT file of
+multi-points is the exception when loading: it loads as no features.)</p></li>
+</ul>
+<p>More than one file can be read at once with <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.read" title="pygplates.FeatureCollection.read"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureCollection.read()</span></code></a>, which returns a list of
+feature collections when it is given a list of filenames. A filename can be a string or an <code class="docutils literal notranslate"><span class="pre">os.PathLike</span></code> object
+(such as a <code class="docutils literal notranslate"><span class="pre">pathlib.Path</span></code>).</p>
+</section>
+<section id="passing-features-to-functions">
+<span id="pygplates-primer-features-function-argument"></span><h3><a class="toc-backref" href="#id4" role="doc-backlink">Passing features to functions</a><a class="headerlink" href="#passing-features-to-functions" title="Link to this heading"></a></h3>
+<p>Wherever a pyGPlates function or class accepts features - for example the rotation features of a
+<a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>, or the reconstructable features of a <a class="reference internal" href="../generated/pygplates.ReconstructModel.html#pygplates.ReconstructModel" title="pygplates.ReconstructModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructModel</span></code></a> - the
+argument can be any of the following, so there is usually no need to create a feature collection yourself:</p>
+<ul class="simple">
+<li><p>a filename,</p></li>
+<li><p>a <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a>,</p></li>
+<li><p>a single <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a>,</p></li>
+<li><p>a sequence of features, or</p></li>
+<li><p>a sequence of any combination of the above.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="n">reconstruct_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">ReconstructModel</span><span class="p">(</span>
+    <span class="p">[</span><span class="s1">'coastlines.gpml'</span><span class="p">,</span> <span class="n">volcanoes</span><span class="p">,</span> <span class="n">extra_feature</span><span class="p">],</span>
+    <span class="n">rotation_model</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Features that are already loaded are <em>not</em> copied when they are passed this way. So loading a file once, and passing
+the feature collection to several functions, avoids reading the file several times. The few functions that <em>modify</em>
+the features they are given (such as <a class="reference internal" href="../generated/pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.reverse_reconstruct()</span></code></a>) modify them in place and, if they were
+given a filename, save the modified features back to that file.</p>
+<p>The classes that rotate, reconstruct and resolve features each use the features that they can, and ignore the rest,
+without an error: a rotation model ignores features that are not rotation features, a reconstruction ignores rotation
+features and topological features, and resolving topologies ignores rotation features. So a file of features and a
+rotation file that are passed the wrong way around give an empty result, not an error.</p>
+</section>
+</section>
+<section id="properties">
+<span id="pygplates-primer-feature-properties"></span><h2><a class="toc-backref" href="#id5" role="doc-backlink">Properties</a><a class="headerlink" href="#properties" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Property</span></code></a> is a <a class="reference internal" href="../generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-class docutils literal notranslate"><span class="pre">name</span></code></a> paired with a
+<a class="reference internal" href="../generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">value</span></code></a>. A property name, like a feature type, is qualified by a namespace:
+<code class="docutils literal notranslate"><span class="pre">gpml:</span></code> for names specific to GPlates, and <code class="docutils literal notranslate"><span class="pre">gml:</span></code> for names borrowed from the
+<a class="reference external" href="https://www.ogc.org/standards/gml">Geography Markup Language</a>. The common names are attributes of
+<a class="reference internal" href="../generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyName</span></code></a> (and the common feature types are attributes of <a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureType</span></code></a>),
+and any other name in the GPGIM can be created from its string:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_reconstruction_plate_id</span>          <span class="c1"># gpml:reconstructionPlateId</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gml_valid_time</span>                        <span class="c1"># gml:validTime</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">create_gpml</span><span class="p">(</span><span class="s1">'subductionZoneAge'</span><span class="p">)</span>      <span class="c1"># gpml:subductionZoneAge</span>
+</pre></div>
+</div>
+<p>Each attribute is named after the GPGIM name: the namespace, then the name with each capital letter replaced by an
+underscore and its lower case letter. The GPGIM page of a
+property (for example <a class="reference external" href="https://www.gplates.org/docs/gpgim/#gpml:reconstructionPlateId">gpml:reconstructionPlateId</a>)
+lists the type of its value and how many times it may occur in a feature.</p>
+<p>The value is an instance of one of the classes derived from <a class="reference internal" href="../generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyValue</span></code></a>, such as
+<a class="reference internal" href="../generated/pygplates.GpmlPlateId.html#pygplates.GpmlPlateId" title="pygplates.GpmlPlateId"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlPlateId</span></code></a> for a plate ID, <a class="reference internal" href="../generated/pygplates.XsString.html#pygplates.XsString" title="pygplates.XsString"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.XsString</span></code></a> for a string,
+<a class="reference internal" href="../generated/pygplates.GmlTimePeriod.html#pygplates.GmlTimePeriod" title="pygplates.GmlTimePeriod"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GmlTimePeriod</span></code></a> for a period of time and <a class="reference internal" href="../generated/pygplates.GmlPoint.html#pygplates.GmlPoint" title="pygplates.GmlPoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GmlPoint</span></code></a> for a point geometry. The
+<em>Reference</em> lists them all, grouped by what they hold.</p>
+<p>The generic methods of <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> work with any property:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> adds a property (or several), after the existing properties (a feature keeps its
+properties in order).</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> replaces all properties of a name. It is the same as removing, then adding, except
+that the new properties take the places of the old ones.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.remove" title="pygplates.Feature.remove"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code></a> removes properties by name, by instance, or by a function that accepts a property.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get" title="pygplates.Feature.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a> returns the properties matching a name (or function), and
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> returns their <em>values</em>, which is usually what is wanted.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">)</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_reconstruction_plate_id</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlPlateId</span><span class="p">(</span><span class="mi">801</span><span class="p">))</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gml_name</span><span class="p">,</span>
+    <span class="p">[</span><span class="n">pygplates</span><span class="o">.</span><span class="n">XsString</span><span class="p">(</span><span class="s1">'Tonga'</span><span class="p">),</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">XsString</span><span class="p">(</span><span class="s1">'Tonga-Kermadec'</span><span class="p">)])</span>
+
+<span class="n">plate_id</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_reconstruction_plate_id</span><span class="p">)</span><span class="o">.</span><span class="n">get_plate_id</span><span class="p">()</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span><span class="o">.</span><span class="n">get_string</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span>
+    <span class="n">feature</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gml_name</span><span class="p">,</span> <span class="n">property_return</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyReturn</span><span class="o">.</span><span class="n">all</span><span class="p">)]</span>
+</pre></div>
+</div>
+<p>Because a name can occur more than once (<code class="docutils literal notranslate"><span class="pre">gml:name</span></code> above), every query takes a
+<a class="reference internal" href="../generated/pygplates.PropertyReturn.html#pygplates.PropertyReturn" title="pygplates.PropertyReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyReturn</span></code></a> argument, which works the same way as
+<a class="reference internal" href="../generated/pygplates.FeatureReturn.html#pygplates.FeatureReturn" title="pygplates.FeatureReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureReturn</span></code></a> does for a feature collection. The default,
+<a class="reference internal" href="../generated/pygplates.PropertyReturn.html#pygplates.PropertyReturn" title="pygplates.PropertyReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">exactly_one</span></code></a>, returns <code class="docutils literal notranslate"><span class="pre">None</span></code> both when there is no match and when there is more
+than one. So test the result before using it, even for a property that the GPGIM says occurs exactly once: a feature
+loaded from a file need not follow the GPGIM (see below).</p>
+<section id="checking-against-the-information-model">
+<span id="pygplates-primer-information-model"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">Checking against the information model</a><a class="headerlink" href="#checking-against-the-information-model" title="Link to this heading"></a></h3>
+<p>When a property is added or set, it is checked against the GPGIM, and
+<a class="reference internal" href="../generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a> is raised if:</p>
+<ul class="simple">
+<li><p>the property name is not in the GPGIM, or is not one that the feature’s type allows,</p></li>
+<li><p>the value is not of a type that the property name allows, or</p></li>
+<li><p>the feature would end up with more properties of that name than are allowed.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcano</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">)</span>
+
+<span class="c1"># All three raise InformationModelError...</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_left_plate</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlPlateId</span><span class="p">(</span><span class="mi">801</span><span class="p">))</span>  <span class="c1"># Not in a volcano.</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gml_name</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlPlateId</span><span class="p">(</span><span class="mi">801</span><span class="p">))</span>         <span class="c1"># Not a string.</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">create_gpml</span><span class="p">(</span><span class="s1">'myProperty'</span><span class="p">),</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">XsString</span><span class="p">(</span><span class="s1">'mine'</span><span class="p">))</span>  <span class="c1"># Not in the GPGIM.</span>
+</pre></div>
+</div>
+<p>This catches mistakes early, since a property with the wrong name or type is otherwise silently ignored by
+whatever reads the feature later. A feature of type <code class="docutils literal notranslate"><span class="pre">gpml:UnclassifiedFeature</span></code> (the default type of
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.__init__" title="pygplates.Feature.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature()</span></code></a>) accepts every property in the GPGIM, which is convenient
+for data that does not fit a specific feature type.</p>
+<p>The check can be turned off, by passing <a class="reference internal" href="../generated/pygplates.VerifyInformationModel.html#pygplates.VerifyInformationModel" title="pygplates.VerifyInformationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.VerifyInformationModel.no</span></code></a>
+to any method that adds or sets a property, in order to store a property that is outside the GPGIM:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcano</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">create_gpml</span><span class="p">(</span><span class="s1">'myProperty'</span><span class="p">),</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">XsString</span><span class="p">(</span><span class="s1">'mine'</span><span class="p">),</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">VerifyInformationModel</span><span class="o">.</span><span class="n">no</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Such a property is saved to a GPML file, but nothing in GPlates or pyGPlates acts on it. And when the file
+is loaded again, a property whose name is not in the GPGIM comes back as an opaque
+<a class="reference internal" href="../generated/pygplates.PropertyValue.html#pygplates.PropertyValue" title="pygplates.PropertyValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyValue</span></code></a>, whose content cannot be queried (it can only be saved again).</p>
+<p>Loading a file does not enforce the GPGIM, and raises no error when a feature breaks its rules. So a loaded
+feature can contain properties that <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> would have rejected, and can lack properties
+that its feature type requires. Where a GPML file has more properties of one name than the GPGIM allows, all of
+them come back as opaque <code class="docutils literal notranslate"><span class="pre">PropertyValue</span></code> objects.</p>
+</div>
+</section>
+<section id="convenience-methods">
+<span id="pygplates-primer-feature-convenience-methods"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">Convenience methods</a><a class="headerlink" href="#convenience-methods" title="Link to this heading"></a></h3>
+<p>Working with property names and values directly is verbose, so <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a> also has a pair of
+<code class="docutils literal notranslate"><span class="pre">get_...()</span></code> and <code class="docutils literal notranslate"><span class="pre">set_...()</span></code> methods for each of the properties that are common to many feature types. These
+accept and return ordinary Python values, and hide the property value classes:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Convenience methods</p></th>
+<th class="head"><p>Property</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_name" title="pygplates.Feature.get_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_name()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gml:name</span></code> (one or more)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_description" title="pygplates.Feature.get_description"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_description()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gml:description</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_valid_time" title="pygplates.Feature.get_valid_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_valid_time()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gml:validTime</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_plate_id" title="pygplates.Feature.get_reconstruction_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_reconstruction_plate_id()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:reconstructionPlateId</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_conjugate_plate_id" title="pygplates.Feature.get_conjugate_plate_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_conjugate_plate_id()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:conjugatePlateId</span></code> (one or more)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_left_plate" title="pygplates.Feature.get_left_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_left_plate()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:leftPlate</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_right_plate" title="pygplates.Feature.get_right_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_right_plate()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:rightPlate</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_relative_plate" title="pygplates.Feature.get_relative_plate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_relative_plate()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:relativePlate</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_times" title="pygplates.Feature.get_times"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_times()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:times</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_reconstruction_method" title="pygplates.Feature.get_reconstruction_method"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_reconstruction_method()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:reconstructionMethod</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry_import_time" title="pygplates.Feature.get_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry_import_time()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:geometryImportTime</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_total_reconstruction_pole" title="pygplates.Feature.get_total_reconstruction_pole"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_total_reconstruction_pole()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:fixedReferenceFrame</span></code>, <code class="docutils literal notranslate"><span class="pre">gpml:movingReferenceFrame</span></code> and <code class="docutils literal notranslate"><span class="pre">gpml:totalReconstructionPole</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry()</span></code></a></p></td>
+<td><p>the geometry properties (see <a class="reference internal" href="#pygplates-primer-feature-geometry"><span class="std std-ref">Geometry</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_topological_geometry" title="pygplates.Feature.get_topological_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_topological_geometry()</span></code></a></p></td>
+<td><p>the topological geometry properties</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_shapefile_attribute" title="pygplates.Feature.get_shapefile_attribute"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_shapefile_attribute()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gpml:shapefileAttributes</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>For example, these two lines do the same thing:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plate_id</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_reconstruction_plate_id</span><span class="p">)</span><span class="o">.</span><span class="n">get_plate_id</span><span class="p">()</span>
+<span class="n">plate_id</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>…except when the property is missing. The first line then fails (<code class="docutils literal notranslate"><span class="pre">None</span></code> has no <code class="docutils literal notranslate"><span class="pre">get_plate_id()</span></code>), whereas a
+convenience method returns a <em>default</em> value that means “not specified”: plate ID zero, an empty name, a valid time
+of all time, a geometry import time of present day. That default is usually what the rest of pyGPlates assumes
+for a feature without that property, so code using the convenience methods tends to need no special cases. To find
+out whether the property is actually there, ask for a default of <code class="docutils literal notranslate"><span class="pre">None</span></code> (the few convenience methods that have no
+<em>default</em> argument, such as <code class="docutils literal notranslate"><span class="pre">get_geometry()</span></code> and <code class="docutils literal notranslate"><span class="pre">get_times()</span></code>, already
+return <code class="docutils literal notranslate"><span class="pre">None</span></code> when the property is missing):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plate_id</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_reconstruction_plate_id</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">plate_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Feature has no reconstruction plate ID.'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>For a property that has no convenience method of its own, there are convenience methods for its <em>type</em> of value:
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_string" title="pygplates.Feature.get_string"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_string()</span></code></a>, <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_double" title="pygplates.Feature.get_double"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_double()</span></code></a>, <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_integer" title="pygplates.Feature.get_integer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_integer()</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_boolean" title="pygplates.Feature.get_boolean"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_boolean()</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_enumeration" title="pygplates.Feature.get_enumeration"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_enumeration()</span></code></a> (each with a <code class="docutils literal notranslate"><span class="pre">set_...()</span></code>).
+An enumeration is a string restricted to the values that the GPGIM lists for that property:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_enumeration</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">,</span> <span class="s1">'Left'</span><span class="p">)</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">set_double</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">create_gpml</span><span class="p">(</span><span class="s1">'subductionZoneAge'</span><span class="p">),</span> <span class="mf">12.5</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Anything else needs <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> and the property value classes.</p>
+</section>
+<section id="geometry">
+<span id="pygplates-primer-feature-geometry"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">Geometry</a><a class="headerlink" href="#geometry" title="Link to this heading"></a></h3>
+<p>A geometry is stored in a property like anything else, and most feature types allow geometry properties of several
+names. A coastline, for example, allows both <code class="docutils literal notranslate"><span class="pre">gpml:centerLineOf</span></code> and <code class="docutils literal notranslate"><span class="pre">gpml:unclassifiedGeometry</span></code>. One of them is
+the <em>default geometry property</em> of the feature type (<a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType.get_default_geometry_property_name" title="pygplates.FeatureType.get_default_geometry_property_name"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureType.get_default_geometry_property_name()</span></code></a>),
+and it is the one that <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set_geometry" title="pygplates.Feature.set_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.set_geometry()</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry()</span></code></a> use unless
+they are given a property name:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_coastline</span><span class="o">.</span><span class="n">get_default_geometry_property_name</span><span class="p">())</span>  <span class="c1"># gpml:centerLineOf</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="o">.</span><span class="n">get_default_geometry_property_name</span><span class="p">())</span>    <span class="c1"># gpml:position</span>
+</pre></div>
+</div>
+<p>So the same two methods work for every feature type, without knowing what its geometry property is called. When no
+property name is given, and the feature has no geometry in its default property, <code class="docutils literal notranslate"><span class="pre">get_geometry()</span></code> falls back to
+the geometry in its other properties. <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometries" title="pygplates.Feature.get_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometries()</span></code></a> returns a list, for a feature with
+more than one default geometry, and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_all_geometries" title="pygplates.Feature.get_all_geometries"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_all_geometries()</span></code></a> returns the geometries of every
+geometry property.</p>
+<p>A geometry can also carry scalar values, one per point (velocities, or crustal thicknesses, say). For a polygon that
+is one for each point of every ring, interior rings included. The two together are a <em>coverage</em>, which
+<code class="docutils literal notranslate"><span class="pre">set_geometry()</span></code> accepts in place of a geometry, and which
+<code class="docutils literal notranslate"><span class="pre">get_geometry()</span></code> returns when asked for <a class="reference internal" href="../generated/pygplates.CoverageReturn.html#pygplates.CoverageReturn" title="pygplates.CoverageReturn"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CoverageReturn.geometry_and_scalars</span></code></a>.</p>
+<p>The information model also restricts the <em>type</em> of geometry. A volcano’s <code class="docutils literal notranslate"><span class="pre">gpml:position</span></code> must be a point, so
+setting a polyline on a volcano raises <a class="reference internal" href="../generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The geometry stored in a feature is always its <strong>present day</strong> geometry, even for a feature that does
+not exist at present day. See <a class="reference internal" href="#pygplates-primer-present-day-geometry"><span class="std std-ref">Present day geometry and reverse reconstruction</span></a>.</p>
+</div>
+</section>
+</section>
+<section id="creating-features">
+<span id="pygplates-primer-creating-features"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Creating features</a><a class="headerlink" href="#creating-features" title="Link to this heading"></a></h2>
+<p>A feature can be built up from an empty one, with one call per property:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">coastline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_coastline</span><span class="p">)</span>
+<span class="n">coastline</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">70</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">68</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">67</span><span class="p">,</span> <span class="mi">80</span><span class="p">)]))</span>
+<span class="n">coastline</span><span class="o">.</span><span class="n">set_name</span><span class="p">(</span><span class="s1">'East Antarctica'</span><span class="p">)</span>
+<span class="n">coastline</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">())</span>
+<span class="n">coastline</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">802</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>…or in a single call to one of the <code class="docutils literal notranslate"><span class="pre">create_...()</span></code> functions of <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Feature</span></code></a>, each of which suits
+a family of feature types and accepts the properties that the family has in common:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Creates</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a></p></td>
+<td><p>Any feature that is reconstructed by plate ID: coastlines,
+isochrons, volcanoes, basins, and most other types.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_tectonic_section" title="pygplates.Feature.create_tectonic_section"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_tectonic_section()</span></code></a></p></td>
+<td><p>Mid-ocean ridges, subduction zones, transforms and other
+features that lie between a left and a right plate.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_flowline" title="pygplates.Feature.create_flowline"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_flowline()</span></code></a></p></td>
+<td><p>A flowline.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_motion_path" title="pygplates.Feature.create_motion_path"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_motion_path()</span></code></a></p></td>
+<td><p>A motion path.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_total_reconstruction_sequence" title="pygplates.Feature.create_total_reconstruction_sequence"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_total_reconstruction_sequence()</span></code></a></p></td>
+<td><p>A rotation feature: the rotation poles of one moving plate
+relative to one fixed plate.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_topological_feature" title="pygplates.Feature.create_topological_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_topological_feature()</span></code></a></p></td>
+<td><p>A topological line, or a topological plate boundary.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_topological_network_feature" title="pygplates.Feature.create_topological_network_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_topological_network_feature()</span></code></a></p></td>
+<td><p>A topological (deforming) network.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">coastline</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_coastline</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">70</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">68</span><span class="p">,</span> <span class="mi">60</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">67</span><span class="p">,</span> <span class="mi">80</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'East Antarctica'</span><span class="p">,</span>
+    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">()),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The functions that accept a feature type raise <a class="reference internal" href="../generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a> if the GPGIM does not
+list it as one of that family (the others create a single feature type). A mid-ocean ridge, for example, is both a
+tectonic section and a reconstructable feature, so either function creates one, but only
+<code class="docutils literal notranslate"><span class="pre">create_tectonic_section()</span></code> has arguments for its left and right plates. Properties that a
+function has no argument for can be passed in its <em>other_properties</em> argument, or added afterwards.</p>
+<p>Either way, nothing checks that a feature is <em>complete</em>. Adding a property is checked against the GPGIM (see
+<a class="reference internal" href="#pygplates-primer-information-model"><span class="std std-ref">Checking against the information model</span></a>), but only for what is added: a property that is not allowed, a value of
+the wrong type, or one property too many. A missing property is never reported, and removing a property is not
+checked. And the GPGIM requires very few properties: even the geometry is optional for most feature types. So a
+feature built up one call at a time can be saved, or used, before it has what it needs. A volcano with no geometry,
+for example, saves to a file and loads again without an error, but has nothing to reconstruct. The <code class="docutils literal notranslate"><span class="pre">create_...()</span></code>
+functions guard against that, since the geometry (or, for a rotation feature, the poles) is one of their required
+arguments.</p>
+</section>
+<section id="geological-time">
+<span id="pygplates-primer-geological-time"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">Geological time</a><a class="headerlink" href="#geological-time" title="Link to this heading"></a></h2>
+<p>Times are in millions of years before present (Ma). So <strong>positive times are in the past</strong>, zero is present day,
+and a <em>larger</em> time is an <em>earlier</em> time. Everywhere that pyGPlates accepts a time, it accepts a <code class="docutils literal notranslate"><span class="pre">float</span></code> or an
+<code class="docutils literal notranslate"><span class="pre">int</span></code> (including the NumPy scalar types, such as <code class="docutils literal notranslate"><span class="pre">numpy.float64</span></code> and <code class="docutils literal notranslate"><span class="pre">numpy.int32</span></code>), or a
+<a class="reference internal" href="../generated/pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant" title="pygplates.GeoTimeInstant"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GeoTimeInstant</span></code></a>. And wherever it returns one, it returns a <code class="docutils literal notranslate"><span class="pre">float</span></code>.</p>
+<p>A period of time is a begin time and an end time, where the begin time is the earlier (hence <em>larger</em>) of the two.
+The period that a feature exists for is its valid time:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>   <span class="c1"># Appears at 100 Ma and disappears at 40 Ma.</span>
+
+<span class="n">begin_time</span><span class="p">,</span> <span class="n">end_time</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">()</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">is_valid_at_time</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>      <span class="c1"># True</span>
+<span class="n">feature</span><span class="o">.</span><span class="n">is_valid_at_time</span><span class="p">(</span><span class="mi">150</span><span class="p">)</span>     <span class="c1"># False</span>
+</pre></div>
+</div>
+<p>Swapping them, as in <code class="docutils literal notranslate"><span class="pre">feature.set_valid_time(40,</span> <span class="pre">100)</span></code>, raises
+<a class="reference internal" href="../generated/pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError.html#pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError" title="pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GmlTimePeriodBeginTimeLaterThanEndTimeError</span></code></a>.</p>
+<p>Most features have no known beginning, or still exist today, and for them a period is open-ended. The <em>distant past</em>
+is a time earlier than all others and the <em>distant future</em> is later than all others. They are created with
+<a class="reference internal" href="../generated/pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.create_distant_past" title="pygplates.GeoTimeInstant.create_distant_past"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_distant_past()</span></code></a> and <a class="reference internal" href="../generated/pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.create_distant_future" title="pygplates.GeoTimeInstant.create_distant_future"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_distant_future()</span></code></a>, and
+are returned as <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> and <code class="docutils literal notranslate"><span class="pre">float('-inf')</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">feature</span><span class="o">.</span><span class="n">set_valid_time</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_past</span><span class="p">(),</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="o">.</span><span class="n">create_distant_future</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">feature</span><span class="o">.</span><span class="n">get_valid_time</span><span class="p">())</span>   <span class="c1"># (inf, -inf)</span>
+</pre></div>
+</div>
+<p>They can also be passed as <code class="docutils literal notranslate"><span class="pre">float('inf')</span></code> and <code class="docutils literal notranslate"><span class="pre">float('-inf')</span></code>, but the two functions make the intent clearer.</p>
+<p>A feature with no valid time property is also valid for all time. Note that a feature whose valid time ends at
+present day (<code class="docutils literal notranslate"><span class="pre">0</span></code>) is not valid at any time in the future, which matters only if you reconstruct to negative times.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code> exists for comparing times. Its comparison operators treat two times as equal when
+they differ by less than a tiny tolerance, which a <code class="docutils literal notranslate"><span class="pre">float</span></code> comparison does not, and it can be compared directly
+with a <code class="docutils literal notranslate"><span class="pre">float</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>   <span class="c1"># True: 20 Ma is further in the past.</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mf">10.0</span> <span class="o">+</span> <span class="mf">1e-12</span>                  <span class="c1"># True</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">GeoTimeInstant</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="s1">'inf'</span><span class="p">))</span><span class="o">.</span><span class="n">is_distant_past</span><span class="p">()</span>      <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>The tolerance is also why a <code class="docutils literal notranslate"><span class="pre">GeoTimeInstant</span></code> is not hashable: it cannot be a key of a <code class="docutils literal notranslate"><span class="pre">dict</span></code>, or a member of a
+<code class="docutils literal notranslate"><span class="pre">set</span></code>. Use the <code class="docutils literal notranslate"><span class="pre">float</span></code> returned by <a class="reference internal" href="../generated/pygplates.GeoTimeInstant.html#pygplates.GeoTimeInstant.get_value" title="pygplates.GeoTimeInstant.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> for that.</p>
+</section>
+<section id="time-dependent-properties">
+<span id="pygplates-primer-time-dependent-properties"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">Time-dependent properties</a><a class="headerlink" href="#time-dependent-properties" title="Link to this heading"></a></h2>
+<p>The GPGIM declares some properties to be <em>time-dependent</em>: their value can change over geological time. The value of
+such a property is not stored directly. It is stored inside one of three <em>time-dependent wrappers</em>, which are
+themselves property values:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.GpmlConstantValue.html#pygplates.GpmlConstantValue" title="pygplates.GpmlConstantValue"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlConstantValue</span></code></a> - a single value, for all time.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlIrregularSampling</span></code></a> - a list of <a class="reference internal" href="../generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">samples</span></code></a>, each a value
+at a time. The value between two samples is interpolated.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.GpmlPiecewiseAggregation.html#pygplates.GpmlPiecewiseAggregation" title="pygplates.GpmlPiecewiseAggregation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlPiecewiseAggregation</span></code></a> - a list of <a class="reference internal" href="../generated/pygplates.GpmlTimeWindow.html#pygplates.GpmlTimeWindow" title="pygplates.GpmlTimeWindow"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">windows</span></code></a>, each a
+value over a period of time.</p></li>
+</ul>
+<p>In practice nearly every time-dependent property is a constant value. Reconstruction plate IDs, and most geometry
+properties (such as <code class="docutils literal notranslate"><span class="pre">gpml:centerLineOf</span></code>), are declared time-dependent and are wrapped in a
+<code class="docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code>. Other properties are not time-dependent at all, and hold their value directly:
+names, valid times, and some geometry properties (such as the <code class="docutils literal notranslate"><span class="pre">gpml:position</span></code> of a volcano). The important
+exception is the total reconstruction pole of a rotation feature, which is a <code class="docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code>
+of <a class="reference internal" href="../generated/pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">finite</span> <span class="pre">rotations</span></code></a> (one time sample per line of a rotation file).</p>
+<p>The wrappers mostly stay out of the way, because pyGPlates unwraps and wraps for you:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_value" title="pygplates.Feature.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_value()</span></code></a> and <a class="reference internal" href="../generated/pygplates.Property.html#pygplates.Property.get_value" title="pygplates.Property.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Property.get_value()</span></code></a> accept a <em>time</em> (default present day)
+and return the value <em>at that time</em>, never a wrapper.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.add" title="pygplates.Feature.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a> and <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set" title="pygplates.Feature.set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set()</span></code></a> wrap a value in a
+<code class="docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code> if the GPGIM says the property is time-dependent. (Creating a
+<a class="reference internal" href="../generated/pygplates.Property.html#pygplates.Property" title="pygplates.Property"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Property</span></code></a> directly does not. Let the feature create its properties.)</p></li>
+<li><p>The <a class="reference internal" href="#pygplates-primer-feature-convenience-methods"><span class="std std-ref">convenience methods</span></a> do both.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">property</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_reconstruction_plate_id</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlPlateId</span><span class="p">(</span><span class="mi">801</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="nb">property</span><span class="o">.</span><span class="n">get_value</span><span class="p">())</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>                   <span class="c1"># GpmlPlateId</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="nb">property</span><span class="o">.</span><span class="n">get_time_dependent_value</span><span class="p">())</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>    <span class="c1"># GpmlConstantValue</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../generated/pygplates.Property.html#pygplates.Property.get_time_dependent_value" title="pygplates.Property.get_time_dependent_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_time_dependent_value()</span></code></a> returns the wrapper itself, which is needed in order to look at
+all the time samples or time windows, rather than the value at one time. For example, to print the times of the
+rotation poles of each moving plate in a rotation file:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">rotation_feature</span> <span class="ow">in</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">):</span>
+    <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">pole_samples</span> <span class="o">=</span> <span class="n">rotation_feature</span><span class="o">.</span><span class="n">get_total_reconstruction_pole</span><span class="p">()</span>
+    <span class="n">pole_times</span> <span class="o">=</span> <span class="p">[</span><span class="n">sample</span><span class="o">.</span><span class="n">get_time</span><span class="p">()</span> <span class="k">for</span> <span class="n">sample</span> <span class="ow">in</span> <span class="n">pole_samples</span><span class="o">.</span><span class="n">get_enabled_time_samples</span><span class="p">()]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">moving_plate_id</span><span class="p">,</span> <span class="s1">'relative to'</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="s1">'at times'</span><span class="p">,</span> <span class="n">pole_times</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>And to interpolate the pole of one of them (the last, here) at 10 Ma:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pole_at_10Ma</span> <span class="o">=</span> <span class="n">pole_samples</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">pole_at_10Ma</span><span class="p">:</span>   <span class="c1"># None if the time samples do not span 10 Ma.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">pole_at_10Ma</span><span class="o">.</span><span class="n">get_finite_rotation</span><span class="p">())</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To <em>query</em> rotations use a <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>, which combines the poles of all plates (see
+<a class="reference internal" href="pygplates_primer_rotations.html#pygplates-primer-rotations"><span class="std std-ref">Rotations</span></a>). Going through the time samples is only needed to inspect, or modify, the
+contents of a rotation file (as in the sample code <a class="reference internal" href="../sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a>).</p>
+</div>
+<p>Support for values that really do change with time is limited to what plate reconstructions need:</p>
+<ul class="simple">
+<li><p>A value is extracted at a <em>time</em> only from within the range of times covered by the time samples, or time windows.
+Outside that range the result is <code class="docutils literal notranslate"><span class="pre">None</span></code>. Only the enabled time samples count, and an irregular sampling with one
+of them covers just the time of that sample: it gives the value there, and <code class="docutils literal notranslate"><span class="pre">None</span></code> at any other time.</p></li>
+<li><p>Only <a class="reference internal" href="../generated/pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlFiniteRotation</span></code></a> and <a class="reference internal" href="../generated/pygplates.XsDouble.html#pygplates.XsDouble" title="pygplates.XsDouble"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.XsDouble</span></code></a> values can be interpolated. An irregular
+sampling of any other type of value always extracts as <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p>A geometry is always extracted at present day. <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry" title="pygplates.Feature.get_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry()</span></code></a> looks inside a
+<code class="docutils literal notranslate"><span class="pre">GpmlConstantValue</span></code>, and inside the time window of a <code class="docutils literal notranslate"><span class="pre">GpmlPiecewiseAggregation</span></code>
+that contains present day, but not inside a <code class="docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code>. How a geometry changes with
+time is determined by reconstructing it, not by storing it.</p></li>
+<li><p>The wrapper must be the one the GPGIM expects. Adding a <code class="docutils literal notranslate"><span class="pre">GpmlPiecewiseAggregation</span></code> of plate IDs as
+a <code class="docutils literal notranslate"><span class="pre">gpml:reconstructionPlateId</span></code>, for example, raises <a class="reference internal" href="../generated/pygplates.InformationModelError.html#pygplates.InformationModelError" title="pygplates.InformationModelError"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.InformationModelError</span></code></a>. And nothing in
+pyGPlates reconstructs a feature using a plate ID that changes with time.</p></li>
+</ul>
+</section>
+<section id="present-day-geometry-and-reverse-reconstruction">
+<span id="pygplates-primer-present-day-geometry"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Present day geometry and reverse reconstruction</a><a class="headerlink" href="#present-day-geometry-and-reverse-reconstruction" title="Link to this heading"></a></h2>
+<p><strong>A feature stores its geometry at present day</strong>, in present day coordinates. Reconstructing a feature to a past time
+rotates that present day geometry <em>back</em> to where it was. This applies even to a feature that does not exist at
+present day. An isochron (a line of ocean floor that formed at the same time) that was subducted at 40 Ma still stores
+where it <em>would be</em> today, had it survived, and its valid time is what stops it appearing after 40 Ma.</p>
+<p>This matters as soon as you create features from positions that are <em>not</em> present day positions: a ridge digitised
+from a reconstruction at 50 Ma, a paleomagnetic sample site, a point generated on a plate at the time it formed. If
+such a position is stored as it is, pyGPlates will treat it as a present day position, and reconstruct it to the
+wrong place at every time, without any error. The position must first be <em>reverse reconstructed</em> from the time it
+belongs to, forward to present day, so that reconstructing it back to that time recovers it. In this sense a feature
+is not complete until its geometry is present day geometry.</p>
+<p>There are two ways to do that. The first is the <em>reverse_reconstruct</em> argument, which takes a tuple of a rotation
+model and the time that the geometry belongs to (and optionally an anchor plate ID, see
+<a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-reconstruction-anchor-plate"><span class="std std-ref">The anchor plate</span></a>). It is accepted by
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.set_geometry" title="pygplates.Feature.set_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.set_geometry()</span></code></a> and by the functions that <a class="reference internal" href="#pygplates-primer-creating-features"><span class="std std-ref">create features</span></a>
+with a geometry:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># A volcano that is at latitude 10 and longitude 20 at 50 Ma.</span>
+<span class="n">volcano</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+    <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">,</span>
+    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">volcano</span><span class="o">.</span><span class="n">get_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>   <span class="c1"># The present day position: no longer (10, 20).</span>
+</pre></div>
+</div>
+<p>The sample code <a class="reference internal" href="../sample-code/pygplates_create_conjugate_isochrons_from_ridge.html#pygplates-create-conjugate-isochrons-from-ridge"><span class="std std-ref">Create conjugate isochrons from a ridge</span></a> creates isochrons in this way, from
+mid-ocean ridges that it first reconstructs to the time of each isochron.</p>
+<p>The second is <a class="reference internal" href="../generated/pygplates.reverse_reconstruct.html#pygplates.reverse_reconstruct" title="pygplates.reverse_reconstruct"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.reverse_reconstruct()</span></code></a>, which does the same to features that already exist (any
+<a class="reference internal" href="#pygplates-primer-features-function-argument"><span class="std std-ref">features argument</span></a>, including a filename, in which case the file
+is rewritten):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcano</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">)</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">))</span>
+
+<span class="n">pygplates</span><span class="o">.</span><span class="n">reverse_reconstruct</span><span class="p">(</span><span class="n">volcano</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Reverse reconstruction uses the properties of the feature to decide <em>how</em> to reconstruct it: the
+reconstruction plate ID, or the left and right plate IDs and reconstruction method of a mid-ocean ridge. So those
+properties must be set <strong>before</strong> the geometry is reverse reconstructed. The following is wrong, and raises no
+error. The geometry is reverse reconstructed using plate ID zero (there is no plate ID yet), which does not
+move it (or moves it as plate zero moves, if the anchor plate is not plate zero):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">volcano</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_volcano</span><span class="p">)</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
+<span class="n">volcano</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span>   <span class="c1"># Too late.</span>
+</pre></div>
+</div>
+<p>The functions that create features, such as <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.create_reconstructable_feature" title="pygplates.Feature.create_reconstructable_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">create_reconstructable_feature()</span></code></a>, set their
+properties in the right order.</p>
+</div>
+<p>Reverse reconstructing also sets the <em>geometry import time</em> of the feature
+(<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_geometry_import_time" title="pygplates.Feature.get_geometry_import_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry_import_time()</span></code></a>) to the time that the geometry was reverse reconstructed from,
+for every type of feature that can have that property.
+Rigidly reconstructing a feature by its plate ID does not depend on it. But a mid-ocean ridge that uses the
+<code class="docutils literal notranslate"><span class="pre">HalfStageRotationVersion3</span></code> reconstruction method (see <a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-what-reconstruction-does"><span class="std std-ref">What reconstruction does</span></a>) spreads
+from its geometry import time, and so does a flowline (see <a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-flowlines"><span class="std std-ref">Flowlines</span></a>). The geometry of
+either is only recovered correctly if that is the time it was digitised at. This is the usual way to create a
+mid-ocean ridge, since it is much easier to say where a ridge was when it was active than where it would be today:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">time_of_appearance</span> <span class="o">=</span> <span class="mf">55.9</span>
+<span class="n">time_of_disappearance</span> <span class="o">=</span> <span class="mi">48</span>
+<span class="n">mid_ocean_ridge</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_tectonic_section</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_mid_ocean_ridge</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">([(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="o">-</span><span class="mi">15</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="o">-</span><span class="mi">14</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">,</span> <span class="o">-</span><span class="mi">16</span><span class="p">)]),</span>   <span class="c1"># At 55.9 Ma.</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'SOUTH ATLANTIC, SOUTH AMERICA-AFRICA'</span><span class="p">,</span>
+    <span class="n">valid_time</span><span class="o">=</span><span class="p">(</span><span class="n">time_of_appearance</span><span class="p">,</span> <span class="n">time_of_disappearance</span><span class="p">),</span>
+    <span class="n">left_plate</span><span class="o">=</span><span class="mi">201</span><span class="p">,</span>
+    <span class="n">right_plate</span><span class="o">=</span><span class="mi">701</span><span class="p">,</span>
+    <span class="n">reconstruction_method</span><span class="o">=</span><span class="s1">'HalfStageRotationVersion3'</span><span class="p">,</span>
+    <span class="n">reverse_reconstruct</span><span class="o">=</span><span class="p">(</span><span class="n">rotation_model</span><span class="p">,</span> <span class="n">time_of_appearance</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="copying-and-comparing-features">
+<span id="pygplates-primer-copying-features"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">Copying and comparing features</a><a class="headerlink" href="#copying-and-comparing-features" title="Link to this heading"></a></h2>
+<p>A Python variable refers to a feature. It does not contain one. So adding a feature to a second collection, or
+creating a collection from another one, shares the features rather than copying them:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">shallow_copy</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="n">volcanoes</span><span class="p">)</span>
+
+<span class="n">shallow_copy</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">coastline</span><span class="p">)</span>                         <span class="c1"># Does not affect 'volcanoes'.</span>
+<span class="n">shallow_copy</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span>    <span class="c1"># Also changes the first feature in 'volcanoes'.</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.clone" title="pygplates.Feature.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.clone()</span></code></a> and <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.clone" title="pygplates.FeatureCollection.clone"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureCollection.clone()</span></code></a> make independent copies, with all their
+properties. Each cloned feature gets a <strong>new feature ID</strong>, because two features with the same ID confuse anything that
+looks features up by ID, which is how a topology finds the features that make up its boundary. So clone a feature to
+derive a new one from it, not to make a backup of a feature that a topology refers to. To make a copy that keeps the
+feature ID, which is what a backup needs, <a class="reference external" href="https://docs.python.org/3/library/pickle.html">pickle</a> the feature (or
+save it to a GPML file) and load it again. A clone of a topology refers to the same sections as the topology, by their
+feature IDs. So a topology that is given clones of its sections, in place of the originals, does not find them, and
+cloning a whole collection of topologies and their sections gives a copy that resolves nothing on its own. Because a
+feature ID should be unique, there is rarely a need to pass a <em>feature_id</em> argument when creating a feature: leave it
+out, and a unique ID is generated.</p>
+<p>Two features compare equal only if they are the <em>same</em> feature. A feature does not equal its clone, even though all
+their properties are equal. (So <code class="docutils literal notranslate"><span class="pre">==</span></code> is the identity test for features, and <code class="docutils literal notranslate"><span class="pre">is</span></code> cannot be used for it: each
+time a feature is fetched, from a collection for example, a new Python object refers to it, so
+<code class="docutils literal notranslate"><span class="pre">volcanoes[0]</span> <span class="pre">is</span> <span class="pre">volcanoes[0]</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code> while <code class="docutils literal notranslate"><span class="pre">volcanoes[0]</span> <span class="pre">==</span> <span class="pre">volcanoes[0]</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>.) Properties and
+property values, on the other hand, compare by value (and cannot be keys of a <code class="docutils literal notranslate"><span class="pre">dict</span></code>), while
+<a class="reference internal" href="../generated/pygplates.FeatureType.html#pygplates.FeatureType" title="pygplates.FeatureType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureType</span></code></a>, <a class="reference internal" href="../generated/pygplates.PropertyName.html#pygplates.PropertyName" title="pygplates.PropertyName"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PropertyName</span></code></a> and <a class="reference internal" href="../generated/pygplates.FeatureId.html#pygplates.FeatureId" title="pygplates.FeatureId"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureId</span></code></a> compare by value
+<em>and</em> can be keys. For example, to count the features of each type in a collection:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">num_features_of_type</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">volcanoes</span><span class="p">:</span>
+    <span class="n">feature_type</span> <span class="o">=</span> <span class="n">feature</span><span class="o">.</span><span class="n">get_feature_type</span><span class="p">()</span>
+    <span class="n">num_features_of_type</span><span class="p">[</span><span class="n">feature_type</span><span class="p">]</span> <span class="o">=</span> <span class="n">num_features_of_type</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">feature_type</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../pygplates_primer.html" class="btn btn-neutral float-left" title="Primer" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_geometries.html" class="btn btn-neutral float-right" title="Geometries and vectors" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

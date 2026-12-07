@@ -1,0 +1,8 @@
+﻿pygplates.CrossoverType
+=======================
+
+.. currentmodule:: pygplates
+
+.. autoclass:: CrossoverType
+   :no-members:
+   :no-show-inheritance:

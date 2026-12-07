@@ -1,0 +1,1052 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pygplates.PlateBoundaryStatistic &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/generated/pygplates.PlateBoundaryStatistic.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="pygplates.NetworkTriangulation" href="pygplates.NetworkTriangulation.html" />
+    <link rel="prev" title="pygplates.ResolvedTopologicalSharedSubSegment" href="pygplates.ResolvedTopologicalSharedSubSegment.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_primer.html">Primer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_reference.html">Reference</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#where-to-start">Where to start</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reading-an-entry">Reading an entry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#features-and-properties">Features and properties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#property-values">Property values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#geometries-and-vectors">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#rotations">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#reconstruction">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#plate-partitioning">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#velocities">Velocities</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../pygplates_reference.html#topologies">Topologies</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalModel.html">pygplates.TopologicalModel</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.TopologicalSnapshot.html">pygplates.TopologicalSnapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructedGeometryTimeSpan.html">pygplates.ReconstructedGeometryTimeSpan</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.TopologyPointLocation.html">pygplates.TopologyPointLocation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolveTopologyParameters.html">pygplates.ResolveTopologyParameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.resolve_topologies.html">pygplates.resolve_topologies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalLine.html">pygplates.ResolvedTopologicalLine</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html">pygplates.ResolvedTopologicalBoundary</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html">pygplates.ResolvedTopologicalNetwork</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ReconstructionGeometry.html">pygplates.ReconstructionGeometry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSubSegment.html">pygplates.ResolvedTopologicalSubSegment</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSection.html">pygplates.ResolvedTopologicalSection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html">pygplates.ResolvedTopologicalSharedSubSegment</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">pygplates.PlateBoundaryStatistic</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#pygplates.PlateBoundaryStatistic"><code class="docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#deformation-and-strain">Deformation and strain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#net-rotation">Net rotation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#utility">Utility</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#enumerations">Enumerations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../pygplates_reference.html#exceptions">Exceptions</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_reference.html">Reference</a></li>
+      <li class="breadcrumb-item active">pygplates.PlateBoundaryStatistic</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/generated/pygplates.PlateBoundaryStatistic.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="pygplates-plateboundarystatistic">
+<h1>pygplates.PlateBoundaryStatistic<a class="headerlink" href="#pygplates-plateboundarystatistic" title="Link to this heading"></a></h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">pygplates.</span></span><span class="sig-name descname"><span class="pre">PlateBoundaryStatistic</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic" title="Link to this definition"></a></dt>
+<dd><p>Statistics at a point <em>on</em> a plate boundary.</p>
+<p><a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics" title="pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.calculate_plate_boundary_statistics()</span></code></a> returns one for each of the uniformly spaced points that it
+generates along the plate boundaries.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a> in the <em>Primer</em> documentation (including
+<a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-left-right"><span class="std std-ref">Left and right plates</span></a> and <a class="reference internal" href="../primer/pygplates_primer_topologies.html#pygplates-primer-plate-boundary-obliquity"><span class="std std-ref">Convergence and obliquity</span></a>).</p>
+</div>
+<p><strong>Left and right.</strong> The <em>left plate</em> and the <em>right plate</em> are the plates (or deforming networks) on the left and right of the
+plate boundary when following the points of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> that the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> is on. The <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> points to the left. Each <em>right</em>
+attribute mirrors a <em>left</em> attribute, which is the one documented in full. If there is no plate (or network) on one side then:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation.not_located_in_resolved_topology" title="pygplates.TopologyPointLocation.not_located_in_resolved_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologyPointLocation.not_located_in_resolved_topology()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> for the plate on that side
+(<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate</span></code></a> or <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate</span></code></a>);</p></li>
+<li><p>the velocity of that plate, and the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity</span></code></a>, are <code class="docutils literal notranslate"><span class="pre">None</span></code>;</p></li>
+<li><p>the <code class="docutils literal notranslate"><span class="pre">float</span></code> attributes of those two velocities are <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code>, which <code class="docutils literal notranslate"><span class="pre">math.isnan()</span></code> tests for.</p></li>
+</ul>
+<p><strong>Velocities.</strong> There are four: the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a>, the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity</span></code></a>, the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_velocity</span></code></a> and the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity</span></code></a>.</p>
+<ul class="simple">
+<li><p>They are in kilometres per million years, unless the arguments of
+<a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics" title="pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.calculate_plate_boundary_statistics()</span></code></a> say otherwise (they also give the time interval of the
+velocities, and the radius of the Earth).</p></li>
+<li><p>The boundary velocity and the two plate velocities are relative to the anchor plate. For the velocity of a plate relative to
+the plate boundary, subtract the boundary velocity from the plate velocity.</p></li>
+<li><p>The convergence velocity is the right plate velocity minus the left plate velocity, so the motion of the anchor plate
+cancels out of it: its magnitude, obliquity and components are the same
+whichever plate is anchored (apart from a small difference). The vector itself is in the frame of the anchor
+plate, as the boundary point and the boundary normal are.</p></li>
+<li><p>Each has <code class="docutils literal notranslate"><span class="pre">float</span></code> attributes for its magnitude, its obliquity, and its orthogonal and parallel components.</p></li>
+</ul>
+<p><strong>Obliquity.</strong> An <em>obliquity</em> is the angle (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> to a velocity. It
+is in the range <span class="math notranslate nohighlight">\([-\pi, \pi]\)</span>, with positive values representing clockwise angles (looking down on the globe) and
+negative values counter-clockwise. So <span class="math notranslate nohighlight">\(\lvert obliquity \rvert &lt; \frac{\pi}{2}\)</span> means that the velocity points to
+the left of the plate boundary (towards the left plate), and <span class="math notranslate nohighlight">\(\lvert obliquity \rvert &gt; \frac{\pi}{2}\)</span> means that it
+points to the right (towards the right plate). For each velocity:</p>
+<ul class="simple">
+<li><p>the <em>orthogonal</em> component is the magnitude times <span class="math notranslate nohighlight">\(\cos(obliquity)\)</span>, which is the component along the boundary normal
+(positive to the left);</p></li>
+<li><p>the <em>parallel</em> component is the magnitude times <span class="math notranslate nohighlight">\(\sin(obliquity)\)</span>, which is the component along the plate boundary
+(positive in the direction of the points of the shared sub-segment);</p></li>
+<li><p>a velocity of <a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D.is_zero_magnitude" title="pygplates.Vector3D.is_zero_magnitude"><code class="xref py py-meth docutils literal notranslate"><span class="pre">zero</span> <span class="pre">magnitude</span></code></a> has a magnitude and an obliquity of zero.</p></li>
+</ul>
+<p>PlateBoundaryStatistics are equality (<code class="docutils literal notranslate"><span class="pre">==</span></code>, <code class="docutils literal notranslate"><span class="pre">!=</span></code>) comparable (but not hashable - cannot be used as a key in a <code class="docutils literal notranslate"><span class="pre">dict</span></code>).</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.47.</span></p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.__init__" title="Link to this definition"></a></dt>
+<dd><p>Raises an exception
+This class cannot be instantiated from Python</p>
+</dd></dl>
+
+<p class="rubric">Methods</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.__init__" title="pygplates.PlateBoundaryStatistic.__init__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__init__</span></code></a></p></td>
+<td><p>Raises an exception This class cannot be instantiated from Python</p></td>
+</tr>
+</tbody>
+</table>
+<p class="rubric">Attributes</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_feature" title="pygplates.PlateBoundaryStatistic.boundary_feature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_feature</span></code></a></p></td>
+<td><p>The feature of the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_length" title="pygplates.PlateBoundaryStatistic.boundary_length"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_length</span></code></a></p></td>
+<td><p>The length (in radians) of plate boundary that the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> represents.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_normal</span></code></a></p></td>
+<td><p>The normal to the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>, which points to the left.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal_azimuth" title="pygplates.PlateBoundaryStatistic.boundary_normal_azimuth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_normal_azimuth</span></code></a></p></td>
+<td><p>The azimuth (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_point</span></code></a></p></td>
+<td><p>The position of the point on the plate boundary.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a></p></td>
+<td><p>The velocity of the plate boundary itself at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_velocity_magnitude</span></code></a></p></td>
+<td><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_velocity_obliquity</span></code></a></p></td>
+<td><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_orthogonal" title="pygplates.PlateBoundaryStatistic.boundary_velocity_orthogonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_velocity_orthogonal</span></code></a></p></td>
+<td><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a> (in the direction of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_parallel" title="pygplates.PlateBoundaryStatistic.boundary_velocity_parallel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">boundary_velocity_parallel</span></code></a></p></td>
+<td><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_velocity</span></code></a></p></td>
+<td><p>The convergence velocity at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>: the velocity of the <em>right</em> plate relative to the <em>left</em> plate.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_velocity_magnitude</span></code></a></p></td>
+<td><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_velocity_obliquity</span></code></a></p></td>
+<td><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal" title="pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_velocity_orthogonal</span></code></a></p></td>
+<td><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a> (in the direction of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_parallel" title="pygplates.PlateBoundaryStatistic.convergence_velocity_parallel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_velocity_parallel</span></code></a></p></td>
+<td><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convergence_velocity_signed_magnitude</span></code></a></p></td>
+<td><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a>, made negative if the plates are diverging.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distance_from_start_of_shared_sub_segment</span></code></a></p></td>
+<td><p>The distance (in radians) from the <em>start</em> of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> to the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distance_from_start_of_topological_section</span></code></a></p></td>
+<td><p>The distance (in radians) from the <em>start</em> of the resolved topological section to the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_to_end_of_shared_sub_segment" title="pygplates.PlateBoundaryStatistic.distance_to_end_of_shared_sub_segment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distance_to_end_of_shared_sub_segment</span></code></a></p></td>
+<td><p>The distance (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> to the <em>end</em> of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section"><code class="xref py py-obj docutils literal notranslate"><span class="pre">distance_to_end_of_topological_section</span></code></a></p></td>
+<td><p>The distance (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> to the <em>end</em> of the resolved topological section.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate</span></code></a></p></td>
+<td><p>The plate (or deforming network) on the left of the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_strain_rate" title="pygplates.PlateBoundaryStatistic.left_plate_strain_rate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate_strain_rate</span></code></a></p></td>
+<td><p>The strain rate of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate_velocity</span></code></a></p></td>
+<td><p>The velocity of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate_velocity_magnitude</span></code></a></p></td>
+<td><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a></p></td>
+<td><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_orthogonal" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_orthogonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate_velocity_orthogonal</span></code></a></p></td>
+<td><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_parallel" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_parallel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">left_plate_velocity_parallel</span></code></a></p></td>
+<td><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate</span></code></a></p></td>
+<td><p>The plate (or deforming network) on the right of the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_strain_rate" title="pygplates.PlateBoundaryStatistic.right_plate_strain_rate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate_strain_rate</span></code></a></p></td>
+<td><p>The strain rate of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate_velocity</span></code></a></p></td>
+<td><p>The velocity of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_magnitude"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate_velocity_magnitude</span></code></a></p></td>
+<td><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate_velocity_obliquity</span></code></a></p></td>
+<td><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_orthogonal" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_orthogonal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate_velocity_orthogonal</span></code></a></p></td>
+<td><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_parallel" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_parallel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">right_plate_velocity_parallel</span></code></a></p></td>
+<td><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shared_sub_segment</span></code></a></p></td>
+<td><p>The shared sub-segment that the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> is on.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section"><code class="xref py py-obj docutils literal notranslate"><span class="pre">signed_distance_from_start_of_topological_section</span></code></a></p></td>
+<td><p>The signed distance (in radians) from the <em>start</em> of the resolved topological section to the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section" title="pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section"><code class="xref py py-obj docutils literal notranslate"><span class="pre">signed_distance_to_end_of_topological_section</span></code></a></p></td>
+<td><p>The signed distance (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> to the <em>end</em> of the resolved topological section.</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_feature">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_feature</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_feature" title="Link to this definition"></a></dt>
+<dd><p>The feature of the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature">Feature</a></p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p>If the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> that the boundary point is on is from a
+<a class="reference internal" href="pygplates.ReconstructedFeatureGeometry.html#pygplates.ReconstructedFeatureGeometry" title="pygplates.ReconstructedFeatureGeometry"><code class="xref py py-class docutils literal notranslate"><span class="pre">ReconstructedFeatureGeometry</span></code></a> then this is the feature of the shared sub-segment.</p></li>
+<li><p>If it is from a <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResolvedTopologicalLine</span></code></a> then this is the feature of one of the
+<a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine.get_line_sub_segments" title="pygplates.ResolvedTopologicalLine.get_line_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">sub-segments</span></code></a> of that line: the feature of the nearer
+of the two points of the shared sub-segment on either side of the boundary point. That is the sub-segment that
+the boundary point is on (or is nearest to, on a rubber band beyond an end of the line), except near the middle
+of a rubber band that joins two sub-segments of the line, where the shared sub-segment starts or ends part-way
+along that rubber band.</p></li>
+</ul>
+<p>For example, along a deforming trench that is a topological line, the reconstruction plate ID of this feature more accurately
+represents the motion of the trench near the boundary point.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared_sub_segment</span></code></a></p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.0.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_length">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_length</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_length" title="Link to this definition"></a></dt>
+<dd><p>The length (in radians) of plate boundary that the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> represents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the part of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> from halfway to the previous point to halfway to the
+next point (from the start of the shared sub-segment for its first point, and to its end for its last point). So:</p>
+<ul class="simple">
+<li><p>it is the uniform point spacing, except for the first and last points of a shared sub-segment (the only point of a shared
+sub-segment represents all of it);</p></li>
+<li><p>the lengths of the points of a shared sub-segment sum to its length.</p></li>
+</ul>
+<p>For example, to find the length (in kms) of plate boundary that is converging:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">converging_length_kms</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span> <span class="o">*</span> <span class="nb">sum</span><span class="p">(</span>
+    <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">boundary_length</span> <span class="k">for</span> <span class="n">plate_boundary_stat</span> <span class="ow">in</span> <span class="n">plate_boundary_stats</span>
+    <span class="k">if</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">convergence_velocity_signed_magnitude</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_normal">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_normal</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="Link to this definition"></a></dt>
+<dd><p>The normal to the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>, which points to the left.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a></p>
+</dd>
+</dl>
+<p>This is the unit-length <a class="reference internal" href="pygplates.GreatCircleArc.html#pygplates.GreatCircleArc.get_great_circle_normal" title="pygplates.GreatCircleArc.get_great_circle_normal"><code class="xref py py-meth docutils literal notranslate"><span class="pre">normal</span></code></a> of the
+<a class="reference internal" href="pygplates.GreatCircleArc.html#pygplates.GreatCircleArc" title="pygplates.GreatCircleArc"><code class="xref py py-class docutils literal notranslate"><span class="pre">great</span> <span class="pre">circle</span> <span class="pre">arc</span></code></a> segment that the boundary point is on. So it is to the <em>left</em> of that segment (see
+<em>Left and right</em> in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a>).</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal_azimuth" title="pygplates.PlateBoundaryStatistic.boundary_normal_azimuth"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_normal_azimuth</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_normal_azimuth">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_normal_azimuth</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_normal_azimuth" title="Link to this definition"></a></dt>
+<dd><p>The azimuth (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the clockwise (East-wise) angle from North to the boundary normal, in the range <span class="math notranslate nohighlight">\([0, 2\pi]\)</span>. It is the equivalent
+of:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">local_cartesian</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">LocalCartesian</span><span class="p">(</span><span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">boundary_point</span><span class="p">)</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">azimuth</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">local_cartesian</span><span class="o">.</span><span class="n">from_geocentric_to_magnitude_azimuth_inclination</span><span class="p">(</span><span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">boundary_normal</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_point">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_point</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="Link to this definition"></a></dt>
+<dd><p>The position of the point on the plate boundary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.PointOnSphere.html#pygplates.PointOnSphere" title="pygplates.PointOnSphere">PointOnSphere</a></p>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_length" title="pygplates.PlateBoundaryStatistic.boundary_length"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_length</span></code></a> and <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_normal</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_velocity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_velocity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="Link to this definition"></a></dt>
+<dd><p>The velocity of the plate boundary itself at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a></p>
+</dd>
+</dl>
+<p>This is the velocity of the <a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">topological</span> <span class="pre">section</span></code></a> that contributes to the plate boundary at
+the boundary point. It is interpolated between the
+<a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_geometry_point_velocities" title="pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">velocities</span></code></a> of the two points of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> on either side of the boundary point.</p>
+<p>See <em>Velocities</em> in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a> for its units, and for what it is relative to.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity</span></code></a> and <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_velocity</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_velocity_magnitude</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude" title="Link to this definition"></a></dt>
+<dd><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the equivalent of <code class="docutils literal notranslate"><span class="pre">plate_boundary_stat.boundary_velocity.get_magnitude()</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_velocity_obliquity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity" title="Link to this definition"></a></dt>
+<dd><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the angle from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> to the boundary velocity (see <em>Obliquity</em> in
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a> for the sign convention), or zero if the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span> <span class="pre">magnitude</span></code></a> is zero.</p>
+<p><span class="math notranslate nohighlight">\(\lvert obliquity \rvert &lt; \frac{\pi}{2}\)</span> means that the plate boundary is moving to its <em>left</em> (the side of the left
+plate), and <span class="math notranslate nohighlight">\(\lvert obliquity \rvert &gt; \frac{\pi}{2}\)</span> means that it is moving to its <em>right</em> (the side of the right
+plate).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_velocity_orthogonal">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_velocity_orthogonal</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_orthogonal" title="Link to this definition"></a></dt>
+<dd><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a> (in the direction of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">magnitude</span></code></a> times the cosine of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obliquity</span></code></a>. So it is positive if the plate boundary is moving to its left (see <em>Obliquity</em>
+in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.boundary_velocity_parallel">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">boundary_velocity_parallel</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_parallel" title="Link to this definition"></a></dt>
+<dd><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.boundary_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">magnitude</span></code></a> times the sine of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.boundary_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obliquity</span></code></a>. So it is positive in the direction of the points of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> (see <em>Obliquity</em> in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a>).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.convergence_velocity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_velocity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="Link to this definition"></a></dt>
+<dd><p>The convergence velocity at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>: the velocity of the <em>right</em> plate relative to the <em>left</em>
+plate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a>, or None</p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> minus the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>. It
+is <code class="docutils literal notranslate"><span class="pre">None</span></code> if there is no <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a> or no <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a>.</p>
+<p>See <em>Velocities</em> in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a> for its units, and for which of its properties don’t depend
+on the anchor plate (the vector itself is in the frame of the anchor plate).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_velocity_magnitude</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="Link to this definition"></a></dt>
+<dd><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is never negative (unlike <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_signed_magnitude</span></code></a>). It is <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no left plate
+or no right plate, and zero if the convergence velocity has <a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D.is_zero_magnitude" title="pygplates.Vector3D.is_zero_magnitude"><code class="xref py py-meth docutils literal notranslate"><span class="pre">zero</span> <span class="pre">magnitude</span></code></a>. It is the
+equivalent of:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">convergence_velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">convergence_velocity</span><span class="o">.</span><span class="n">is_zero_magnitude</span><span class="p">():</span>
+        <span class="n">convergence_velocity_magnitude</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">convergence_velocity_magnitude</span> <span class="o">=</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">convergence_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">()</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">convergence_velocity_magnitude</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_velocity_obliquity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity" title="Link to this definition"></a></dt>
+<dd><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the angle from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> to the convergence velocity (see <em>Obliquity</em> in
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a> for the sign convention). It is <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no left plate or no right plate,
+and zero if the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span> <span class="pre">magnitude</span></code></a> is zero.</p>
+<p>Since the convergence velocity is the velocity of the <em>right</em> plate relative to the <em>left</em> plate,
+<span class="math notranslate nohighlight">\(\lvert obliquity \rvert &lt; \frac{\pi}{2}\)</span> represents <em>convergence</em> and
+<span class="math notranslate nohighlight">\(\lvert obliquity \rvert &gt; \frac{\pi}{2}\)</span> represents <em>divergence</em>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_velocity_orthogonal</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal" title="Link to this definition"></a></dt>
+<dd><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a> (in the direction of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">magnitude</span></code></a> times the cosine of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obliquity</span></code></a>. So it is positive if the plates are converging and negative if they are
+diverging (see <em>Obliquity</em> in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a>), and <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no left plate or no right
+plate.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.convergence_velocity_parallel">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_velocity_parallel</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_parallel" title="Link to this definition"></a></dt>
+<dd><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">magnitude</span></code></a> times the sine of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obliquity</span></code></a>. So it is positive if the right plate is moving, relative to the left plate,
+in the direction of the points of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> (see <em>Obliquity</em> in
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a>), and <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no left plate or no right plate.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convergence_velocity_signed_magnitude</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude" title="Link to this definition"></a></dt>
+<dd><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence</span> <span class="pre">velocity</span></code></a>, made negative if the plates are diverging.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is positive if the plates are <em>converging</em> and negative if they are <em>diverging</em>. Otherwise it is zero or <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code>,
+as <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_magnitude</span></code></a> is. It is the equivalent of:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">convergence_velocity_signed_magnitude</span> <span class="o">=</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">convergence_velocity_magnitude</span>
+<span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">convergence_velocity_signed_magnitude</span><span class="p">)</span> <span class="ow">and</span>
+    <span class="nb">abs</span><span class="p">(</span><span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">convergence_velocity_obliquity</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span><span class="p">):</span>
+    <span class="n">convergence_velocity_signed_magnitude</span> <span class="o">=</span> <span class="o">-</span><span class="n">convergence_velocity_signed_magnitude</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">distance_from_start_of_shared_sub_segment</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment" title="Link to this definition"></a></dt>
+<dd><p>The distance (in radians) from the <em>start</em> of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> to the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>A <a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> represents a part of a resolved topological section that
+<em>uniquely</em> contributes to the boundaries of one or more resolved topologies. The distance is along its geometry.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The shared sub-segment geometry <em>includes</em> any rubber banding. Where a rubber band joins the start of the topological
+section to the adjacent topological section (in a plate boundary), the shared sub-segment starts halfway along the rubber
+band.</p>
+</div>
+<p>To find the distance (in kms) from the boundary point to the nearest edge (start or end) of the shared sub-segment that it is
+on:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">distance_to_nearest_shared_edge_kms</span> <span class="o">=</span> <span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span> <span class="o">*</span>
+                                       <span class="nb">min</span><span class="p">(</span><span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">distance_from_start_of_shared_sub_segment</span><span class="p">,</span>
+                                           <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">distance_to_end_of_shared_sub_segment</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_from_start_of_topological_section</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">distance_from_start_of_topological_section</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section" title="Link to this definition"></a></dt>
+<dd><p>The distance (in radians) from the <em>start</em> of the resolved topological section to the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>For example, if the topological section is a subduction zone then this could be considered the distance from the start of the
+trench (depending on how the topological model is built).</p>
+<p>The distance is along the <a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSection.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">topological</span> <span class="pre">section</span> <span class="pre">geometry</span></code></a>,
+but <strong>not</strong> necessarily from the start of the <em>entire</em> geometry:</p>
+<ul class="simple">
+<li><p>A resolved topological section represents a distinct feature that one or more plates use as part of their boundaries.
+Typically only the interior part of its geometry contributes to plate boundaries, because the adjacent topological sections
+intersect it when the boundary of a plate is resolved.</p></li>
+<li><p>There can be more than one such part. These are its
+<a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection.get_shared_sub_segments" title="pygplates.ResolvedTopologicalSection.get_shared_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segments</span></code></a>.</p></li>
+<li><p>So the distance is from where the first of these shared sub-segments starts on the geometry (eg, at an intersection), and it
+includes any gaps between them.</p></li>
+</ul>
+<p>This is the absolute value of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">signed_distance_from_start_of_topological_section</span></code></a>, which differs only if the boundary
+point is on a rubber band (where the signed distance is negative).</p>
+<p>To find the distance (in kms) from the boundary point to the nearest edge (start or end) of the topological section that it is
+on:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">distance_to_nearest_edge_kms</span> <span class="o">=</span> <span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span> <span class="o">*</span>
+                                <span class="nb">min</span><span class="p">(</span><span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">distance_from_start_of_topological_section</span><span class="p">,</span>
+                                    <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">distance_to_end_of_topological_section</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_from_start_of_shared_sub_segment</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.distance_to_end_of_shared_sub_segment">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">distance_to_end_of_shared_sub_segment</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.distance_to_end_of_shared_sub_segment" title="Link to this definition"></a></dt>
+<dd><p>The distance (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> to the <em>end</em> of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the counterpart of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_from_start_of_shared_sub_segment</span></code></a> (the two distances sum to the length of the shared
+sub-segment). Likewise, where a rubber band joins the end of the topological section to the adjacent topological section, the
+shared sub-segment ends halfway along the rubber band.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_to_end_of_topological_section</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">distance_to_end_of_topological_section</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section" title="Link to this definition"></a></dt>
+<dd><p>The distance (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> to the <em>end</em> of the resolved topological section.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the counterpart of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_from_start_of_topological_section</span></code></a> (in its example, the distance to the end of the
+trench). The distance is to where the last of the shared sub-segments ends on the topological section geometry, which is not
+necessarily the end of the entire geometry.</p>
+<p>It is the absolute value of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section" title="pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">signed_distance_to_end_of_topological_section</span></code></a>, which differs only if the boundary point is
+on a rubber band (where the signed distance is negative).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate" title="Link to this definition"></a></dt>
+<dd><p>The plate (or deforming network) on the left of the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation">TopologyPointLocation</a></p>
+</dd>
+</dl>
+<p><a class="reference internal" href="pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation.not_located_in_resolved_topology" title="pygplates.TopologyPointLocation.not_located_in_resolved_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologyPointLocation.not_located_in_resolved_topology()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code> if there is no plate (or network) on the left.
+To get the polygon boundary of the left <a class="reference internal" href="pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">plate</span></code></a> or
+<a class="reference internal" href="pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">network</span></code></a> (or <code class="docutils literal notranslate"><span class="pre">None</span></code> if neither):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">left_plate</span> <span class="o">=</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">left_plate</span>
+<span class="k">if</span> <span class="n">left_plate</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">left_topology_boundary</span> <span class="o">=</span> <span class="n">left_plate</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">()</span><span class="o">.</span><span class="n">get_resolved_boundary</span><span class="p">()</span>
+<span class="k">elif</span> <span class="n">left_plate</span><span class="o">.</span><span class="n">located_in_resolved_network</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">left_topology_boundary</span> <span class="o">=</span> <span class="n">left_plate</span><span class="o">.</span><span class="n">located_in_resolved_network</span><span class="p">()</span><span class="o">.</span><span class="n">get_resolved_boundary</span><span class="p">()</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">left_topology_boundary</span> <span class="o">=</span> <span class="kc">None</span>
+</pre></div>
+</div>
+<p>The left plate is looked for among the plates and networks that <em>share</em> the plate boundary at the boundary point (the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> is part of their own boundaries) and are on its left:</p>
+<ul class="simple">
+<li><p>If a network shares it then the network is returned, even if one or more plates share it too. This is because a network
+typically overlays its underlying plate.</p></li>
+<li><p>If more than one network shares it then it is undefined which network is returned (the topological model was likely
+constructed incorrectly in this case).</p></li>
+<li><p>If only a plate shares it then the plate is returned. A network that overlays that plate without sharing the plate boundary is
+not found (eg, a network that crosses the plate boundary rather than sharing a boundary with it).</p></li>
+<li><p>If no plate or network shares it on the left then the plate or network just to the left of the boundary point is returned, if
+there is one (a network in preference to a plate). This happens where two adjacent plates each use their own copy of a
+boundary line, for example.</p></li>
+</ul>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate_strain_rate">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate_strain_rate</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate_strain_rate" title="Link to this definition"></a></dt>
+<dd><p>The strain rate of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate">StrainRate</a></p>
+</dd>
+</dl>
+<p>This is <code class="docutils literal notranslate"><span class="pre">pygplates.StrainRate.zero</span></code> (no deformation):</p>
+<ul class="simple">
+<li><p>if the left plate is not a deforming network (eg, it is a rigid plate: a network that overlays the plate
+without sharing the plate boundary is not found, see <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate</span></code></a>); or</p></li>
+<li><p>if the boundary point is inside an interior rigid block of the left deforming network.</p></li>
+</ul>
+<p>See <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate</span></code></a> for how the left plate (or network) is found.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Strain rate in a deforming network is calculated from the spatial gradients of velocity where the velocities are
+calculated over a 1 Myr time interval (see <a class="reference internal" href="../primer/pygplates_primer_strain.html#pygplates-primer-strain-rate-methods"><span class="std std-ref">Getting a strain rate</span></a> in the <em>Primer</em> documentation).</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate_velocity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate_velocity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="Link to this definition"></a></dt>
+<dd><p>The velocity of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a>, or None</p>
+</dd>
+</dl>
+<p>This is <code class="docutils literal notranslate"><span class="pre">None</span></code> if there is no left plate. See <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate</span></code></a> for how the left plate is found, and <em>Velocities</em> in
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a> for the units of the velocity and what it is relative to.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_velocity</span></code></a> and <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate_velocity_magnitude</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude" title="Link to this definition"></a></dt>
+<dd><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a>. It is the equivalent of:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">left_plate_velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">left_plate_velocity_magnitude</span> <span class="o">=</span> <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">left_plate_velocity</span><span class="o">.</span><span class="n">get_magnitude</span><span class="p">()</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">left_plate_velocity_magnitude</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s1">'nan'</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate_velocity_obliquity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="Link to this definition"></a></dt>
+<dd><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the angle from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> to the left plate velocity (see <em>Obliquity</em> in
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a> for the sign convention). It is <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a>,
+and zero if the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span> <span class="pre">magnitude</span></code></a> is zero.</p>
+<p><span class="math notranslate nohighlight">\(\lvert obliquity \rvert &lt; \frac{\pi}{2}\)</span> means that the left plate velocity points to the <em>left</em> of the plate
+boundary (into the left plate), and <span class="math notranslate nohighlight">\(\lvert obliquity \rvert &gt; \frac{\pi}{2}\)</span> means that it points to the <em>right</em>
+(towards the right plate).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>That does not say whether the left plate is moving away from the plate boundary or towards it: the velocity is
+relative to the anchor plate, and the plate boundary can move too. For the motion of the left plate relative to the plate
+boundary, subtract <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a> from <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity</span></code></a>.</p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate_velocity_orthogonal">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate_velocity_orthogonal</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_orthogonal" title="Link to this definition"></a></dt>
+<dd><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">magnitude</span></code></a> times the cosine of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obliquity</span></code></a>. So it is positive if the velocity points to the left of the plate boundary
+(see the note in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a>), and <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.left_plate_velocity_parallel">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_plate_velocity_parallel</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_parallel" title="Link to this definition"></a></dt>
+<dd><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">magnitude</span></code></a> times the sine of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">obliquity</span></code></a>. So it is positive in the direction of the points of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> (see <em>Obliquity</em> in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">PlateBoundaryStatistic</span></code></a>), and <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if
+there is no <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left</span> <span class="pre">plate</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate" title="Link to this definition"></a></dt>
+<dd><p>The plate (or deforming network) on the right of the plate boundary at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation">TopologyPointLocation</a></p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate</span></code></a>, which describes how the plate on each side is found.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate_strain_rate">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate_strain_rate</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate_strain_rate" title="Link to this definition"></a></dt>
+<dd><p>The strain rate of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.StrainRate.html#pygplates.StrainRate" title="pygplates.StrainRate">StrainRate</a></p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_strain_rate" title="pygplates.PlateBoundaryStatistic.left_plate_strain_rate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_strain_rate</span></code></a>: it is <code class="docutils literal notranslate"><span class="pre">pygplates.StrainRate.zero</span></code> (no deformation) if there is no
+deforming network on the right, or if the boundary point is inside an interior rigid block of the right deforming network.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate_velocity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate_velocity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="Link to this definition"></a></dt>
+<dd><p>The velocity of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a> at the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.Vector3D.html#pygplates.Vector3D" title="pygplates.Vector3D">Vector3D</a>, or None</p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity</span></code></a>: it is <code class="docutils literal notranslate"><span class="pre">None</span></code> if there is no right plate.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate_velocity_magnitude">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate_velocity_magnitude</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_magnitude" title="Link to this definition"></a></dt>
+<dd><p>The magnitude of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_magnitude</span></code></a>: it is <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate_velocity_obliquity</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity" title="Link to this definition"></a></dt>
+<dd><p>The obliquity (in radians) of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a>: it is <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> if there is no
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span></code></a>, and zero if the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span> <span class="pre">magnitude</span></code></a> is
+zero.</p>
+<p>The sign convention is not mirrored, because the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a> points to the left for both plates.
+So <span class="math notranslate nohighlight">\(\lvert obliquity \rvert &lt; \frac{\pi}{2}\)</span> still means that the velocity points to the <em>left</em> of the plate boundary,
+which for the right plate is towards the left plate. And <span class="math notranslate nohighlight">\(\lvert obliquity \rvert &gt; \frac{\pi}{2}\)</span> still means that it
+points to the <em>right</em>, which is into the right plate. The note in <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a> applies to the right
+plate too.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate_velocity_orthogonal">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate_velocity_orthogonal</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_orthogonal" title="Link to this definition"></a></dt>
+<dd><p>The orthogonal component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction of the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">normal</span></code></a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_orthogonal" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_orthogonal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_orthogonal</span></code></a>. Its sign is not mirrored: it is still positive if the velocity
+points to the <em>left</em> of the plate boundary, which for the right plate is towards the left plate.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.right_plate_velocity_parallel">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">right_plate_velocity_parallel</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity_parallel" title="Link to this definition"></a></dt>
+<dd><p>The parallel component of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.right_plate_velocity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span> <span class="pre">plate</span> <span class="pre">velocity</span></code></a> (in the direction along the plate boundary).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the mirror of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.left_plate_velocity_parallel" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_parallel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_parallel</span></code></a>. Its sign is not mirrored: it is still positive in the direction of
+the points of the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="pygplates.PlateBoundaryStatistic.shared_sub_segment"><code class="xref py py-attr docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.shared_sub_segment">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">shared_sub_segment</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.shared_sub_segment" title="Link to this definition"></a></dt>
+<dd><p>The shared sub-segment that the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> is on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment">ResolvedTopologicalSharedSubSegment</a></p>
+</dd>
+</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>To get the statistics grouped by shared sub-segment, call
+<a class="reference internal" href="pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics" title="pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TopologicalSnapshot.calculate_plate_boundary_statistics()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">return_shared_sub_segment_dict=True</span></code> (it then returns
+a <code class="docutils literal notranslate"><span class="pre">dict</span></code> that maps each shared sub-segment to a list of its statistics).</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_feature" title="pygplates.PlateBoundaryStatistic.boundary_feature"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_feature</span></code></a></p>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.0.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">signed_distance_from_start_of_topological_section</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section" title="Link to this definition"></a></dt>
+<dd><p>The signed distance (in radians) from the <em>start</em> of the resolved topological section to the
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_from_start_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_from_start_of_topological_section</span></code></a>, made negative if the boundary point is on a rubber band at the start
+of the resolved topological section. That is, the boundary point is not on the
+<a class="reference internal" href="pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSection.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">resolved</span> <span class="pre">topological</span> <span class="pre">section</span> <span class="pre">geometry</span></code></a> itself, but on the
+rubber band that joins the <em>start</em> of that geometry to the start or end of an adjacent resolved topological section (of the same
+plate boundary).</p>
+<p>Rubber banding happens when two adjacent topological sections fail to intersect each other. It is usually the result of an error
+in the creation of the topological model, but it can happen if points (instead of lines) are added directly to plate boundaries
+(typically points are first added to <a class="reference internal" href="pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">topological</span> <span class="pre">lines</span></code></a>, which are then added to plate
+boundaries).</p>
+<p>To see if the boundary point is on a rubber band:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">is_on_rubber_band</span> <span class="o">=</span> <span class="p">(</span><span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">signed_distance_from_start_of_topological_section</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span>
+                     <span class="n">plate_boundary_stat</span><span class="o">.</span><span class="n">signed_distance_to_end_of_topological_section</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section" title="pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">signed_distance_to_end_of_topological_section</span></code></a></p>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">signed_distance_to_end_of_topological_section</span></span><a class="headerlink" href="#pygplates.PlateBoundaryStatistic.signed_distance_to_end_of_topological_section" title="Link to this definition"></a></dt>
+<dd><p>The signed distance (in radians) from the <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.boundary_point" title="pygplates.PlateBoundaryStatistic.boundary_point"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary</span> <span class="pre">point</span></code></a> to the <em>end</em> of the resolved topological
+section.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+<p>This is the counterpart of <a class="reference internal" href="#pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section" title="pygplates.PlateBoundaryStatistic.signed_distance_from_start_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">signed_distance_from_start_of_topological_section</span></code></a>. It is
+<a class="reference internal" href="#pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section" title="pygplates.PlateBoundaryStatistic.distance_to_end_of_topological_section"><code class="xref py py-attr docutils literal notranslate"><span class="pre">distance_to_end_of_topological_section</span></code></a>, made negative if the boundary point is on the rubber band that joins the <em>end</em>
+of the resolved topological section geometry to the start or end of an adjacent resolved topological section.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates.ResolvedTopologicalSharedSubSegment.html" class="btn btn-neutral float-left" title="pygplates.ResolvedTopologicalSharedSubSegment" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates.NetworkTriangulation.html" class="btn btn-neutral float-right" title="pygplates.NetworkTriangulation" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+﻿pygplates.CrossoverTypeFunction
+===============================
+
+.. currentmodule:: pygplates
+
+.. autoclass:: CrossoverTypeFunction
+
+   
+   .. automethod:: __init__
+
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~CrossoverTypeFunction.__init__
+      ~CrossoverTypeFunction.type_from_xo_tags_in_comment
+      ~CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ig
+      ~CrossoverTypeFunction.type_from_xo_tags_in_comment_default_xo_ys
+   
+   
+
+   
+   
+   
+   
+   

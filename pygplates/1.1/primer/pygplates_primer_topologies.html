@@ -1,0 +1,961 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topologies &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_topologies.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reconstruction using topologies" href="pygplates_primer_reconstruction_using_topologies.html" />
+    <link rel="prev" title="Velocities" href="pygplates_primer_velocities.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_rotations.html">Rotations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Topologies</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#topological-features">Topological features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#topological-model">Topological model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#topological-snapshot">Topological snapshot</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#resolved-topologies">Resolved topologies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#boundary-sub-segments">Boundary sub-segments</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#shared-sub-segments">Shared sub-segments</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#topological-lines-as-sections">Topological lines as sections</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#gaps-and-overlaps">Gaps and overlaps</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#plate-boundary-statistics">Plate boundary statistics</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#left-and-right-plates">Left and right plates</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#convergence-and-obliquity">Convergence and obliquity</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#exporting-resolved-topologies">Exporting resolved topologies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#the-resolve-topologies-function">The resolve_topologies function</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Topologies</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_topologies.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="topologies">
+<span id="pygplates-primer-topologies"></span><h1>Topologies<a class="headerlink" href="#topologies" title="Link to this heading"></a></h1>
+<p>This section covers topologies in pyGPlates: what a topological feature is, resolving topologies at a reconstruction
+time, the resolved plates, networks and lines and the sub-segments that they are made of, the boundaries that they
+share, plate boundary statistics (with the left and right plate convention), and exporting resolved topologies.
+Reconstructing geometries through topologies over a span of time has a page of its own
+(<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a>), and so has the deformation of a topological network
+(<a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a>).</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#topological-features" id="id1">Topological features</a></p></li>
+<li><p><a class="reference internal" href="#topological-model" id="id2">Topological model</a></p></li>
+<li><p><a class="reference internal" href="#topological-snapshot" id="id3">Topological snapshot</a></p>
+<ul>
+<li><p><a class="reference internal" href="#resolved-topologies" id="id4">Resolved topologies</a></p></li>
+<li><p><a class="reference internal" href="#boundary-sub-segments" id="id5">Boundary sub-segments</a></p></li>
+<li><p><a class="reference internal" href="#shared-sub-segments" id="id6">Shared sub-segments</a></p></li>
+<li><p><a class="reference internal" href="#topological-lines-as-sections" id="id7">Topological lines as sections</a></p></li>
+<li><p><a class="reference internal" href="#gaps-and-overlaps" id="id8">Gaps and overlaps</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#plate-boundary-statistics" id="id9">Plate boundary statistics</a></p>
+<ul>
+<li><p><a class="reference internal" href="#left-and-right-plates" id="id10">Left and right plates</a></p></li>
+<li><p><a class="reference internal" href="#convergence-and-obliquity" id="id11">Convergence and obliquity</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#exporting-resolved-topologies" id="id12">Exporting resolved topologies</a></p></li>
+<li><p><a class="reference internal" href="#the-resolve-topologies-function" id="id13">The resolve_topologies function</a></p></li>
+</ul>
+</nav>
+<section id="topological-features">
+<span id="pygplates-primer-topological-features"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Topological features</a><a class="headerlink" href="#topological-features" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample code creates topological features:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_create_topological_features.html#pygplates-create-topological-features"><span class="std std-ref">Create topological features</span></a></p></li>
+</ul>
+</div>
+<p>The boundary of a plate is not stored as a polygon. A polygon that fits at one time is wrong a million years later,
+once the plates beside it have moved. Instead a <em>topological</em> feature lists the features whose lines make up the
+boundary (ridges, trenches, transforms and so on). These are its <em>topological sections</em>. The polygon is put together
+again at each reconstruction time, which is called <em>resolving</em> the topology:</p>
+<ol class="arabic simple">
+<li><p>Each section is reconstructed to the reconstruction time, in its own way (by its own plate ID, for example).</p></li>
+<li><p>Each reconstructed section is intersected with the section before it and the section after it in the list. The part
+between the two intersections is kept. It is the <em>sub-segment</em> of that section. The list of a polygon or a network
+wraps around, so its last section is intersected with its first. The list of a topological line does not, so the
+outer ends of its first and last sections are kept whole (see the note on <em>reverse_order</em> in
+<a class="reference internal" href="#pygplates-primer-boundary-sub-segments"><span class="std std-ref">Boundary sub-segments</span></a> for which end that is).</p></li>
+<li><p>The sub-segments are joined, end to end, into the resolved geometry.</p></li>
+</ol>
+<p>A section can also be a polygon feature, whose exterior ring is used as a line, or a point feature. A point is not
+intersected with anything. It is joined to its neighbours by straight lines.</p>
+<p>There are three kinds of topological geometry, and the kind decides what the feature resolves to:</p>
+<ul class="simple">
+<li><p>A topological <em>line</em> (<a class="reference internal" href="../generated/pygplates.GpmlTopologicalLine.html#pygplates.GpmlTopologicalLine" title="pygplates.GpmlTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalLine</span></code></a>) resolves to a
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalLine</span></code></a>. It is a line that changes shape because its sections move differently,
+such as a long trench. It is mostly used as a section of the other two kinds (see
+<a class="reference internal" href="#pygplates-primer-topological-line-sections"><span class="std std-ref">Topological lines as sections</span></a>).</p></li>
+<li><p>A topological <em>polygon</em> (<a class="reference internal" href="../generated/pygplates.GpmlTopologicalPolygon.html#pygplates.GpmlTopologicalPolygon" title="pygplates.GpmlTopologicalPolygon"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalPolygon</span></code></a>) resolves to a
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary</span></code></a>. It is the boundary of a rigid plate.</p></li>
+<li><p>A topological <em>network</em> (<a class="reference internal" href="../generated/pygplates.GpmlTopologicalNetwork.html#pygplates.GpmlTopologicalNetwork" title="pygplates.GpmlTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalNetwork</span></code></a>) resolves to a
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork</span></code></a>. It is a region that deforms (see
+<a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a>).</p></li>
+</ul>
+<p>Some things follow from this that are easy to get wrong:</p>
+<ul class="simple">
+<li><p><strong>A topology holds no coordinates.</strong> It refers to its section features by their feature IDs. So the section features
+must be given to the topological model along with the topologies, in the same file or in another one.</p></li>
+<li><p><strong>The plate ID of a plate topology does not move its boundary.</strong> The sections do that, each with its own plate ID.
+The plate ID of the topology says how the <em>interior</em> moves. It is the plate ID behind the velocity of a point inside
+the plate (see <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-point-velocities-topologies"><span class="std std-ref">With topologies</span></a>), and the one assigned to features partitioned by
+the plate (see <a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-static-polygons-vs-topologies"><span class="std std-ref">Static polygons or topologies</span></a>).</p></li>
+<li><p><strong>A topology is resolved only within its valid time.</strong> And a section outside its <em>own</em> valid time is left out, with
+the boundary closed by the sections that remain. Both are intended. It is what a valid time is for: a feature has no
+result at a time when it does not exist.</p></li>
+<li><p><strong>Resolving does not report problems.</strong> A section that cannot be found is left out too, and the boundary is closed
+with the sections that remain. So is a section whose feature ID belongs to more than one loaded feature, as happens
+when the same file is given twice. If the sections that remain cannot make a polygon then there is no resolved
+topology at all. None of this raises an error, or prints a warning (see
+<a class="reference internal" href="#pygplates-primer-topology-gaps-and-overlaps"><span class="std std-ref">Gaps and overlaps</span></a> for how to look for it).</p></li>
+</ul>
+<p>The topologies in the <a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example files</span></a> do not move, so most of the examples in
+this section use two small plates that do. They meet along a trench. The north plate and the trench do not move (plate
+0), and the south plate moves north towards them (plate 801). This is how they are arranged at 10 Ma (not to scale),
+the time that most of the examples resolve them at:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                             <span class="n">North</span> <span class="n">edge</span>
+                <span class="o">+-----------------------------------+</span>
+                <span class="o">|</span>            <span class="n">North</span> <span class="n">plate</span>            <span class="o">|</span>
+                <span class="o">|</span>                                   <span class="o">|</span>
+<span class="o">------+---</span> <span class="mi">1</span> <span class="o">---+-------------</span> <span class="mi">2</span> <span class="o">-------------+-</span> <span class="mi">3</span> <span class="o">-+------</span>   <span class="n">Trench</span><span class="p">,</span> <span class="kn">from</span><span class="w"> </span><span class="nn">west</span> <span class="n">to</span> <span class="n">east</span>
+      <span class="o">|</span>              <span class="n">South</span> <span class="n">plate</span>              <span class="o">|</span>
+      <span class="o">|</span>                                       <span class="o">|</span>
+      <span class="o">+---------------------------------------+</span>
+                     <span class="n">South</span> <span class="n">edge</span>
+</pre></div>
+</div>
+<p>The south edge moves with the south plate, and at 10 Ma it crosses the trench further west than the north edge does.
+So the two plates use different parts of the trench, and the trench is in three pieces. Piece 1 is part of the
+boundary of the south plate only, piece 2 is the boundary between the two plates, and piece 3 is part of the boundary
+of the north plate only. The ends of the trench beyond the pieces are not part of any boundary.</p>
+<p>Each plate has two sections, the trench and its own edge, which cross at both ends. The features are created as they
+are at present day, when the two edges cross the trench at almost the same places:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_line</span><span class="p">(</span><span class="n">feature_type</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">lat_lon_points</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_reconstructable_feature</span><span class="p">(</span>
+        <span class="n">feature_type</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">PolylineOnSphere</span><span class="p">(</span><span class="n">lat_lon_points</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+        <span class="n">reconstruction_plate_id</span><span class="o">=</span><span class="n">plate_id</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_plate</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plate_id</span><span class="p">,</span> <span class="n">section_features</span><span class="p">):</span>
+    <span class="n">sections</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalSection</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
+            <span class="n">section_feature</span><span class="p">,</span>
+            <span class="n">topological_geometry_type</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPolygon</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">section_feature</span> <span class="ow">in</span> <span class="n">section_features</span><span class="p">]</span>
+    <span class="n">plate</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_topological_feature</span><span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_topological_closed_plate_boundary</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalPolygon</span><span class="p">(</span><span class="n">sections</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">plate</span><span class="o">.</span><span class="n">set_reconstruction_plate_id</span><span class="p">(</span><span class="n">plate_id</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">plate</span>
+
+<span class="c1"># The points of the trench go from west to east, and the overriding (north) plate is on the left of that direction.</span>
+<span class="n">trench</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span> <span class="s1">'Trench'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">[(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">trench</span><span class="o">.</span><span class="n">set_enumeration</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">PropertyName</span><span class="o">.</span><span class="n">gpml_subduction_polarity</span><span class="p">,</span> <span class="s1">'Left'</span><span class="p">)</span>
+<span class="n">north_edge</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span> <span class="s1">'North edge'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">[(</span><span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="mi">112</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">145</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">35</span><span class="p">,</span> <span class="mi">148</span><span class="p">)])</span>
+<span class="n">south_edge</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_unclassified_feature</span><span class="p">,</span> <span class="s1">'South edge'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span>
+    <span class="p">[(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">112</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">115</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">50</span><span class="p">,</span> <span class="mi">145</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">148</span><span class="p">)])</span>
+
+<span class="n">north_plate</span> <span class="o">=</span> <span class="n">create_plate</span><span class="p">(</span><span class="s1">'North plate'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="n">trench</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">])</span>
+<span class="n">south_plate</span> <span class="o">=</span> <span class="n">create_plate</span><span class="p">(</span><span class="s1">'South plate'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[</span><span class="n">trench</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">])</span>
+
+<span class="n">topological_features</span> <span class="o">=</span> <span class="p">[</span><span class="n">trench</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">,</span> <span class="n">north_plate</span><span class="p">,</span> <span class="n">south_plate</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="topological-model">
+<span id="pygplates-primer-topological-model"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Topological model</a><a class="headerlink" href="#topological-model" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> resolves topologies through time. It is created from topological features and a
+rotation model:</p>
+<ul class="simple">
+<li><p>The topological features are the topologies and the features of their sections. They can be files,
+<a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature" title="pygplates.Feature"><code class="xref py py-class docutils literal notranslate"><span class="pre">features</span></code></a> or <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">feature</span> <span class="pre">collections</span></code></a> (see
+<a class="reference internal" href="pygplates_primer_features.html#pygplates-primer-features-function-argument"><span class="std std-ref">Passing features to functions</span></a>).</p></li>
+<li><p>The rotation model is a <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>, or the rotation files, features or feature collections
+that one is created from.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+<span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+
+<span class="c1"># Alternatively, pass the rotation filenames (or features) directly into the topological model.</span>
+<span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="s1">'rotations.rot'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The other arguments are optional:</p>
+<ul class="simple">
+<li><p><em>default_resolve_topology_parameters</em> controls <em>how</em> topologies are resolved, using a
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyParameters</span></code></a>. Currently these parameters only affect deforming networks (see
+<a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain-rate-clamping"><span class="std std-ref">Strain rate clamping</span></a>, <a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain-rate-smoothing"><span class="std std-ref">Strain rate smoothing</span></a> and
+<a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-exponential-rift-stretching-profile"><span class="std std-ref">Exponential rift stretching profile</span></a>). The argument specifies them for all of the topological
+features. To override the default parameters for one topological entry (eg, a file, a feature collection or a
+feature), specify a 2-tuple of (topological entry, <code class="docutils literal notranslate"><span class="pre">ResolveTopologyParameters</span></code>) instead of just the topological
+entry.</p></li>
+<li><p><em>anchor_plate_id</em> is the anchor plate of everything that the model reconstructs: the sections of its topologies, and
+the geometries that are reconstructed through them. It defaults to the default anchor plate of the rotation model
+(or to zero, if the rotation model is given as files or features). A model keeps its anchor plate, so create another
+model to use another anchor plate.</p></li>
+<li><p><em>topological_snapshot_cache_size</em> is the number of snapshots that the model keeps. By default it keeps every
+snapshot that it creates (see <a class="reference internal" href="#pygplates-primer-resolved-topologies"><span class="std std-ref">Resolved topologies</span></a> for what that affects).</p></li>
+</ul>
+<p>Do not modify the features while a topological model is using them. The model does not copy them, and whether a
+snapshot shows a change depends on which snapshots the model created before the change. Create a new topological model
+after modifying features.</p>
+<p>A topological model can:</p>
+<ul class="simple">
+<li><p>Create a <a class="reference internal" href="#pygplates-primer-topological-snapshot"><span class="std std-ref">topological snapshot</span></a> at a reconstruction time, with
+<a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.topological_snapshot" title="pygplates.TopologicalModel.topological_snapshot"><code class="xref py py-meth docutils literal notranslate"><span class="pre">topological_snapshot()</span></code></a>. The rest of this page is about snapshots, and what they
+hold.</p></li>
+<li><p>Reconstruct geometries through its topologies over a time range, with
+<a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel.reconstruct_geometry" title="pygplates.TopologicalModel.reconstruct_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruct_geometry()</span></code></a>. That is the subject of
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-reconstruction-using-topologies"><span class="std std-ref">Reconstruction using topologies</span></a>.</p></li>
+</ul>
+</section>
+<section id="topological-snapshot">
+<span id="pygplates-primer-topological-snapshot"></span><h2><a class="toc-backref" href="#id3" role="doc-backlink">Topological snapshot</a><a class="headerlink" href="#topological-snapshot" title="Link to this heading"></a></h2>
+<p>A <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot" title="pygplates.TopologicalSnapshot"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot</span></code></a> holds the topologies that were resolved at one reconstruction time. It is
+created by resolving a <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> to that time. For example, to create a topological snapshot
+for each reconstruction time from 0 to 100 Ma in 1 Myr increments:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">reconstruction_time</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">101</span><span class="p">):</span>
+    <span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="n">reconstruction_time</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Alternatively, a topological snapshot can be created directly from topological features and a rotation model
+(similar to <a class="reference internal" href="#pygplates-primer-topological-model"><span class="std std-ref">how a topological model is created</span></a>) and a reconstruction time:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">reconstruction_time</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">101</span><span class="p">):</span>
+    <span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span><span class="s1">'topologies.gpml'</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">reconstruction_time</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>It is more efficient to generate snapshots from a topological model than to create each one with
+<code class="docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot(...)</span></code>, for two reasons. A topological model only needs to read and parse the input
+topological and rotation features once, rather than at each time step. And it caches its topological snapshots
+internally, so requesting the same snapshot again (at the same reconstruction time) does not require the topologies
+to be resolved again.</p>
+</div>
+<p>A topological snapshot can:</p>
+<ul class="simple">
+<li><p>Return its <a class="reference internal" href="#pygplates-primer-resolved-topologies"><span class="std std-ref">resolved topologies</span></a>, and the
+<a class="reference internal" href="#pygplates-primer-boundary-sub-segments"><span class="std std-ref">sub-segments</span></a> that each one is made of.</p></li>
+<li><p>Return the <a class="reference internal" href="#pygplates-primer-shared-sub-segments"><span class="std std-ref">boundaries that they share</span></a>, which is also how to find
+<a class="reference internal" href="#pygplates-primer-topology-gaps-and-overlaps"><span class="std std-ref">gaps and overlaps</span></a>.</p></li>
+<li><p>Find the resolved topology that contains each of many points (see <a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-partition-many-points"><span class="std std-ref">Locating many points</span></a>),
+and the velocity (see <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-point-velocities-topologies"><span class="std std-ref">With topologies</span></a>) and the strain rate (see
+<a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain-rate-methods"><span class="std std-ref">Getting a strain rate</span></a>) at each, and reconstruct the points to another time (see
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction"><span class="std std-ref">Using topological reconstruction</span></a>).</p></li>
+<li><p>Generate <a class="reference internal" href="#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a> (such as convergence and divergence) along plate
+boundaries.</p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-exporting-resolved-topologies"><span class="std std-ref">Export</span></a> its resolved topologies to files.</p></li>
+</ul>
+<p>The first two are covered in the sub-sections below, and the last two in the sections after them. A single function
+can be used in place of a snapshot (see <a class="reference internal" href="#pygplates-primer-resolve-topologies-function"><span class="std std-ref">The resolve_topologies function</span></a>).</p>
+<section id="resolved-topologies">
+<span id="pygplates-primer-resolved-topologies"></span><h3><a class="toc-backref" href="#id4" role="doc-backlink">Resolved topologies</a><a class="headerlink" href="#resolved-topologies" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample code uses resolved topologies:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_average_area_and_subducting_boundary_proportion_of_topologies.html#pygplates-find-average-area-and-subducting-boundary-proportion-of-topologies"><span class="std std-ref">Find average area and subducting boundary proportion of topologies</span></a></p></li>
+</ul>
+</div>
+<p>The examples from here on use the two plates of <a class="reference internal" href="#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a>, resolved at 10 Ma.
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topologies" title="pygplates.TopologicalSnapshot.get_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_resolved_topologies()</span></code></a> returns one object for each topology that was resolved:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalModel</span><span class="p">(</span><span class="n">topological_features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">)</span>
+<span class="n">topological_snapshot</span> <span class="o">=</span> <span class="n">topological_model</span><span class="o">.</span><span class="n">topological_snapshot</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">():</span>
+    <span class="n">resolved_boundary</span> <span class="o">=</span> <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_resolved_boundary</span><span class="p">()</span>    <span class="c1"># A pygplates.PolygonOnSphere.</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span>
+        <span class="nb">round</span><span class="p">(</span><span class="n">resolved_boundary</span><span class="o">.</span><span class="n">get_area</span><span class="p">()</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span> <span class="s1">'square kms'</span><span class="p">)</span>
+
+<span class="c1"># North plate 11754097 square kms</span>
+<span class="c1"># South plate 9785969 square kms</span>
+</pre></div>
+</div>
+<ul>
+<li><p><strong>Which types.</strong> By default the list holds each <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary" title="pygplates.ResolvedTopologicalBoundary"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalNetwork.html#pygplates.ResolvedTopologicalNetwork" title="pygplates.ResolvedTopologicalNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalNetwork</span></code></a>. A <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine" title="pygplates.ResolvedTopologicalLine"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalLine</span></code></a> is left out, since it is
+usually only a section of the others. The <em>resolve_topology_types</em> argument changes that. It is a combination of
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyType.html#pygplates.ResolveTopologyType" title="pygplates.ResolveTopologyType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType</span></code></a> values, such as
+<code class="docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span> <span class="pre">|</span> <span class="pre">pygplates.ResolveTopologyType.boundary</span></code>.</p></li>
+<li><p><strong>Which order.</strong> By default the list is grouped by type (lines, then plates, then networks), and each group is in
+the order of its topological features (across all the files). Pass <code class="docutils literal notranslate"><span class="pre">same_order_as_topological_features=True</span></code> to
+get the order of the topological features, whatever their types. The default order has one exception: in a snapshot
+from a <a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> whose topological features use different
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyParameters.html#pygplates.ResolveTopologyParameters" title="pygplates.ResolveTopologyParameters"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyParameters</span></code></a>, the networks are grouped by those parameters (the groups in no
+defined order), and are in the order of their topological features only within each group.</p></li>
+<li><p><strong>Which objects are equal.</strong> This only matters if you compare resolved topologies, or use them as keys of a
+<code class="docutils literal notranslate"><span class="pre">dict</span></code>:</p>
+<ul class="simple">
+<li><p>Compare with <code class="docutils literal notranslate"><span class="pre">==</span></code>, not <code class="docutils literal notranslate"><span class="pre">is</span></code>. Each call returns new Python objects, but two objects for the same resolved
+topology are equal, and have the same hash, whichever methods returned them.</p></li>
+<li><p>Objects from different snapshots are never equal, even if both snapshots resolved the same features at the same
+time. Nor are objects from different models, or from separate calls of <a class="reference internal" href="../generated/pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.resolve_topologies()</span></code></a>.</p></li>
+<li><p>A topological model returns the same snapshot each time it is asked for the same time, so objects from two such
+calls are equal. The exception is a model created with the <em>topological_snapshot_cache_size</em> argument. It keeps
+only that number of snapshots, so asking again for a time can give a new snapshot, whose objects are not equal to
+the earlier ones.</p></li>
+</ul>
+<p>The same rules apply to sub-segments and shared sub-segments (<a class="reference internal" href="#pygplates-primer-shared-sub-segments"><span class="std std-ref">Shared sub-segments</span></a> has one
+more rule for shared sub-segments).</p>
+</li>
+</ul>
+<p>The three resolved classes have these methods in common (each link goes to the method of one of the three):</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_feature" title="pygplates.ResolvedTopologicalBoundary.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_feature()</span></code></a> returns the topological feature. Its name, plate ID and
+feature type come from there.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_geometry" title="pygplates.ResolvedTopologicalBoundary.get_resolved_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry()</span></code></a> returns the resolved geometry. It is a polygon
+for a plate and for a network, where it is also called
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_boundary" title="pygplates.ResolvedTopologicalBoundary.get_resolved_boundary"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_boundary()</span></code></a>, and a polyline for a line, where it is also
+called <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine.get_resolved_line" title="pygplates.ResolvedTopologicalLine.get_resolved_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_line()</span></code></a>.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_feature" title="pygplates.ResolvedTopologicalBoundary.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_feature()</span></code></a> returns a new feature, with a new feature ID. It
+is like the topological feature, but holds the resolved geometry. It is meant to be written to a file. Its geometry
+is at the reconstruction time and not at present day, so it must not be reconstructed again, or reverse
+reconstructed.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments" title="pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry_sub_segments()</span></code></a> returns the parts of the sections that the
+resolved geometry is made of (see <a class="reference internal" href="#pygplates-primer-boundary-sub-segments"><span class="std std-ref">Boundary sub-segments</span></a>).</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points" title="pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_points()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities" title="pygplates.ResolvedTopologicalBoundary.get_resolved_geometry_point_velocities"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry_point_velocities()</span></code></a> are described in
+<a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-resolved-topology-velocities"><span class="std std-ref">Velocities along resolved topologies</span></a>.</p></li>
+</ul>
+<p>A resolved plate or network can also be asked about a point inside it, with
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_location" title="pygplates.ResolvedTopologicalBoundary.get_point_location"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_location()</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_velocity" title="pygplates.ResolvedTopologicalBoundary.get_point_velocity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_velocity()</span></code></a>,
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_point_strain_rate" title="pygplates.ResolvedTopologicalBoundary.get_point_strain_rate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_point_strain_rate()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.reconstruct_point" title="pygplates.ResolvedTopologicalBoundary.reconstruct_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reconstruct_point()</span></code></a>. With more than a few points it is quicker to ask the
+snapshot about all of them at once (see <a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-partition-many-points"><span class="std std-ref">Locating many points</span></a>,
+<a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-point-velocities-topologies"><span class="std std-ref">With topologies</span></a>, <a class="reference internal" href="pygplates_primer_strain.html#pygplates-primer-strain-rate-methods"><span class="std std-ref">Getting a strain rate</span></a> and
+<a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html#pygplates-primer-using-topological-reconstruction"><span class="std std-ref">Using topological reconstruction</span></a>). A network also has its rigid blocks and its triangulation
+(see <a class="reference internal" href="pygplates_primer_deformation.html#pygplates-primer-deformation"><span class="std std-ref">Deformation</span></a>).</p>
+</section>
+<section id="boundary-sub-segments">
+<span id="pygplates-primer-boundary-sub-segments"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Boundary sub-segments</a><a class="headerlink" href="#boundary-sub-segments" title="Link to this heading"></a></h3>
+<p>A resolved topology remembers which part of each section it used. Each part is a
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment" title="pygplates.ResolvedTopologicalSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSubSegment</span></code></a>, returned by
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_boundary_sub_segments" title="pygplates.ResolvedTopologicalBoundary.get_boundary_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_boundary_sub_segments()</span></code></a> for a plate or a network, and by
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalLine.html#pygplates.ResolvedTopologicalLine.get_line_sub_segments" title="pygplates.ResolvedTopologicalLine.get_line_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalLine.get_line_sub_segments()</span></code></a> for a line.
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments" title="pygplates.ResolvedTopologicalBoundary.get_geometry_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_geometry_sub_segments()</span></code></a> returns the same list for all three, which
+saves testing the type in a loop over a mix of them. For the two plates:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
+    <span class="k">for</span> <span class="n">sub_segment</span> <span class="ow">in</span> <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_boundary_sub_segments</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s1">'  '</span><span class="p">,</span> <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span>
+            <span class="n">sub_segment</span><span class="o">.</span><span class="n">was_geometry_reversed_in_topology</span><span class="p">(),</span>
+            <span class="p">[(</span><span class="nb">round</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">lon</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span> <span class="ow">in</span> <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_resolved_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">to_lat_lon_list</span><span class="p">()])</span>
+
+<span class="c1"># North plate</span>
+<span class="c1">#    Trench True [(-25.5, 112.9), (-25.0, 130.0), (-25.5, 147.1)]</span>
+<span class="c1">#    North edge False [(-25.5, 112.9), (5.0, 115.0), (5.0, 145.0), (-25.5, 147.1)]</span>
+<span class="c1"># South plate</span>
+<span class="c1">#    Trench True [(-25.3, 109.5), (-25.0, 130.0), (-25.5, 145.2)]</span>
+<span class="c1">#    South edge False [(-25.3, 109.5), (-54.8, 110.5), (-54.9, 144.1), (-25.5, 145.2)]</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>The points keep the order of the section.</strong> The trench goes from west to east in both plates, as its feature does.
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology" title="pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">was_geometry_reversed_in_topology()</span></code></a> says whether the boundary runs
+through the sub-segment the other way. To walk around a boundary, reverse the points of each sub-segment that has
+the flag set, for example with <code class="docutils literal notranslate"><span class="pre">pygplates.PolylineOnSphere(sub_segment.get_resolved_geometry()[::-1])</span></code>.</p></li>
+<li><p><strong>One section, a different sub-segment in each plate.</strong> The trench is a section of both plates, but each plate has
+its own sub-segment of it, for the part of the trench that it uses. The two parts are different (see the diagram in
+<a class="reference internal" href="#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a>), which is why the trench starts and ends at different points in the
+two plates above.</p></li>
+<li><p><strong>Three geometries, one feature.</strong> <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry" title="pygplates.ResolvedTopologicalSubSegment.get_resolved_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_geometry()</span></code></a> is the
+part that was used. <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment.get_topological_section_geometry" title="pygplates.ResolvedTopologicalSubSegment.get_topological_section_geometry"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_topological_section_geometry()</span></code></a> is the whole
+section, reconstructed. <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment.get_feature" title="pygplates.ResolvedTopologicalSubSegment.get_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_feature()</span></code></a> is the feature of the section,
+whose geometry is the whole section at <em>present day</em>. Use
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment.get_resolved_feature" title="pygplates.ResolvedTopologicalSubSegment.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_feature()</span></code></a> for a feature that holds only the part that
+was used, at the reconstruction time.</p></li>
+<li><p><strong>A crossing point is in both sub-segments.</strong> So it appears twice in a row in the resolved boundary, and in the
+lists described in <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-resolved-topology-velocities"><span class="std std-ref">Velocities along resolved topologies</span></a>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <em>reverse_order</em> argument of <a class="reference internal" href="../generated/pygplates.GpmlTopologicalSection.html#pygplates.GpmlTopologicalSection.create" title="pygplates.GpmlTopologicalSection.create"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.GpmlTopologicalSection.create()</span></code></a> is ignored for a section
+that crosses both of its neighbours, since the two crossings say which way the boundary runs through it. It
+matters for every other section:</p>
+<ul class="simple">
+<li><p>A section that crosses only one neighbour keeps the part on one side of that crossing, and <em>reverse_order</em>
+decides which. That is the case for the first and the last section of every topological line. With the default
+(<code class="docutils literal notranslate"><span class="pre">False</span></code>) the section is followed in the order of its points, so the first section of a line keeps the part
+<em>before</em> the crossing, and the last section the part <em>after</em> it. The trench line in
+<a class="reference internal" href="#pygplates-primer-topological-line-sections"><span class="std std-ref">Topological lines as sections</span></a> relies on both of its lines going from west to east. Had its
+western line gone from east to west, it would have needed <code class="docutils literal notranslate"><span class="pre">reverse_order=True</span></code>, and without it all but the
+short stub beyond the crossing is silently lost.</p></li>
+<li><p>Two neighbouring sections that do not cross at all are joined by a straight line from the end of one to the
+start of the other, known as a <em>rubber band</em>, and <em>reverse_order</em> decides which end is which. A sub-segment’s
+geometry then has an extra point at each joined end, halfway along the rubber band. The resolved boundary does
+not have those points.</p></li>
+</ul>
+</div>
+</section>
+<section id="shared-sub-segments">
+<span id="pygplates-primer-shared-sub-segments"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">Shared sub-segments</a><a class="headerlink" href="#shared-sub-segments" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes use shared sub-segments:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_total_ridge_and_subduction_zone_lengths.html#pygplates-find-total-ridge-and-subduction-zone-lengths"><span class="std std-ref">Find the total length of ridges and subduction zones</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_overriding_plate_of_closest_subducting_line.html#pygplates-find-overriding-plate-of-closest-subducting-line"><span class="std std-ref">Find overriding plate of closest subducting line</span></a></p></li>
+</ul>
+</div>
+<p>Each resolved plate lists its own sub-segments, so a boundary between two plates is listed twice, once by each of
+them. Adding up the trench lengths of every plate would count most trenches twice. The answer is to look at the
+boundaries from the side of the <em>sections</em>. <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topological_sections" title="pygplates.TopologicalSnapshot.get_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_resolved_topological_sections()</span></code></a>
+returns a <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSection</span></code></a> for each section feature that is part of a boundary. It
+divides the part of the section that was used into pieces, such that the same resolved topologies share the whole of a
+piece. Each piece is a <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSharedSubSegment</span></code></a>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">resolved_sections</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">get_resolved_topological_sections</span><span class="p">(</span>
+    <span class="n">same_order_as_topological_features</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">resolved_section</span> <span class="ow">in</span> <span class="n">resolved_sections</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">resolved_section</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
+    <span class="k">for</span> <span class="n">shared_sub_segment</span> <span class="ow">in</span> <span class="n">resolved_section</span><span class="o">.</span><span class="n">get_shared_sub_segments</span><span class="p">():</span>
+        <span class="n">length_in_kms</span> <span class="o">=</span> <span class="p">(</span><span class="n">shared_sub_segment</span><span class="o">.</span><span class="n">get_resolved_geometry</span><span class="p">()</span><span class="o">.</span><span class="n">get_arc_length</span><span class="p">()</span> <span class="o">*</span>
+                         <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span><span class="p">)</span>
+        <span class="n">sharing_names</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">shared_sub_segment</span><span class="o">.</span><span class="n">get_sharing_resolved_topologies</span><span class="p">()]</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s1">'  '</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">length_in_kms</span><span class="p">),</span> <span class="n">sharing_names</span><span class="p">,</span>
+            <span class="n">shared_sub_segment</span><span class="o">.</span><span class="n">get_sharing_resolved_topology_on_left_flags</span><span class="p">())</span>
+
+<span class="c1"># Trench</span>
+<span class="c1">#    334 ['South plate'] [False]</span>
+<span class="c1">#    3258 ['South plate', 'North plate'] [False, True]</span>
+<span class="c1">#    191 ['North plate'] [True]</span>
+<span class="c1"># North edge</span>
+<span class="c1">#    10112 ['North plate'] [False]</span>
+<span class="c1"># South edge</span>
+<span class="c1">#    8673 ['South plate'] [True]</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The trench has three pieces, because the two plates use different parts of it. They are the pieces numbered 1 to 3
+in the diagram of <a class="reference internal" href="#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a>. Only the middle piece is a boundary between the two
+plates. The pieces go from the start of the section to its end, and each keeps the point order of the section.</p></li>
+<li><p>Each part of each section appears once. So the length of trench in this model is the total of the three pieces,
+3783 km. Adding up the trench sub-segments of the two plates gives 7040 km.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_sharing_resolved_topology_on_left_flags()</span></code></a> has a flag for
+each sharing topology. It says whether that topology is on the left of the piece, when following its points. The
+north plate is on the left of the trench here, since the trench goes from west to east.
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_geometry_reversal_flags" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_geometry_reversal_flags"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_sharing_resolved_topology_geometry_reversal_flags()</span></code></a> has the
+flags that <a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSubSegment.html#pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology" title="pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSubSegment.was_geometry_reversed_in_topology()</span></code></a> returns for the
+sub-segments.</p></li>
+<li><p>The <em>resolve_topological_section_types</em> argument decides which resolved topologies count as sharing: plates,
+networks or (by default) both. A line has no boundary, so
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyType.html#pygplates.ResolveTopologyType" title="pygplates.ResolveTopologyType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span></code></a> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> there. A piece
+that is returned for one choice never compares equal to a piece that is returned for another, so use pieces of the
+default choice to look up the <code class="docutils literal notranslate"><span class="pre">dict</span></code> in <a class="reference internal" href="#pygplates-primer-plate-boundary-left-right"><span class="std std-ref">Left and right plates</span></a>.</p></li>
+</ul>
+<p>The flags are what is needed to tell the overriding plate from the subducting plate. A subduction zone feature says
+which side its overriding plate is on, in its <code class="docutils literal notranslate"><span class="pre">gpml:subductionPolarity</span></code> property, and
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates" title="pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_overriding_and_subducting_plates()</span></code></a> puts the two together:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">trench_section</span> <span class="o">=</span> <span class="n">resolved_sections</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">shared_sub_segment</span> <span class="ow">in</span> <span class="n">trench_section</span><span class="o">.</span><span class="n">get_shared_sub_segments</span><span class="p">():</span>
+    <span class="n">plates</span> <span class="o">=</span> <span class="n">shared_sub_segment</span><span class="o">.</span><span class="n">get_overriding_and_subducting_plates</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">plates</span><span class="p">:</span>
+        <span class="n">overriding_plate</span><span class="p">,</span> <span class="n">subducting_plate</span> <span class="o">=</span> <span class="n">plates</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">overriding_plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span> <span class="n">subducting_plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">())</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># None                       Only the south plate uses this piece.</span>
+<span class="c1"># North plate South plate</span>
+<span class="c1"># None                       Only the north plate uses this piece.</span>
+</pre></div>
+</div>
+<p>It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> unless there is exactly one plate on each side (a network laid over a plate counts with it), and
+<code class="docutils literal notranslate"><span class="pre">None</span></code> if the polarity of the feature is not <code class="docutils literal notranslate"><span class="pre">'Left'</span></code> or <code class="docutils literal notranslate"><span class="pre">'Right'</span></code>.</p>
+</section>
+<section id="topological-lines-as-sections">
+<span id="pygplates-primer-topological-line-sections"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">Topological lines as sections</a><a class="headerlink" href="#topological-lines-as-sections" title="Link to this heading"></a></h3>
+<p>A section of a plate can itself be a topological line. Here the trench is made of two lines that cross, and the two
+plates use the topological line in place of the single trench feature:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">trench_west</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span> <span class="s1">'Trench west'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">24</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">26</span><span class="p">,</span> <span class="mi">132</span><span class="p">)])</span>
+<span class="n">trench_east</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span> <span class="s1">'Trench east'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[(</span><span class="o">-</span><span class="mi">26</span><span class="p">,</span> <span class="mi">128</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">24</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">trench_line</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_topological_feature</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalLine</span><span class="p">([</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalSection</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">topological_geometry_type</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTopologicalLine</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="p">(</span><span class="n">trench_west</span><span class="p">,</span> <span class="n">trench_east</span><span class="p">)]),</span>
+    <span class="n">name</span><span class="o">=</span><span class="s1">'Trench line'</span><span class="p">)</span>
+
+<span class="n">line_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">trench_west</span><span class="p">,</span> <span class="n">trench_east</span><span class="p">,</span> <span class="n">trench_line</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">,</span>
+     <span class="n">create_plate</span><span class="p">(</span><span class="s1">'North plate'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="n">trench_line</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">]),</span>
+     <span class="n">create_plate</span><span class="p">(</span><span class="s1">'South plate'</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="p">[</span><span class="n">trench_line</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">])],</span>
+    <span class="n">rotation_model</span><span class="p">,</span>
+    <span class="mi">10</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">resolved_topology</span> <span class="ow">in</span> <span class="n">line_snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">sub_segment</span> <span class="ow">in</span> <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_boundary_sub_segments</span><span class="p">():</span>
+        <span class="n">child_sub_segments</span> <span class="o">=</span> <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_sub_segments</span><span class="p">()</span>    <span class="c1"># None unless the section is a topological line.</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">resolved_topology</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span>
+            <span class="n">sub_segment</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span>
+            <span class="nb">type</span><span class="p">(</span><span class="n">sub_segment</span><span class="o">.</span><span class="n">get_topological_section</span><span class="p">())</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
+            <span class="p">[</span><span class="n">child</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span> <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">child_sub_segments</span><span class="p">]</span> <span class="k">if</span> <span class="n">child_sub_segments</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+
+<span class="c1"># North plate Trench line ResolvedTopologicalLine ['Trench west', 'Trench east']</span>
+<span class="c1"># North plate North edge ReconstructedFeatureGeometry None</span>
+<span class="c1"># South plate Trench line ResolvedTopologicalLine ['Trench west', 'Trench east']</span>
+<span class="c1"># South plate South edge ReconstructedFeatureGeometry None</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The line is resolved first, and then it is used as a section like any other. Its sub-segment in a plate has
+<em>child</em> sub-segments, one for each part of the line that the plate uses.
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sub_segments" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sub_segments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSharedSubSegment.get_sub_segments()</span></code></a> does the same for a shared sub-segment.</p></li>
+<li><p>A plate ID on a topological line feature does not move the line, since each of its sections moves by itself (and
+the line above has none). For the plate ID at some place along the line, ask the feature of the child sub-segment
+there.
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.boundary_feature" title="pygplates.PlateBoundaryStatistic.boundary_feature"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic.boundary_feature</span></code></a> is that feature, at each point of
+<a class="reference internal" href="#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a>.</p></li>
+<li><p>A child has its own reversal flag, relative to the line, and the line’s sub-segment has one relative to the
+boundary. Both are needed to know which way a child runs in the boundary.</p></li>
+<li><p>The subduction polarity is the exception.
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates" title="pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_overriding_and_subducting_plates()</span></code></a> reads it from the
+feature of the shared sub-segment, which is the topological line and not a child. (A child can run either way along
+the line, so its left and right are not those of the line.) The trench line above has no polarity, so the method
+returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for it.</p></li>
+<li><p>The resolved line itself is only in the list from <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topologies" title="pygplates.TopologicalSnapshot.get_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_resolved_topologies()</span></code></a> when
+<a class="reference internal" href="../generated/pygplates.ResolveTopologyType.html#pygplates.ResolveTopologyType" title="pygplates.ResolveTopologyType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolveTopologyType.line</span></code></a> is asked for.</p></li>
+</ul>
+</section>
+<section id="gaps-and-overlaps">
+<span id="pygplates-primer-topology-gaps-and-overlaps"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">Gaps and overlaps</a><a class="headerlink" href="#gaps-and-overlaps" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample code looks for gaps and overlaps:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_detect_topology_gaps_and_overlaps.html#pygplates-detect-topology-gaps-and-overlaps"><span class="std std-ref">Find gaps and overlaps in global topological boundaries</span></a></p></li>
+</ul>
+</div>
+<p>When the plates and networks of a model cover the globe and fit together, each side of every shared sub-segment has
+one plate on it, or one network, or one of each (a network usually lies over a plate). So count the plates, and the
+networks, on each side of each shared sub-segment, with
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags" title="pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSharedSubSegment.get_sharing_resolved_topology_on_left_flags()</span></code></a> to tell the sides
+apart:</p>
+<ul class="simple">
+<li><p>Two or more plates on one side, or two or more networks, <em>overlap</em>.</p></li>
+<li><p>A side with neither has a <em>gap</em> beside it. The exception is a shared sub-segment that only networks share. Where a
+network lies over a plate, the plate is on both sides of the network’s edge but does not share it, so one side only
+looks empty. Test a point just off that side with <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_locations" title="pygplates.TopologicalSnapshot.get_point_locations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_locations()</span></code></a>, which
+searches every plate and network. The sample code above does this, and says how far off the point must be.</p></li>
+</ul>
+<p>Counting the sharing topologies without their sides is not enough. A trench whose overriding plate has a network lying
+over it is shared by three topologies, with nothing wrong. And a shared sub-segment with two plates, both on the same
+side, has an overlap on that side and a gap on the other.</p>
+<p>To see a gap, give the north plate its own copy of the trench, half a degree north of the one that the south plate
+uses:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">trench_copy</span> <span class="o">=</span> <span class="n">create_line</span><span class="p">(</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span> <span class="s1">'Trench copy'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">[(</span><span class="o">-</span><span class="mf">24.5</span><span class="p">,</span> <span class="mi">105</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">24.5</span><span class="p">,</span> <span class="mi">130</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mf">24.5</span><span class="p">,</span> <span class="mi">155</span><span class="p">)])</span>
+<span class="n">gap_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">(</span>
+    <span class="p">[</span><span class="n">trench</span><span class="p">,</span> <span class="n">trench_copy</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">,</span> <span class="n">south_edge</span><span class="p">,</span>
+     <span class="n">create_plate</span><span class="p">(</span><span class="s1">'North plate'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="n">trench_copy</span><span class="p">,</span> <span class="n">north_edge</span><span class="p">]),</span>
+     <span class="n">south_plate</span><span class="p">],</span>
+    <span class="n">rotation_model</span><span class="p">,</span>
+    <span class="mi">10</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">resolved_section</span> <span class="ow">in</span> <span class="n">gap_snapshot</span><span class="o">.</span><span class="n">get_resolved_topological_sections</span><span class="p">(</span><span class="n">same_order_as_topological_features</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">shared_sub_segment</span> <span class="ow">in</span> <span class="n">resolved_section</span><span class="o">.</span><span class="n">get_shared_sub_segments</span><span class="p">():</span>
+        <span class="c1"># This model has no networks, so every sharing topology is a plate.</span>
+        <span class="n">on_left_flags</span> <span class="o">=</span> <span class="n">shared_sub_segment</span><span class="o">.</span><span class="n">get_sharing_resolved_topology_on_left_flags</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="n">resolved_section</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">(),</span>
+            <span class="n">on_left_flags</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="kc">True</span><span class="p">),</span> <span class="s1">'on the left,'</span><span class="p">,</span> <span class="n">on_left_flags</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="kc">False</span><span class="p">),</span> <span class="s1">'on the right'</span><span class="p">)</span>
+
+<span class="c1"># Trench 0 on the left, 1 on the right</span>
+<span class="c1"># Trench copy 1 on the left, 0 on the right</span>
+<span class="c1"># North edge 0 on the left, 1 on the right</span>
+<span class="c1"># South edge 1 on the left, 0 on the right</span>
+</pre></div>
+</div>
+<p>The trench has no plate on its left (its north side), and the copy has none on its right. The sliver between them
+belongs to no plate.</p>
+<ul>
+<li><p><strong>A regional model has an outer edge.</strong> The north edge and the south edge above each have a side with no plate, and
+that is correct. Only in a global model is every such side a gap.</p></li>
+<li><p><strong>Two identical lines look like a gap.</strong> If each of two neighbouring plates uses its own copy of the same line then
+each copy has a plate on one side only, as above, even though nothing is visibly wrong. The numbers are wrong,
+though. The length of the boundary is counted twice,
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates" title="pygplates.ResolvedTopologicalSharedSubSegment.get_overriding_and_subducting_plates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_overriding_and_subducting_plates()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> along
+both copies, and <a class="reference internal" href="#pygplates-primer-plate-boundary-statistics"><span class="std std-ref">Plate boundary statistics</span></a> has points along both copies, each with a plate
+on both sides (since a side that no sharing topology is on is searched for among all the resolved topologies).</p></li>
+<li><p><strong>A missing section is a different problem.</strong> Without the north edge, the north plate above still resolves, from
+the trench alone, as a sliver along it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sliver_snapshot</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">TopologicalSnapshot</span><span class="p">([</span><span class="n">trench</span><span class="p">,</span> <span class="n">north_plate</span><span class="p">],</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">sliver</span> <span class="o">=</span> <span class="n">sliver_snapshot</span><span class="o">.</span><span class="n">get_resolved_topologies</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="nb">len</span><span class="p">(</span><span class="n">sliver</span><span class="o">.</span><span class="n">get_boundary_sub_segments</span><span class="p">()),</span>
+    <span class="nb">round</span><span class="p">(</span><span class="n">sliver</span><span class="o">.</span><span class="n">get_resolved_boundary</span><span class="p">()</span><span class="o">.</span><span class="n">get_area</span><span class="p">()</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Earth</span><span class="o">.</span><span class="n">mean_radius_in_kms</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))</span>
+
+<span class="c1"># 1 628151       One sub-segment, and about a twentieth of the area of the north plate.</span>
+</pre></div>
+</div>
+<p>Comparing the sub-segments of a resolved topology with the sections of its feature, or its area with the area at a
+neighbouring time, finds these. A topology that is missing from the resolved topologies altogether, at a time
+inside its valid time, could not make a polygon.</p>
+</li>
+</ul>
+</section>
+</section>
+<section id="plate-boundary-statistics">
+<span id="pygplates-primer-plate-boundary-statistics"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink">Plate boundary statistics</a><a class="headerlink" href="#plate-boundary-statistics" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes use plate boundary statistics:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_divergence_at_subduction_zones_and_convergence_at_ridges.html#pygplates-find-divergence-at-subduction-zones-and-convergence-at-ridges"><span class="std std-ref">Find divergence at subduction zones and convergence at ridges</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_sample_intra-plate_strain_rates_at_subduction_zones.html#pygplates-sample-intra-plate-strain-rates-at-subduction-zones"><span class="std std-ref">Sample strain rates inside the overriding plate at subduction zones</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_find_distance_and_strain_rate_along_subduction_zones.html#pygplates-find-distance-and-strain-rate-along-subduction-zones"><span class="std std-ref">Find the distance and strain rate along subduction zones</span></a></p></li>
+</ul>
+</div>
+<p><a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics" title="pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.calculate_plate_boundary_statistics()</span></code></a> generates statistics at uniformly spaced
+points along the plate boundaries of a topological snapshot. For example, to generate statistics at points spaced 1
+degree apart (along all plate boundaries):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uniform_point_spacing_radians</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">plate_boundary_stats</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">calculate_plate_boundary_statistics</span><span class="p">(</span><span class="n">uniform_point_spacing_radians</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>You can also restrict which plate boundaries to generate points along, using the <em>boundary_section_filter</em> argument.
+It can be a feature type, or a list of feature types. For example, to generate points only along subduction zones and
+mid-ocean ridges:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">plate_boundary_stats</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">calculate_plate_boundary_statistics</span><span class="p">(</span>
+    <span class="n">uniform_point_spacing_radians</span><span class="p">,</span>
+    <span class="n">boundary_section_filter</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_mid_ocean_ridge</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>It can also be a function, to define your own criteria. The function accepts a single argument of type
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSection.html#pygplates.ResolvedTopologicalSection" title="pygplates.ResolvedTopologicalSection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSection</span></code></a>, and returns <code class="docutils literal notranslate"><span class="pre">True</span></code> if uniform points should be generated along that
+boundary section. For example, the equivalent of the above example (generating points only along subduction zones and
+mid-ocean ridges) would be:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">boundary_section_filter_function</span><span class="p">(</span><span class="n">resolved_topological_section</span><span class="p">):</span>
+    <span class="n">feature_type</span> <span class="o">=</span> <span class="n">resolved_topological_section</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_feature_type</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">feature_type</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span> <span class="ow">or</span>
+            <span class="n">feature_type</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_mid_ocean_ridge</span><span class="p">)</span>
+
+<span class="n">plate_boundary_stats</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">calculate_plate_boundary_statistics</span><span class="p">(</span>
+    <span class="n">uniform_point_spacing_radians</span><span class="p">,</span>
+    <span class="n">boundary_section_filter</span><span class="o">=</span><span class="n">boundary_section_filter_function</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>You can also group the uniform points with the
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment" title="pygplates.ResolvedTopologicalSharedSubSegment"><code class="xref py py-class docutils literal notranslate"><span class="pre">shared</span> <span class="pre">sub-segment</span></code></a> that they came from, by setting the
+<em>return_shared_sub_segment_dict</em> argument to <code class="docutils literal notranslate"><span class="pre">True</span></code> (see <a class="reference internal" href="#pygplates-primer-plate-boundary-left-right"><span class="std std-ref">Left and right plates</span></a>).</p>
+</div>
+<p>Each point gets its own statistic, represented by a <a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic" title="pygplates.PlateBoundaryStatistic"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic</span></code></a>. For example, to query
+the locations of the uniformly spaced points, and their convergence velocity magnitudes and obliquities:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">stat</span> <span class="ow">in</span> <span class="n">plate_boundary_stats</span><span class="p">:</span>
+    <span class="n">boundary_point</span> <span class="o">=</span> <span class="n">stat</span><span class="o">.</span><span class="n">boundary_point</span>
+    <span class="k">if</span> <span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># make sure the left and right plates exist</span>
+        <span class="n">convergence_velocity_magnitude</span> <span class="o">=</span> <span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity_magnitude</span>
+        <span class="n">convergence_velocity_obliquity</span> <span class="o">=</span> <span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity_obliquity</span>
+</pre></div>
+</div>
+<p>There are many other statistics, such as:</p>
+<ul class="simple">
+<li><p>the plate <em>boundary</em> velocity, and the plate boundary <em>normal</em> direction,</p></li>
+<li><p>the left and right plate velocities, and the left and right plate strain rates,</p></li>
+<li><p>the left and right plate identifiers (ie, which plate, or deforming network, is left and right of the point), and</p></li>
+<li><p>the distance to the ends of the boundary section (containing the point).</p></li>
+</ul>
+<section id="left-and-right-plates">
+<span id="pygplates-primer-plate-boundary-left-right"></span><h3><a class="toc-backref" href="#id10" role="doc-backlink">Left and right plates</a><a class="headerlink" href="#left-and-right-plates" title="Link to this heading"></a></h3>
+<p>The points are generated along the <a class="reference internal" href="#pygplates-primer-shared-sub-segments"><span class="std std-ref">shared sub-segments</span></a>, so in a model
+that fits together each part of each boundary gets its points once, with a plate on each side. A sub-segment that
+only networks share gets no points unless <code class="docutils literal notranslate"><span class="pre">include_network_boundaries=True</span></code>. <em>Left</em> and <em>right</em> are the two sides
+when following
+the points of the shared sub-segment. That is the direction of the geometry of the section’s feature or, for a section
+that is a topological line, the direction of the resolved line (in which a child sub-segment can run either way).
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic.boundary_normal</span></code></a> points to the left. For the trench of
+<a class="reference internal" href="#pygplates-primer-topological-features"><span class="std std-ref">Topological features</span></a>, which goes from west to east:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">trench_stats</span> <span class="o">=</span> <span class="n">topological_snapshot</span><span class="o">.</span><span class="n">calculate_plate_boundary_statistics</span><span class="p">(</span>
+    <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span>
+    <span class="n">boundary_section_filter</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureType</span><span class="o">.</span><span class="n">gpml_subduction_zone</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">stat</span> <span class="ow">in</span> <span class="n">trench_stats</span><span class="p">:</span>
+    <span class="n">left_plate</span> <span class="o">=</span> <span class="n">stat</span><span class="o">.</span><span class="n">left_plate</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">()</span>
+    <span class="n">right_plate</span> <span class="o">=</span> <span class="n">stat</span><span class="o">.</span><span class="n">right_plate</span><span class="o">.</span><span class="n">located_in_resolved_boundary</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="si">{:.1f}</span><span class="s1"> </span><span class="si">{:.0f}</span><span class="s1"> </span><span class="si">{}</span><span class="s1"> </span><span class="si">{}</span><span class="s1"> </span><span class="si">{:.1f}</span><span class="s1"> </span><span class="si">{:.0f}</span><span class="s1">'</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="n">stat</span><span class="o">.</span><span class="n">boundary_point</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span>
+        <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">boundary_normal_azimuth</span><span class="p">),</span>
+        <span class="n">left_plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span> <span class="k">if</span> <span class="n">left_plate</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">right_plate</span><span class="o">.</span><span class="n">get_feature</span><span class="p">()</span><span class="o">.</span><span class="n">get_name</span><span class="p">()</span> <span class="k">if</span> <span class="n">right_plate</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity_signed_magnitude</span><span class="p">,</span>
+        <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity_obliquity</span><span class="p">)))</span>
+
+<span class="c1"># 112.3 2 None South plate nan nan</span>
+<span class="c1"># 117.8 360 North plate South plate 64.7 25</span>
+<span class="c1"># 123.4 357 North plate South plate 63.7 26</span>
+<span class="c1"># 128.9 355 North plate South plate 62.3 26</span>
+<span class="c1"># 134.4 3 North plate South plate 60.5 16</span>
+<span class="c1"># 139.9 1 North plate South plate 58.2 17</span>
+<span class="c1"># 145.5 359 North plate None nan nan</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The result is one list of every point, section by section in the order of the sections’ features (across all the
+files), and along each section from its start to its end. So the points above go from west to east along the trench.
+With <code class="docutils literal notranslate"><span class="pre">return_shared_sub_segment_dict=True</span></code> the result is a <code class="docutils literal notranslate"><span class="pre">dict</span></code> from each shared sub-segment to the list of
+its points, in the same order. A piece that is too short to get a point is not in the <code class="docutils literal notranslate"><span class="pre">dict</span></code>.</p></li>
+<li><p>The normal points north (an azimuth near 0 or 360 degrees), towards the north plate on the left.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.left_plate" title="pygplates.PlateBoundaryStatistic.left_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate</span></code></a> and <a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.right_plate" title="pygplates.PlateBoundaryStatistic.right_plate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate</span></code></a> are
+each a <a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation" title="pygplates.TopologyPointLocation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologyPointLocation</span></code></a>. Each comes from the resolved topologies that share the boundary on
+that side of the point: the network if a network shares the boundary there, and otherwise the plate. A network
+shares a boundary only if the boundary line is also one of the sections of the network’s own boundary. A network
+that merely overlaps the boundary is not returned (the plate is). To find one, give points to
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_point_locations" title="pygplates.TopologicalSnapshot.get_point_locations"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.get_point_locations()</span></code></a>, which returns a network in preference to a plate that it
+lies over (see <a class="reference internal" href="pygplates_primer_plate_partitioning.html#pygplates-primer-partition-many-points"><span class="std std-ref">Locating many points</span></a>). On a side where no topology shares the boundary, the
+plate or network just beside the boundary is returned, if there is one.</p></li>
+<li><p>The first and last points are on the pieces of the trench that only one plate uses. With no plate on one side,
+<a class="reference internal" href="../generated/pygplates.TopologyPointLocation.html#pygplates.TopologyPointLocation.not_located_in_resolved_topology" title="pygplates.TopologyPointLocation.not_located_in_resolved_topology"><code class="xref py py-meth docutils literal notranslate"><span class="pre">not_located_in_resolved_topology()</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code> for that side, its velocity
+and the convergence velocity are <code class="docutils literal notranslate"><span class="pre">None</span></code>, and the numbers that depend on them are <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code>. Test those with
+<code class="docutils literal notranslate"><span class="pre">math.isnan()</span></code>, since a NaN is not equal to anything, itself included.</p></li>
+<li><p>Swapping the order of the trench’s points swaps left and right, and turns the normal to point south. The convergence
+values stay the same, as the next section explains.</p></li>
+</ul>
+</section>
+<section id="convergence-and-obliquity">
+<span id="pygplates-primer-plate-boundary-obliquity"></span><h3><a class="toc-backref" href="#id11" role="doc-backlink">Convergence and obliquity</a><a class="headerlink" href="#convergence-and-obliquity" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.convergence_velocity" title="pygplates.PlateBoundaryStatistic.convergence_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">pygplates.PlateBoundaryStatistic.convergence_velocity</span></code></a> is the velocity of the right plate relative to the left
+plate, which is the right plate’s velocity minus the left plate’s (see <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocity-anchor-plate"><span class="std std-ref">Velocities are relative to the anchor plate</span></a>).
+Every <em>obliquity</em> is the angle from the boundary normal (<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.boundary_normal" title="pygplates.PlateBoundaryStatistic.boundary_normal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_normal</span></code></a>) to
+a velocity. It is positive clockwise (looking down on the globe), and in the range <span class="math notranslate nohighlight">\([-\pi, \pi]\)</span>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="n">normal</span> <span class="p">(</span><span class="n">towards</span> <span class="n">the</span> <span class="n">left</span> <span class="n">plate</span><span class="p">)</span>
+       <span class="o">^</span>
+       <span class="o">|</span>   <span class="o">/</span>  <span class="n">velocity</span>
+       <span class="o">|</span>  <span class="o">/</span>
+       <span class="o">|</span> <span class="o">/</span>    <span class="n">obliquity</span> <span class="o">=</span> <span class="o">+</span><span class="mi">30</span> <span class="n">degrees</span>
+       <span class="o">|/</span>
+<span class="o">-------+-------&gt;</span> <span class="n">direction</span> <span class="n">of</span> <span class="n">the</span> <span class="n">boundary</span>
+   <span class="p">(</span><span class="n">right</span> <span class="n">plate</span> <span class="n">on</span> <span class="n">this</span> <span class="n">side</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>An obliquity between -90 and 90 degrees means that the velocity points towards the left plate. For
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.convergence_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_obliquity</span></code></a>, the obliquity of the convergence velocity,
+that is the right plate closing on the left plate, so the plates are <em>converging</em>. Beyond 90 degrees they are
+<em>diverging</em>.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_signed_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_signed_magnitude</span></code></a> puts that in one number. It is
+positive when converging and negative when diverging.
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude" title="pygplates.PlateBoundaryStatistic.convergence_velocity_magnitude"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_magnitude</span></code></a> is never negative.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal" title="pygplates.PlateBoundaryStatistic.convergence_velocity_orthogonal"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_orthogonal</span></code></a> is the magnitude times the cosine of the
+obliquity, which is the rate of closing across the boundary (negative when opening).
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.convergence_velocity_parallel" title="pygplates.PlateBoundaryStatistic.convergence_velocity_parallel"><code class="xref py py-attr docutils literal notranslate"><span class="pre">convergence_velocity_parallel</span></code></a> is the magnitude times the sine, which is
+the rate of slip along it.</p></li>
+<li><p>Convergence does not depend on the direction of the line. Swapping the two plates negates the convergence velocity,
+and the normal turns around with it, so the angle between them does not change.</p></li>
+<li><p>The velocity of one plate is a different matter. When
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.left_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">left_plate_velocity_obliquity</span></code></a> is within 90 degrees of zero, the left
+plate’s velocity points into the left plate. When
+<a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity" title="pygplates.PlateBoundaryStatistic.right_plate_velocity_obliquity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">right_plate_velocity_obliquity</span></code></a> is within 90 degrees of zero, the right
+plate’s velocity points towards the left plate. Neither says whether a plate moves towards the boundary or away from
+it: both velocities are relative to the anchor plate, and the boundary can move too. For a plate’s motion relative
+to the boundary, subtract <a class="reference internal" href="../generated/pygplates.PlateBoundaryStatistic.html#pygplates.PlateBoundaryStatistic.boundary_velocity" title="pygplates.PlateBoundaryStatistic.boundary_velocity"><code class="xref py py-attr docutils literal notranslate"><span class="pre">boundary_velocity</span></code></a> from the plate’s velocity.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">boundary_velocity</span></code> is the velocity of the boundary line itself, from the feature of the section at that point. It
+is how fast a trench advances or retreats.</p></li>
+<li><p>An obliquity is zero when its velocity is zero.</p></li>
+</ul>
+<p>At the fourth point above, the south plate moves at 62.3 km/Myr, 26 degrees clockwise of the normal, and the north
+plate and the trench do not move:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">stat</span> <span class="o">=</span> <span class="n">trench_stats</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">left_plate_velocity_magnitude</span><span class="p">,</span> <span class="n">stat</span><span class="o">.</span><span class="n">boundary_velocity_magnitude</span><span class="p">)</span>    <span class="c1"># 0.0 0.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">right_plate_velocity_magnitude</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>                           <span class="c1"># 62.3</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity_orthogonal</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>                          <span class="c1"># 55.8 towards the trench</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">stat</span><span class="o">.</span><span class="n">convergence_velocity_parallel</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>                            <span class="c1"># 27.7 along it</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Velocities are in kilometres per million years, and over the 1 Myr up to the reconstruction time, unless
+the arguments described in <a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocity-units"><span class="std std-ref">Units and the radius of the Earth</span></a> and
+<a class="reference internal" href="pygplates_primer_velocities.html#pygplates-primer-velocity-time-interval"><span class="std std-ref">The time interval</span></a> say otherwise.</p>
+</div>
+</section>
+</section>
+<section id="exporting-resolved-topologies">
+<span id="pygplates-primer-exporting-resolved-topologies"></span><h2><a class="toc-backref" href="#id12" role="doc-backlink">Exporting resolved topologies</a><a class="headerlink" href="#exporting-resolved-topologies" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topologies" title="pygplates.TopologicalSnapshot.export_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.TopologicalSnapshot.export_resolved_topologies()</span></code></a> writes the resolved topologies to a file, and
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.export_resolved_topological_sections" title="pygplates.TopologicalSnapshot.export_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">export_resolved_topological_sections()</span></code></a> writes the shared sub-segments. The file
+format comes from the filename extension (<code class="docutils literal notranslate"><span class="pre">.shp</span></code>, <code class="docutils literal notranslate"><span class="pre">.geojson</span></code> or <code class="docutils literal notranslate"><span class="pre">.json</span></code>, <code class="docutils literal notranslate"><span class="pre">.gmt</span></code> and <code class="docutils literal notranslate"><span class="pre">.xy</span></code>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">topological_snapshot</span><span class="o">.</span><span class="n">export_resolved_topologies</span><span class="p">(</span><span class="s1">'resolved_topologies_10Ma.geojson'</span><span class="p">)</span>
+<span class="n">topological_snapshot</span><span class="o">.</span><span class="n">export_resolved_topological_sections</span><span class="p">(</span><span class="s1">'resolved_sections_10Ma.geojson'</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>The files hold geometries at the reconstruction time. Like any reconstruction export, they are for plotting, and
+should not be loaded back as features to reconstruct (see
+<a class="reference internal" href="pygplates_primer_reconstruction.html#pygplates-primer-exporting-reconstructed-geometries"><span class="std std-ref">Exporting reconstructed geometries</span></a>). GPML is not an export format here. To write resolved
+features to a <code class="docutils literal notranslate"><span class="pre">.gpml</span></code> file, put the feature that each resolved topology returns from
+<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalBoundary.html#pygplates.ResolvedTopologicalBoundary.get_resolved_feature" title="pygplates.ResolvedTopologicalBoundary.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalBoundary.get_resolved_feature()</span></code></a> in a <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> and
+write that. The sample code <a class="reference internal" href="../sample-code/pygplates_detect_topology_gaps_and_overlaps.html#pygplates-detect-topology-gaps-and-overlaps"><span class="std std-ref">Find gaps and overlaps in global topological boundaries</span></a> does so with the features of shared
+sub-segments (<a class="reference internal" href="../generated/pygplates.ResolvedTopologicalSharedSubSegment.html#pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature" title="pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.ResolvedTopologicalSharedSubSegment.get_resolved_feature()</span></code></a>).</p></li>
+<li><p>Both methods take the types to export, as <a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topologies" title="pygplates.TopologicalSnapshot.get_resolved_topologies"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_topologies()</span></code></a> and
+<a class="reference internal" href="../generated/pygplates.TopologicalSnapshot.html#pygplates.TopologicalSnapshot.get_resolved_topological_sections" title="pygplates.TopologicalSnapshot.get_resolved_topological_sections"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_resolved_topological_sections()</span></code></a> do, and both write in the order of the
+topological features.</p></li>
+<li><p>A section that came from a topological line is written as its child sub-segments, each with the properties of its
+own feature. Pass <code class="docutils literal notranslate"><span class="pre">export_topological_line_sub_segments=False</span></code> to write one geometry, with the properties of the
+topological line.</p></li>
+</ul>
+</section>
+<section id="the-resolve-topologies-function">
+<span id="pygplates-primer-resolve-topologies-function"></span><h2><a class="toc-backref" href="#id13" role="doc-backlink">The resolve_topologies function</a><a class="headerlink" href="#the-resolve-topologies-function" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../generated/pygplates.resolve_topologies.html#pygplates.resolve_topologies" title="pygplates.resolve_topologies"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.resolve_topologies()</span></code></a> resolves at one time in one call. It either writes files or appends to lists,
+depending on whether it is given filenames or lists:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">resolved_topologies</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">resolved_sections</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">pygplates</span><span class="o">.</span><span class="n">resolve_topologies</span><span class="p">(</span>
+    <span class="n">topological_features</span><span class="p">,</span> <span class="n">rotation_model</span><span class="p">,</span> <span class="n">resolved_topologies</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">resolved_sections</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">resolved_topologies</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">resolved_sections</span><span class="p">))</span>    <span class="c1"># 2 3</span>
+</pre></div>
+</div>
+<p>The lists are appended to, and not cleared first. Both are in the order of the topological features. The function
+reads its files, and builds a rotation model if it is not given one, each time it is called. So prefer a
+<a class="reference internal" href="../generated/pygplates.TopologicalModel.html#pygplates.TopologicalModel" title="pygplates.TopologicalModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.TopologicalModel</span></code></a> when resolving at more than one time: it reads its input once, and it keeps the
+snapshots that it has made.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_velocities.html" class="btn btn-neutral float-left" title="Velocities" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_reconstruction_using_topologies.html" class="btn btn-neutral float-right" title="Reconstruction using topologies" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

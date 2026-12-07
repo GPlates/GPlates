@@ -1,0 +1,1283 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotations &mdash; pygplates 1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/theme_overrides.css?v=7c92a56c" />
+
+  
+    <link rel="canonical" href="https://gplates.github.io/GPlates/pygplates/stable/primer/pygplates_primer_rotations.html" />
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fc837d61"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Reconstruction" href="pygplates_primer_reconstruction.html" />
+    <link rel="prev" title="Geometries and vectors" href="pygplates_primer_geometries.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pygplates
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_overview.html">What can pyGPlates do?</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../pygplates_primer.html">Primer</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_features.html">Features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_geometries.html">Geometries and vectors</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Rotations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#plate-reconstruction-hierarchy">Plate reconstruction hierarchy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#plates-missing-from-the-tree">Plates missing from the tree</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#reconstruction-trees">Reconstruction trees</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#working-with-finite-rotations">Working with finite rotations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#composing-finite-rotations">Composing finite rotations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#plate-circuit-paths">Plate circuit paths</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#the-four-kinds-of-rotation">The four kinds of rotation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#frames-of-reference">Frames of reference</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#modifying-rotations">Modifying rotations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#rotation-sequences">Rotation sequences</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#adjusting-a-pole">Adjusting a pole</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#crossovers">Crossovers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#finding-crossovers">Finding crossovers</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#more-than-one-sequence-at-a-time">More than one sequence at a time</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#crossover-types">Crossover types</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#synchronising-crossovers">Synchronising crossovers</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction.html">Reconstruction</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_plate_partitioning.html">Plate partitioning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_velocities.html">Velocities</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_topologies.html">Topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_reconstruction_using_topologies.html">Reconstruction using topologies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_deformation.html">Deformation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_strain.html">Strain and strain rate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pygplates_primer_net_rotation.html">Net rotation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_sample_code.html">Sample code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_gotchas.html">Common pitfalls</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pygplates_reference.html">Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pygplates</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../pygplates_primer.html">Primer</a></li>
+      <li class="breadcrumb-item active">Rotations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/primer/pygplates_primer_rotations.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="rotations">
+<span id="pygplates-primer-rotations"></span><h1>Rotations<a class="headerlink" href="#rotations" title="Link to this heading"></a></h1>
+<p>This section covers plate rotations in pyGPlates: the hierarchy of plates, the maths of finite rotations, how to
+modify the rotations in rotation features, and crossovers.</p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#plate-reconstruction-hierarchy" id="id1">Plate reconstruction hierarchy</a></p>
+<ul>
+<li><p><a class="reference internal" href="#plates-missing-from-the-tree" id="id2">Plates missing from the tree</a></p></li>
+<li><p><a class="reference internal" href="#reconstruction-trees" id="id3">Reconstruction trees</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#working-with-finite-rotations" id="id4">Working with finite rotations</a></p>
+<ul>
+<li><p><a class="reference internal" href="#composing-finite-rotations" id="id5">Composing finite rotations</a></p></li>
+<li><p><a class="reference internal" href="#plate-circuit-paths" id="id6">Plate circuit paths</a></p></li>
+<li><p><a class="reference internal" href="#the-four-kinds-of-rotation" id="id7">The four kinds of rotation</a></p>
+<ul>
+<li><p><a class="reference internal" href="#equivalent-total-rotation" id="id8">Equivalent total rotation</a></p></li>
+<li><p><a class="reference internal" href="#relative-total-rotation" id="id9">Relative total rotation</a></p></li>
+<li><p><a class="reference internal" href="#equivalent-stage-rotation" id="id10">Equivalent stage rotation</a></p></li>
+<li><p><a class="reference internal" href="#relative-stage-rotation" id="id11">Relative stage rotation</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#frames-of-reference" id="id12">Frames of reference</a></p>
+<ul>
+<li><p><a class="reference internal" href="#why-times-and-plates-compose-in-opposite-orders" id="id13">Why times and plates compose in opposite orders</a></p></li>
+<li><p><a class="reference internal" href="#reading-a-plate-circuit-from-left-to-right" id="id14">Reading a plate circuit from left to right</a></p></li>
+<li><p><a class="reference internal" href="#splitting-a-stage-rotation-into-a-plate-circuit" id="id15">Splitting a stage rotation into a plate circuit</a></p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#modifying-rotations" id="id16">Modifying rotations</a></p>
+<ul>
+<li><p><a class="reference internal" href="#rotation-sequences" id="id17">Rotation sequences</a></p></li>
+<li><p><a class="reference internal" href="#adjusting-a-pole" id="id18">Adjusting a pole</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#crossovers" id="id19">Crossovers</a></p>
+<ul>
+<li><p><a class="reference internal" href="#finding-crossovers" id="id20">Finding crossovers</a></p></li>
+<li><p><a class="reference internal" href="#more-than-one-sequence-at-a-time" id="id21">More than one sequence at a time</a></p></li>
+<li><p><a class="reference internal" href="#crossover-types" id="id22">Crossover types</a></p></li>
+<li><p><a class="reference internal" href="#synchronising-crossovers" id="id23">Synchronising crossovers</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes query and modify rotations:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_plate_rotation_hierarchy.html#pygplates-plate-rotation-hierarchy"><span class="std std-ref">Hierarchy of plate rotations</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_plate_circuits_to_anchored_plate.html#pygplates-plate-circuits-to-anchored-plate"><span class="std std-ref">Plate circuits to anchored plate</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a></p></li>
+</ul>
+</div>
+<section id="plate-reconstruction-hierarchy">
+<span id="pygplates-primer-plate-reconstruction-hierarchy"></span><h2><a class="toc-backref" href="#id1" role="doc-backlink">Plate reconstruction hierarchy</a><a class="headerlink" href="#plate-reconstruction-hierarchy" title="Link to this heading"></a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference external" href="https://doi.org/10.1017/CBO9780511976308.008">Next-generation plate-tectonic reconstructions using GPlates</a>
+contains a good introduction to plate reconstruction hierarchies.</p>
+</div>
+<p>Plate motions are described as rotations of one plate relative to another. Every plate in a model moves relative to
+some other plate, and within each such pair one plate is the <em>moving</em> plate and the other is the <em>fixed</em> plate. That
+fixed plate, in turn, moves relative to another plate. So the pairs form a tree, known as the <em>reconstruction tree</em>,
+and each pair is an <em>edge</em> of the tree.</p>
+<p>An edge holds the rotation of its moving plate relative to its fixed plate. That rotation changes through time, so a
+rotation file stores it as a <a class="reference internal" href="#pygplates-primer-rotation-sequences"><span class="std std-ref">rotation sequence</span></a>: the <em>total reconstruction
+poles</em> of the pair at a series of times, where <em>total</em> means that each pole is a rotation from present day (0Ma) to
+its time in the past. A <em>plate reconstruction hierarchy</em> is the tree of total reconstruction poles at one instant of
+geological time.</p>
+<p>The following diagram shows a subset of the hierarchy in the
+<a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example rotation file</span></a> (<code class="docutils literal notranslate"><span class="pre">rotations.rot</span></code>). A hierarchy changes through time,
+and this is how it is at any time younger than 132.1Ma:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>             <span class="mi">000</span>
+              <span class="o">|</span>
+              <span class="o">|</span>  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">001</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">000</span><span class="p">)</span>
+              <span class="o">|</span>
+             <span class="mi">001</span>
+              <span class="o">|</span>
+              <span class="o">|</span>  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">701</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">001</span><span class="p">)</span>
+              <span class="o">|</span>
+             <span class="mi">701</span><span class="p">(</span><span class="n">AFR</span><span class="p">)</span>
+             <span class="o">/|</span>\
+            <span class="o">/</span> <span class="o">|</span> \  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">802</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">701</span><span class="p">)</span>
+           <span class="o">/</span>  <span class="o">|</span>  \
+        <span class="mi">201</span>  <span class="mi">702</span>  <span class="mi">802</span><span class="p">(</span><span class="n">ANT</span><span class="p">)</span>
+         <span class="o">/</span>   <span class="o">/</span> \    \
+        <span class="o">/</span>   <span class="o">/</span>   \    \  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">801</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">802</span><span class="p">)</span>
+       <span class="o">/</span>   <span class="o">/</span>     \    \
+    <span class="mi">202</span>  <span class="mi">704</span>     <span class="mi">705</span>  <span class="mi">801</span><span class="p">(</span><span class="n">AUS</span><span class="p">)</span>
+    <span class="o">/</span> \
+   <span class="o">/</span>   \
+  <span class="o">/</span>     \
+<span class="mi">290</span>     <span class="mi">291</span>
+</pre></div>
+</div>
+<p>…where <em>000</em> is the <em>anchored</em> plate (also called the <em>anchor</em> plate), at the top of the reconstruction tree. The
+edge <em>802 rel. 701</em> holds the rotation of <em>802</em> (the moving plate of the pair) relative to <em>701</em> (the fixed plate of
+the pair).</p>
+<p>An edge only relates a plate to its own fixed plate. Plates that are further apart in the tree are related by a
+<em>plate circuit path</em>, which is the path of edges that joins them. Composing the rotations of the edges along the path
+gives the rotation of one plate relative to the other (<a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a> gives the order to
+compose them in). There are two cases:</p>
+<ul class="simple">
+<li><p>An <em>equivalent</em> rotation is the rotation of a plate relative to the <em>anchored</em> plate. Its plate circuit path is the
+path of edges from the anchored plate to that plate. For plate <em>802</em> that path goes from <em>000</em> via <em>001</em> and <em>701</em>.</p></li>
+<li><p>A <em>relative</em> rotation is the rotation of a plate relative to <em>another</em> plate (as opposed to the anchored plate).
+Its plate circuit path can also consist of one or more edges. For example, the rotation of plate <em>801</em> relative to
+plate <em>291</em> follows the path that goes via plates <em>202</em>, <em>201</em>, <em>701</em> and <em>802</em>.</p></li>
+</ul>
+<p>Both are composed from total reconstruction poles, so both are total rotations, from present day to the time of the
+tree: an <em>equivalent total rotation</em> and a <em>relative total rotation</em>.</p>
+<section id="plates-missing-from-the-tree">
+<span id="pygplates-primer-plates-missing-from-tree"></span><h3><a class="toc-backref" href="#id2" role="doc-backlink">Plates missing from the tree</a><a class="headerlink" href="#plates-missing-from-the-tree" title="Link to this heading"></a></h3>
+<p>A plate is in the reconstruction tree only if a path of edges joins it to the anchored plate at that time. And an edge
+only exists at the times that its rotation sequence spans. In the
+<a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example rotation file</span></a> the rotation sequence of the moving/fixed plate pair
+<em>701</em>/<em>001</em> ends at 141Ma, so the edge between <em>001</em> and <em>701</em> does not exist at any older time. At 200Ma, only two of
+the plates in the diagram above are left in the tree:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">000</span>
+ <span class="o">|</span>
+ <span class="o">|</span>  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">001</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">000</span><span class="p">)</span>
+ <span class="o">|</span>
+<span class="mi">001</span>
+</pre></div>
+</div>
+<p>…where plate <em>701</em> and the whole sub-tree below it, which includes <em>801</em> and <em>291</em>, is missing, because the edge
+between <em>001</em> and <em>701</em> is missing at 200Ma.</p>
+<p>By default, the equivalent rotation of a plate that is missing from the tree is an identity rotation
+(<a class="reference internal" href="../generated/pygplates.FiniteRotation.html#pygplates.FiniteRotation.represents_identity_rotation" title="pygplates.FiniteRotation.represents_identity_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FiniteRotation.represents_identity_rotation()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">True</span></code>), and so is a relative rotation that
+involves a missing plate. So at 200Ma the rotation of <em>801</em> relative to <em>291</em> is an identity rotation, even though a
+path still exists between <em>291</em> and <em>801</em> (both plates are missing from the tree).</p>
+<p>You can work around it by setting the anchor plate to the plate that the rotation is relative to (<em>291</em> here), so that
+the tree is built from that plate. The following diagram shows the same plates at 200Ma, with plate <em>291</em> as the
+anchored plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="mi">291</span>
+     <span class="o">|</span>
+     <span class="o">|</span>  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">202</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">291</span><span class="p">)</span>
+     <span class="o">|</span>
+    <span class="mi">202</span>
+    <span class="o">/</span> \
+   <span class="o">/</span>   \  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">201</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">202</span><span class="p">)</span>
+  <span class="o">/</span>     \
+<span class="mi">290</span>     <span class="mi">201</span>
+         <span class="o">|</span>
+         <span class="o">|</span>  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">701</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">201</span><span class="p">)</span>
+         <span class="o">|</span>
+        <span class="mi">701</span><span class="p">(</span><span class="n">AFR</span><span class="p">)</span>
+         <span class="o">|</span>
+         <span class="o">|</span>  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">802</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">701</span><span class="p">)</span>
+         <span class="o">|</span>
+        <span class="mi">802</span><span class="p">(</span><span class="n">ANT</span><span class="p">)</span>
+        <span class="o">/</span> \
+       <span class="o">/</span>   \  <span class="n">finite</span> <span class="n">rotation</span> <span class="p">(</span><span class="mi">801</span> <span class="n">rel</span><span class="o">.</span> <span class="mi">802</span><span class="p">)</span>
+      <span class="o">/</span>     \
+    <span class="mi">702</span>     <span class="mi">801</span><span class="p">(</span><span class="n">AUS</span><span class="p">)</span>
+    <span class="o">/</span> \
+   <span class="o">/</span>   \
+  <span class="o">/</span>     \
+<span class="mi">704</span>     <span class="mi">705</span>
+</pre></div>
+</div>
+<p>…where <em>801</em> is joined to the anchored plate. The path from <em>701</em> up to <em>001</em> and <em>000</em> is still missing, because
+the edge between <em>001</em> and <em>701</em> is missing at 200Ma. The edges between <em>291</em> and <em>701</em> are reversed (see
+<a class="reference internal" href="#pygplates-primer-reconstruction-trees"><span class="std std-ref">Reconstruction trees</span></a>). And plate <em>702</em> is below <em>802</em>, and not <em>701</em>, because it moves
+relative to <em>802</em> at times older than 132.1Ma.</p>
+<p>In pyGPlates the two trees at 200Ma differ by one argument. <code class="docutils literal notranslate"><span class="pre">fixed_plate_id=291</span></code> asks for the rotation relative to
+plate <em>291</em>, but the tree is still anchored at plate <em>000</em>, and both plates are missing from it.
+<code class="docutils literal notranslate"><span class="pre">anchor_plate_id=291</span></code> anchors the tree at plate <em>291</em>, and the rotation of <em>801</em> is then relative to its anchored
+plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># The tree anchored at plate 000, at 200Ma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+    <span class="mi">200</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">291</span><span class="p">)</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>    <span class="c1"># True</span>
+
+<span class="c1"># The tree anchored at plate 291, at 200Ma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+    <span class="mi">200</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">anchor_plate_id</span><span class="o">=</span><span class="mi">291</span><span class="p">)</span><span class="o">.</span><span class="n">represents_identity_rotation</span><span class="p">())</span>   <span class="c1"># False</span>
+</pre></div>
+</div>
+</section>
+<section id="reconstruction-trees">
+<span id="pygplates-primer-reconstruction-trees"></span><h3><a class="toc-backref" href="#id3" role="doc-backlink">Reconstruction trees</a><a class="headerlink" href="#reconstruction-trees" title="Link to this heading"></a></h3>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The following sample codes traverse a reconstruction tree:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../sample-code/pygplates_plate_rotation_hierarchy.html#pygplates-plate-rotation-hierarchy"><span class="std std-ref">Hierarchy of plate rotations</span></a></p></li>
+<li><p><a class="reference internal" href="../sample-code/pygplates_plate_circuits_to_anchored_plate.html#pygplates-plate-circuits-to-anchored-plate"><span class="std std-ref">Plate circuits to anchored plate</span></a></p></li>
+</ul>
+</div>
+<p>In pyGPlates the reconstruction tree at one geological time is a <a class="reference internal" href="../generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree" title="pygplates.ReconstructionTree"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructionTree</span></code></a>, and each of
+its edges is a <a class="reference internal" href="../generated/pygplates.ReconstructionTreeEdge.html#pygplates.ReconstructionTreeEdge" title="pygplates.ReconstructionTreeEdge"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.ReconstructionTreeEdge</span></code></a>. You rarely need either, because
+<a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> answers most questions about rotations (see
+<a class="reference internal" href="#pygplates-primer-four-kinds-of-rotation"><span class="std std-ref">The four kinds of rotation</span></a>). A tree is for questions about the hierarchy itself: which
+plate a plate moves relative to, which plates move with it, and which plate circuit path joins it to the anchored
+plate.</p>
+<p>A tree comes from a rotation model, for a reconstruction time and an anchor plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pygplates</span>
+
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+<span class="n">reconstruction_tree</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_reconstruction_tree</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_reconstruction_time</span><span class="p">())</span>   <span class="c1"># 10.0</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_anchor_plate_id</span><span class="p">())</span>       <span class="c1"># 0</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edges</span><span class="p">()))</span>            <span class="c1"># 447</span>
+</pre></div>
+</div>
+<p>An edge joins a moving plate to its fixed plate, and is found by its moving plate. Its parent edge is one step closer
+to the anchored plate, so following the parent edges gives the plate circuit path of a plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">edge</span> <span class="o">=</span> <span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">edge</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'</span><span class="si">%d</span><span class="s1"> relative to </span><span class="si">%d</span><span class="s1">'</span> <span class="o">%</span> <span class="p">(</span><span class="n">edge</span><span class="o">.</span><span class="n">get_moving_plate_id</span><span class="p">(),</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_fixed_plate_id</span><span class="p">()))</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_parent_edge</span><span class="p">()</span>
+
+<span class="c1"># 801 relative to 802</span>
+<span class="c1"># 802 relative to 701</span>
+<span class="c1"># 701 relative to 1</span>
+<span class="c1"># 1 relative to 0</span>
+</pre></div>
+</div>
+<p>Each edge has the rotation of its moving plate relative to its fixed plate, and its rotation relative to the anchored
+plate. Composing the relative rotations along the path, in the order that <a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a>
+describes, gives the equivalent rotation:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">composed_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">create_identity_rotation</span><span class="p">()</span>
+<span class="n">edge</span> <span class="o">=</span> <span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">edge</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">composed_rotation</span> <span class="o">=</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_relative_total_rotation</span><span class="p">()</span> <span class="o">*</span> <span class="n">composed_rotation</span>
+    <span class="n">edge</span> <span class="o">=</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_parent_edge</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">composed_rotation</span> <span class="o">==</span> <span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span><span class="o">.</span><span class="n">get_equivalent_total_rotation</span><span class="p">())</span>   <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">composed_rotation</span> <span class="o">==</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">))</span>                                <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>In the other direction, the child edges of an edge are the plates that move relative to its moving plate, and
+<a class="reference internal" href="../generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree.get_anchor_plate_edges" title="pygplates.ReconstructionTree.get_anchor_plate_edges"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_anchor_plate_edges()</span></code></a> returns the edges at the top of the tree. Together they
+visit every plate from the anchored plate downwards:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">count_plates_below</span><span class="p">(</span><span class="n">edge</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">count_plates_below</span><span class="p">(</span><span class="n">child_edge</span><span class="p">)</span> <span class="k">for</span> <span class="n">child_edge</span> <span class="ow">in</span> <span class="n">edge</span><span class="o">.</span><span class="n">get_child_edges</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">801</span><span class="p">)</span><span class="o">.</span><span class="n">get_child_edges</span><span class="p">()))</span>     <span class="c1"># 29</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">count_plates_below</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">801</span><span class="p">)))</span>        <span class="c1"># 74</span>
+
+<span class="k">for</span> <span class="n">anchor_plate_edge</span> <span class="ow">in</span> <span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_anchor_plate_edges</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">anchor_plate_edge</span><span class="o">.</span><span class="n">get_moving_plate_id</span><span class="p">(),</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">count_plates_below</span><span class="p">(</span><span class="n">anchor_plate_edge</span><span class="p">))</span>
+
+<span class="c1"># 1 446</span>
+<span class="c1"># 3 1</span>
+</pre></div>
+</div>
+<p>A few things are worth knowing about a tree:</p>
+<ul class="simple">
+<li><p>It belongs to one reconstruction time. A <a class="reference internal" href="#pygplates-primer-rotation-sequences"><span class="std std-ref">rotation sequence</span></a> becomes an
+edge only if the time range of its <em>enabled</em> time samples contains that time, and the rotation of the edge is
+interpolated at that time (a time sample can be disabled). A sequence with fewer than two enabled time samples is
+never an edge. So the tree changes through time: the rotation file above gives 450 edges at present day, and 23 at
+200Ma. The one exception is a <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> created with
+<code class="docutils literal notranslate"><span class="pre">extend_total_reconstruction_poles_to_distant_past=True</span></code>, which extends each plate’s oldest rotation sequence
+back to the distant past.</p></li>
+<li><p><a class="reference internal" href="../generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree.get_edge" title="pygplates.ReconstructionTree.get_edge"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_edge()</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for a plate that is not in the tree. It also returns
+<code class="docutils literal notranslate"><span class="pre">None</span></code> for the anchored plate, which is the moving plate of no edge.</p></li>
+<li><p>A plate that is not in the tree gets the identity rotation from
+<a class="reference internal" href="../generated/pygplates.ReconstructionTree.html#pygplates.ReconstructionTree.get_equivalent_total_rotation" title="pygplates.ReconstructionTree.get_equivalent_total_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_equivalent_total_rotation()</span></code></a>, unless you pass
+<code class="docutils literal notranslate"><span class="pre">use_identity_for_missing_plate_ids=False</span></code>, which returns <code class="docutils literal notranslate"><span class="pre">None</span></code> instead.</p></li>
+<li><p>With a non-zero anchor plate, the edges along the plate circuit path from that plate up to plate <em>000</em> are reversed.
+In a tree anchored at plate <em>802</em>, the edge of plate <em>701</em> has the fixed plate <em>802</em>, and its relative rotation is
+the inverse of the rotation of <em>802</em> relative to <em>701</em>. The plates in a tree are those that are joined to the
+anchored plate by rotation sequences at that time. For this rotation file they are the same plates with either
+anchor plate.</p></li>
+<li><p>A moving plate has two rotation sequences at the time of a <a class="reference internal" href="#pygplates-primer-crossovers"><span class="std std-ref">crossover</span></a>, and
+wherever two of its sequences overlap in time. The tree uses only one of them (see
+<a class="reference internal" href="#pygplates-primer-overlapping-sequences"><span class="std std-ref">More than one sequence at a time</span></a>).</p></li>
+</ul>
+<p>For example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">99999</span><span class="p">))</span>                                   <span class="c1"># None</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reconstruction_tree</span><span class="o">.</span><span class="n">get_equivalent_total_rotation</span><span class="p">(</span><span class="mi">99999</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>       <span class="c1"># None</span>
+
+<span class="n">reconstruction_tree_802</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_reconstruction_tree</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">anchor_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reconstruction_tree_802</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">701</span><span class="p">)</span><span class="o">.</span><span class="n">get_fixed_plate_id</span><span class="p">())</span>            <span class="c1"># 802</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reconstruction_tree_802</span><span class="o">.</span><span class="n">get_edges</span><span class="p">()))</span>                              <span class="c1"># 447</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="working-with-finite-rotations">
+<span id="pygplates-primer-working-with-finite-rotations"></span><h2><a class="toc-backref" href="#id4" role="doc-backlink">Working with finite rotations</a><a class="headerlink" href="#working-with-finite-rotations" title="Link to this heading"></a></h2>
+<p>A finite rotation represents the motion of a plate (relative to another plate) on the surface of the globe over a
+period of geological time. In pyGPlates it is a <a class="reference internal" href="../generated/pygplates.FiniteRotation.html#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FiniteRotation</span></code></a>, which is a rotation about a pole by
+an angle.</p>
+<p>The sections that follow cover the maths of finite rotations:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pygplates-primer-composing-finite-rotations"><span class="std std-ref">Composing finite rotations</span></a> covers what it means to compose two rotations.</p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a> gives the two rules for composing rotations: along a series of times,
+and along a plate circuit path.</p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-four-kinds-of-rotation"><span class="std std-ref">The four kinds of rotation</span></a> uses those rules to derive the four fundamental categories of finite
+rotation. In pyGPlates all four are obtained from a <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>, with
+<a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation()</span></code></a>.</p></li>
+<li><p><a class="reference internal" href="#pygplates-primer-frames-of-reference"><span class="std std-ref">Frames of reference</span></a> explains why the rotations of a plate circuit are composed in the order
+that they are.</p></li>
+</ul>
+<section id="composing-finite-rotations">
+<span id="pygplates-primer-composing-finite-rotations"></span><h3><a class="toc-backref" href="#id5" role="doc-backlink">Composing finite rotations</a><a class="headerlink" href="#composing-finite-rotations" title="Link to this heading"></a></h3>
+<p>A composed rotation <span class="math notranslate nohighlight">\(R2 \times R1\)</span> means that the rotation <span class="math notranslate nohighlight">\(R1\)</span> is applied first, followed by the rotation
+<span class="math notranslate nohighlight">\(R2\)</span>. So it rotates a geometry in the following way:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\text{geometry\_final} &amp;= R2 \times (R1 \times \text{geometry\_initial}) \\
+                      &amp;= R2 \times R1 \times \text{geometry\_initial}\end{split}\]</div>
+<p>…which is the same as rotating the geometry in two steps:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\text{geometry\_intermediate} &amp;= R1 \times \text{geometry\_initial} \\
+\text{geometry\_final} &amp;= R2 \times \text{geometry\_intermediate}\end{split}\]</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Rotations are <em>not</em> commutative (<span class="math notranslate nohighlight">\(R2 \times R1 \neq R1 \times R2\)</span>), so the order matters.</p>
+</div>
+<p>The composed rotation <span class="math notranslate nohighlight">\(R2 \times R1\)</span> can be written in pyGPlates in either of two ways:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">R1</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">((</span><span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">90</span><span class="p">))</span>    <span class="c1"># 90 degrees about the North pole</span>
+<span class="n">R2</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="mi">90</span><span class="p">))</span>     <span class="c1"># 90 degrees about latitude 0, longitude 0</span>
+
+<span class="n">composed_rotation</span> <span class="o">=</span> <span class="n">R2</span> <span class="o">*</span> <span class="n">R1</span>
+<span class="n">composed_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">compose</span><span class="p">(</span><span class="n">R2</span><span class="p">,</span> <span class="n">R1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>…and so can the rotation of a geometry:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">geometry_initial</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="n">geometry_final</span> <span class="o">=</span> <span class="n">R2</span> <span class="o">*</span> <span class="n">R1</span> <span class="o">*</span> <span class="n">geometry_initial</span>
+<span class="n">geometry_final</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">compose</span><span class="p">(</span><span class="n">R2</span><span class="p">,</span> <span class="n">R1</span><span class="p">)</span> <span class="o">*</span> <span class="n">geometry_initial</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">geometry_final</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>                     <span class="c1"># (90.0, 0.0)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">R1</span> <span class="o">*</span> <span class="n">R2</span> <span class="o">*</span> <span class="n">geometry_initial</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>       <span class="c1"># about (0.0, 90.0), since the order matters</span>
+</pre></div>
+</div>
+<p>The two orders give different results because of where the point is when each rotation acts.
+<span class="math notranslate nohighlight">\(R2 \times R1\)</span> rotates the point at latitude 0, longitude 0 about the North pole to latitude 0, longitude 90,
+and then rotates that about latitude 0, longitude 0 to the North pole. <span class="math notranslate nohighlight">\(R1 \times R2\)</span> first rotates the point
+about latitude 0, longitude 0, which is the point itself, so it does not move. It then rotates it about the North pole
+to latitude 0, longitude 90.</p>
+<p>Rotating a geometry returns a new geometry. The geometry that was rotated is not changed, since geometries are
+immutable (see <a class="reference internal" href="pygplates_primer_geometries.html#pygplates-primer-geometry-types"><span class="std std-ref">The four types of geometry</span></a>).</p>
+</section>
+<section id="plate-circuit-paths">
+<span id="pygplates-primer-plate-circuit-paths"></span><h3><a class="toc-backref" href="#id6" role="doc-backlink">Plate circuit paths</a><a class="headerlink" href="#plate-circuit-paths" title="Link to this heading"></a></h3>
+<p>Rotations are composed along a series of times, and along a plate circuit path. This section gives the rule for each.</p>
+<p>In the following, <span class="math notranslate nohighlight">\(R(t_{1} \rightarrow t_{2})\)</span> is a rotation <em>from</em> time <span class="math notranslate nohighlight">\(t_{1}\)</span> <em>to</em> time <span class="math notranslate nohighlight">\(t_{2}\)</span>,
+and <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> is the rotation of the moving plate <span class="math notranslate nohighlight">\(P_{M}\)</span> <em>relative to</em> the fixed plate
+<span class="math notranslate nohighlight">\(P_{F}\)</span>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The inverse of a rotation <span class="math notranslate nohighlight">\(R\)</span> is denoted <span class="math notranslate nohighlight">\(R^{-1}\)</span>, such that
+<span class="math notranslate nohighlight">\(R \times R^{-1} = R^{-1} \times R = I\)</span> where <span class="math notranslate nohighlight">\(I\)</span> is the
+identity rotation. Reversing an arrow gives the
+inverse, so <span class="math notranslate nohighlight">\(R(t_{2} \rightarrow t_{1}) = R(t_{1} \rightarrow t_{2})^{-1}\)</span> and
+<span class="math notranslate nohighlight">\(R(P_{M} \rightarrow P_{F}) = R(P_{F} \rightarrow P_{M})^{-1}\)</span>.</p>
+</div>
+<p>A <em>total</em> rotation is a rotation at a time in the past relative to <em>present day</em> (0Ma). In other words it is <em>from</em>
+present day <em>to</em> that time in the past, such as <span class="math notranslate nohighlight">\(R(0 \rightarrow t_{1})\)</span>. A <em>stage</em> rotation is a rotation at a
+time in the past relative to <em>another</em> time in the past. In other words it is <em>from</em> one time <em>to</em> the other, such as
+<span class="math notranslate nohighlight">\(R(t_{1} \rightarrow t_{2})\)</span>.</p>
+<p>The rotation from present day (0Ma) to the <em>geological time</em> <span class="math notranslate nohighlight">\(t_{2}\)</span>, via the time <span class="math notranslate nohighlight">\(t_{1}\)</span>, is given by:</p>
+<div class="math notranslate nohighlight">
+\[R(0 \rightarrow t_{2}) = R(t_{1} \rightarrow t_{2}) \times R(0 \rightarrow t_{1})\]</div>
+<p>Post-multiplying both sides by <span class="math notranslate nohighlight">\(R(t_{1} \rightarrow 0)\)</span>, and then swapping the sides, gives a stage rotation in
+terms of two total rotations:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(0 \rightarrow t_{2}) \times R(t_{1} \rightarrow 0) &amp;= R(t_{1} \rightarrow t_{2}) \times R(0 \rightarrow t_{1}) \times R(t_{1} \rightarrow 0) \\
+R(0 \rightarrow t_{2}) \times R(t_{1} \rightarrow 0) &amp;= R(t_{1} \rightarrow t_{2}) \\
+R(t_{1} \rightarrow t_{2}) &amp;= R(0 \rightarrow t_{2}) \times R(t_{1} \rightarrow 0)\end{split}\]</div>
+<p>An <em>equivalent</em> rotation is the rotation of a plate relative to the anchor plate, such as
+<span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{M})\)</span>, and a <em>relative</em> rotation is its rotation relative to another plate, such as
+<span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> (see <a class="reference internal" href="#pygplates-primer-plate-reconstruction-hierarchy"><span class="std std-ref">Plate reconstruction hierarchy</span></a>).</p>
+<p>The <em>plate circuit path</em> rotation from the anchor plate <span class="math notranslate nohighlight">\(P_{A}\)</span> to the moving plate <span class="math notranslate nohighlight">\(P_{M}\)</span>, via the fixed
+plate <span class="math notranslate nohighlight">\(P_{F}\)</span>, is given by:</p>
+<div class="math notranslate nohighlight">
+\[R(P_{A} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})\]</div>
+<p>Pre-multiplying both sides by <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{A})\)</span> gives a relative rotation in terms of two equivalent
+rotations:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(P_{F} \rightarrow P_{A}) \times R(P_{A} \rightarrow P_{M}) &amp;= R(P_{F} \rightarrow P_{A}) \times R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M}) \\
+R(P_{F} \rightarrow P_{A}) \times R(P_{A} \rightarrow P_{M}) &amp;= R(P_{F} \rightarrow P_{M}) \\
+R(P_{F} \rightarrow P_{M}) &amp;= R(P_{F} \rightarrow P_{A}) \times R(P_{A} \rightarrow P_{M})\end{split}\]</div>
+<p>Note that the rotations for times and the rotations for plates are composed in the opposite order of each other:</p>
+<ul class="simple">
+<li><p>For the times <span class="math notranslate nohighlight">\(0 \rightarrow t_{1} \rightarrow t_{2}\)</span> you apply the <span class="math notranslate nohighlight">\(0 \rightarrow t_{1}\)</span> rotation
+first, followed by the <span class="math notranslate nohighlight">\(t_{1} \rightarrow t_{2}\)</span> rotation.</p></li>
+<li><p>For the plate circuit <span class="math notranslate nohighlight">\(P_{A} \rightarrow P_{F} \rightarrow P_{M}\)</span> you apply the
+<span class="math notranslate nohighlight">\(P_{F} \rightarrow P_{M}\)</span> rotation first, followed by the <span class="math notranslate nohighlight">\(P_{A} \rightarrow P_{F}\)</span> rotation. This is
+not <span class="math notranslate nohighlight">\(P_{A} \rightarrow P_{F}\)</span> followed by <span class="math notranslate nohighlight">\(P_{F} \rightarrow P_{M}\)</span>, as you might expect from the times.</p></li>
+</ul>
+<p>The reason is the frame of reference that each rotation is in, which <a class="reference internal" href="#pygplates-primer-frames-of-reference"><span class="std std-ref">Frames of reference</span></a>
+explains. First, though, <a class="reference internal" href="#pygplates-primer-four-kinds-of-rotation"><span class="std std-ref">the four kinds of rotation</span></a> put the two
+rules to use.</p>
+</section>
+<section id="the-four-kinds-of-rotation">
+<span id="pygplates-primer-four-kinds-of-rotation"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">The four kinds of rotation</a><a class="headerlink" href="#the-four-kinds-of-rotation" title="Link to this heading"></a></h3>
+<p>A rotation is equivalent or relative, and it is total or stage. So there are four fundamental categories of finite
+rotation. The two rules of <a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a> give the relative rotations and the stage
+rotations in terms of equivalent total rotations.</p>
+<p>In pyGPlates all four are obtained from a <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a>, with
+<a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_rotation()</span></code></a>. Which of them it returns depends on the arguments that it is given:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Kind of rotation</p></th>
+<th class="head"><p><em>fixed_plate_id</em></p></th>
+<th class="head"><p><em>from_time</em></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates-primer-equivalent-total-rotation"><span class="std std-ref">Equivalent total rotation</span></a></p></td>
+<td><p>Not passed</p></td>
+<td><p>Not passed</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-relative-total-rotation"><span class="std std-ref">Relative total rotation</span></a></p></td>
+<td><p>The fixed plate</p></td>
+<td><p>Not passed</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pygplates-primer-equivalent-stage-rotation"><span class="std std-ref">Equivalent stage rotation</span></a></p></td>
+<td><p>Not passed</p></td>
+<td><p>The time to rotate from</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pygplates-primer-relative-stage-rotation"><span class="std std-ref">Relative stage rotation</span></a></p></td>
+<td><p>The fixed plate</p></td>
+<td><p>The time to rotate from</p></td>
+</tr>
+</tbody>
+</table>
+<p>Without <em>fixed_plate_id</em> the rotation is relative to the anchor plate, which is the default anchor plate of the
+rotation model unless <em>anchor_plate_id</em> is passed. Without <em>from_time</em> the rotation is from present day.</p>
+<section id="equivalent-total-rotation">
+<span id="pygplates-primer-equivalent-total-rotation"></span><h4><a class="toc-backref" href="#id8" role="doc-backlink">Equivalent total rotation</a><a class="headerlink" href="#equivalent-total-rotation" title="Link to this heading"></a></h4>
+<p>The equivalent total rotation of the moving plate <span class="math notranslate nohighlight">\(P_{M}\)</span> relative to the anchor plate <span class="math notranslate nohighlight">\(P_{A}\)</span>, from
+present day (time <span class="math notranslate nohighlight">\(0\)</span>) to the time <span class="math notranslate nohighlight">\(t_{to}\)</span>, is:</p>
+<div class="math notranslate nohighlight">
+\[R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M})\]</div>
+<p>It is the rotation that reconstructs a present-day geometry on plate <span class="math notranslate nohighlight">\(P_{M}\)</span> to the time <span class="math notranslate nohighlight">\(t_{to}\)</span>. In
+pyGPlates it is obtained from <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> with a time and a moving plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="n">to_time</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="n">moving_plate</span> <span class="o">=</span> <span class="mi">801</span>
+
+<span class="n">equivalent_total_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">)</span>
+
+<span class="c1"># Where a present-day position on plate 801 was at 20Ma.</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">equivalent_total_rotation</span> <span class="o">*</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">135</span><span class="p">))</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>   <span class="c1"># about (-29.89, 130.38)</span>
+</pre></div>
+</div>
+</section>
+<section id="relative-total-rotation">
+<span id="pygplates-primer-relative-total-rotation"></span><h4><a class="toc-backref" href="#id9" role="doc-backlink">Relative total rotation</a><a class="headerlink" href="#relative-total-rotation" title="Link to this heading"></a></h4>
+<p>The relative total rotation of the moving plate <span class="math notranslate nohighlight">\(P_{M}\)</span> relative to the fixed plate <span class="math notranslate nohighlight">\(P_{F}\)</span>, from present
+day (time <span class="math notranslate nohighlight">\(0\)</span>) to the time <span class="math notranslate nohighlight">\(t_{to}\)</span>, is:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(0 \rightarrow t_{to},P_{F} \rightarrow P_{M}) \\
+&amp;  = R(0 \rightarrow t_{to},P_{F} \rightarrow P_{A}) \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \\
+&amp;  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M})\end{split}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(P_{A}\)</span> is the anchor plate. So it is composed from the equivalent total rotations of the two plates.</p>
+<p>In pyGPlates it is obtained from <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> by also passing the fixed plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">fixed_plate</span> <span class="o">=</span> <span class="mi">291</span>
+
+<span class="n">relative_total_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">fixed_plate</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">relative_total_rotation</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">fixed_plate</span><span class="p">)</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">))</span>                  <span class="c1"># True</span>
+</pre></div>
+</div>
+</section>
+<section id="equivalent-stage-rotation">
+<span id="pygplates-primer-equivalent-stage-rotation"></span><h4><a class="toc-backref" href="#id10" role="doc-backlink">Equivalent stage rotation</a><a class="headerlink" href="#equivalent-stage-rotation" title="Link to this heading"></a></h4>
+<p>The equivalent stage rotation of the moving plate <span class="math notranslate nohighlight">\(P_{M}\)</span> relative to the anchor plate <span class="math notranslate nohighlight">\(P_{A}\)</span>, from the
+time <span class="math notranslate nohighlight">\(t_{from}\)</span> to the time <span class="math notranslate nohighlight">\(t_{to}\)</span>, is:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(t_{from} \rightarrow t_{to},P_{A} \rightarrow P_{M}) \\
+&amp;  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times R(t_{from} \rightarrow 0,P_{A} \rightarrow P_{M}) \\
+&amp;  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})^{-1}\end{split}\]</div>
+<p>So it is composed from the equivalent total rotations of the plate at the two times. It rotates a geometry on the
+plate from where it was at <span class="math notranslate nohighlight">\(t_{from}\)</span> to where it was at <span class="math notranslate nohighlight">\(t_{to}\)</span>.</p>
+<p>In pyGPlates it is obtained from <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> by also passing the time to rotate from:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">from_time</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="n">equivalent_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">from_time</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">equivalent_stage_rotation</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">)</span> <span class="o">*</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">from_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">)</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">())</span>  <span class="c1"># True</span>
+</pre></div>
+</div>
+</section>
+<section id="relative-stage-rotation">
+<span id="pygplates-primer-relative-stage-rotation"></span><h4><a class="toc-backref" href="#id11" role="doc-backlink">Relative stage rotation</a><a class="headerlink" href="#relative-stage-rotation" title="Link to this heading"></a></h4>
+<p>The relative stage rotation of the moving plate <span class="math notranslate nohighlight">\(P_{M}\)</span> relative to the fixed plate <span class="math notranslate nohighlight">\(P_{F}\)</span>, from the time
+<span class="math notranslate nohighlight">\(t_{from}\)</span> to the time <span class="math notranslate nohighlight">\(t_{to}\)</span>, is:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(t_{from} \rightarrow t_{to},P_{F} \rightarrow P_{M}) \\
+&amp;  = R(0 \rightarrow t_{to},P_{F} \rightarrow P_{M}) \times R(t_{from} \rightarrow 0,P_{F} \rightarrow P_{M}) \\
+&amp;  = R(0 \rightarrow t_{to},P_{F} \rightarrow P_{M}) \times R(0 \rightarrow t_{from},P_{F} \rightarrow P_{M})^{-1} \\
+&amp;  = R(0 \rightarrow t_{to},P_{F} \rightarrow P_{A}) \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times [R(0 \rightarrow t_{from},P_{F} \rightarrow P_{A}) \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})]^{-1} \\
+&amp;  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times [R(0 \rightarrow t_{from},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})]^{-1} \\
+&amp;  = R(0 \rightarrow t_{to},P_{A} \rightarrow P_{F})^{-1} \times R(0 \rightarrow t_{to},P_{A} \rightarrow P_{M}) \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{M})^{-1} \times R(0 \rightarrow t_{from},P_{A} \rightarrow P_{F})\end{split}\]</div>
+<p>…where <span class="math notranslate nohighlight">\(P_{A}\)</span> is the anchor plate. The stage rotation is first made relative to present day, and only then
+separated at the anchor plate (see <a class="reference internal" href="#pygplates-primer-stage-rotation-plate-circuit"><span class="std std-ref">Splitting a stage rotation into a plate circuit</span></a>). So it is composed from four
+equivalent total rotations: of the two plates, at the two times.</p>
+<p>In pyGPlates it is obtained from <a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel.get_rotation" title="pygplates.RotationModel.get_rotation"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.RotationModel.get_rotation()</span></code></a> by passing both the time to rotate from
+and the fixed plate:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">relative_stage_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span>
+    <span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="n">from_time</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">fixed_plate</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">relative_stage_rotation</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">fixed_plate</span><span class="p">)</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">to_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">)</span> <span class="o">*</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">from_time</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">)</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="n">from_time</span><span class="p">,</span> <span class="n">fixed_plate</span><span class="p">))</span>                 <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>The sample code <a class="reference internal" href="../sample-code/pygplates_split_isochron_into_ridges_and_transforms.html#pygplates-split-isochron-into-ridges-and-transforms"><span class="std std-ref">Split an isochron into ridge and transform segments</span></a> uses the pole of a relative stage
+rotation, of the plate of an isochron relative to its conjugate plate, to tell the ridge segments of the isochron
+from its transform segments.</p>
+</section>
+</section>
+<section id="frames-of-reference">
+<span id="pygplates-primer-frames-of-reference"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink">Frames of reference</a><a class="headerlink" href="#frames-of-reference" title="Link to this heading"></a></h3>
+<p>The two rules of <a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a> compose in opposite orders, and the reason is the frame
+of reference that each rotation is in. Every rotation is a rotation in some frame of reference:</p>
+<ul class="simple">
+<li><p>A rotation file gives each pole relative to its fixed plate. So <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> is a rotation in
+the frame of <span class="math notranslate nohighlight">\(P_{F}\)</span>, which is a frame that is attached to <span class="math notranslate nohighlight">\(P_{F}\)</span> and is rotated with it. It is also
+known as the <em>local frame</em> of <span class="math notranslate nohighlight">\(P_{F}\)</span>.</p></li>
+<li><p>The frame of the anchor plate is the <em>anchor frame</em>. It never moves, because the anchor plate is never rotated. With
+the default anchor plate (<em>000</em>) the anchor frame of the
+<a class="reference internal" href="../pygplates_primer.html#pygplates-primer-example-files"><span class="std std-ref">example rotation file</span></a> is its absolute reference frame, a hotspot frame, and
+with another anchor plate it is the frame of that plate.</p></li>
+<li><p>Before any rotation has acted, no plate has been rotated, and the frame of every plate coincides with the anchor
+frame. That is the state that every total rotation starts from, with each geometry at its present-day coordinates.</p></li>
+</ul>
+<p>Once a plate has been rotated, its frame no longer coincides with the anchor frame. The sub-sections that follow
+depend on that: the pole of <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> is a pole in the anchor frame only for as long as
+<span class="math notranslate nohighlight">\(P_{F}\)</span> has not been rotated.</p>
+<section id="why-times-and-plates-compose-in-opposite-orders">
+<span id="pygplates-primer-times-and-plates-order"></span><h4><a class="toc-backref" href="#id13" role="doc-backlink">Why times and plates compose in opposite orders</a><a class="headerlink" href="#why-times-and-plates-compose-in-opposite-orders" title="Link to this heading"></a></h4>
+<p>A composition is applied to a geometry from right to left (see <a class="reference internal" href="#pygplates-primer-composing-finite-rotations"><span class="std std-ref">Composing finite rotations</span></a>), so
+each of its rotations acts before the rotations on its left. That decides the order of each rule in
+<a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">Plate circuit paths</span></a>:</p>
+<ul class="simple">
+<li><p><strong>Times.</strong> <span class="math notranslate nohighlight">\(R(0 \rightarrow t_{1})\)</span> and <span class="math notranslate nohighlight">\(R(t_{1} \rightarrow t_{2})\)</span> are rotations of the same moving
+plate relative to the same fixed plate. So both are in the frame of that fixed plate, and neither of them rotates
+it. The rotation that happens first is simply applied first, which puts it on the right.</p></li>
+<li><p><strong>Plates.</strong> <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> and <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span> are in different frames, and
+in the order of the rule each one acts <em>before its fixed plate has been rotated</em>.
+<span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> acts first, while <span class="math notranslate nohighlight">\(P_{F}\)</span> has not been rotated and its frame still
+coincides with the anchor frame. <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span> acts second, and <span class="math notranslate nohighlight">\(P_{A}\)</span> is never rotated.
+So each pole is used exactly as the rotation file gives it, as a pole in the anchor frame, and the composition is
+built up in the anchor frame, one rotation at a time. This holds for a plate circuit of any length. In the other
+order <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span> would rotate <span class="math notranslate nohighlight">\(P_{F}\)</span> first, and the pole of
+<span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> would no longer be a pole in the anchor frame.</p></li>
+</ul>
+<p>So both of these are true: <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> is a rotation in the frame of <span class="math notranslate nohighlight">\(P_{F}\)</span>, and, in the
+order of the rule, it is a rotation in the anchor frame. The two frames coincide when it acts.</p>
+<p>For example, take the two rotations of <a class="reference internal" href="#pygplates-primer-composing-finite-rotations"><span class="std std-ref">Composing finite rotations</span></a> as a plate circuit, with
+<span class="math notranslate nohighlight">\(R1\)</span> as <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> and <span class="math notranslate nohighlight">\(R2\)</span> as <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span>. Each rotation
+is about its pole as given:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">fixed_to_moving_rotation</span> <span class="o">=</span> <span class="n">R1</span>     <span class="c1"># R(PF -&gt; PM) is 90 degrees about the North pole</span>
+<span class="n">anchor_to_fixed_rotation</span> <span class="o">=</span> <span class="n">R2</span>     <span class="c1"># R(PA -&gt; PF) is 90 degrees about latitude 0, longitude 0</span>
+
+<span class="c1"># A point on the moving plate.</span>
+<span class="n">geometry_initial</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="n">geometry_intermediate</span> <span class="o">=</span> <span class="n">fixed_to_moving_rotation</span> <span class="o">*</span> <span class="n">geometry_initial</span>
+<span class="n">geometry_final</span> <span class="o">=</span> <span class="n">anchor_to_fixed_rotation</span> <span class="o">*</span> <span class="n">geometry_intermediate</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">geometry_intermediate</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># about (0.0, 90.0)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">geometry_final</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>           <span class="c1"># (90.0, 0.0), which is the North pole</span>
+</pre></div>
+</div>
+<p>The orders of both rules can be checked with a rotation model. Here plate <em>801</em> moves relative to its fixed plate
+<em>802</em>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Times: from present day to 20Ma, via 10Ma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span>
+    <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span> <span class="o">*</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">))</span>        <span class="c1"># True</span>
+
+<span class="c1"># Plates: from the anchor plate to plate 801, via plate 802 (at 10Ma).</span>
+<span class="n">anchor_to_802_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">802</span><span class="p">)</span>
+<span class="n">plate_802_to_801_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">802</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">anchor_to_802_rotation</span> <span class="o">*</span> <span class="n">plate_802_to_801_rotation</span><span class="p">)</span>     <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">plate_802_to_801_rotation</span> <span class="o">*</span> <span class="n">anchor_to_802_rotation</span><span class="p">)</span>     <span class="c1"># False</span>
+</pre></div>
+</div>
+</section>
+<section id="reading-a-plate-circuit-from-left-to-right">
+<span id="pygplates-primer-plate-circuit-left-to-right"></span><h4><a class="toc-backref" href="#id14" role="doc-backlink">Reading a plate circuit from left to right</a><a class="headerlink" href="#reading-a-plate-circuit-from-left-to-right" title="Link to this heading"></a></h4>
+<p>A plate circuit can also be read from left to right, in the order of its path: <span class="math notranslate nohighlight">\(P_{F}\)</span> is rotated relative to
+<span class="math notranslate nohighlight">\(P_{A}\)</span>, and then <span class="math notranslate nohighlight">\(P_{M}\)</span> is rotated relative to <span class="math notranslate nohighlight">\(P_{F}\)</span>. This is only a way of thinking about a
+plate circuit. Mathematically, the rotations are still applied from right to left, as they always are. That is what
+<span class="math notranslate nohighlight">\(R_{carried}\)</span>, below, is for: it expresses this reading as rotations that are applied from right to left.</p>
+<p>Read from left to right, <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span> acts first, and rotates <span class="math notranslate nohighlight">\(P_{F}\)</span>. So the local frame
+of <span class="math notranslate nohighlight">\(P_{F}\)</span> no longer coincides with the anchor frame when <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> acts.
+<span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> is still a rotation in that local frame, so its pole must be carried along with
+<span class="math notranslate nohighlight">\(P_{F}\)</span>, by <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span>, to become a pole in the anchor frame. The rotation about the
+carried pole is <span class="math notranslate nohighlight">\(R_{carried}(P_{F} \rightarrow P_{M})\)</span>, and it is applied <em>after</em>
+<span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span>:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M}) &amp;= R_{carried}(P_{F} \rightarrow P_{M}) \times R(P_{A} \rightarrow P_{F}) \\
+\text{where } R_{carried}(P_{F} \rightarrow P_{M}) &amp;= R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M}) \times R(P_{A} \rightarrow P_{F})^{-1}\end{split}\]</div>
+<p>…and <span class="math notranslate nohighlight">\(R_{carried}(P_{F} \rightarrow P_{M})\)</span> is <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> with the same angle, and
+with its pole rotated by <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span>. Both readings are of the same composition, so they give
+the same rotation. They are known as <em>extrinsic</em> rotations (right to left, about the axes of a frame that stays fixed)
+and <em>intrinsic</em> rotations (left to right, about axes that move with each rotation).</p>
+<p>In the example above, <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})\)</span> carries the pole of <span class="math notranslate nohighlight">\(R(P_{F} \rightarrow P_{M})\)</span> from
+the North pole to latitude 0, longitude -90, so <span class="math notranslate nohighlight">\(R_{carried}(P_{F} \rightarrow P_{M})\)</span> is 90 degrees about that
+pole:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pole</span><span class="p">,</span> <span class="n">angle</span> <span class="o">=</span> <span class="n">fixed_to_moving_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
+<span class="n">carried_pole</span> <span class="o">=</span> <span class="n">anchor_to_fixed_rotation</span> <span class="o">*</span> <span class="n">pole</span>
+<span class="n">carried_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">carried_pole</span><span class="p">,</span> <span class="n">angle</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">carried_pole</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>             <span class="c1"># about (0.0, -90.0)</span>
+
+<span class="n">geometry_intermediate</span> <span class="o">=</span> <span class="n">anchor_to_fixed_rotation</span> <span class="o">*</span> <span class="n">geometry_initial</span>
+<span class="n">geometry_final</span> <span class="o">=</span> <span class="n">carried_rotation</span> <span class="o">*</span> <span class="n">geometry_intermediate</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">geometry_intermediate</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># (0.0, 0.0), since the point is at the pole of this rotation</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">geometry_final</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>           <span class="c1"># (90.0, 0.0), which is the North pole again</span>
+</pre></div>
+</div>
+<p>This route is <span class="math notranslate nohighlight">\(R_{carried}(P_{F} \rightarrow P_{M}) \times R(P_{A} \rightarrow P_{F})\)</span>, and it is applied from
+right to left like the first route. Both of its poles are in the anchor frame, since the carried pole has been moved
+into it. So the two readings differ only in whether a pole can be used as the rotation file gives it, because its
+fixed plate has not been rotated yet, or has to be carried along first, because its fixed plate has been rotated.</p>
+<p>The same holds for plate <em>801</em> and its fixed plate <em>802</em>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># The pole of the second rotation, after the first rotation has carried it along.</span>
+<span class="n">pole</span><span class="p">,</span> <span class="n">angle</span> <span class="o">=</span> <span class="n">plate_802_to_801_rotation</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
+<span class="n">carried_802_to_801_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">anchor_to_802_rotation</span> <span class="o">*</span> <span class="n">pole</span><span class="p">,</span> <span class="n">angle</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">anchor_to_802_rotation</span> <span class="o">*</span> <span class="n">plate_802_to_801_rotation</span> <span class="o">==</span>
+    <span class="n">carried_802_to_801_rotation</span> <span class="o">*</span> <span class="n">anchor_to_802_rotation</span><span class="p">)</span>            <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>For the times <span class="math notranslate nohighlight">\(0 \rightarrow t_{1} \rightarrow t_{2}\)</span> there is no local frame to follow: both rotations are in
+the same frame, and nothing is carried along.</p>
+</section>
+<section id="splitting-a-stage-rotation-into-a-plate-circuit">
+<span id="pygplates-primer-stage-rotation-plate-circuit"></span><h4><a class="toc-backref" href="#id15" role="doc-backlink">Splitting a stage rotation into a plate circuit</a><a class="headerlink" href="#splitting-a-stage-rotation-into-a-plate-circuit" title="Link to this heading"></a></h4>
+<p>The rule for plates only holds for total rotations. The rotations of the moving/fixed plate pairs are defined, in the
+rotation file, as total reconstruction poles, which are always relative to present day (see
+<a class="reference internal" href="#pygplates-primer-rotation-sequences"><span class="std std-ref">Rotation sequences</span></a>). So a rotation must be relative to present day (0Ma) before it can be
+separated into a plate circuit chain of moving/fixed plate pairs. Separating a stage rotation directly is a mistake:</p>
+<div class="math notranslate nohighlight">
+\[R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{C}) \neq R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(t_{1} \rightarrow t_{2},P_{B} \rightarrow P_{C})\]</div>
+<p>The correct way is the one that <a class="reference internal" href="#pygplates-primer-relative-stage-rotation"><span class="std std-ref">Relative stage rotation</span></a> uses. The stage rotation is first
+written as two total rotations (see <a class="reference internal" href="#pygplates-primer-equivalent-stage-rotation"><span class="std std-ref">Equivalent stage rotation</span></a>). Only then is each total
+rotation separated into the chain <span class="math notranslate nohighlight">\(P_{A} \rightarrow P_{B}\)</span> (the rotation of <span class="math notranslate nohighlight">\(P_{B}\)</span> relative to
+<span class="math notranslate nohighlight">\(P_{A}\)</span>) and <span class="math notranslate nohighlight">\(P_{B} \rightarrow P_{C}\)</span> (the rotation of <span class="math notranslate nohighlight">\(P_{C}\)</span> relative to <span class="math notranslate nohighlight">\(P_{B}\)</span>):</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}R(t_{1} \rightarrow t_{2},P_{A} \rightarrow P_{C}) \\
+&amp; = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{C}) \times R(0 \rightarrow t_{1},P_{A} \rightarrow P_{C})^{-1} \\
+&amp; = R(0 \rightarrow t_{2},P_{A} \rightarrow P_{B}) \times R(0 \rightarrow t_{2},P_{B} \rightarrow P_{C}) \times R(0 \rightarrow t_{1},P_{B} \rightarrow P_{C})^{-1} \times R(0 \rightarrow t_{1},P_{A} \rightarrow P_{B})^{-1}\end{split}\]</div>
+<p>Expanding the mistake in the same way gives the same four rotations in a different order, and rotations are not
+commutative. What the mistake leaves out is that plate <span class="math notranslate nohighlight">\(P_{B}\)</span> has already been rotated at <span class="math notranslate nohighlight">\(t_{1}\)</span>, by
+<span class="math notranslate nohighlight">\(R(0 \rightarrow t_{1},P_{A} \rightarrow P_{B})\)</span>. So its frame does not coincide with the anchor frame when the
+stage rotation of <span class="math notranslate nohighlight">\(P_{C}\)</span> relative to <span class="math notranslate nohighlight">\(P_{B}\)</span> acts, and the pole of that stage rotation has to be carried
+along with <span class="math notranslate nohighlight">\(P_{B}\)</span> (as in <a class="reference internal" href="#pygplates-primer-plate-circuit-left-to-right"><span class="std std-ref">Reading a plate circuit from left to right</span></a>):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">get_stage_rotation</span><span class="p">(</span><span class="n">fixed_plate</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">moving_plate</span><span class="p">,</span> <span class="n">from_time</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="n">fixed_plate</span><span class="p">)</span>
+
+<span class="c1"># The mistake: the stage rotation of plate 801 relative to the anchor plate (0), separated at plate 802.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_stage_rotation</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">get_stage_rotation</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">802</span><span class="p">)</span> <span class="o">*</span> <span class="n">get_stage_rotation</span><span class="p">(</span><span class="mi">802</span><span class="p">,</span> <span class="mi">801</span><span class="p">))</span>   <span class="c1"># False</span>
+
+<span class="c1"># It is correct once the pole of the second stage rotation is carried along by the rotation of plate 802 at 10Ma.</span>
+<span class="n">pole</span><span class="p">,</span> <span class="n">angle</span> <span class="o">=</span> <span class="n">get_stage_rotation</span><span class="p">(</span><span class="mi">802</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span><span class="o">.</span><span class="n">get_euler_pole_and_angle</span><span class="p">()</span>
+<span class="n">carried_stage_rotation</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">802</span><span class="p">)</span> <span class="o">*</span> <span class="n">pole</span><span class="p">,</span> <span class="n">angle</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">get_stage_rotation</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">get_stage_rotation</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">802</span><span class="p">)</span> <span class="o">*</span> <span class="n">carried_stage_rotation</span><span class="p">)</span>         <span class="c1"># True</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="modifying-rotations">
+<span id="pygplates-primer-modifying-rotations"></span><h2><a class="toc-backref" href="#id16" role="doc-backlink">Modifying rotations</a><a class="headerlink" href="#modifying-rotations" title="Link to this heading"></a></h2>
+<p>A rotation model is built from rotation features, and you change its rotations by changing those features and then
+building a new rotation model.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The sample code <a class="reference internal" href="../sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a> is a complete script, and
+<a class="reference internal" href="../sample-code/pygplates_create_common_feature_types.html#pygplates-create-total-reconstruction-sequence-feature"><span class="std std-ref">Create a total reconstruction sequence (rotation) feature</span></a> and
+<a class="reference internal" href="../sample-code/pygplates_query_common_feature_types.html#pygplates-query-total-reconstruction-sequence-feature"><span class="std std-ref">Query a total reconstruction sequence (rotation) feature</span></a> create and read rotation features.</p>
+</div>
+<section id="rotation-sequences">
+<span id="pygplates-primer-rotation-sequences"></span><h3><a class="toc-backref" href="#id17" role="doc-backlink">Rotation sequences</a><a class="headerlink" href="#rotation-sequences" title="Link to this heading"></a></h3>
+<p>A rotation feature holds one rotation sequence: the total reconstruction poles of one moving plate relative to one
+fixed plate, at a series of times. <a class="reference internal" href="../generated/pygplates.Feature.html#pygplates.Feature.get_total_reconstruction_pole" title="pygplates.Feature.get_total_reconstruction_pole"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.Feature.get_total_reconstruction_pole()</span></code></a> returns the two plates and
+the sequence, which is a <a class="reference internal" href="../generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling" title="pygplates.GpmlIrregularSampling"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlIrregularSampling</span></code></a>. It returns <code class="docutils literal notranslate"><span class="pre">None</span></code> for any other kind of feature.
+Each <a class="reference internal" href="../generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">time</span> <span class="pre">sample</span></code></a> of the sequence has a time, a
+<a class="reference internal" href="../generated/pygplates.GpmlFiniteRotation.html#pygplates.GpmlFiniteRotation" title="pygplates.GpmlFiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlFiniteRotation</span></code></a>, a description (the comment in a rotation file) and a flag that disables it:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># Every feature in this rotation file is a rotation feature, so none of these is None.</span>
+<span class="k">for</span> <span class="n">rotation_feature</span> <span class="ow">in</span> <span class="n">rotation_features</span><span class="p">:</span>
+    <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">rotation_sequence</span> <span class="o">=</span> <span class="n">rotation_feature</span><span class="o">.</span><span class="n">get_total_reconstruction_pole</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">moving_plate_id</span> <span class="o">==</span> <span class="mi">801</span><span class="p">:</span>
+        <span class="k">break</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">fixed_plate_id</span><span class="p">)</span>   <span class="c1"># 802</span>
+<span class="nb">print</span><span class="p">([</span><span class="n">time_sample</span><span class="o">.</span><span class="n">get_time</span><span class="p">()</span> <span class="k">for</span> <span class="n">time_sample</span> <span class="ow">in</span> <span class="n">rotation_sequence</span><span class="o">.</span><span class="n">get_time_samples</span><span class="p">()][:</span><span class="mi">5</span><span class="p">])</span>
+<span class="c1"># [0.0, 10.9, 20.1, 33.1, 40.1]</span>
+
+<span class="n">time_sample</span> <span class="o">=</span> <span class="n">rotation_sequence</span><span class="o">.</span><span class="n">get_time_samples</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">time_sample</span><span class="o">.</span><span class="n">get_description</span><span class="p">())</span>   <span class="c1">#  AUS-ANT Royer &amp; Chang 1991</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">time_sample</span><span class="o">.</span><span class="n">is_enabled</span><span class="p">())</span>        <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">time_sample</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span><span class="o">.</span><span class="n">get_finite_rotation</span><span class="p">()</span><span class="o">.</span><span class="n">get_lat_lon_euler_pole_and_angle_degrees</span><span class="p">())</span>
+<span class="c1"># about (13.1, 36.1, -6.55)</span>
+</pre></div>
+</div>
+<p>A plate can have more than one rotation feature: one for each fixed plate either side of a
+<a class="reference internal" href="#pygplates-primer-crossovers"><span class="std std-ref">crossover</span></a>, and sometimes more than one for the same fixed plate, where a long
+sequence was split. So look at every feature with the moving plate that you want, as the next section does.</p>
+<p>There are three ways to change a sequence:</p>
+<ul class="simple">
+<li><p><strong>Change a pole in place.</strong> <code class="docutils literal notranslate"><span class="pre">time_sample.get_value().set_finite_rotation(finite_rotation)</span></code> changes the rotation of
+an existing time sample, and keeps its time and its description.</p></li>
+<li><p><strong>Set a pole at any time.</strong> <a class="reference internal" href="../generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling.set_value" title="pygplates.GpmlIrregularSampling.set_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_value()</span></code></a> replaces the time sample at a time,
+or inserts a new time sample, in time order, if there is none at that time. It replaces the description too, and
+enables the time sample. So pass the old description if you want to keep it, and <code class="docutils literal notranslate"><span class="pre">is_enabled=False</span></code> to keep a
+time sample disabled.</p></li>
+<li><p><strong>Disable a pole.</strong> <a class="reference internal" href="../generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample.set_disabled" title="pygplates.GpmlTimeSample.set_disabled"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_disabled()</span></code></a> makes a rotation model ignore a time sample, as
+if it were not in the sequence. <a class="reference internal" href="../generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling.get_enabled_time_samples" title="pygplates.GpmlIrregularSampling.get_enabled_time_samples"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_enabled_time_samples()</span></code></a> returns the rest.</p></li>
+</ul>
+<p><a class="reference internal" href="../generated/pygplates.GpmlIrregularSampling.html#pygplates.GpmlIrregularSampling.get_value" title="pygplates.GpmlIrregularSampling.get_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_value()</span></code></a> returns the pole at any time within the range of the <em>enabled</em> time
+samples, interpolated between the two nearest of them, and returns <code class="docutils literal notranslate"><span class="pre">None</span></code> outside that range. It skips disabled time
+samples, as a rotation model does. The pole it returns is a copy, so changing it does not change the sequence.</p>
+<p>Both <code class="docutils literal notranslate"><span class="pre">get_value()</span></code> and a rotation model rely on the time samples being in time order, from the youngest to the
+oldest. Creating a <code class="docutils literal notranslate"><span class="pre">GpmlIrregularSampling</span></code> sorts them, and <code class="docutils literal notranslate"><span class="pre">set_value()</span></code> keeps them sorted. Changing the time of a
+time sample with <a class="reference internal" href="../generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample.set_time" title="pygplates.GpmlTimeSample.set_time"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_time()</span></code></a>, or adding a time sample to the list yourself, does not,
+so sort the time samples afterwards.</p>
+</section>
+<section id="adjusting-a-pole">
+<span id="pygplates-primer-adjusting-a-pole"></span><h3><a class="toc-backref" href="#id18" role="doc-backlink">Adjusting a pole</a><a class="headerlink" href="#adjusting-a-pole" title="Link to this heading"></a></h3>
+<p>A common task is to move a plate at some time in the past: a point on plate <em>801</em> reconstructs to one position at
+60Ma, and you want it at another. The rotation that carries the first position to the second is the <em>adjustment</em>. A
+<a class="reference internal" href="../generated/pygplates.FiniteRotation.html#pygplates.FiniteRotation" title="pygplates.FiniteRotation"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FiniteRotation</span></code></a> created from two points is that rotation: it moves the first point to the second
+along the great circle arc between them (see <a class="reference internal" href="../generated/pygplates.FiniteRotation.html#pygplates.FiniteRotation.__init__" title="pygplates.FiniteRotation.__init__"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FiniteRotation()</span></code></a>).</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+
+<span class="n">present_day_position</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">135</span><span class="p">)</span>
+<span class="n">desired_position</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="o">-</span><span class="mi">45</span><span class="p">,</span> <span class="mi">130</span><span class="p">)</span>
+
+<span class="n">reconstructed_position</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">*</span> <span class="n">present_day_position</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">reconstructed_position</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>   <span class="c1"># about (-45.96, 131.40)</span>
+
+<span class="n">adjustment</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">(</span><span class="n">reconstructed_position</span><span class="p">,</span> <span class="n">desired_position</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The adjustment was measured on the <em>reconstructed</em> position, which is the present day position rotated by the
+equivalent rotation of plate <em>801</em>, <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{M})\)</span>. So it must be applied <em>after</em> that rotation.
+In a composed rotation the rotation applied first is on the right (see
+<a class="reference internal" href="#pygplates-primer-composing-finite-rotations"><span class="std std-ref">Composing finite rotations</span></a>), so the adjusted equivalent rotation is
+<span class="math notranslate nohighlight">\(\text{adjustment} \times R(P_{A} \rightarrow P_{M})\)</span>, with the adjustment on the <em>left</em>. On the right, it would
+be applied to the present day position, which it was not measured on.</p>
+<p>But a pole in a rotation feature is not an equivalent rotation. It is relative to the fixed plate of that feature,
+<span class="math notranslate nohighlight">\(P_{F}\)</span>, so the adjustment cannot simply be composed with it. Instead, write the equivalent rotation as a
+<a class="reference internal" href="#pygplates-primer-plate-circuit-paths"><span class="std std-ref">plate circuit</span></a>, put the adjusted pole <span class="math notranslate nohighlight">\(R'\)</span> in place of the pole on
+the left, and the adjusted equivalent rotation on the right:</p>
+<div class="math notranslate nohighlight">
+\[R(P_{A} \rightarrow P_{F}) \times R'(P_{F} \rightarrow P_{M}) = \text{adjustment} \times R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})\]</div>
+<p>Multiplying both sides on the left by <span class="math notranslate nohighlight">\(R(P_{A} \rightarrow P_{F})^{-1}\)</span> gives the adjusted pole:</p>
+<div class="math notranslate nohighlight">
+\[R'(P_{F} \rightarrow P_{M}) = R(P_{A} \rightarrow P_{F})^{-1} \times \text{adjustment} \times R(P_{A} \rightarrow P_{F}) \times R(P_{F} \rightarrow P_{M})\]</div>
+<p>…where all rotations are total rotations at 60Ma. The first three rotations on the right are the same adjustment,
+with its pole carried back to present day by the inverse of the fixed plate’s rotation: it is the adjustment as seen
+from the fixed plate, that is, in the <em>local frame</em> of <span class="math notranslate nohighlight">\(P_{F}\)</span> (see
+<a class="reference internal" href="#pygplates-primer-frames-of-reference"><span class="std std-ref">Frames of reference</span></a>). In pyGPlates:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">rotation_feature</span> <span class="ow">in</span> <span class="n">rotation_features</span><span class="p">:</span>
+    <span class="n">total_reconstruction_pole</span> <span class="o">=</span> <span class="n">rotation_feature</span><span class="o">.</span><span class="n">get_total_reconstruction_pole</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">total_reconstruction_pole</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">rotation_sequence</span> <span class="o">=</span> <span class="n">total_reconstruction_pole</span>
+    <span class="k">if</span> <span class="n">moving_plate_id</span> <span class="o">!=</span> <span class="mi">801</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="c1"># The pole at 60Ma, or None if this sequence does not contain 60Ma.</span>
+    <span class="n">pole</span> <span class="o">=</span> <span class="n">rotation_sequence</span><span class="o">.</span><span class="n">get_value</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pole</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="n">fixed_plate_rotation</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="p">)</span>
+    <span class="n">adjusted_rotation</span> <span class="o">=</span> <span class="p">(</span><span class="n">fixed_plate_rotation</span><span class="o">.</span><span class="n">get_inverse</span><span class="p">()</span> <span class="o">*</span> <span class="n">adjustment</span> <span class="o">*</span>
+        <span class="n">fixed_plate_rotation</span> <span class="o">*</span> <span class="n">pole</span><span class="o">.</span><span class="n">get_finite_rotation</span><span class="p">())</span>
+
+    <span class="c1"># There is no time sample at 60Ma, so this inserts one.</span>
+    <span class="n">rotation_sequence</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlFiniteRotation</span><span class="p">(</span><span class="n">adjusted_rotation</span><span class="p">),</span> <span class="mi">60</span><span class="p">,</span> <span class="s1">'Adjusted pole'</span><span class="p">)</span>
+    <span class="n">adjusted_rotation_sequence</span> <span class="o">=</span> <span class="n">rotation_sequence</span>
+
+<span class="nb">print</span><span class="p">([</span><span class="n">time_sample</span><span class="o">.</span><span class="n">get_time</span><span class="p">()</span> <span class="k">for</span> <span class="n">time_sample</span> <span class="ow">in</span> <span class="n">adjusted_rotation_sequence</span><span class="o">.</span><span class="n">get_time_samples</span><span class="p">()][</span><span class="mi">6</span><span class="p">:</span><span class="mi">9</span><span class="p">])</span>
+<span class="c1"># [53.3, 60.0, 67.7]</span>
+</pre></div>
+</div>
+<p>The rotation model that existed before the change still gives the old rotations. A
+<a class="reference internal" href="../generated/pygplates.RotationModel.html#pygplates.RotationModel" title="pygplates.RotationModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.RotationModel</span></code></a> does not notice later changes to its rotation features, so build a new one:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">adjusted_rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">((</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">*</span> <span class="n">present_day_position</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>           <span class="c1"># about (-45.96, 131.40)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">adjusted_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">*</span> <span class="n">present_day_position</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>  <span class="c1"># about (-45.0, 130.0)</span>
+</pre></div>
+</div>
+<p>The change reaches further than the one pole at 60Ma:</p>
+<ul class="simple">
+<li><p><strong>Neighbouring times.</strong> Rotations are interpolated between time samples, so plate <em>801</em> also moves between the time
+samples either side of the new one (53.3Ma and 67.7Ma). At 50Ma and at 70Ma it is where it was.</p></li>
+<li><p><strong>Plates below it.</strong> Every plate that moves relative to plate <em>801</em>, directly or through other plates, moves with
+it. Their rotations relative to plate <em>801</em> do not change.</p></li>
+<li><p><strong>Crossovers.</strong> A crossover is put out of step when the change reaches one of its two plate circuit paths at the
+crossover time, but not the other. That can be a crossover of the plate you changed, if you changed the pole at its
+crossover time, or a crossover of a plate below it. So <a class="reference internal" href="#pygplates-primer-synchronising-crossovers"><span class="std std-ref">synchronise the crossovers</span></a> after changing a pole, and then build the rotation model.</p></li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">adjusted_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">801</span><span class="p">))</span>   <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">55</span><span class="p">,</span> <span class="mi">801</span><span class="p">)</span> <span class="o">==</span> <span class="n">adjusted_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">55</span><span class="p">,</span> <span class="mi">801</span><span class="p">))</span>   <span class="c1"># False</span>
+
+<span class="c1"># Plate 512 moves relative to plate 801 at 60Ma.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_reconstruction_tree</span><span class="p">(</span><span class="mi">60</span><span class="p">)</span><span class="o">.</span><span class="n">get_edge</span><span class="p">(</span><span class="mi">512</span><span class="p">)</span><span class="o">.</span><span class="n">get_fixed_plate_id</span><span class="p">())</span>           <span class="c1"># 801</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">512</span><span class="p">)</span> <span class="o">==</span> <span class="n">adjusted_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">512</span><span class="p">))</span>   <span class="c1"># False</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">)</span> <span class="o">==</span>
+    <span class="n">adjusted_rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">512</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="o">=</span><span class="mi">801</span><span class="p">))</span>                         <span class="c1"># True</span>
+</pre></div>
+</div>
+<p>Finally, write the rotation features back to a file with <a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection.write" title="pygplates.FeatureCollection.write"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.FeatureCollection.write()</span></code></a>. If the features
+came from several files, load them with a <a class="reference internal" href="../generated/pygplates.FeaturesFunctionArgument.html#pygplates.FeaturesFunctionArgument" title="pygplates.FeaturesFunctionArgument"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeaturesFunctionArgument</span></code></a>, whose
+<a class="reference internal" href="../generated/pygplates.FeaturesFunctionArgument.html#pygplates.FeaturesFunctionArgument.get_files" title="pygplates.FeaturesFunctionArgument.get_files"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_files()</span></code></a> returns each feature collection with the filename it
+came from:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s1">'adjusted_rotations.rot'</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="crossovers">
+<span id="pygplates-primer-crossovers"></span><h2><a class="toc-backref" href="#id19" role="doc-backlink">Crossovers</a><a class="headerlink" href="#crossovers" title="Link to this heading"></a></h2>
+<p>A <em>crossover</em> is a change of fixed plate. A plate can move relative to one fixed plate for part of its history, and
+relative to another fixed plate before that. In a rotation file this is two
+<a class="reference internal" href="#pygplates-primer-rotation-sequences"><span class="std std-ref">rotation sequences</span></a> with the same moving plate but different fixed plates,
+where the youngest time of one sequence is the oldest time of the other. That time is the <em>crossover time</em>. The
+sequence after the crossover (younger, nearer to present day) is the <em>young crossover sequence</em>, and the sequence
+before it (older) is the <em>old crossover sequence</em>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The sample code <a class="reference internal" href="../sample-code/pygplates_modify_reconstruction_pole.html#pygplates-modify-reconstruction-pole"><span class="std std-ref">Modify a reconstruction pole</span></a> synchronises crossovers after it changes a pole.</p>
+</div>
+<p>At the crossover time both sequences apply, so two plate circuit paths join the anchored plate to the moving plate.
+The crossover is <em>synchronised</em> when both paths give the moving plate the same equivalent rotation. When they do not,
+the plate jumps at the crossover time. Changing a pole, as in <a class="reference internal" href="#pygplates-primer-adjusting-a-pole"><span class="std std-ref">Adjusting a pole</span></a>, is one way to
+put a crossover out of step.</p>
+<p>The rotation file used elsewhere in this Primer has 133 crossovers, which is too many to follow. So this section
+builds a small rotation model in which plate <em>2</em> moves relative to plate <em>1</em> until 10Ma, and relative to plate <em>3</em>
+before that:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_rotation_sequence</span><span class="p">(</span><span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">poles</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">Feature</span><span class="o">.</span><span class="n">create_total_reconstruction_sequence</span><span class="p">(</span>
+        <span class="n">fixed_plate_id</span><span class="p">,</span>
+        <span class="n">moving_plate_id</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlIrregularSampling</span><span class="p">([</span>
+            <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlTimeSample</span><span class="p">(</span>
+                <span class="n">pygplates</span><span class="o">.</span><span class="n">GpmlFiniteRotation</span><span class="p">(</span>
+                    <span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="p">((</span><span class="n">pole_latitude</span><span class="p">,</span> <span class="n">pole_longitude</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">angle</span><span class="p">))),</span>
+                <span class="n">time</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">time</span><span class="p">,</span> <span class="n">pole_latitude</span><span class="p">,</span> <span class="n">pole_longitude</span><span class="p">,</span> <span class="n">angle</span> <span class="ow">in</span> <span class="n">poles</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_rotation_features</span><span class="p">():</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="c1"># Each pole is (time, pole latitude, pole longitude, angle).</span>
+        <span class="n">create_rotation_sequence</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]),</span>
+        <span class="n">create_rotation_sequence</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">)]),</span>
+        <span class="n">create_rotation_sequence</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">10</span><span class="p">)]),</span>
+        <span class="n">create_rotation_sequence</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">18</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">24</span><span class="p">)]),</span>
+    <span class="p">]</span>
+</pre></div>
+</div>
+<section id="finding-crossovers">
+<span id="pygplates-primer-finding-crossovers"></span><h3><a class="toc-backref" href="#id20" role="doc-backlink">Finding crossovers</a><a class="headerlink" href="#finding-crossovers" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.find_crossovers.html#pygplates.find_crossovers" title="pygplates.find_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.find_crossovers()</span></code></a> returns the crossovers in some rotation features, sorted from the youngest crossover
+time to the oldest. Each is a <a class="reference internal" href="../generated/pygplates.Crossover.html#pygplates.Crossover" title="pygplates.Crossover"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.Crossover</span></code></a>, a named tuple of the crossover time, the moving plate, the
+two fixed plates and the two rotation sequences:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>
+
+<span class="n">crossovers</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">crossovers</span><span class="p">))</span>   <span class="c1"># 1</span>
+
+<span class="n">crossover</span> <span class="o">=</span> <span class="n">crossovers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">crossover</span><span class="o">.</span><span class="n">time</span><span class="p">,</span> <span class="n">crossover</span><span class="o">.</span><span class="n">moving_plate_id</span><span class="p">)</span>     <span class="c1"># 10.0 2</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">crossover</span><span class="o">.</span><span class="n">young_crossover_fixed_plate_id</span><span class="p">)</span>      <span class="c1"># 1</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">crossover</span><span class="o">.</span><span class="n">old_crossover_fixed_plate_id</span><span class="p">)</span>        <span class="c1"># 3</span>
+</pre></div>
+</div>
+<p>Each rotation sequence is a list of the <em>enabled</em> time samples (<a class="reference internal" href="../generated/pygplates.GpmlTimeSample.html#pygplates.GpmlTimeSample" title="pygplates.GpmlTimeSample"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.GpmlTimeSample</span></code></a>) of the rotation
+feature (or features, where a sequence was split), from the youngest to the oldest. So the two poles at the crossover
+time are the last time sample of the young sequence and the first time sample of the old sequence. Composing each with
+the equivalent rotation of its own fixed plate shows whether the crossover is synchronised:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+
+<span class="n">young_pole</span> <span class="o">=</span> <span class="n">crossover</span><span class="o">.</span><span class="n">young_crossover_rotation_sequence</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span><span class="o">.</span><span class="n">get_finite_rotation</span><span class="p">()</span>
+<span class="n">old_pole</span> <span class="o">=</span> <span class="n">crossover</span><span class="o">.</span><span class="n">old_crossover_rotation_sequence</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span><span class="o">.</span><span class="n">get_finite_rotation</span><span class="p">()</span>
+
+<span class="n">rotation_via_young_fixed_plate</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">young_pole</span>
+<span class="n">rotation_via_old_fixed_plate</span> <span class="o">=</span> <span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="n">old_pole</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">FiniteRotation</span><span class="o">.</span><span class="n">are_equal</span><span class="p">(</span>
+    <span class="n">rotation_via_young_fixed_plate</span><span class="p">,</span> <span class="n">rotation_via_old_fixed_plate</span><span class="p">))</span>   <span class="c1"># False</span>
+</pre></div>
+</div>
+<p>This crossover is not synchronised, so a point on plate <em>2</em> jumps at 10Ma:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">point</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">PointOnSphere</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mf">9.9999</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># about (-10.0, 10.0)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mf">10.0001</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>   <span class="c1"># about (-9.2, 5.7)</span>
+</pre></div>
+</div>
+<p>The example looks either side of 10Ma because at 10Ma itself the rotation model follows only one of the two sequences,
+and which one is not specified (see <a class="reference internal" href="#pygplates-primer-overlapping-sequences"><span class="std std-ref">More than one sequence at a time</span></a>).</p>
+<p>A <em>crossover_filter</em> function limits the crossovers that are returned. For example,
+<code class="docutils literal notranslate"><span class="pre">lambda</span> <span class="pre">crossover:</span> <span class="pre">crossover.moving_plate_id</span> <span class="pre">==</span> <span class="pre">2</span></code> returns only the crossovers of plate <em>2</em>.</p>
+</section>
+<section id="more-than-one-sequence-at-a-time">
+<span id="pygplates-primer-overlapping-sequences"></span><h3><a class="toc-backref" href="#id21" role="doc-backlink">More than one sequence at a time</a><a class="headerlink" href="#more-than-one-sequence-at-a-time" title="Link to this heading"></a></h3>
+<p>A moving plate can have more than one rotation sequence at a time: the two sequences of a crossover, at the crossover
+time, or two sequences that overlap in time. A <a class="reference internal" href="#pygplates-primer-reconstruction-trees"><span class="std std-ref">reconstruction tree</span></a> has
+one edge for each moving plate, so it uses only one of those sequences. Which one is not specified: it can change with
+the anchor plate, and with the order of the rotation features. So do not rely on it.</p>
+<p>Where the sequences give the same rotation, as the two of a synchronised crossover do at the crossover time, the
+choice makes no difference. Where they do not, the moving plate, and every plate that moves relative to it, can jump
+from one rotation to the other. So synchronise crossovers, and avoid overlapping sequences.</p>
+<p><a class="reference internal" href="../generated/pygplates.find_crossovers.html#pygplates.find_crossovers" title="pygplates.find_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.find_crossovers()</span></code></a> compares each rotation sequence of a moving plate only with the next one (in order
+of their youngest times). So a sequence that overlaps a crossover can hide it. Here plate <em>2</em> also moves relative to
+plate <em>4</em> from 5Ma to 15Ma, and the crossover at 10Ma is no longer found:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>
+<span class="n">rotation_features</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">create_rotation_sequence</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">)]))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)))</span>   <span class="c1"># 0</span>
+</pre></div>
+</div>
+</section>
+<section id="crossover-types">
+<span id="pygplates-primer-crossover-types"></span><h3><a class="toc-backref" href="#id22" role="doc-backlink">Crossover types</a><a class="headerlink" href="#crossover-types" title="Link to this heading"></a></h3>
+<p>Synchronising a crossover changes one of its two sequences to match the other. The <em>type</em> of the crossover, a
+<a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverType</span></code></a> value, says which sequence is changed, and how much of it:</p>
+<ul class="simple">
+<li><p>The two <code class="docutils literal notranslate"><span class="pre">synch_old</span></code> types keep the young sequence and change the old sequence. The two <code class="docutils literal notranslate"><span class="pre">synch_young</span></code> types keep
+the old sequence and change the young sequence.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">_only</span></code> type changes just the pole at the crossover time. The other poles of that sequence keep their <em>total</em>
+rotations, so the stage rotation next to the crossover changes.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">_and_stages</span></code> type changes every pole of that sequence by the same amount, so the sequence keeps its <em>stage</em>
+rotations and all of its total rotations change.</p></li>
+</ul>
+<p>The following synchronises the crossover in each of the four ways, with <a class="reference internal" href="../generated/pygplates.synchronise_crossovers.html#pygplates.synchronise_crossovers" title="pygplates.synchronise_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.synchronise_crossovers()</span></code></a>
+(described in <a class="reference internal" href="#pygplates-primer-synchronising-crossovers"><span class="std std-ref">Synchronising crossovers</span></a>), and lists the poles that changed as
+(moving plate, fixed plate, time):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">get_poles</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">):</span>
+    <span class="n">poles</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">rotation_feature</span> <span class="ow">in</span> <span class="n">rotation_features</span><span class="p">:</span>
+        <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">rotation_sequence</span> <span class="o">=</span> <span class="n">rotation_feature</span><span class="o">.</span><span class="n">get_total_reconstruction_pole</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">time_sample</span> <span class="ow">in</span> <span class="n">rotation_sequence</span><span class="o">.</span><span class="n">get_time_samples</span><span class="p">():</span>
+            <span class="n">poles</span><span class="p">[</span><span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">time_sample</span><span class="o">.</span><span class="n">get_time</span><span class="p">()]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">time_sample</span><span class="o">.</span><span class="n">get_value</span><span class="p">()</span><span class="o">.</span><span class="n">get_finite_rotation</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">poles</span>
+
+<span class="n">original_poles</span> <span class="o">=</span> <span class="n">get_poles</span><span class="p">(</span><span class="n">create_rotation_features</span><span class="p">())</span>
+
+<span class="k">for</span> <span class="n">crossover_type</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_old_crossover_and_stages</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_old_crossover_only</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_young_crossover_and_stages</span><span class="p">,</span>
+        <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_young_crossover_only</span><span class="p">):</span>
+    <span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">synchronise_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">,</span> <span class="n">crossover_type_function</span><span class="o">=</span><span class="n">crossover_type</span><span class="p">)</span>
+    <span class="n">poles</span> <span class="o">=</span> <span class="n">get_poles</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">([</span><span class="n">pole</span> <span class="k">for</span> <span class="n">pole</span> <span class="ow">in</span> <span class="n">poles</span> <span class="k">if</span> <span class="n">poles</span><span class="p">[</span><span class="n">pole</span><span class="p">]</span> <span class="o">!=</span> <span class="n">original_poles</span><span class="p">[</span><span class="n">pole</span><span class="p">]])</span>
+
+<span class="c1"># [(2, 3, 10.0), (2, 3, 15.0), (2, 3, 20.0)]</span>
+<span class="c1"># [(2, 3, 10.0)]</span>
+<span class="c1"># [(2, 1, 0.0), (2, 1, 5.0), (2, 1, 10.0)]</span>
+<span class="c1"># [(2, 1, 10.0)]</span>
+</pre></div>
+</div>
+<p>Note the third result. <a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">synch_young_crossover_and_stages</span></code></a> changed the pole at present
+day, so plate <em>2</em> no longer has an identity rotation at 0Ma. This happens whenever the young sequence reaches present
+day. The other three types change only poles at, or older than, the crossover time.</p>
+<p>The type of a crossover normally comes from the rotation file. The default <em>crossover_type_function</em>,
+<a class="reference internal" href="../generated/pygplates.CrossoverTypeFunction.html#pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment" title="pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pygplates.CrossoverTypeFunction.type_from_xo_tags_in_comment()</span></code></a>, looks for a tag in the description of the young
+pole at the crossover time, which is the comment at the end of that line of the rotation file:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tag</p></th>
+<th class="head"><p>Crossover type</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;xo_ig</span></code></p></td>
+<td><p><a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">ignore</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;xo_ys</span></code></p></td>
+<td><p><a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">synch_old_crossover_and_stages</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;xo_yf</span></code></p></td>
+<td><p><a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">synch_old_crossover_only</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;xo_os</span></code></p></td>
+<td><p><a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">synch_young_crossover_and_stages</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&#64;xo_of</span></code></p></td>
+<td><p><a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">synch_young_crossover_only</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>A crossover with no tag has the type <a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">unknown</span></code></a>, and cannot be synchronised. A
+rotation file need not have any tags (the one used in this Primer has none). In that case pass a function that
+supplies a default, or pass one type to use for every crossover:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">unknown</span><span class="p">)</span>   <span class="c1"># True</span>
+
+<span class="c1"># Tag the young pole at the crossover time.</span>
+<span class="n">fixed_plate_id</span><span class="p">,</span> <span class="n">moving_plate_id</span><span class="p">,</span> <span class="n">rotation_sequence</span> <span class="o">=</span> <span class="n">rotation_features</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">get_total_reconstruction_pole</span><span class="p">()</span>
+<span class="n">rotation_sequence</span><span class="o">.</span><span class="n">get_time_samples</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_description</span><span class="p">(</span><span class="s1">'@xo_yf An example comment'</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span>
+    <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_old_crossover_only</span><span class="p">)</span>                                            <span class="c1"># True</span>
+
+<span class="c1"># Or use a default for the crossovers that have no tag...</span>
+<span class="n">crossovers</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span>
+    <span class="n">create_rotation_features</span><span class="p">(),</span>
+    <span class="n">crossover_type_function</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverTypeFunction</span><span class="o">.</span><span class="n">type_from_xo_tags_in_comment_default_xo_ys</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">crossovers</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_old_crossover_and_stages</span><span class="p">)</span>              <span class="c1"># True</span>
+
+<span class="c1"># ...or give every crossover the same type.</span>
+<span class="n">crossovers</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">find_crossovers</span><span class="p">(</span>
+    <span class="n">create_rotation_features</span><span class="p">(),</span>
+    <span class="n">crossover_type_function</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_old_crossover_only</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>You can also pass your own function. It accepts the crossover time, the moving plate, the young and old fixed plates,
+and the young and old rotation sequences, and returns a <code class="docutils literal notranslate"><span class="pre">CrossoverType</span></code> value.</p>
+</section>
+<section id="synchronising-crossovers">
+<span id="pygplates-primer-synchronising-crossovers"></span><h3><a class="toc-backref" href="#id23" role="doc-backlink">Synchronising crossovers</a><a class="headerlink" href="#synchronising-crossovers" title="Link to this heading"></a></h3>
+<p><a class="reference internal" href="../generated/pygplates.synchronise_crossovers.html#pygplates.synchronise_crossovers" title="pygplates.synchronise_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.synchronise_crossovers()</span></code></a> finds the crossovers, as above, and synchronises each one according to its
+type. It changes the rotation features that you pass in:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">create_rotation_features</span><span class="p">()</span>
+
+<span class="n">crossover_results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">success</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">synchronise_crossovers</span><span class="p">(</span>
+    <span class="n">rotation_features</span><span class="p">,</span>
+    <span class="n">crossover_type_function</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverType</span><span class="o">.</span><span class="n">synch_old_crossover_and_stages</span><span class="p">,</span>
+    <span class="n">crossover_results</span><span class="o">=</span><span class="n">crossover_results</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">success</span><span class="p">)</span>                                                                <span class="c1"># True</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">crossover_results</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverResult</span><span class="o">.</span><span class="n">synchronised</span><span class="p">)</span>      <span class="c1"># True</span>
+
+<span class="c1"># Plate 2 no longer jumps at 10Ma.</span>
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mf">9.9999</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>    <span class="c1"># about (-10.0, 10.0)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">rotation_model</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(</span><span class="mf">10.0001</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">point</span><span class="p">)</span><span class="o">.</span><span class="n">to_lat_lon</span><span class="p">())</span>   <span class="c1"># about (-10.0, 10.0)</span>
+</pre></div>
+</div>
+<p>Things to know:</p>
+<ul class="simple">
+<li><p><strong>Pass every rotation feature.</strong> A crossover is synchronised using the plate circuit paths to both of its fixed
+plates, so the rotation features should be the whole rotation model, not only the sequences of the moving plate.</p></li>
+<li><p><strong>Files are written back only if a crossover was synchronised.</strong> If you pass rotation filenames then the rotation
+features are written back to those files when at least one crossover was synchronised, whatever the function
+returns. The whole file is written again, so its layout can change where its rotations do not. Pass a
+<a class="reference internal" href="../generated/pygplates.FeatureCollection.html#pygplates.FeatureCollection" title="pygplates.FeatureCollection"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.FeatureCollection</span></code></a> that you have loaded when you want to decide that for yourself.</p></li>
+<li><p><strong>Crossovers that you pass must come from the same features.</strong> <em>crossover_filter</em> can be a list of crossovers
+instead of a function, such as some of those from <a class="reference internal" href="../generated/pygplates.find_crossovers.html#pygplates.find_crossovers" title="pygplates.find_crossovers"><code class="xref py py-func docutils literal notranslate"><span class="pre">pygplates.find_crossovers()</span></code></a>. It is their time samples that
+are changed, so they must have been found in the rotation features that you pass. A filename is loaded again by
+each call, so load a rotation file once, as a <code class="docutils literal notranslate"><span class="pre">FeatureCollection</span></code>, and pass that to both functions. The function
+raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if it is given crossovers and only filenames.</p></li>
+<li><p><strong>Unknown types fail.</strong> The function returns <code class="docutils literal notranslate"><span class="pre">False</span></code> if any crossover has the type
+<a class="reference internal" href="../generated/pygplates.CrossoverType.html#pygplates.CrossoverType" title="pygplates.CrossoverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverType.unknown</span></code></a>. It still synchronises the others. With the
+default <em>crossover_type_function</em>, a rotation file that has no tags gives <code class="docutils literal notranslate"><span class="pre">False</span></code> and no rotation changes.</p></li>
+<li><p><strong>So does a crossover with no plate circuit.</strong> The new pole of a crossover is the rotation of its moving plate
+relative to the fixed plate of the sequence that changes, by way of the sequence that is kept. Where no plate
+circuit joins the two at the crossover time, the crossover is left as it is and the function returns <code class="docutils literal notranslate"><span class="pre">False</span></code>. That
+happens when the two fixed plates are not joined at that time, or when the sequence that is kept has only one
+enabled time sample, which a rotation model ignores.</p></li>
+<li><p><strong>Crossovers affect each other.</strong> Synchronising one crossover usually affects older ones, so the function works from
+the youngest crossover to the oldest. A <code class="docutils literal notranslate"><span class="pre">synch_young</span></code> type changes younger poles, and so can put a crossover that
+was already synchronised out of step. So the function repeats until nothing changes. It gives up after 8 passes, and
+returns <code class="docutils literal notranslate"><span class="pre">False</span></code>, in case the crossovers form a cycle.</p></li>
+<li><p><strong>A threshold avoids needless changes.</strong> The poles in a PLATES rotation file are typically rounded to two decimal
+places, so few crossovers match exactly. With <em>crossover_threshold_degrees</em> a crossover is left alone unless the
+crossover pole of the sequence that would change differs from its synchronised value by more than that amount, in
+its latitude, its longitude or its angle.</p></li>
+<li><p><strong>The results say what happened.</strong> Each entry appended to <em>crossover_results</em> is a tuple of a crossover and a
+<a class="reference internal" href="../generated/pygplates.CrossoverResult.html#pygplates.CrossoverResult" title="pygplates.CrossoverResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">pygplates.CrossoverResult</span></code></a> value. It is <a class="reference internal" href="../generated/pygplates.CrossoverResult.html#pygplates.CrossoverResult" title="pygplates.CrossoverResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">error</span></code></a> for a crossover of
+unknown type, or with no plate circuit.</p></li>
+</ul>
+<p>For example, with a rotation file that has no tags:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rotation_features</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">FeatureCollection</span><span class="p">(</span><span class="s1">'rotations.rot'</span><span class="p">)</span>
+
+<span class="c1"># Every crossover is of unknown type.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">synchronise_crossovers</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">))</span>   <span class="c1"># False</span>
+
+<span class="n">crossover_results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">success</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">synchronise_crossovers</span><span class="p">(</span>
+    <span class="n">rotation_features</span><span class="p">,</span>
+    <span class="n">crossover_threshold_degrees</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
+    <span class="n">crossover_type_function</span><span class="o">=</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverTypeFunction</span><span class="o">.</span><span class="n">type_from_xo_tags_in_comment_default_xo_ys</span><span class="p">,</span>
+    <span class="n">crossover_results</span><span class="o">=</span><span class="n">crossover_results</span><span class="p">)</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[</span><span class="n">result</span> <span class="k">for</span> <span class="n">crossover</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">crossover_results</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">))</span>                                                <span class="c1"># 133</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverResult</span><span class="o">.</span><span class="n">synchronised</span><span class="p">))</span>       <span class="c1"># 103</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverResult</span><span class="o">.</span><span class="n">not_synchronised</span><span class="p">))</span>   <span class="c1"># 21 (already within the threshold)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">pygplates</span><span class="o">.</span><span class="n">CrossoverResult</span><span class="o">.</span><span class="n">error</span><span class="p">))</span>              <span class="c1"># 9 (no plate circuit)</span>
+
+<span class="c1"># The nine errors make the function return False, although it synchronised the others.</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">success</span><span class="p">)</span>                                                     <span class="c1"># False</span>
+
+<span class="c1"># The rotation features were changed, so rotations come from a new rotation model.</span>
+<span class="n">rotation_model</span> <span class="o">=</span> <span class="n">pygplates</span><span class="o">.</span><span class="n">RotationModel</span><span class="p">(</span><span class="n">rotation_features</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="pygplates_primer_geometries.html" class="btn btn-neutral float-left" title="Geometries and vectors" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="pygplates_primer_reconstruction.html" class="btn btn-neutral float-right" title="Reconstruction" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright (C) 2003-2026 The University of Sydney, Australia
+(C) 2004-2026 California Institute of Technology
+(C) 2007-2026 The Geological Survey of Norway
+.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
