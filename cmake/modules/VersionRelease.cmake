@@ -72,4 +72,4 @@
 set(GPLATES_FROZEN_VERSION 2.6.0-112)
 
 # The pyGPlates release target - a restricted PEP 440 version 'X.Y.Z[{a|b|rc}N][.postN]'.
-set(PYGPLATES_RELEASE_VERSION 1.1.0)
+set(PYGPLATES_RELEASE_VERSION 1.1.1)
