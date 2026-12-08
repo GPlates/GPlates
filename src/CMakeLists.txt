@@ -807,6 +807,29 @@ if (CMAKE_CXX_COMPILER_ID MATCHES MSVC)
 	#
 	# Warnings
 	#
+
+	# Disable warning C4267: 'var' : conversion from 'size_t' to 'type', possible loss of data
+	#
+	# When compiling with Visual Studio in 64-bit mode this warning shows up in a very large number of places.
+	# Mostly because std::vector<Type>::size(), etc, return 'size_t' (which is 64 bits) and we store the result
+	# in an 'unsigned int' loop counter (which is 32 bits). However, in pretty much all cases we do not
+	# need more than 32 bits. We could explicitly tell the compiler this by using 'static_cast<unsigned int>()'
+	# (or use size_t for the loop counter) but it just becomes far too cumbersome to change this everywhere.
+	#
+	# Also this warning is not produced by gcc, even with "-Wall" and "-Wextra" turned on (just checked this with gcc 8.3).
+	# The only way to enable this warning with gcc is with "-Wconversion" (and then use "-W-no-float-conversion" to
+	# disable the extra 'double->float' warnings also created by this).
+	#
+	# So we'll disable it for Visual Studio also.
+	#
+	# This is outside the public-release test below on purpose: '/W0' does not cover it. The standard
+	# library's headers raise the warning level inside themselves ('#pragma warning(push,
+	# _STL_WARNING_LEVEL)', level 3 by default), so a 'size_t' narrowed inside a standard template
+	# (eg, constructing a std::pair<unsigned int, unsigned int> from sizes) still warns under '/W0'.
+	# When it was inside, pyGPlates 1.1.0's Windows wheel log had such warnings that no development
+	# build could show.
+	target_compile_options(${SOURCE_TARGET} PUBLIC /wd4267)
+
 	if (GPLATES_PUBLIC_RELEASE)
 		# Disable all warnings when releasing source code to non-developers.
 		target_compile_options(${SOURCE_TARGET} PUBLIC /W0)
@@ -814,21 +837,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES MSVC)
 		# Default warning level /W3 seems sufficient (/W4 generates informational warnings which are not necessary to write good code).
 		# But avoid /WX - we don't want to treat all warnings as errors.
 		target_compile_options(${SOURCE_TARGET} PUBLIC /W3)
-		
-		# Disable warning C4267: 'var' : conversion from 'size_t' to 'type', possible loss of data
-		#
-		# When compiling with Visual Studio in 64-bit mode this warning shows up in a very large number of places.
-		# Mostly because std::vector<Type>::size(), etc, return 'size_t' (which is 64 bits) and we store the result
-		# in an 'unsigned int' loop counter (which is 32 bits). However, in pretty much all cases we do not
-		# need more than 32 bits. We could explicitly tell the compiler this by using 'static_cast<unsigned int>()'
-		# (or use size_t for the loop counter) but it just becomes far too cumbersome to change this everywhere.
-		#
-		# Also this warning is not produced by gcc, even with "-Wall" and "-Wextra" turned on (just checked this with gcc 8.3).
-		# The only way to enable this warning with gcc is with "-Wconversion" (and then use "-W-no-float-conversion" to
-		# disable the extra 'double->float' warnings also created by this).
-		#
-		# So we'll disable it for Visual Studio also.
-		target_compile_options(${SOURCE_TARGET} PUBLIC /wd4267)
+
 		# Disable warning C4503: 'identifier' : decorated name length exceeded, name was truncated
 		#
 		# Apparently a hash is applied to truncated names, so program correctness is unaffected.
@@ -889,25 +898,32 @@ if (CMAKE_CXX_COMPILER_ID MATCHES GNU)
 	target_compile_options(${SOURCE_TARGET} PUBLIC -fno-strict-aliasing)
 
 	#
+	# Keep the ABI-change notes out of the build log, eg "parameter passing for argument of type
+	# 'GPlatesMaths::Real' when C++17 is enabled changed to match C++14 in GCC 10.1". These fire on
+	# aarch64 (and ppc64le) for our small classes wrapping one or two doubles, in the thousands -
+	# drowning out real diagnostics.
+	#
+	# They warn that GCC before 10.1 passed such an argument differently when compiling as C++17,
+	# so they only matter if objects compiled by an older GCC are linked with objects compiled by
+	# GCC 10.1 or later. That cannot happen when the project and its dependencies come from a
+	# single toolchain (eg, the wheel builds compile everything with the manylinux image's GCC),
+	# and any dependency binaries we don't build ourselves (conda-forge, system packages) have
+	# long since been built with a newer GCC - 10.1 was released in May 2020.
+	#
+	# This is outside the public-release test below on purpose: a public release replaces the
+	# warnings with '-w' (above), but GCC emits these as notes, which '-w' does not suppress. When
+	# it was inside, pyGPlates 1.1.0's linux-aarch64 wheel log had 14,206 of them, and its release
+	# candidates (not public releases) none.
+	#
+	target_compile_options(${SOURCE_TARGET} PUBLIC -Wno-psabi)
+
+	#
 	# Warnings
 	#
 	if (NOT GPLATES_PUBLIC_RELEASE)
 		# Disable some warnings.
 		set(_DISABLE_WARNINGS
-				-Wno-clobbered -Wno-maybe-uninitialized
-				# Keep the ABI-change notes out of the build log, eg "parameter passing for
-				# argument of type 'GPlatesMaths::Real' when C++17 is enabled changed to match
-				# C++14 in GCC 10.1". These fire on aarch64 (and ppc64le) for our small classes
-				# wrapping one or two doubles, in the thousands - drowning out real diagnostics.
-				#
-				# They warn that GCC before 10.1 passed such an argument differently when
-				# compiling as C++17, so they only matter if objects compiled by an older GCC
-				# are linked with objects compiled by GCC 10.1 or later. That cannot happen when
-				# the project and its dependencies come from a single toolchain (eg, the wheel
-				# builds compile everything with the manylinux image's GCC), and any dependency
-				# binaries we don't build ourselves (conda-forge, system packages) have long
-				# since been built with a newer GCC - 10.1 was released in May 2020.
-				-Wno-psabi)
+				-Wno-clobbered -Wno-maybe-uninitialized)
 
 		# Disable '-Wuninitialized' for g++ >= 12 and Boost <= 1.80.
 		#
