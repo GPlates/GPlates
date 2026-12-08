@@ -6975,9 +6975,10 @@ namespace GPlatesMaths
 						const passage_type &arriving = relink.first;
 						const passage_type &leaving = relink.second;
 						// (The leaving passage's own successor, not as already relinked.)
+						const std::size_t num_points = oriented[leaving.first].points.size();
 						next[arriving.first][arriving.second] = passage_type(
 								leaving.first,
-								(leaving.second + 1) % oriented[leaving.first].points.size());
+								static_cast<unsigned int>((leaving.second + 1) % num_points));
 						if (!filled[arriving.first].provenances.empty() && arriving != leaving)
 						{
 							Provenance &provenance =

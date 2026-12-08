@@ -270,7 +270,8 @@ namespace
 		{
 			// The root is the last node built.
 			std::vector<std::pair<unsigned int, unsigned int>> node_pairs;
-			node_pairs.emplace_back(d_nodes.size() - 1, d_nodes.size() - 1);
+			const unsigned int root = static_cast<unsigned int>(d_nodes.size() - 1);
+			node_pairs.emplace_back(root, root);
 			while (!node_pairs.empty())
 			{
 				const unsigned int a = node_pairs.back().first;
