@@ -96,7 +96,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # Whole history and all tags: the version is counted from the distance to the
           # nearest release tag (see 'cmake/modules/VersionFromGit.cmake'), and a shallow
@@ -117,17 +117,20 @@ jobs:
         # GPLATES_PYTHON_EMBEDDING compile definition). Distinct prefixes stop either workflow
         # from downloading the other's (useless to it) cache.
         id: restore-compiler-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.SCCACHE_DIR }}
           key: sccache-gplates-${{ matrix.name }}-${{ github.sha }}
           restore-keys: sccache-gplates-${{ matrix.name }}-
 
       - name: Install dependencies (conda)
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@v4
         with:
           # Miniforge defaults to conda-forge, matching the 'channels' in the environment files.
           miniforge-version: latest
+          # So that no 'defaults' channel is added implicitly: everything comes from conda-forge.
+          # (The action warns until this is said, and means to make it the default.)
+          conda-remove-defaults: true
           environment-file: ${{ matrix.environment-file }}
           # All three environment files declare 'name: gplates'.
           activate-environment: gplates
@@ -190,7 +193,7 @@ jobs:
         if: >-
           always() && steps.restore-compiler-cache.outcome == 'success' &&
           steps.install-sccache.outcome == 'success' && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ env.SCCACHE_DIR }}
           key: sccache-gplates-${{ matrix.name }}-${{ github.sha }}
@@ -205,7 +208,7 @@ jobs:
         # CTest keeps the full output of every test (including passing ones) under
         # Testing/Temporary/ (LastTest.log) - upload it for post-mortem when a test fails.
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ctest-logs-${{ matrix.name }}
           path: build-gplates/Testing/Temporary/

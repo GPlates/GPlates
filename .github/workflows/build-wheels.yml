@@ -90,7 +90,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # Whole history and all tags: the version is counted from the distance to the
           # nearest release tag (see 'cmake/modules/VersionFromGit.cmake'), and a shallow
@@ -152,7 +152,7 @@ jobs:
       - name: Upload sdist
         # 'overwrite' for the same reason as the wheels below: re-running every job of a run
         # that already uploaded would otherwise be refused as a duplicate artifact name.
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: dist/*.tar.gz
@@ -246,14 +246,14 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Log in to the GitHub container registry
         # The Linux builds run inside the dependency images on GHCR. Anonymous pulls work
         # once the packages have been made public (see 'pygplates/wheel/README.md'), but
         # logging in also covers a not-(yet-)public package.
         if: runner.os == 'Linux'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -288,7 +288,7 @@ jobs:
         # immutable, so finishing the prefix off needs a fresh save under a fresh key.
         if: runner.os != 'Linux'
         id: restore-deps-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ matrix.deps-path }}
           key: ${{ steps.deps-cache-key.outputs.key }}-${{ github.run_id }}
@@ -492,7 +492,7 @@ jobs:
         if: >-
           always() && steps.restore-deps-cache.outcome == 'success' &&
           runner.os != 'Linux' && steps.deps-complete.outputs.complete != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ matrix.deps-path }}
           key: ${{ steps.restore-deps-cache.outputs.cache-primary-key }}
@@ -509,7 +509,7 @@ jobs:
         # at this step, refused as a duplicate name. (Safe here, unlike the case it guards
         # against upstream: each leg writes its own artifact name, never a shared one.)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.id }}
           path: wheelhouse/*.whl
@@ -550,13 +550,13 @@ jobs:
 
     steps:
       - name: Download the sdist
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: sdist
           path: dist
 
       - name: Download one platform's wheels
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: wheels-linux-x86_64
           path: dist
@@ -598,10 +598,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Download the sdist
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: sdist
           path: dist
@@ -610,7 +610,7 @@ jobs:
         # All the wheel artifacts, merged into 'dist/' alongside the sdist. Two named download
         # steps rather than one bare merge of every artifact in the run, so that a future
         # non-distribution artifact (crash logs, say) can never leak into the upload.
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           path: dist

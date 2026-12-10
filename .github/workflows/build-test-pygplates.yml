@@ -104,7 +104,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # Whole history and all tags: the version is counted from the distance to the
           # nearest release tag (see 'cmake/modules/VersionFromGit.cmake'), and a shallow
@@ -126,17 +126,20 @@ jobs:
         # visible to every ref. Distinct prefixes stop either workflow from downloading the
         # other's (useless to it) cache.
         id: restore-compiler-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ env.SCCACHE_DIR }}
           key: sccache-pygplates-${{ matrix.name }}-${{ github.sha }}
           restore-keys: sccache-pygplates-${{ matrix.name }}-
 
       - name: Install dependencies (conda)
-        uses: conda-incubator/setup-miniconda@v3
+        uses: conda-incubator/setup-miniconda@v4
         with:
           # Miniforge defaults to conda-forge, matching the 'channels' in the environment files.
           miniforge-version: latest
+          # So that no 'defaults' channel is added implicitly: everything comes from conda-forge.
+          # (The action warns until this is said, and means to make it the default.)
+          conda-remove-defaults: true
           environment-file: ${{ matrix.environment-file }}
           # All three environment files declare 'name: gplates'.
           activate-environment: gplates
@@ -207,7 +210,7 @@ jobs:
         if: >-
           always() && steps.restore-compiler-cache.outcome == 'success' &&
           steps.install-sccache.outcome == 'success' && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ env.SCCACHE_DIR }}
           key: sccache-pygplates-${{ matrix.name }}-${{ github.sha }}
@@ -251,7 +254,7 @@ jobs:
         if: >-
           matrix.name == 'Linux' && github.event_name != 'pull_request' &&
           github.ref == 'refs/heads/main' && github.repository == 'GPlates/GPlates'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pygplates-docs-dev
           path: build-pygplates/docs/pygplates/html
@@ -276,20 +279,20 @@ jobs:
 
     steps:
       - name: Check out the publishing script
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: source
           sparse-checkout: docs/pygplates/publish_docs.py
           sparse-checkout-cone-mode: false
 
       - name: Check out gh-pages
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: gh-pages
 
       - name: Download docs
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: pygplates-docs-dev
           path: html
