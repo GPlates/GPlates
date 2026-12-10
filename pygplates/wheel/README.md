@@ -22,7 +22,7 @@ The pieces fit together like this:
 | `build_boost_python.sh` (this directory) | Builds Boost.Python against each wheel's Python version, on macOS and Windows (run automatically by cibuildwheel before each wheel build). |
 | `check_wheel_contents.py` (this directory) | Checks each repaired wheel carries the data PROJ and GDAL read at run time (run automatically by cibuildwheel, after the test suite). |
 | `.github/workflows/build-wheel-images.yml` | Builds the Docker images (natively, per architecture) and pushes them to GHCR. |
-| `.github/workflows/build-wheels.yml` | CI builds of the sdist and the wheels (full matrix on release tags and manual dispatch; two-Python smoke test on pull requests touching the wheel machinery). On a release tag it also publishes to PyPI - see [Publishing a release](#publishing-a-release). |
+| `.github/workflows/build-wheels.yml` | CI builds of the sdist and the wheels (full matrix on release tags and manual dispatch; two-Python smoke test on pull requests touching the wheel machinery, and on `main` to keep the dependency caches there). On a release tag it also publishes to PyPI - see [Publishing a release](#publishing-a-release). |
 
 ## Building a wheel locally
 
@@ -161,9 +161,16 @@ installs the dependency libraries into a single prefix, `~/pygplates-wheel-deps`
 In CI the whole prefix is cached (`.github/workflows/build-wheels.yml`), keyed on the hash of
 `versions.sh`, `download.sh` and the two scripts plus the deployment target - so bumping a
 dependency version rebuilds the cache automatically, and runs with an up-to-date cache spend
-about a minute restoring it instead of about an hour building dependencies. `build_macos_deps.sh` is
-idempotent (each dependency is stamped once installed), so a partial cache saved by a failed
-run is completed by the next run, not rebuilt from scratch.
+about a minute restoring it instead of about an hour building dependencies.
+`build_macos_deps.sh` is idempotent (each dependency is stamped once installed), so a partial
+cache saved by a failed run is completed by the next run, not rebuilt from scratch.
+
+The cache that matters is the one on `main`. A run can restore only caches saved on its own ref
+or on the default branch, so a cache saved by a pull request or a release tag serves only later
+runs of that same pull request or tag. The workflow therefore also runs on `main`, building two
+Python versions: when a push changes what the key hashes, and twice a week, which restores the
+cache often enough that GitHub never evicts it as unused (after 7 days). Pull requests, release
+tags and development dispatches whose key matches then start warm.
 
 ## The Windows dependency libraries
 
