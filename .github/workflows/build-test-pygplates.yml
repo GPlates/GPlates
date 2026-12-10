@@ -251,6 +251,12 @@ jobs:
       - name: Upload docs (Linux, main)
         # Handed to the 'publish-dev-docs' job below, which is the only job allowed to write to
         # the repository. Same condition as that job.
+        #
+        # Kept a week rather than a day. 'publish-dev-docs' waits for every platform, so when one
+        # never gets a runner (macOS arm64 runners are often short), the way to publish is "Re-run
+        # failed jobs", which works only while this artifact exists - and a day can pass before
+        # anyone notices. (The publish step refuses a re-run once 'main' has moved on, so a
+        # week-old artifact cannot publish stale docs.)
         if: >-
           matrix.name == 'Linux' && github.event_name != 'pull_request' &&
           github.ref == 'refs/heads/main' && github.repository == 'GPlates/GPlates'
@@ -258,7 +264,7 @@ jobs:
         with:
           name: pygplates-docs-dev
           path: build-pygplates/docs/pygplates/html
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
 
   # Publishes the documentation built above as the 'dev' docs, at
