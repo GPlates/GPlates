@@ -148,6 +148,11 @@ jobs:
         # Deliberately not added to the env.*.yml files: those are the developer dependency manifest
         # and this is a CI-only tool. sccache (rather than ccache) because it treats MSVC as a
         # first-class target, so one configuration works unchanged on all three platforms.
+        #
+        # The sccache steps below run only if this succeeded. After a failed install (conda-forge
+        # has answered with a 502) they would only fail again, on 'sccache' not being found, and
+        # that is the error the log would end on.
+        id: install-sccache
         run: conda install --yes sccache
 
       - name: Install Sphinx (Linux)
@@ -181,7 +186,7 @@ jobs:
         # Always reported, so the hit rate is visible in the log rather than assumed - it is the only
         # way to tell whether the cache is earning its keep. Stopping the server flushes it to disk
         # before the save step below.
-        if: always()
+        if: always() && steps.install-sccache.outcome == 'success'
         run: sccache --show-stats && sccache --stop-server
 
       - name: Save compiler cache
@@ -197,10 +202,11 @@ jobs:
         # unguarded save would then write a near-empty directory under a newer key. Since
         # 'restore-keys' matches the most recently created cache, that fragment would shadow the
         # complete one for every later run. (A restore that finds no cache to restore still
-        # succeeds, so a cold build salvages normally.)
+        # succeeds, so a cold build salvages normally.) After a failed sccache install there is
+        # nothing to save: the directory is the restored one, unchanged.
         if: >-
           always() && steps.restore-compiler-cache.outcome == 'success' &&
-          github.event_name == 'push'
+          steps.install-sccache.outcome == 'success' && github.event_name == 'push'
         uses: actions/cache/save@v4
         with:
           path: ${{ env.SCCACHE_DIR }}
