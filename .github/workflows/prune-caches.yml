@@ -17,11 +17,13 @@
 # the *most recently created* match, only the newest entry of each prefix is reachable at all.
 # Everything behind it is already dead.
 #
-# Abandoned pull-request caches. A cache is scoped to the ref that wrote it, and a run can restore
-# only from its own ref, its base branch and the default branch. 'build-wheels.yml' runs on
-# 'pull_request', so its multi-gigabyte dependency caches land on 'refs/pull/<n>/merge' and become
-# unreachable the moment the pull request closes. That is where the bulk of the waste is: one
-# merged wheels pull request was holding 1.39 GB of the 1.92 GB in use.
+# Abandoned caches. A cache is scoped to the ref that wrote it, and a run can restore only from
+# its own ref, its base branch and the default branch. 'build-wheels.yml' runs on 'pull_request',
+# so its multi-gigabyte dependency caches land on 'refs/pull/<n>/merge' and become unreachable the
+# moment the pull request closes. That is where the bulk of the waste is: one merged wheels pull
+# request was holding 1.39 GB of the 1.92 GB in use. The same goes for a branch or a tag that has
+# been deleted, since no run can start on it again: in September 2026, 854 MiB (12% of the
+# budget) sat on a deleted branch and a deleted development tag, where nothing ever reclaimed it.
 #
 # Deleting a cache is not free - it costs whoever needed it a rebuild - so both rules are
 # conservative, and 'workflow_dispatch' can rehearse the sweep without deleting anything.
@@ -35,16 +37,17 @@ on:
     # Note that GitHub disables scheduled workflows in a repository that has seen no activity for
     # 60 days; if the sweep ever goes quiet, check that first.
     - cron: '27 17 * * *'
-  pull_request_target:
+  pull_request:
     # Frees a pull request's caches as it closes, rather than leaving up to a gigabyte and a half
     # parked until the nightly sweep notices.
     #
-    # 'pull_request_target' rather than 'pull_request' for two reasons: it runs the base branch's
-    # copy of this file, so a pull request need not carry it, and it gets a token that can write,
-    # which a pull request from a fork does not. The usual reason to be wary of this trigger -
-    # that it grants a writable token to a workflow which may be handling untrusted code - does
-    # not apply: the job below checks nothing out and runs nothing from the pull request. It reads
-    # one integer from the event payload and calls the REST API with it.
+    # Not 'pull_request_target', which would run the base branch's copy of this file with a
+    # token that can write even for a pull request from a fork. Since December 2026 GitHub
+    # refuses to start that trigger in a public repository unless a repository setting allows
+    # it, and a setting nobody reading this file would know about is a poor thing to depend on.
+    # What 'pull_request' costs is the forks: their pull requests get a read-only token, which
+    # cannot delete caches, so the job skips them and leaves their caches to the nightly sweep's
+    # catch-up pass below.
     types: [ closed ]
   workflow_dispatch:
     inputs:
@@ -65,17 +68,25 @@ concurrency:
 jobs:
   prune:
     name: prune
+    # A pull request from a fork gets a read-only token, so its close-event run could delete
+    # nothing (see the trigger above); the nightly sweep reclaims its caches instead.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # Seconds of API calls. The ceiling is only here to stop a hung request holding a runner.
     timeout-minutes: 10
 
     # Being a job-level block this drops every unnamed permission, which is right: the job checks
-    # nothing out and touches nothing but the cache API and pull-request state. 'pull-requests:
-    # read' is load-bearing, not a courtesy - 'gh pr view' goes through the GraphQL API, where the
-    # workflow token gets no default read access even on a public repository, so without the scope
-    # every state lookup fails, and the abandoned-ref pass silently reclaims nothing.
+    # nothing out and touches nothing but the cache API, pull-request state and the refs. None of
+    # the read scopes is a courtesy. 'gh pr view' goes through the GraphQL API, where the workflow
+    # token gets no default read access even on a public repository, so without 'pull-requests:
+    # read' every state lookup fails; 'contents: read' is what the branch and tag lookups need.
+    # Lose either scope and that half of the abandoned-ref pass reclaims nothing (the summary
+    # warns, by counting the failed lookups).
     permissions:
       actions: write
+      contents: read
       pull-requests: read
 
     env:
@@ -93,7 +104,7 @@ jobs:
 
     steps:
       - name: Delete the caches of the closed pull request
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         env:
           PR_NUMBER: ${{ github.event.number }}
         # Listed before deleting because 'gh cache delete --all' reports only a count, and the run
@@ -123,7 +134,7 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Prune superseded and abandoned caches
-        if: github.event_name != 'pull_request_target'
+        if: github.event_name != 'pull_request'
         # Both passes work from one listing, ordered newest first: 'restore-keys' returns the most
         # recently created match, so within any group the first row is the only one CI can still
         # restore.
@@ -142,30 +153,87 @@ jobs:
               exit 0
           fi
 
-          # Pass 1: refs belonging to pull requests that are no longer open. Such a cache can only
-          # ever be restored by that same pull request, so it is unreachable by construction
-          # whatever its key. The 'pull_request_target' trigger above catches these as they close;
-          # this is the catch-up path for pull requests that closed before this workflow existed,
-          # or whose close-event run failed.
+          # Pass 1: refs no run can start on again. Only a run on a cache's own ref (or a pull
+          # request based on it) can restore it, so every cache on such a ref is unreachable by
+          # construction, whatever its key:
+          # - 'refs/pull/<n>/merge', once pull request <n> is merged or closed;
+          # - 'refs/heads/<branch>', once the branch is deleted;
+          # - a tag's caches, once the tag is deleted. A run started by a tag records its scope as
+          #   'refs/heads/' prepended to the whole tag ref ('refs/heads/refs/tags/<tag>'), so
+          #   stripping 'refs/heads/' alone would look the tag up as a branch and never find it. A
+          #   tag that still exists keeps its caches: a re-run of a failed release leg uses them.
+          # The close-event trigger above catches pull requests as they close; this is the
+          # catch-up path for everything else.
           #
-          # Only an explicit MERGED or CLOSED counts. Anything else - including an API call that
-          # failed - leaves the ref alone, because the cost of guessing wrong is a cold rebuild.
-          # But failed lookups are *counted* and surfaced in the summary: if every one fails (say,
-          # the token has lost the 'pull-requests: read' scope) this pass is doing nothing, and
-          # that must not look like a healthy sweep of a tidy repository.
-          # (The '|| true' belongs to grep, whose exit 1 just means no pull-request refs exist.)
+          # Only an explicit answer counts: MERGED or CLOSED from 'gh pr view', HTTP 404 from the
+          # refs API (once it has been seen to read a ref, below). Anything else - including an
+          # API call that failed - leaves the ref alone, because the cost of guessing wrong is a
+          # cold rebuild. But failed lookups are *counted* and surfaced in the summary: if every
+          # one fails (say, the token has lost a read scope) this pass is doing nothing, and that
+          # must not look like a healthy sweep of a tidy repository. A ref whose name has
+          # characters outside the usual set is not looked up at all: a '#' or a '?' would cut the
+          # URL short, and the shortened name could look deleted.
           abandoned_refs=""
           unknown=0
-          for ref in $(printf '%s\n' "${all}" | cut -f3 | grep '^refs/pull/' | sort -u || true); do
-              number=${ref#refs/pull/}
-              number=${number%/merge}
-              state=$(gh pr view "${number}" --json state -q .state 2>/dev/null || echo UNKNOWN)
-              echo "pull request #${number} is ${state}"
-              case "${state}" in
-                  MERGED|CLOSED) abandoned_refs="${abandoned_refs}${ref}"$'\n' ;;
-                  OPEN) ;;
-                  *) unknown=$((unknown + 1)) ;;
+
+          # A 404 from the refs API means "deleted" only once the token has been seen to read a ref
+          # that certainly exists: the default branch's. GitHub answers 404, not 403, for whatever
+          # a token may not see, so without 'contents: read', or with this workflow running in a
+          # private copy of the repository, every branch and tag would look deleted - the default
+          # branch included, whose caches every run restores. If that ref can't be read, no branch
+          # or tag is looked up, and each counts as a failed lookup.
+          default_branch=$(gh api "repos/${GH_REPO}" -q .default_branch 2>/dev/null || true)
+          if [ -n "${default_branch}" ] &&
+                 gh api --silent "repos/${GH_REPO}/git/ref/heads/${default_branch}" 2>/dev/null
+          then
+              refs_readable=true
+          else
+              refs_readable=false
+              echo "the default branch's ref can't be read - not looking up any branch or tag"
+          fi
+
+          for ref in $(printf '%s\n' "${all}" | cut -f3 | sort -u); do
+              case "${ref}" in
+                  refs/pull/*/merge)
+                      number=${ref#refs/pull/}
+                      number=${number%/merge}
+                      state=$(gh pr view "${number}" --json state -q .state 2>/dev/null \
+                                  || echo UNKNOWN)
+                      echo "${ref}: pull request #${number} is ${state}"
+                      case "${state}" in
+                          MERGED|CLOSED) abandoned_refs="${abandoned_refs}${ref}"$'\n' ;;
+                          OPEN) ;;
+                          *) unknown=$((unknown + 1)) ;;
+                      esac
+                      continue
+                      ;;
+                  refs/heads/refs/tags/*) lookup=tags/${ref#refs/heads/refs/tags/} ;;
+                  refs/heads/*) lookup=heads/${ref#refs/heads/} ;;
+                  *)
+                      echo "${ref}: not a kind of ref this pass knows - leaving it alone"
+                      continue
+                      ;;
               esac
+              if [ "${refs_readable}" != true ]; then
+                  echo "${ref}: not looked up"
+                  unknown=$((unknown + 1))
+                  continue
+              fi
+              if [[ ! "${lookup}" =~ ^[A-Za-z0-9._/+-]+$ ]]; then
+                  echo "${ref}: unusual characters in the name - leaving it alone"
+                  continue
+              fi
+              # 'gh api' fails the same way for every error; only its '(HTTP 404)' means the ref
+              # does not exist.
+              if error=$(gh api --silent "repos/${GH_REPO}/git/ref/${lookup}" 2>&1); then
+                  echo "${ref}: exists"
+              elif [[ "${error}" == *"(HTTP 404)"* ]]; then
+                  echo "${ref}: deleted"
+                  abandoned_refs="${abandoned_refs}${ref}"$'\n'
+              else
+                  echo "${ref}: lookup failed - ${error}"
+                  unknown=$((unknown + 1))
+              fi
           done
 
           # Pass 2: entries superseded within their own (ref, key prefix) group. Only the key
@@ -215,9 +283,10 @@ jobs:
                   echo
               fi
               if [ "${unknown}" -gt 0 ]; then
-                  echo "**Warning: ${unknown} pull-request state lookup(s) failed** - those refs" \
-                       "were left alone this run. If this repeats nightly, the abandoned-ref pass" \
-                       "is broken (a missing 'pull-requests: read' permission, most likely)."
+                  echo "**Warning: ${unknown} lookup(s) of a pull request or ref failed** - those" \
+                       "refs were left alone this run. If this repeats nightly, the abandoned-ref" \
+                       "pass is broken (a missing 'pull-requests: read' or 'contents: read'" \
+                       "permission, most likely)."
                   echo
               fi
           } >> "${GITHUB_STEP_SUMMARY}"
