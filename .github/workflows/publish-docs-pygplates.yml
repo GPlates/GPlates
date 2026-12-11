@@ -133,7 +133,7 @@ jobs:
 
     steps:
       - name: Check out the tag
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ needs.resolve.outputs.tag }}
 
@@ -148,7 +148,7 @@ jobs:
 
       - name: Set up Python
         # Any Python the wheels are built for will do.
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
 
@@ -190,7 +190,7 @@ jobs:
         # Leaves out hidden files (the default), so Sphinx's '.buildinfo' is not published. It is
         # the one file that records where the build ran (a temporary directory), so without it a
         # rebuild of the same release is identical, and publishing it again changes nothing.
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pygplates-docs-${{ needs.resolve.outputs.version }}
           path: html
@@ -205,7 +205,7 @@ jobs:
       # a tag older than what its series already documents fails, as publishing it would.
       - name: Check out the publishing script (rehearsal)
         if: needs.resolve.outputs.publish != 'true' && github.repository == 'GPlates/GPlates'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: source
           sparse-checkout: docs/pygplates/publish_docs.py
@@ -213,7 +213,7 @@ jobs:
 
       - name: Check out gh-pages (rehearsal)
         if: needs.resolve.outputs.publish != 'true' && github.repository == 'GPlates/GPlates'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: gh-pages
@@ -241,20 +241,20 @@ jobs:
       # The script comes from the ref this run is on (the tag, for a release event), as this
       # file does.
       - name: Check out the publishing script
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           path: source
           sparse-checkout: docs/pygplates/publish_docs.py
           sparse-checkout-cone-mode: false
 
       - name: Check out gh-pages
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: gh-pages
 
       - name: Download docs
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v8
         with:
           name: pygplates-docs-${{ needs.resolve.outputs.version }}
           path: html
